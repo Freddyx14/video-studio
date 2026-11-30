@@ -78,11 +78,22 @@ function venv(name, python, requirements, probe) {
   run('uv', ['venv', '--python', PYTHON, '--quiet', dir]);
   run('uv', ['pip', 'install', '--quiet', '--python', python, '-r', join(root, 'pipeline', requirements)]);
   if (spawnSync(python, ['-c', probe]).status !== 0) throw Error(`${name} environment installed but does not import correctly`);
+  // The probe passes without them, but downloads and checksums need these two modules, the ones Smart App Control blocks.
+  if (smartAppControl() === 1 && spawnSync(python, ['-c', 'import _socket, _hashlib']).status !== 0)
+    throw Error(`Windows Smart App Control blocked part of the Python that uv installed for the ${name} environment. Setup stopped and changed none of your security settings; see "Windows" in docs/GUIDE.md.`);
   console.log(`✓ ${name} environment`);
+}
+
+/** Smart App Control on Windows 11: 1 = on (it blocks code Windows cannot verify, which the Python uv installs is), 2 = evaluating, 0 = off, null = not Windows or unknown. */
+function smartAppControl() {
+  if (!WIN) return null;
+  const found = /VerifiedAndReputablePolicyState\s+REG_DWORD\s+0x([0-9a-f]+)/i.exec(spawnSync('reg', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy', '/v', 'VerifiedAndReputablePolicyState'], {encoding: 'utf8'}).stdout ?? '');
+  return found ? parseInt(found[1], 16) : null;
 }
 
 try {
   if (WIN_ARM) console.log('Windows on ARM: using the x64 Python for the environments (the video tools have no ARM builds for Windows).');
+  if (smartAppControl() === 1) console.log('! Windows Smart App Control is on. It may block parts of the Python that setup installs; if Windows reports a block, setup stops. Keep your protections on (docs/GUIDE.md, "Windows").');
   await media();
   for (const command of ['uv', 'ffmpeg']) if (!has(command)) throw Error(`"${command}" is required and was not found on PATH.`);
   mkdirSync(tools, {recursive: true});
