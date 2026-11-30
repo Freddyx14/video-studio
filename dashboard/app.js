@@ -85,11 +85,12 @@ const cardText = (name, id, description, tag) => h('div', {class: 'body'},
 
 /** A looping clip: effects and transitions. */
 function effectCard(item, category = 'effects') {
-  const video = loopVideo(`${dir(category)}/${item.src}`);
+  const unready = h('div', {style: 'display:grid;place-items:center;height:100%;min-height:120px;color:var(--muted,#aaa);font:12px system-ui'}, 'Preview unavailable');
+  const video = item.src ? loopVideo(`${dir(category)}/${item.src}`) : null;
   const card = h('button', {class: 'card', style: `--ratio:${item.portrait ? '9/16' : '470/450'}`, onclick: () => openModal(category, item)},
-    h('div', {class: 'media'}, video), cardText(item.name, item.id, item.description, item.group));
-  card.activate = () => video.play().catch(() => {});
-  card.deactivate = () => video.pause();
+    h('div', {class: 'media'}, video ?? unready), cardText(item.name, item.id, item.description, item.group));
+  card.activate = () => video?.play().catch(() => {});
+  card.deactivate = () => video?.pause();
   return card;
 }
 
@@ -218,11 +219,12 @@ function openModal(category, item) {
   let snippet, path, controls = null, ratio = '1';
   if (category === 'effects' || category === 'transitions' || category === 'moments') {
     ratio = item.portrait ? '9/16' : '470/450';
-    const video = h('video', {src: `${dir(category)}/${item.src}`, loop: true, controls: true, autoplay: true, playsinline: true, muted: true});      // everything starts muted; unmute with the player's controls
-    stage.replaceChildren(h('div', {class: 'frame', style: `--ratio:${ratio}`}, video));
+    const media = item.src ? h('video', {src: `${dir(category)}/${item.src}`, loop: true, controls: true, autoplay: true, playsinline: true, muted: true})      // everything starts muted; unmute with the player's controls
+      : h('div', {style: 'display:grid;place-items:center;height:100%;color:var(--muted,#aaa);font:13px system-ui'}, 'Preview unavailable');
+    stage.replaceChildren(h('div', {class: 'frame', style: `--ratio:${ratio}`}, media));
     snippet = {effects: `{"effect": {"name": "${item.id}", "amount": 0.4, "where": "in"}}`, transitions: `{"transition": {"name": "${item.id}", "seconds": 0.5}}`,
       moments: `{"name": "${item.id}", "at": 0, "seconds": 3, "where": "all", "amount": 1, "props": {}}`}[category];
-    path = `${dir(category).slice(1)}/${item.src}`;
+    path = item.src ? `${dir(category).slice(1)}/${item.src}` : null;
   } else if (category === 'captions') {
     ratio = '9/16';
     const video = h('video', {src: SAMPLE, loop: true, controls: true, autoplay: true, playsinline: true, muted: true});

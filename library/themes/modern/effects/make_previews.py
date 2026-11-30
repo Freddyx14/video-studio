@@ -23,6 +23,7 @@ wanted = set(sys.argv[1:])
 (here / 'clips').mkdir(exist_ok=True)
 for item in json.loads((here / 'catalog.json').read_text())['items']:
     name = item['id']
+    if not item.get('src'): continue            # no preview clip (the effect still works in videos)
     if item['src'].startswith('..'): continue   # shared previews live in library/_shared
     if wanted and name not in wanted: continue
     out = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '270x480', '-r', '30', '-i', 'pipe:0', '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(here / 'clips' / f'{name}.mp4')], stdin=subprocess.PIPE)
