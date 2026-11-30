@@ -304,22 +304,22 @@ def check_heard(video, folder, lay, issues, info):
 
 
 # ---------- can it be read ----------
-def caption_background(video, p, lay, times):
-    """Median colour behind each caption at the given times, from the finished picture (frames read once, 2 per second)."""
-    want = sorted(times); out = {}
+def caption_background(video, p, frames, step):
+    """Median colour behind each caption at the given frame numbers, from the finished picture (frames read once, 2 per second)."""
+    want = set(frames); out = {}
     if not want: return out
     # exact source frames every half second (select by frame number: the fps filter resamples and can hand back a
     # frame from just after a cut, pairing one shot's caption with the next shot's picture)
-    step = max(1, round(lay.get('fps', 30) / 2))
     proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', video, '-vf', f"select=not(mod(n\\,{step}))", '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     n, size = 0, p['w'] * p['h'] * 3
     try:
         while want:
             buf = proc.stdout.read(size)
             if len(buf) < size: break
-            t = n / 2; n += 1
-            if abs(want[0] - t) > .26: continue
-            out[want.pop(0)] = np.frombuffer(buf, np.uint8).reshape(p['h'], p['w'], 3)
+            frame = n; n += step
+            if frame not in want: continue
+            want.remove(frame)
+            out[frame] = np.frombuffer(buf, np.uint8).reshape(p['h'], p['w'], 3)
     finally: proc.kill()
     return out
 
@@ -340,23 +340,25 @@ def check_readability(lay, issues, video=None, p=None):
     elif small: issues.append(dict(check='text-size', level=WARN, at=small[0], msg='caption letters under 34 px at ' + fmt(ranges(small, step * 2)), fix='a bigger caption style, or shorter phrases so they keep full size'))
     # contrast: against the caption's own box or outline when it has one, else against the picture behind it
     low, poor, worst, open_runs = [], [], (99, None), {}
-    for t, c in caps:
+    sample_step = max(1, round(lay['fps'] / 2))
+    for frame, record in enumerate(lay['frames']):
+        c = record.get('caption')
+        if not c: continue
+        t = record['t']
         for r in c.get('runs', []):
             if r.get('ratio') is not None:
                 q = r['ratio']
             else:
-                # one sample per half second: the caption from the frame nearest that moment, so caption and picture
-                # are from the same instant (not a frame from the previous shot, across a cut)
-                key = round(t * 2) / 2
-                if key not in open_runs or abs(t - key) < abs(open_runs[key][2] - key): open_runs[key] = (c, r, t)
+                # Match the exact source frame selected by ffmpeg, including at shot boundaries.
+                if frame % sample_step == 0: open_runs.setdefault(frame, (c, r, t))
                 continue
             if q < 3: low.append(t)
             elif q < 4.5: poor.append(t)
             worst = min(worst, (q, t))
     if open_runs and video and p and p['w']:
-        pics = caption_background(video, p, lay, list(open_runs))
-        for t, im in pics.items():
-            c, r, _ = open_runs[t]; k = p['w'] / lay['W']
+        pics = caption_background(video, p, open_runs, sample_step)
+        for frame, im in pics.items():
+            c, r, t = open_runs[frame]; k = p['w'] / lay['W']
             x0, y0, x1, y1 = [int(v * k) for v in (r.get('rect') or c['rect'])]; crop = im[max(0, y0):max(0, y1), max(0, x0):max(0, x1)].reshape(-1, 3)
             if not len(crop): continue
             # the picture, not the letters: drop pixels near any run's colour (a bold word's dark letters are not background)
