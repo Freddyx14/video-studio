@@ -18,7 +18,8 @@ export function mount(el, props = defaults) {
   const last = top + (n - 1) * pitch, lw = measure(lines[n - 1], size, {weight: 700}), stroke = brush(root, m - 34, last - cap * .12, lw + 80, cap * 1.3, {seed: 3, color: ink.accent === C.bone ? C.char : C.crimson});
   const rows = lines.map((line, i) => glyphs(root, line, m, top + i * pitch + cap, size, {color: i === n - 1 ? C.bone : ink.text}));
   const kick = props.kicker ? typed(root, m, py - ph / 2 - 62 * (.7 + .3 * k), oneLine(props.kicker), {size: 30 + 8 * k, color: ink.sub}) : null;
-  const noteY = last + cap + 86 * (.6 + .4 * k), note = txt(root, W - m, noteY, props.note, {size: 30 + 8 * k, font: F.italic, weight: 400, anchor: 'end', color: ink.sub, spacing: .01});
+  const noteX = Math.min(W - m, Math.round(W * 945 / 1080));   // stay left of the app's right-side buttons
+  const noteY = last + cap + 86 * (.6 + .4 * k), note = txt(root, noteX, noteY, props.note, {size: 30 + 8 * k, font: F.italic, weight: 400, anchor: 'end', color: ink.sub, spacing: .01});
   const foot = props.foot?.[0] ? bar(root, props.foot[0], {size: 30 + 6 * k, fill: ink.box}) : null, corners = cornerLabels(st, props.labels);
   if (foot) foot.g.attr('transform', `translate(${m} ${noteY + 6})`);
   return {seek(t) {
