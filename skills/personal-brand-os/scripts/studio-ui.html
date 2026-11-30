@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ContentSkills · Brand Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    /* Matched to ContentSkills dashboard/style.css ("blacklight" UV violet + neon mint palette) */
+    --bg: #0c0820;
+    --navy: #120c2e;
+    --panel: #1a1340;
+    --panel-2: #241a55;
+    --border: #33287a;
+    --text: #efeaff;
+    --muted: #a39cd6;
+    --accent: #3dffa8;
+    --accent-ink: #0c0820;
+    --pink: #ff4fd8;
+    --blue: #7d8cff;
+    --green: #3dffa8;
+    --amber: #ffb347;
+  }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(58, 26, 154, 0.28), transparent 70%),
+      radial-gradient(900px 480px at 100% 0%, rgba(13, 79, 208, 0.20), transparent 70%),
+      radial-gradient(800px 600px at 60% 110%, rgba(176, 23, 154, 0.14), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  ::selection { background: rgba(255, 79, 216, 0.42); color: #fff; }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(18, 12, 46, 0.92);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .blotato-logo {
+    width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
+    background: #1d1448; border: 1.5px solid var(--border);
+    box-shadow: 0 0 14px rgba(125, 140, 255, 0.28);
+    flex-shrink: 0; display: block;
+  }
+  .brand-divider {
+    width: 1px; height: 24px; background: var(--border); flex-shrink: 0;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 999px; object-fit: cover;
+    border: 2px solid var(--accent); background: var(--panel-2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px; color: var(--accent); flex-shrink: 0;
+  }
+  .brand-eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); line-height: 1.1; margin-bottom: 2px; white-space: nowrap;
+  }
+  .brand-title { font-weight: 750; font-size: 14.5px; line-height: 1.18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .tabs {
+    display: flex; align-items: center; gap: 3px;
+    background: var(--bg); padding: 3px; border-radius: 11px; border: 1px solid var(--border);
+    max-width: 100%; overflow-x: auto;
+  }
+  .tab-btn {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab-btn.active { background: var(--panel-2); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,0.32); }
+  .tab-count {
+    font-size: 11px; padding: 1px 6px; border-radius: 999px;
+    background: rgba(163, 156, 214, 0.14); color: var(--muted);
+  }
+  .tab-btn.active .tab-count { background: rgba(61, 255, 168, 0.16); color: var(--accent); }
+
+  .head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); background: #2d2168; }
+  .btn.primary {
+    background: var(--accent); color: var(--accent-ink); border-color: transparent;
+    font-weight: 700; box-shadow: 0 0 18px rgba(61, 255, 168, 0.30);
+  }
+  .btn.primary:hover { filter: brightness(1.06); box-shadow: 0 0 22px rgba(61, 255, 168, 0.44); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(163, 156, 214, 0.14); color: var(--muted); font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+  }
+  .pill.ok { background: rgba(61, 255, 168, 0.16); color: var(--accent); }
+  .pill.wait { background: rgba(255, 179, 71, 0.16); color: var(--amber); }
+  .pill.accent { background: rgba(255, 79, 216, 0.18); color: #ff8ae7; }
+
+  /* Active-style subbar inside Weekly Board */
+  .subbar {
+    padding: 9px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(18, 12, 46, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .subbar-left, .subbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .week-select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .style-chip {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 11px; font-size: 12px; color: var(--muted);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: border-color .15s;
+    white-space: nowrap;
+  }
+  .style-chip:hover { border-color: var(--accent); color: var(--text); }
+  .style-chip strong { color: var(--text); font-weight: 700; }
+  .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); display: inline-block; flex-shrink: 0; }
+
+  /* Tab 1: Weekly Board — 3 clean responsive tiers (Full-screen · Split-pane · Side-view) */
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr) 348px;
+    min-height: 0;
+  }
+  .sidebar {
+    border-right: 1px solid var(--border); padding: 12px; overflow-y: auto;
+    background: rgba(18, 12, 46, 0.72); display: flex; flex-direction: column; gap: 7px; min-width: 0;
+  }
+  .day-btn {
+    width: 100%; text-align: left; padding: 10px 11px; border-radius: 11px;
+    border: 1.5px solid transparent; background: var(--panel); color: inherit;
+    cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    flex-shrink: 0; min-width: 0; overflow: hidden; transition: border-color .15s, box-shadow .15s;
+  }
+  .day-btn:hover { border-color: var(--border); }
+  .day-btn.active { border-color: var(--accent); background: var(--panel-2); box-shadow: 0 0 14px rgba(61, 255, 168, 0.16); }
+  .day-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; min-width: 0; width: 100%; }
+  .day-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .day-plat { font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .day-hook {
+    font-size: 12px; color: var(--muted); display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35;
+  }
+
+  .stage {
+    padding: 20px 18px; display: flex; flex-direction: column; align-items: center;
+    overflow-y: auto; gap: 12px; min-width: 0;
+  }
+  .phone {
+    width: min(100%, 350px); background: var(--navy); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; box-shadow: 0 18px 44px rgba(4, 2, 16, 0.55);
+    flex-shrink: 0;
+  }
+  .phone-head {
+    padding: 10px 13px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); font-size: 12.5px; gap: 8px;
+  }
+  .phone-user { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+  .slide-box {
+    position: relative; background: #000; aspect-ratio: 4 / 5; max-height: 54vh;
+    width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .slide-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .nav-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+    border-radius: 999px; border: 0; background: rgba(15,17,22,0.78); color: #fff;
+    font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 4;
+  }
+  .nav-arrow:hover { background: rgba(15,17,22,0.95); }
+  .nav-arrow.left { left: 8px; }
+  .nav-arrow.right { right: 8px; }
+  .slide-badge {
+    position: absolute; top: 10px; right: 10px; background: rgba(15,17,22,0.78);
+    color: #fff; font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+    font-weight: 600; font-variant-numeric: tabular-nums; z-index: 4;
+  }
+  .dots { padding: 9px; display: flex; justify-content: center; gap: 6px; border-top: 1px solid var(--border); }
+  .dots span { width: 7px; height: 7px; border-radius: 999px; background: var(--border); cursor: pointer; transition: all .15s; }
+  .dots span.on { background: var(--accent); width: 18px; }
+
+  .video-box {
+    background: #08061a; aspect-ratio: 9 / 16; max-height: min(56vh, 520px);
+    width: 100%; display: flex; align-items: center; justify-content: center;
+  }
+  .video-box video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .placeholder-video { padding: 32px 20px; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .doc-card { width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+  .doc-body { white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--text); margin-top: 12px; word-break: break-word; }
+  .thread { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+  .tweet { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .tweet-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .tweet-text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+
+  .inspector {
+    border-left: 1px solid var(--border); padding: 16px; background: rgba(18, 12, 46, 0.86);
+    overflow-y: auto; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  }
+  .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .meta-tile { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .meta-k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .meta-v { font-size: 12.5px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+  .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .copy-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px 13px; font-size: 13px; line-height: 1.55; white-space: pre-wrap;
+    color: var(--text); max-height: 250px; overflow-y: auto; word-break: break-word;
+  }
+  .action-stack { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* Full-screen lock: independent smooth scrolling per column */
+  @media (min-width: 1160px) {
+    #viewWeek { height: calc(100vh - 58px); }
+    .layout { height: 100%; overflow: hidden; }
+  }
+
+  /* Split-pane (760px – 1159px): horizontal day bar on top + 2 columns (stage | inspector) */
+  @media (max-width: 1159px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; }
+    .sidebar {
+      grid-column: 1 / -1; flex-direction: row; overflow-x: auto; overflow-y: hidden;
+      border-right: 0; border-bottom: 1px solid var(--border); padding: 9px 14px; gap: 8px;
+    }
+    .day-btn { width: auto; min-width: 185px; max-width: 225px; padding: 8px 11px; }
+    .day-hook { -webkit-line-clamp: 1; }
+    .phone { width: min(100%, 320px); }
+  }
+
+  /* Narrow Side-View (< 760px): compact single-column app, capped preview, zero blow-up */
+  @media (max-width: 759px) {
+    header { padding: 9px 12px; gap: 8px; }
+    .brand-sub, .brand-divider, #headAvatar, .tab-count, #weekStats { display: none; }
+    .blotato-logo { width: 30px; height: 30px; border-radius: 8px; }
+    .tabs { order: 3; width: 100%; justify-content: space-between; }
+    .tab-btn { flex: 1; justify-content: center; padding: 7px 8px; font-size: 12px; }
+    .subbar { padding: 8px 12px; }
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+    .day-btn { min-width: 175px; max-width: 210px; padding: 8px 10px; }
+    .day-hook { display: none; }
+    .stage { padding: 14px 12px; }
+    .phone { width: min(100%, 300px); }
+    .slide-box { max-height: 46vh; }
+    .video-box { max-height: 48vh; }
+    .inspector { border-left: 0; border-top: 1px solid var(--border); padding: 14px 12px; }
+  }
+
+  /* Shared Library Container (Tabs 2 & 3) */
+  .lib-wrap {
+    max-width: 1180px; width: 100%; margin: 0 auto; padding: 20px 18px 64px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(125, 140, 255, 0.14), rgba(26, 19, 64, 0.96) 55%, rgba(255, 79, 216, 0.10));
+    border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .hero-banner h2 { margin: 0 0 4px; font-size: 16.5px; }
+  .hero-banner p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; max-width: 680px; }
+  .group-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 2px; margin-bottom: -6px;
+  }
+  .group-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+
+  /* Tab 2: Carousel Style Cards — stays crisp & capped in side-view */
+  .cstyle-card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 18px;
+    padding: 18px; display: grid; grid-template-columns: clamp(235px, 27vw, 310px) minmax(0, 1fr);
+    gap: 20px; align-items: start;
+  }
+  @media (max-width: 820px) {
+    .cstyle-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 15px; }
+    .slider-col { width: min(100%, 290px); margin: 0 auto; }
+  }
+  .cstyle-card.is-default { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(61, 255, 168, 0.22), 0 0 18px rgba(61, 255, 168, 0.14); }
+
+  .slider-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .slider-frame {
+    position: relative; aspect-ratio: 4 / 5; max-height: 460px; width: 100%;
+    border-radius: 13px; overflow: hidden; border: 1px solid var(--border); background: #08061a;
+  }
+  .slider-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .thumb-btn {
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--muted);
+    border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .thumb-btn.on { border-color: var(--accent); color: var(--text); background: rgba(61, 255, 168, 0.14); }
+
+  /* Built-in interactive slide preview inside the 4:5 slider */
+  .live-slide {
+    width: 100%; height: 100%; padding: 20px 18px; display: flex; flex-direction: column;
+    justify-content: space-between; overflow: hidden;
+  }
+  .ls-top { display: flex; justify-content: space-between; font-size: 10.5px; opacity: 0.75; padding-bottom: 8px; gap: 6px; }
+  .ls-mid { display: flex; flex-direction: column; gap: 9px; }
+  .ls-tag { align-self: flex-start; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+  .ls-num { font-size: 32px; font-weight: 900; line-height: 0.9; }
+  .ls-h { font-size: 20px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+  .ls-p { font-size: 12.5px; line-height: 1.4; opacity: 0.85; }
+  .ls-card { padding: 11px 12px; border-radius: 9px; font-size: 12px; line-height: 1.42; }
+  .ls-cta { align-self: flex-start; padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 800; }
+  .ls-foot { display: flex; justify-content: space-between; font-size: 10.5px; opacity: 0.72; padding-top: 8px; }
+
+  .info-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .info-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .info-desc { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .tokens-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .token-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+    border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); font-size: 11.5px; color: var(--muted);
+  }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.25); }
+  .inst-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.58; color: var(--text);
+    white-space: pre-wrap; max-height: 220px; overflow-y: auto; word-break: break-word;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Tab 3: Video Styles — Current Default Spotlight Card + zero horizontal overflow */
+  .vspot-card {
+    background: var(--panel); border: 1.5px solid var(--accent); border-radius: 18px;
+    padding: 18px; box-shadow: 0 0 0 1px rgba(61, 255, 168, 0.22), 0 0 20px rgba(61, 255, 168, 0.14);
+    display: grid; grid-template-columns: clamp(220px, 26vw, 310px) minmax(0, 1fr);
+    gap: 20px; align-items: start;
+  }
+  @media (max-width: 820px) {
+    .vspot-card { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 15px; }
+    .vspot-media { max-width: 340px; width: 100%; margin: 0 auto; }
+  }
+  .vspot-media {
+    aspect-ratio: 16 / 10; border-radius: 13px; overflow: hidden;
+    border: 1px solid var(--border); background: #08061a; position: relative;
+  }
+  .vspot-media img, .vspot-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vcustom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  .vcustom-card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 16px; display: flex; flex-direction: column; gap: 11px; min-width: 0;
+  }
+  .vcustom-card.is-default { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(61, 255, 168, 0.22), 0 0 18px rgba(61, 255, 168, 0.14); }
+
+  .vtheme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); gap: 13px; }
+  .vtheme-card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 15px;
+    overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, box-shadow .15s; min-width: 0;
+  }
+  .vtheme-card:hover { border-color: var(--blue); }
+  .vtheme-card.is-default { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(61, 255, 168, 0.24), 0 0 18px rgba(61, 255, 168, 0.16); }
+  .vtheme-thumb {
+    aspect-ratio: 16 / 10; background: #08061a; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vtheme-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vtheme-fallback {
+    width: 100%; height: 100%; padding: 16px; display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+  .vtheme-badge { position: absolute; top: 9px; right: 9px; }
+  .vtheme-body { padding: 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .vtheme-title { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .vtheme-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .vtheme-foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+  .empty-box {
+    max-width: 520px; margin: 60px auto; text-align: center; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+  }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--panel-2); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 28px rgba(4, 2, 16, 0.55);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 90;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand-head">
+      <img class="blotato-logo" src="/_blotato-icon.png" alt="Blotato" />
+      <span class="brand-divider" aria-hidden="true"></span>
+      <div id="headAvatar"></div>
+      <div style="min-width:0">
+        <div class="brand-eyebrow">ContentSkills · Brand Studio</div>
+        <div class="brand-title" id="headTitle">Personal Brand OS</div>
+        <div class="brand-sub" id="headSub">Loading studio…</div>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Studio Boards">
+      <button id="tabWeek" class="tab-btn active" data-act="setTab" data-args='["week"]'>
+        Weekly Board <span class="tab-count" id="countWeek">0</span>
+      </button>
+      <button id="tabCarousels" class="tab-btn" data-act="setTab" data-args='["carousels"]'>
+        Carousel Styles <span class="tab-count" id="countCarousels">0</span>
+      </button>
+      <button id="tabVideos" class="tab-btn" data-act="setTab" data-args='["videos"]'>
+        Video Styles <span class="tab-count" id="countVideos">0</span>
+      </button>
+    </nav>
+
+    <div class="head-actions">
+      <button class="btn" data-act="loadStudio" data-args='[true]' title="Reload latest workspace files">↻ Refresh</button>
+      <button class="btn primary" data-act="copyText" data-args='["Schedule my week", "Copied “Schedule my week” — paste in your AI agent!"]'>Schedule Week →</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: WEEKLY BOARD -->
+  <section id="viewWeek" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+    <div class="subbar">
+      <div class="subbar-left">
+        <select id="weekSelect" class="week-select"></select>
+        <span id="weekStats" style="font-size:12.5px;color:var(--muted)"></span>
+      </div>
+      <div class="subbar-right">
+        <button class="style-chip" data-act="setTab" data-args='["carousels"]' title="Open Carousel Styles Library">
+          <span class="dot"></span>
+          <span>Default Carousel:</span>
+          <strong id="chipCarousel">—</strong>
+          <span>✎</span>
+        </button>
+        <button class="style-chip" data-act="setTab" data-args='["videos"]' title="Open Video Styles Library">
+          <span class="dot" style="background:var(--pink)"></span>
+          <span>Default Video:</span>
+          <strong id="chipVideo">—</strong>
+          <span>✎</span>
+        </button>
+      </div>
+    </div>
+    <div id="weekEmpty" class="empty-box hidden">
+      <h2 style="margin:0 0 8px">No weekly posts yet</h2>
+      <p style="color:var(--muted);font-size:14px;line-height:1.5">Ask your AI agent <strong>“Plan my week”</strong> and <strong>“Create content for the week”</strong> — your 7-day board will appear here automatically.</p>
+    </div>
+    <div id="weekLayout" class="layout">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="stage" id="stage"></main>
+      <aside class="inspector" id="inspector"></aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: CAROUSEL STYLES LIBRARY -->
+  <section id="viewCarousels" class="lib-wrap hidden"></section>
+
+  <!-- TAB 3: VIDEO STYLES LIBRARY -->
+  <section id="viewVideos" class="lib-wrap hidden"></section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let DATA = null;
+    let activeTab = 'week';
+    let selectedWeekId = null;
+    let postIdx = 0;
+    let postSlideIdx = 0;
+    const styleSliderIdx = {}; // per-carousel-style slide index
+
+    const BUILTIN_CAROUSELS = [
+      {
+        id: 'editorial-paper',
+        label: 'Editorial Paper',
+        desc: 'Warm cream paper canvas, classic serif headlines, crisp hairline rules. Built for founders, coaches & thoughtful guides.',
+        mode: 'light',
+        colors: { paper: '#FAF7F2', ink: '#18181B', accent: '#D95D39' },
+        fonts: { display: 'Georgia', text: 'Inter' },
+        border: 'rgba(24,24,27,0.14)',
+        tagBg: 'rgba(217,93,57,0.12)',
+        boxBg: '#FFFFFF',
+        instructions: [
+          '# Editorial Paper — Carousel Rules',
+          '- Canvas: Warm cream paper (#FAF7F2) with deep charcoal ink (#18181B) and terracotta accent (#D95D39).',
+          '- Cover Slide: Top handle hairline bar, bold serif hook (<= 10 words), clean sub-line, bottom progress bar.',
+          '- Body Slides: Large accent step number (01, 02, 03), one sharp insight per slide, plenty of whitespace.',
+          '- CTA Slide: Pill eyebrow + clear 1-line lead magnet offer + bold accent keyword button.'
+        ].join('\n')
+      },
+      {
+        id: 'dark-neon',
+        label: 'Dark Neon',
+        desc: 'Charcoal dot-grid canvas, electric cyan highlights, sharp geometric sans-serif. Built for AI, tech & systems builders.',
+        mode: 'dark',
+        colors: { paper: '#0E1015', ink: '#F4F6FA', accent: '#38BDF8' },
+        fonts: { display: 'Inter', text: 'Inter' },
+        border: 'rgba(255,255,255,0.14)',
+        tagBg: 'rgba(56,189,248,0.16)',
+        boxBg: '#171B24',
+        instructions: [
+          '# Dark Neon — Carousel Rules',
+          '- Canvas: Deep charcoal (#0E1015) with subtle dot grid, crisp white ink (#F4F6FA), electric cyan accent (#38BDF8).',
+          '- Cover Slide: Glowing cyan tag pill + tight high-contrast sans-serif headline.',
+          '- Body Slides: Elevated dark cards (#171B24) for checklists, comparisons, and step breakdowns.',
+          '- CTA Slide: Cyan action button with dark text for maximum contrast and saves.'
+        ].join('\n')
+      },
+      {
+        id: 'bold-creator',
+        label: 'Bold Creator',
+        desc: 'High-contrast neo-brutalist cards, bold yellow highlight pills, crisp black borders. Built to stop fast scrolls.',
+        mode: 'bold',
+        colors: { paper: '#FFFDF7', ink: '#111111', accent: '#FFD23F' },
+        fonts: { display: 'Montserrat', text: 'Inter' },
+        border: '#111111',
+        tagBg: '#FFD23F',
+        boxBg: '#FFFFFF',
+        instructions: [
+          '# Bold Creator — Carousel Rules',
+          '- Canvas: Bright off-white (#FFFDF7) with heavy ink borders (#111111) and punchy yellow highlight pills (#FFD23F).',
+          '- Cover Slide: Thick boxed tag badge, extra-bold headline with highlighted focal phrase.',
+          '- Body Slides: Crisp offset-shadow callout cards (4px–8px hard shadow) with numbered punchy bullets.',
+          '- CTA Slide: Bold yellow keyword button with black border and clear save/comment trigger.'
+        ].join('\n')
+      }
+    ];
+
+    function esc(s = '') {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Buttons carry their action as data, never as code: names, labels and ids come from workspace files, and text
+    // placed inside an onclick="…" attribute could run as script. One listener below looks the action up by name.
+    const ACTIONS = ['setTab', 'selectPost', 'goPostSlide', 'movePostSlide', 'setStyleSlide', 'moveStyleSlide', 'setDefault',
+      'loadStudio', 'copyText', 'copyCaption', 'copyScript', 'copyScheduleOne', 'copyTweak'];
+    function act(name, ...args) {
+      return 'data-act="' + name + '" data-args="' + esc(JSON.stringify(args)) + '"';
+    }
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el || !ACTIONS.includes(el.dataset.act)) return;
+      if (el.tagName === 'A') e.preventDefault();
+      let args = [];
+      try { args = JSON.parse(el.dataset.args || '[]'); } catch { /* no arguments */ }
+      window[el.dataset.act](...args);
+    });
+
+    function humanize(slug = '') {
+      return String(slug).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyText(text, msg) {
+      const done = () => toast(msg || 'Copied!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch { /* ignore */ }
+    }
+
+    function avatarHtml(size = 34) {
+      if (DATA?.brand?.avatar) {
+        return '<img class="avatar" style="width:' + size + 'px;height:' + size + 'px" src="' + esc(DATA.brand.avatar) + '" alt="avatar" />';
+      }
+      const letter = (DATA?.brand?.displayName || 'B')[0];
+      return '<div class="avatar" style="width:' + size + 'px;height:' + size + 'px">' + esc(letter) + '</div>';
+    }
+
+    function getCurrentWeek() {
+      if (!DATA?.weeks?.length) return null;
+      return DATA.weeks.find((w) => w.id === selectedWeekId) || DATA.weeks[DATA.weeks.length - 1];
+    }
+
+    function statusClass(p) {
+      const s = (p.status || '').toLowerCase();
+      if (s.includes('ready') || s.includes('scheduled') || p.slides.length || p.video) return 'ok';
+      if (s.includes('need') || s.includes('film') || (p.format || '').toLowerCase().includes('video')) return 'wait';
+      return 'ok';
+    }
+
+    async function setDefault(kind, id, label) {
+      try {
+        const res = await fetch('/api/set-default', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind, id })
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || 'Failed');
+        const syncNote = (kind === 'video' && out.editorSync?.synced) ? ' · synced to Video Editor' : '';
+        toast('Default ' + kind + ' style → “' + label + '”' + syncNote + ' ✓');
+        await loadStudio(false, false);
+        if (kind === 'video') {
+          const spot = document.getElementById('videoSpotlight');
+          if (spot) spot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (e) {
+        toast('Could not update default style');
+      }
+    }
+
+    function buildBuiltinSlideHtml(b, slideIndex) {
+      const n = esc(DATA.brand.displayName);
+      const h = esc(DATA.brand.handle);
+      const hook = esc(DATA.sampleHook);
+      const kw = esc(DATA.sampleKeyword);
+      const isBold = b.mode === 'bold';
+      const isDark = b.mode === 'dark';
+      const bg = b.colors.paper;
+      const fg = b.colors.ink;
+      const ac = b.colors.accent;
+      const bd = b.border;
+      const dFont = b.fonts.display === 'Georgia' ? 'Georgia,serif' : (b.fonts.display + ',-apple-system,sans-serif');
+      const cardStyle =
+        'background:' + bg + ';color:' + fg + ';'
+        + (isDark ? 'background-image:radial-gradient(rgba(255,255,255,0.08) 1px,transparent 1px);background-size:16px 16px;' : '');
+      const lineStyle = 'border-color:' + bd;
+      const tagStyle = isBold
+        ? 'background:' + ac + ';color:#111;border:2px solid #111;border-radius:6px;'
+        : 'background:' + b.tagBg + ';color:' + ac + ';';
+      const boxStyle = 'background:' + b.boxBg + ';' + (isBold ? 'border:2px solid #111;box-shadow:4px 4px 0 #111;' : 'border:1px solid ' + bd + ';');
+      const ctaStyle = 'background:' + ac + ';color:' + (isBold || isDark ? '#111' : '#fff') + ';' + (isBold ? 'border:2px solid #111;' : '');
+
+      const pages = [
+        {
+          num: '01 / 04',
+          mid: '<span class="ls-tag" style="' + tagStyle + '">' + esc(b.label) + '</span>'
+             + '<div class="ls-h" style="font-family:' + dFont + '">' + hook + '</div>'
+             + '<div class="ls-p">A swipeable breakdown built in your brand voice →</div>',
+          foot: 'Swipe →'
+        },
+        {
+          num: '02 / 04',
+          mid: '<div class="ls-num" style="color:' + ac + ';font-family:' + dFont + '">01</div>'
+             + '<div class="ls-h" style="font-size:20px;font-family:' + dFont + '">One sharp takeaway per slide.</div>'
+             + '<div class="ls-card" style="' + boxStyle + '">Short, human sentences with breathing room so readers finish every page instead of scrolling past.</div>',
+          foot: 'Swipe →'
+        },
+        {
+          num: '03 / 04',
+          mid: '<span class="ls-tag" style="' + tagStyle + '">QUICK CHECKLIST</span>'
+             + '<div class="ls-h" style="font-size:20px;font-family:' + dFont + '">3 rules your audience saves:</div>'
+             + '<div class="ls-card" style="' + boxStyle + '">1. Lead with a real story or number.<br>2. Cut every buzzword.<br>3. End with one clear next step.</div>',
+          foot: 'Swipe →'
+        },
+        {
+          num: '04 / 04',
+          mid: '<span class="ls-tag" style="' + tagStyle + '">FREE RESOURCE</span>'
+             + '<div class="ls-h" style="font-size:21px;font-family:' + dFont + '">Want the full step-by-step checklist?</div>'
+             + '<div class="ls-cta" style="' + ctaStyle + '">Comment ' + kw + ' ↓</div>',
+          foot: 'Save & Share'
+        }
+      ];
+
+      const pg = pages[slideIndex % pages.length];
+      return '<div class="live-slide" style="' + cardStyle + '">'
+        + '<div class="ls-top" style="border-bottom:1px solid ' + bd + '"><span>' + n + ' · ' + h + '</span><span>' + pg.num + '</span></div>'
+        + '<div class="ls-mid">' + pg.mid + '</div>'
+        + '<div class="ls-foot" style="border-top:1px solid ' + bd + '"><span>' + h + '</span><span>' + pg.foot + '</span></div>'
+        + '</div>';
+    }
+
+    function renderWeekTab() {
+      const week = getCurrentWeek();
+      const select = document.getElementById('weekSelect');
+      select.innerHTML = (DATA.weeks || []).map((w) =>
+        '<option value="' + esc(w.id) + '" ' + (week && w.id === week.id ? 'selected' : '') + '>' + esc(w.label) + '</option>'
+      ).join('');
+
+      document.getElementById('chipCarousel').textContent = DATA.active.carouselLabel || humanize(DATA.active.carousel);
+      document.getElementById('chipVideo').textContent = DATA.active.videoLabel || humanize(DATA.active.video);
+
+      const empty = document.getElementById('weekEmpty');
+      const layout = document.getElementById('weekLayout');
+      if (!week || !week.posts.length) {
+        empty.classList.remove('hidden');
+        layout.classList.add('hidden');
+        document.getElementById('weekStats').textContent = '';
+        return;
+      }
+      empty.classList.add('hidden');
+      layout.classList.remove('hidden');
+
+      const posts = week.posts;
+      if (postIdx >= posts.length) postIdx = 0;
+      const carouselsReady = posts.filter((p) => p.slides.length > 0).length;
+      const videosReady = posts.filter((p) => Boolean(p.video)).length;
+      document.getElementById('weekStats').textContent =
+        posts.length + ' posts · ' + carouselsReady + ' carousels rendered · ' + videosReady + ' edited video' + (videosReady === 1 ? '' : 's');
+
+      document.getElementById('sidebar').innerHTML = posts.map((p, i) => {
+        const sc = statusClass(p);
+        const shortStatus = p.video ? 'Video ✓' : p.slides.length ? (p.slides.length + ' Slides ✓') : p.status;
+        const dayDisp = p.dateLabel || p.day || p.title;
+        return '<button class="day-btn ' + (i === postIdx ? 'active' : '') + '" ' + act("selectPost", (i)) + '>'
+          + '<div class="day-top"><span class="day-name">' + esc(dayDisp) + '</span><span class="pill ' + sc + '">' + esc(shortStatus) + '</span></div>'
+          + '<div class="day-plat">' + esc(p.platform) + (p.format ? ' · ' + esc(p.format) : '') + '</div>'
+          + '<div class="day-hook">' + esc(p.hook || p.title) + '</div>'
+          + '</button>';
+      }).join('');
+
+      const p = posts[postIdx];
+      const stage = document.getElementById('stage');
+      if (p.slides.length > 0) {
+        if (postSlideIdx >= p.slides.length) postSlideIdx = 0;
+        const dots = p.slides.map((_, di) => '<span class="' + (di === postSlideIdx ? 'on' : '') + '" ' + act("goPostSlide", (di)) + '></span>').join('');
+        stage.innerHTML =
+          '<div class="phone">'
+          + '<div class="phone-head"><div class="phone-user">' + avatarHtml(28) + '<span>' + esc(DATA.brand.handle) + '</span></div><span class="pill">' + esc(p.platform) + '</span></div>'
+          + '<div class="slide-box">'
+          + '<img src="' + esc(p.slides[postSlideIdx]) + '" alt="Slide ' + (postSlideIdx + 1) + '" />'
+          + '<span class="slide-badge">' + (postSlideIdx + 1) + ' / ' + p.slides.length + '</span>'
+          + '<button class="nav-arrow left" ' + act("movePostSlide", -1) + '>‹</button>'
+          + '<button class="nav-arrow right" ' + act("movePostSlide", 1) + '>›</button>'
+          + '</div>'
+          + '<div class="dots">' + dots + '</div>'
+          + '</div>'
+          + '<div style="font-size:12px;color:var(--muted)">Swipe with ◀ ▶ or arrow keys · Default carousel style: <a href="#carousels" ' + act("setTab", "carousels") + ' style="color:var(--accent)">' + esc(DATA.active.carouselLabel || humanize(DATA.active.carousel)) + '</a></div>';
+      } else if (p.video) {
+        stage.innerHTML =
+          '<div class="phone">'
+          + '<div class="phone-head"><div class="phone-user">' + avatarHtml(28) + '<span>' + esc(DATA.brand.handle) + '</span></div><span class="pill ok">Edited Video ✓</span></div>'
+          + '<div class="video-box"><video controls playsinline src="' + esc(p.video) + '"></video></div>'
+          + '</div>'
+          + '<div style="font-size:12px;color:var(--muted)">Want to tweak captions or effects? <a href="#videos" ' + act("setTab", "videos") + ' style="color:var(--accent)">Open Video Styles &amp; Editor →</a></div>';
+      } else if (p.tweets.length > 0) {
+        stage.innerHTML = '<div class="thread">' + p.tweets.map((t, ti) =>
+          '<div class="tweet"><div class="tweet-meta"><strong>' + esc(DATA.brand.displayName) + ' ' + esc(DATA.brand.handle) + '</strong><span>' + (ti + 1) + ' / ' + p.tweets.length + '</span></div><div class="tweet-text">' + esc(t) + '</div></div>'
+        ).join('') + '</div>';
+      } else if ((p.format || '').toLowerCase().includes('video')) {
+        stage.innerHTML =
+          '<div class="phone"><div class="phone-head"><div class="phone-user">' + avatarHtml(28) + '<span>' + esc(DATA.brand.handle) + '</span></div><span class="pill wait">Needs Clip</span></div>'
+          + '<div class="placeholder-video">'
+          + '<div style="font-size:34px">🎬</div>'
+          + '<div style="font-weight:700;color:var(--text)">Script Ready — Drop a Raw Clip</div>'
+          + '<div style="font-size:13px;line-height:1.5">Drop your clip into <code>raw-videos/</code> and tell your AI agent:<br><strong>“Edit my video for ' + esc(p.day) + '”</strong></div>'
+          + '<button class="btn sm" ' + act("setTab", "videos") + '>Choose Video Style →</button>'
+          + '</div></div>';
+      } else {
+        stage.innerHTML =
+          '<div class="doc-card">'
+          + '<div class="phone-user">' + avatarHtml(36) + '<div><div>' + esc(DATA.brand.displayName) + '</div><div style="font-size:12px;color:var(--muted);font-weight:400">' + esc(DATA.brand.handle) + ' · ' + esc(p.platform) + '</div></div></div>'
+          + '<div class="doc-body">' + esc(p.caption) + '</div>'
+          + '</div>';
+      }
+
+      const isVid = (p.format || '').toLowerCase().includes('video');
+      const isCar = (p.format || '').toLowerCase().includes('carousel') || p.slides.length > 0;
+      const dayDisp = p.dateLabel || p.day || 'Post';
+      const insp = document.getElementById('inspector');
+      insp.innerHTML =
+        '<div class="meta-grid">'
+        + '<div class="meta-tile"><div class="meta-k">Date</div><div class="meta-v">' + esc(dayDisp) + '</div></div>'
+        + '<div class="meta-tile"><div class="meta-k">Platform</div><div class="meta-v">' + esc(p.platform) + ' · ' + esc(p.format) + '</div></div>'
+        + '<div class="meta-tile"><div class="meta-k">Goal</div><div class="meta-v">' + esc(p.goal || 'Growth') + '</div></div>'
+        + '<div class="meta-tile"><div class="meta-k">DM Keyword</div><div class="meta-v">' + esc(p.keyword || '—') + '</div></div>'
+        + '</div>'
+        + (isCar
+          ? '<div class="meta-tile" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="meta-k">Default Carousel Style</div><div class="meta-v">' + esc(DATA.active.carouselLabel || humanize(DATA.active.carousel)) + '</div></div><button class="btn sm" ' + act("setTab", "carousels") + '>View / Change</button></div>'
+          : isVid
+            ? '<div class="meta-tile" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="meta-k">Default Video Style</div><div class="meta-v">' + esc(DATA.active.videoLabel || humanize(DATA.active.video)) + '</div></div><button class="btn sm" ' + act("setTab", "videos") + '>Change / Edit</button></div>'
+            : '')
+        + (p.script ? '<div><div class="sec-head"><span class="sec-title">Spoken Script</span><button class="btn sm" ' + act("copyScript") + '>Copy</button></div><div class="copy-box">' + esc(p.script) + '</div></div>' : '')
+        + '<div><div class="sec-head"><span class="sec-title">' + (p.platform === 'LinkedIn' || p.platform === 'X' ? 'Post Copy' : 'Caption & Hashtags') + '</span><button class="btn sm" ' + act("copyCaption") + '>Copy</button></div><div class="copy-box">' + esc(p.caption) + '</div></div>'
+        + '<div class="action-stack">'
+        + '<button class="btn primary" ' + act("copyScheduleOne") + '>Schedule ' + esc(dayDisp) + ' to Blotato</button>'
+        + '<button class="btn" ' + act("copyTweak") + '>Copy Tweak Prompt</button>'
+        + '</div>';
+    }
+
+    function renderCarouselsTab() {
+      const wrap = document.getElementById('viewCarousels');
+      const custom = DATA.carouselStyles.custom || [];
+
+      let html =
+        '<div class="hero-banner">'
+        + '<div>'
+        + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">'
+        + '<h2 style="margin:0">Carousel Style Library</h2>'
+        + '<span class="pill ok">Current Default: ' + esc(DATA.active.carouselLabel || humanize(DATA.active.carousel)) + ' ✓</span>'
+        + '</div>'
+        + '<p>Swipe through every page of each style and read its exact design instructions. One style is always your <strong>Default</strong> for new carousels — or drop screenshots into <code>references/</code> to add a new style.</p>'
+        + '</div>'
+        + '<button class="btn primary" ' + act("copyText", "Create a carousel style from references/", "Copied — drop inspo in references/ and paste in your AI agent!") + '>+ Add Style from references/</button>'
+        + '</div>';
+
+      if (custom.length) {
+        html += '<div class="group-head"><span class="group-title">Your Saved Custom Styles (' + custom.length + ')</span><span style="font-size:12px;color:var(--muted)">Saved in <code>style/carousels/</code></span></div>';
+        for (const st of custom) {
+          const isDef = st.id === DATA.active.carousel;
+          const total = Math.max(1, st.slides.length);
+          const cur = (styleSliderIdx[st.id] || 0) % total;
+          const slideContent = st.slides.length
+            ? '<img src="' + esc(st.slides[cur]) + '" alt="' + esc(st.label) + ' slide ' + (cur + 1) + '" />'
+            : buildBuiltinSlideHtml({
+                label: st.label, mode: 'light', colors: st.colors, fonts: st.fonts,
+                border: 'rgba(0,0,0,0.12)', tagBg: 'rgba(242,147,86,0.18)', boxBg: '#FFFFFF'
+              }, cur);
+
+          const slideBtns = st.slides.length > 1
+            ? '<div class="thumb-row">' + st.slides.map((_, i) =>
+                '<button class="thumb-btn ' + (i === cur ? 'on' : '') + '" ' + act("setStyleSlide", (st.id), (i)) + '>'
+                + (i === 0 ? 'Cover' : i === st.slides.length - 1 ? 'CTA' : ('Slide ' + (i + 1)))
+                + '</button>'
+              ).join('') + '</div>'
+            : '';
+
+          html += '<article class="cstyle-card ' + (isDef ? 'is-default' : '') + '">'
+            + '<div class="slider-col">'
+            + '<div class="slider-frame">'
+            + slideContent
+            + (st.slides.length > 1
+              ? '<span class="slide-badge">' + (cur + 1) + ' / ' + st.slides.length + '</span>'
+                + '<button class="nav-arrow left" ' + act("moveStyleSlide", (st.id), -1, (st.slides.length)) + '>‹</button>'
+                + '<button class="nav-arrow right" ' + act("moveStyleSlide", (st.id), 1, (st.slides.length)) + '>›</button>'
+              : '')
+            + '</div>'
+            + slideBtns
+            + '</div>'
+            + '<div class="info-col">'
+            + '<div class="info-head">'
+            + '<div><div class="info-title">' + esc(st.label) + (isDef ? '<span class="pill ok">Default ✓</span>' : '<span class="pill">Saved Custom</span>') + '</div><div class="info-desc">' + esc(st.desc) + '</div></div>'
+            + '</div>'
+            + '<div class="tokens-row">'
+            + '<span class="token-chip"><span class="swatch" style="background:' + esc(st.colors.paper) + '"></span>Paper ' + esc(st.colors.paper) + '</span>'
+            + '<span class="token-chip"><span class="swatch" style="background:' + esc(st.colors.ink) + '"></span>Ink ' + esc(st.colors.ink) + '</span>'
+            + '<span class="token-chip"><span class="swatch" style="background:' + esc(st.colors.accent) + '"></span>Accent ' + esc(st.colors.accent) + '</span>'
+            + '<span class="token-chip">Fonts: ' + esc(st.fonts.display) + ' + ' + esc(st.fonts.text) + '</span>'
+            + '</div>'
+            + '<div><div class="sec-head"><span class="sec-title">Style Instructions (instructions.md)</span><button class="btn sm" ' + act("copyText", "Update my " + (st.id) + " carousel style instructions: ", "Copied edit prompt!") + '>Edit Instructions</button></div><div class="inst-box">' + esc(st.instructions) + '</div></div>'
+            + '<div class="btn-row">'
+            + (isDef
+              ? '<button class="btn primary" ' + act("copyText", "Regenerate this week’s carousels in my " + (st.id) + " style", "Copied regenerate prompt — paste in your AI agent!") + '>Regenerate Week Carousels</button>'
+              : '<button class="btn primary" ' + act("setDefault", "carousel", (st.id), (st.label)) + '>Set as Default</button>')
+            + '<button class="btn" ' + act("copyText", "Create a new carousel variation based on " + (st.id), "Copied prompt!") + '>Duplicate / Tweak</button>'
+            + '</div>'
+            + '</div>'
+            + '</article>';
+        }
+      }
+
+      html += '<div class="group-head"><span class="group-title">Built-In Starter Carousel Styles (3)</span><span style="font-size:12px;color:var(--muted)">Swipe all 4 page types per starter</span></div>';
+      const pageLabels = ['1 · Cover', '2 · Insight', '3 · Checklist', '4 · CTA'];
+      for (const b of BUILTIN_CAROUSELS) {
+        const isDef = b.id === DATA.active.carousel;
+        const cur = (styleSliderIdx[b.id] || 0) % 4;
+        html += '<article class="cstyle-card ' + (isDef ? 'is-default' : '') + '">'
+          + '<div class="slider-col">'
+          + '<div class="slider-frame">'
+          + buildBuiltinSlideHtml(b, cur)
+          + '<span class="slide-badge">' + (cur + 1) + ' / 4</span>'
+          + '<button class="nav-arrow left" ' + act("moveStyleSlide", (b.id), -1, 4) + '>‹</button>'
+          + '<button class="nav-arrow right" ' + act("moveStyleSlide", (b.id), 1, 4) + '>›</button>'
+          + '</div>'
+          + '<div class="thumb-row">' + pageLabels.map((lbl, i) =>
+              '<button class="thumb-btn ' + (i === cur ? 'on' : '') + '" ' + act("setStyleSlide", (b.id), (i)) + '>' + lbl + '</button>'
+            ).join('') + '</div>'
+          + '</div>'
+          + '<div class="info-col">'
+          + '<div class="info-head">'
+          + '<div><div class="info-title">' + esc(b.label) + (isDef ? '<span class="pill ok">Default ✓</span>' : '<span class="pill">Starter</span>') + '</div><div class="info-desc">' + esc(b.desc) + '</div></div>'
+          + '</div>'
+          + '<div class="tokens-row">'
+          + '<span class="token-chip"><span class="swatch" style="background:' + esc(b.colors.paper) + '"></span>Paper ' + esc(b.colors.paper) + '</span>'
+          + '<span class="token-chip"><span class="swatch" style="background:' + esc(b.colors.ink) + '"></span>Ink ' + esc(b.colors.ink) + '</span>'
+          + '<span class="token-chip"><span class="swatch" style="background:' + esc(b.colors.accent) + '"></span>Accent ' + esc(b.colors.accent) + '</span>'
+          + '<span class="token-chip">Fonts: ' + esc(b.fonts.display) + ' + ' + esc(b.fonts.text) + '</span>'
+          + '</div>'
+          + '<div><div class="sec-head"><span class="sec-title">Built-In Design Instructions</span></div><div class="inst-box">' + esc(b.instructions) + '</div></div>'
+          + '<div class="btn-row">'
+          + (isDef
+            ? '<button class="btn primary" ' + act("copyText", "Regenerate this week’s carousels in " + (b.id), "Copied prompt!") + '>Regenerate Week Carousels</button>'
+            : '<button class="btn primary" ' + act("setDefault", "carousel", (b.id), (b.label)) + '>Set as Default</button>')
+          + '</div>'
+          + '</div>'
+          + '</article>';
+      }
+
+      wrap.innerHTML = html;
+    }
+
+    function renderVideosTab() {
+      const wrap = document.getElementById('viewVideos');
+      const cs = DATA.videoStyles.contentskills;
+      const activeSt = DATA.videoStyles.activeStyle;
+      const custom = DATA.videoStyles.custom || [];
+      const themes = DATA.videoStyles.sabrinaThemes || [];
+      const activeBase = activeSt?.baseTheme || activeSt?.id || 'editorial';
+
+      const editorBtn = cs.installed
+        ? '<a class="btn primary" href="/open-video-editor?theme=' + encodeURIComponent(activeBase) + '" target="_blank" rel="noopener">Open Live Video Editor (' + esc(activeSt?.label || 'Editor') + ') ↗</a>'
+          + '<a class="btn" href="/open-video-editor?page=gallery" target="_blank" rel="noopener">Watch Example Reels ↗</a>'
+        : '<button class="btn primary" ' + act("copyText", "setup https://github.com/blotato/contentskills", "Copied 1-time video studio setup prompt — paste in your AI agent!") + '>Install Free Video Editor (1-Time Setup)</button>';
+
+      let html =
+        '<div class="hero-banner">'
+        + '<div>'
+        + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">'
+        + '<h2 style="margin:0">Video Style Library &amp; Editor</h2>'
+        + (cs.installed && cs.toolsReady
+          ? '<span class="pill ok">Video Editor Installed ✓</span>'
+          : cs.installed
+            ? '<span class="pill wait">Video Editor Ready · 1-Time Setup Needed to Render</span>'
+            : '<span class="pill wait">Free Add-On · 1-Time Install (~1.5 GB)</span>')
+        + '</div>'
+        + '<p>Pick your default look from ContentSkills’ built-in themes or clone your own reference reel. Switching default updates new videos and syncs straight into the live Video Editor.</p>'
+        + '</div>'
+        + '<div class="btn-row">'
+        + editorBtn
+        + '<button class="btn" ' + act("copyText", "Clone the video style from references/ and save it to style/videos/", "Copied — drop a reference reel in references/ and paste in your AI agent!") + '>+ Add Custom Video Style</button>'
+        + '</div>'
+        + '</div>';
+
+      // Live "Current Default Video Style" Spotlight Card — ALWAYS updates when user clicks Set as Default!
+      if (activeSt) {
+        const spotMedia = activeSt.previewVideo
+          ? '<video controls playsinline src="' + esc(activeSt.previewVideo) + '"></video>'
+          : activeSt.thumbUrl
+            ? '<img src="' + esc(activeSt.thumbUrl) + '" alt="' + esc(activeSt.label) + '" />'
+            : '<div class="vtheme-fallback" style="background:' + esc(activeSt.colors?.paper || '#141414') + ';color:' + esc(activeSt.colors?.ink || '#fff') + '">'
+              + '<span class="pill" style="align-self:flex-start;background:' + esc(activeSt.colors?.accent || '#F29356') + ';color:#111">' + esc(activeSt.label) + '</span>'
+              + '<div style="font-size:12.5px;opacity:0.85">' + esc(activeSt.desc || activeSt.vibe || '') + '</div>'
+              + '</div>';
+
+        const cap = activeSt.captions;
+        const pace = activeSt.pace;
+        html += '<div class="group-head"><span class="group-title">Current Default Video Style (Used for New Videos)</span><span style="font-size:12px;color:var(--muted)">Synced with <code>style/active.json</code>' + (cs.installed ? ' &amp; Video Editor' : '') + '</span></div>';
+        html += '<article id="videoSpotlight" class="vspot-card">'
+          + '<div class="vspot-media">' + spotMedia + '<span class="pill ok vtheme-badge">Default ✓</span></div>'
+          + '<div class="info-col">'
+          + '<div class="info-head">'
+          + '<div>'
+          + '<div class="info-title">' + esc(activeSt.label) + '<span class="pill accent">Theme: ' + esc(activeBase) + '</span>' + (activeSt.isCustomized ? '<span class="pill">Brand Customized</span>' : '') + '</div>'
+          + '<div class="info-desc">' + esc(activeSt.desc || activeSt.vibe || '') + '</div>'
+          + '</div>'
+          + '</div>'
+          + '<div class="tokens-row">'
+          + '<span class="token-chip"><span class="swatch" style="background:' + esc(activeSt.colors?.paper || '#141414') + '"></span>Canvas ' + esc(activeSt.colors?.paper || '#141414') + '</span>'
+          + '<span class="token-chip"><span class="swatch" style="background:' + esc(activeSt.colors?.accent || '#F29356') + '"></span>Accent ' + esc(activeSt.colors?.accent || '#F29356') + '</span>'
+          + (cap ? '<span class="token-chip">Captions: ' + esc(cap.font || 'Montserrat') + ' · ' + esc(cap.words || 3) + ' words</span>' : '')
+          + (pace ? '<span class="token-chip">Pace: ~' + esc(pace.medianShot || 2.0) + 's/shot</span>' : '')
+          + '</div>'
+          + '<div><div class="sec-head"><span class="sec-title">Video Style Instructions (' + esc(activeSt.id) + ')</span><button class="btn sm" ' + act("copyText", "Customize my " + (activeSt.id) + " video style instructions in style/videos/" + (activeSt.id) + "/instructions.md: ", "Copied customize prompt!") + '>Edit Instructions</button></div><div class="inst-box" style="max-height:170px">' + esc(activeSt.instructions || '') + '</div></div>'
+          + '<div class="btn-row">'
+          + '<button class="btn primary" ' + act("copyText", "Edit my video in raw-videos/ using my " + (activeSt.id) + " video style", "Copied edit prompt — paste in your AI agent!") + '>Edit a Clip With ' + esc(activeSt.label) + '</button>'
+          + (cs.installed
+            ? '<a class="btn" href="/open-video-editor?theme=' + encodeURIComponent(activeBase) + '" target="_blank" rel="noopener">Customize Effects in Video Editor ↗</a>'
+            : '')
+          + '</div>'
+          + '</div>'
+          + '</article>';
+      }
+
+      if (custom.length) {
+        html += '<div class="group-head"><span class="group-title">Your Custom Cloned Video Styles (' + custom.length + ')</span><span style="font-size:12px;color:var(--muted)">Saved in <code>style/videos/</code></span></div>';
+        html += '<div class="vcustom-grid">';
+        for (const v of custom) {
+          const isDef = v.id === DATA.active.video;
+          html += '<div class="vcustom-card ' + (isDef ? 'is-default' : '') + '">'
+            + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">'
+            + '<div><div class="info-title" style="font-size:17px">' + esc(v.label) + (isDef ? '<span class="pill ok">Default ✓</span>' : '<span class="pill">Saved Custom</span>') + '</div><div class="info-desc">' + esc(v.desc) + '</div></div>'
+            + '<span class="pill accent">Base: ' + esc(v.baseTheme) + '</span>'
+            + '</div>'
+            + '<div class="btn-row">'
+            + (isDef
+              ? '<span style="font-size:12.5px;color:#4ade80;font-weight:700;align-self:center">Active Default ✓</span>'
+              : '<button class="btn sm primary" ' + act("setDefault", "video", (v.id), (v.label)) + '>Set as Default</button>')
+            + (cs.installed ? '<a class="btn sm" href="/open-video-editor?theme=' + encodeURIComponent(v.baseTheme) + '" target="_blank" rel="noopener">Preview Theme ↗</a>' : '')
+            + '</div>'
+            + '</div>';
+        }
+        html += '</div>';
+      }
+
+      html += '<div class="group-head"><span class="group-title">ContentSkills ' + themes.length + ' Built-In Video Themes</span><span style="font-size:12px;color:var(--muted)">Click any theme to set as your Default &amp; view its instructions above</span></div>';
+      html += '<div class="vtheme-grid">';
+      for (const t of themes) {
+        const isDef = t.id === DATA.active.video;
+        const thumbHtml = t.thumbUrl
+          ? '<img src="' + esc(t.thumbUrl) + '" alt="' + esc(t.label) + '" loading="lazy" />'
+          : '<div class="vtheme-fallback" style="background:' + esc(t.colors.paper) + ';color:' + esc(t.colors.ink) + '">'
+            + '<span class="pill" style="align-self:flex-start;background:' + esc(t.colors.accent) + ';color:#111">' + esc(t.label) + '</span>'
+            + '<div style="font-size:12px;opacity:0.8">' + esc(t.vibe) + '</div>'
+            + '</div>';
+
+        html += '<div class="vtheme-card ' + (isDef ? 'is-default' : '') + '">'
+          + '<div class="vtheme-thumb">'
+          + thumbHtml
+          + (isDef
+            ? '<span class="pill ok vtheme-badge">Default ✓</span>'
+            : t.isCustomized
+              ? '<span class="pill accent vtheme-badge">Customized</span>'
+              : '')
+          + '</div>'
+          + '<div class="vtheme-body">'
+          + '<div class="vtheme-title"><span>' + esc(t.label) + '</span><span style="font-size:11px;color:var(--muted);font-weight:500">Pairs: ' + esc(t.bestWith) + '</span></div>'
+          + '<div class="vtheme-desc">' + esc(t.desc || t.vibe) + '</div>'
+          + '<div class="vtheme-foot">'
+          + (isDef
+            ? '<span style="font-size:12px;color:#4ade80;font-weight:700">Active Default ✓</span>'
+            : '<button class="btn sm primary" ' + act("setDefault", "video", (t.id), (t.label)) + '>Set as Default</button>')
+          + (cs.installed
+            ? '<a class="btn sm" href="/open-video-editor?theme=' + encodeURIComponent(t.id) + '" target="_blank" rel="noopener">Preview Live ↗</a>'
+            : '<button class="btn sm" ' + act("copyText", "Use the " + (t.id) + " video theme to edit my clip in raw-videos/", "Copied prompt!") + '>Use Theme</button>')
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }
+      html += '</div>';
+
+      wrap.innerHTML = html;
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      document.getElementById('headAvatar').innerHTML = avatarHtml(30);
+      document.getElementById('headTitle').textContent = DATA.brand.displayName;
+      document.getElementById('headSub').textContent = DATA.brand.handle + ' · Live local studio';
+
+      const week = getCurrentWeek();
+      document.getElementById('countWeek').textContent = week ? week.posts.length : 0;
+      document.getElementById('countCarousels').textContent = (DATA.carouselStyles.custom?.length || 0) + BUILTIN_CAROUSELS.length;
+      document.getElementById('countVideos').textContent = (DATA.videoStyles.custom?.length || 0) + (DATA.videoStyles.sabrinaThemes?.length || 0);
+
+      document.getElementById('tabWeek').classList.toggle('active', activeTab === 'week');
+      document.getElementById('tabCarousels').classList.toggle('active', activeTab === 'carousels');
+      document.getElementById('tabVideos').classList.toggle('active', activeTab === 'videos');
+
+      document.getElementById('viewWeek').classList.toggle('hidden', activeTab !== 'week');
+      document.getElementById('viewCarousels').classList.toggle('hidden', activeTab !== 'carousels');
+      document.getElementById('viewVideos').classList.toggle('hidden', activeTab !== 'videos');
+
+      if (activeTab === 'week') renderWeekTab();
+      else if (activeTab === 'carousels') renderCarouselsTab();
+      else renderVideosTab();
+    }
+
+    function syncTabFromHash() {
+      const h = (location.hash || '').replace('#', '').toLowerCase();
+      if (h === 'carousels' || h === 'styles') activeTab = 'carousels';
+      else if (h === 'videos') activeTab = 'videos';
+      else activeTab = 'week';
+    }
+
+    let lastPayloadStr = '';
+
+    async function loadStudio(showToast, silentIfUnchanged) {
+      try {
+        const res = await fetch('/api/studio', { cache: 'no-store' });
+        const text = await res.text();
+        if (silentIfUnchanged && text === lastPayloadStr) return;
+        // Avoid interrupting an actively playing video on silent focus-refresh
+        const vid = document.querySelector('video');
+        if (silentIfUnchanged && vid && !vid.paused) return;
+        lastPayloadStr = text;
+        DATA = JSON.parse(text);
+        if (!selectedWeekId && DATA.weeks?.length) {
+          selectedWeekId = DATA.weeks[DATA.weeks.length - 1].id;
+        }
+        renderAll();
+        if (showToast) toast('Refreshed from workspace ✓');
+      } catch (e) {
+        if (!silentIfUnchanged) {
+          document.getElementById('headSub').textContent = 'Could not load workspace data';
+        }
+      }
+    }
+
+    window.setTab = (t) => {
+      activeTab = t;
+      const newHash = t === 'carousels' ? '#carousels' : t === 'videos' ? '#videos' : '#week';
+      if (location.hash !== newHash) history.replaceState(null, '', newHash);
+      renderAll();
+    };
+    window.selectWeek = (id) => { selectedWeekId = id; postIdx = 0; postSlideIdx = 0; renderAll(); };
+    window.selectPost = (i) => { postIdx = i; postSlideIdx = 0; renderWeekTab(); };
+    window.goPostSlide = (i) => { postSlideIdx = i; renderWeekTab(); };
+    window.movePostSlide = (d) => {
+      if (activeTab !== 'week') return;
+      const week = getCurrentWeek();
+      const len = week?.posts?.[postIdx]?.slides?.length || 0;
+      if (!len) return;
+      postSlideIdx = (postSlideIdx + d + len) % len;
+      renderWeekTab();
+    };
+    window.setStyleSlide = (id, i) => { styleSliderIdx[id] = i; renderCarouselsTab(); };
+    window.moveStyleSlide = (id, d, len) => {
+      styleSliderIdx[id] = ((styleSliderIdx[id] || 0) + d + len) % len;
+      renderCarouselsTab();
+    };
+    window.setDefault = setDefault;
+    window.loadStudio = loadStudio;
+    window.copyText = copyText;
+    window.copyCaption = () => {
+      const p = getCurrentWeek()?.posts?.[postIdx];
+      if (p) copyText(p.caption, 'Caption copied!');
+    };
+    window.copyScript = () => {
+      const p = getCurrentWeek()?.posts?.[postIdx];
+      if (p) copyText(p.script, 'Script copied!');
+    };
+    window.copyScheduleOne = () => {
+      const w = getCurrentWeek();
+      const p = w?.posts?.[postIdx];
+      if (w && p) copyText('Schedule ' + (p.dateLabel || p.day) + "'s post (weeks/" + w.id + '/' + p.folder + ') to Blotato', 'Copied schedule prompt — paste in your AI agent!');
+    };
+    window.copyTweak = () => {
+      const w = getCurrentWeek();
+      const p = w?.posts?.[postIdx];
+      if (w && p) copyText('Update weeks/' + w.id + '/' + p.folder + '/post.md: ', 'Copied tweak prompt — paste in your AI agent!');
+    };
+
+    document.getElementById('weekSelect').addEventListener('change', (e) => window.selectWeek(e.target.value));
+    const logo = document.querySelector('.blotato-logo');
+    const hideLogo = () => { logo.style.display = 'none'; };
+    logo.addEventListener('error', hideLogo);
+    if (logo.complete && !logo.naturalWidth) hideLogo();
+
+    window.addEventListener('hashchange', () => { syncTabFromHash(); renderAll(); });
+    window.addEventListener('focus', () => { loadStudio(false, true); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') movePostSlide(1);
+      if (e.key === 'ArrowLeft') movePostSlide(-1);
+    });
+
+    syncTabFromHash();
+    loadStudio(false);
+  </script>
+</body>
+</html>

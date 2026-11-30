@@ -10,8 +10,12 @@ The details, written for a user who has never used a terminal, are in "Set me up
 
 "setup blotato contentskills" always means this repository (https://github.com/blotato/contentskills), never the older
 `blotato-skills` one, whose skills moved here. Besides the video skills, `skills/` holds the writing skills (content-coach,
-brand-brief, post-writer, post-grader, viral-hooks, repurpose, post-scheduler) and `generate` (paid AI clips through
-kie.ai). A request for "a video" means the local pipeline in this file unless the user asks for AI-generated footage.
+brand-brief, post-writer, post-grader, viral-hooks, repurpose, post-scheduler), `personal-brand-os` (weekly 7-day calendar,
+custom carousel styles, local PNG carousel rendering, live 3-tab Brand Studio via `npm run studio` on port 4610, and weekly
+growth reviews — sharing the same `brand-brief.md`, `style/profile.json`, and `make-video` pipeline), and `generate` (paid AI
+clips through kie.ai). A request for "a video" means the local pipeline in this file unless the user asks for AI-generated
+footage; a single-post request goes to `content-coach` / `post-writer`, while weekly calendars, carousel styles, or "open my
+studio / board" go to `skills/personal-brand-os/SKILL.md`.
 
 **Posting.** When the user asks to post, publish or schedule a post or a finished video ("post this video to Instagram and
 TikTok"), use `skills/post-scheduler/SKILL.md`: it publishes through Blotato. If Blotato is not connected, say so and

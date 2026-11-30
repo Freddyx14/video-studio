@@ -10,6 +10,7 @@
   "scripts": {
     "setup": "node pipeline/setup.mjs",
     "dashboard": "node dashboard/serve.mjs",
+    "studio": "node skills/personal-brand-os/scripts/open-viewer.mjs --root .",
     "link": "node pipeline/link.mjs",
     "check": "node pipeline/check.mjs",
     "voice": "node pipeline/voice.mjs",

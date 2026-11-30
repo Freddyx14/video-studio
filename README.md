@@ -43,6 +43,8 @@ Open Claude Code in the `~/contentskills` folder and ask. Drag a video into the 
 | Edit a video | `edit this video` |
 | Edit a video in a style you like | `edit this video based on this style: <paste Instagram reel URL>` |
 | Add an effect | `add the spatial windows effect behind me` |
+| Plan a week of posts & carousels | `plan my week` or `create a carousel style from references/` |
+| Open the weekly Brand Studio | `open my studio` (or `npm run studio`) |
 | Post to social media | `post this video to Instagram and TikTok` |
 
 > [!IMPORTANT]
@@ -157,6 +159,7 @@ contentskills/
 │   ├── make-video/        The video playbook: faceless videos, talking-head edits, storyboards, re-makes
 │   ├── quality-check/     Checks a finished video and keeps fixing it until it passes
 │   ├── generate/          Optional paid AI footage through kie.ai
+│   ├── personal-brand-os/ Weekly 7-day brand system, custom carousel styles + PNG renderer, and live 3-tab Brand Studio (`npm run studio`)
 │   └── content-coach/, brand-brief/, post-writer/, post-grader/,
 │       viral-hooks/, repurpose/, post-scheduler/    Writing and posting (posting goes through Blotato)
 ├── pipeline/            The engine (Node and Python): cut, transcribe, find faces, voice, render,
