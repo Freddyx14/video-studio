@@ -1,7 +1,7 @@
 // Fashion theme drawing kit. Every piece in the theme draws with these colours, fonts, shapes and
 // motion helpers, which is what keeps overlays, text, diagrams, 3D and captions looking like one system.
 //
-// THE STYLE (studied frame by frame from the user's reference: a 14-second fashion-film opener)
+// THE STYLE (original work in the genre of fashion-film openers)
 //   Footage   The picture carries everything. Graphics never decorate it: at any moment there is
 //             at most ONE short word in the middle of the frame, plus (optionally) one tiny line
 //             of small print near the bottom edge. Nothing else. No boxes, badges, icons or bars.

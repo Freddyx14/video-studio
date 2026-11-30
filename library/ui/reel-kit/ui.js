@@ -106,7 +106,7 @@ export function backdrop(svg, parent, b, {x = 0, y = 0, width = 1080, height = 1
   return {seek(t) { const off = t * 60; pat.setAttribute('patternTransform', `translate(${-(off % step)} ${-((off * .6) % step)})`); }};
 }
 
-/** A caption bar like the reel's own: dark rounded box, white heavy words, *starred* words on the highlight. */
+/** A caption bar: dark rounded box, white heavy words, *starred* words on the highlight. */
 export function captionBar(svg, p, words, cx, y, size, b) {
   const parts = words.map(w => ({s: w.replace(/\*/g, ''), key: /^\*.*\*[.,!?]?$/.test(w)}));
   const gap = size * .28, pad = size * .32, hgt = size * 1.45;

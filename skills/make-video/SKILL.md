@@ -252,3 +252,4 @@ You cannot watch video or hear sound. Look at stills, and say so: ask the user t
 | `npm run make <name> [-- --scale 1] [--section <id\|a-b>] [--no-cache] [--jobs 4]` | Make the video (needs approval), or one section (does not) |
 | `npm run review [<name>] [-- --done <id> "<reply>" \| --progress <id> \| --reply <id> "…" \| --reopen <id> \| --add <section\|a-b> "<note>" \| --all \| --json]` | Read and answer review marks |
 | `npm run sfx` / `npm run setup` | Regenerate the sound effects / install the tools into `.tools/` |
+| `npm run clip <name> <url> [-- --name <file> --quote "<passage>" --selector "<css>"]` | Capture an article or post into `sources/` with where every word is, for `overlays/source-clip` (AGENTS.md, "Showing a source") |

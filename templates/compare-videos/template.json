@@ -1,5 +1,5 @@
 {
-  "id": "compare",
+  "id": "compare-videos",
   "title": "Side-by-side comparison",
   "kind": "direct",
   "summary": "2 to 4 videos playing side by side, each 540x960 with a label (1080x960 for two, 1620x960 for three). For comparing versions, themes or systems.",

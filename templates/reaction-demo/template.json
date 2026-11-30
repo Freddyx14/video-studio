@@ -1,0 +1,18 @@
+{
+  "id": "reaction-demo",
+  "title": "Reaction, then the demo (app at work, result)",
+  "kind": "storyboard",
+  "summary": "A short with no voice-over: a few seconds of a person reacting under one plain line of text, then screen recordings of the app at work (sped up), then the finished result jumping through its best moments under a label, and an optional closing ask. Hard cuts throughout.",
+  "inputs": {
+    "reaction": "{clip, start, seconds, text, textY, sound}: the reaction footage (default the first 3 s) and the line above the head (a string, or two lines as a list). \"sound\": false drops its own audio",
+    "demo": "[{clip, start, end, seconds, label, fit, crop}] - one per step of the app at work. The stretch start..end of the recording plays in `seconds` (default 2.5 at most), so a long step is sped up. `label` adds a line above it",
+    "outcome": "{clip, moments, each, label, fit, crop}: the finished video; `moments` are the seconds to jump to (six evenly spread without it), each shown for `each` seconds (0.8); `label` (default \"the result:\", null for none)",
+    "cta": "{text, seconds}: optional closing ask, one line under the result for the last `seconds` (2.5)",
+    "music": "{file, start, gain}: a track you may use, for the whole video (start = seconds into the track). Without it only the reaction has sound",
+    "fit / crop": "on any clip: \"fill\" covers the 9:16 frame (default for tall clips), \"fit\" shows the whole picture in a window on the dark backdrop (default for wide ones); crop {x, y, width, height} as 0..1 of the source picks the part of a screen recording worth showing",
+    "frame": "{x, width, centre} to move the window of a \"fit\" picture (default x 40, 1000 wide, centred on y 860)",
+    "backdrop": "colour around a \"fit\" picture (default #0E0E10)",
+    "theme": "the storyboard's theme (default modern); nothing of it is drawn"
+  },
+  "uses": ["ui/reaction-demo: overlays/note", "pipeline/footage.mjs", "ffmpeg (joining the clips)"]
+}

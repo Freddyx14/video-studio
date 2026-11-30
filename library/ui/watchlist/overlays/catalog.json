@@ -1,0 +1,13 @@
+{
+  "id": "overlays",
+  "title": "Watch list",
+  "summary": "The media window of a \"videos to watch\" listicle, as see-through overlays for talking-head footage, 1080x1920. Everything shares one window under the speaker's chin (x 70, y 930, 940 wide), so the hook clip and the video cards swap in the same place and the face is never covered.",
+  "usage": "Use the watchlist template (templates/watchlist/) rather than placing these by hand. By hand: {\"piece\": \"overlays/video-card\", \"theme\": \"ui/watchlist\", \"start\": 2.5, \"end\": 7.8, \"props\": {\"thumbnail\": \"/projects/<name>/assets/watchlist/01.jpg\", \"title\": \"…\", \"channel\": \"…\", \"views\": \"7.7M\", \"age\": \"3 years ago\", \"duration\": \"18:19\"}}. Captions inside the window: \"captionPlacement\": \"fixed\" and \"captionTrack\": [{\"start\": 0, \"end\": <duration>, \"style\": \"window\", \"theme\": \"ui/watchlist\"}].",
+  "groups": ["Window", "Words"],
+  "items": [
+    {"id": "video-card", "name": "Video card", "group": "Window", "piece": "overlays/video-card", "description": "One recommended video as a YouTube-style card in the window: 16:9 thumbnail with its length badge, then the channel picture, title (two lines at most) and \"channel · views · age\". Cuts in hard on the item's number word and stays until the next card. Props: thumbnail, title, channel, views, age, duration, avatar, dark, x, y, width.", "over": true},
+    {"id": "clip-window", "name": "Clip window", "group": "Window", "piece": "overlays/clip-window", "description": "A short clip looping in the window as a run of stills, for the hook and the closing ask: motion under the speaker from the first frame instead of a static picture. Props: frames (picture addresses, in order), fps (12), loop, x, y, width, height, radius.", "over": true},
+    {"id": "hook-title", "name": "Hook title", "group": "Words", "piece": "overlays/hook-title", "description": "The video's promise as one or two white outlined lines above the head, fully formed on the first frame. Props: lines, y, size, weight, maxWidth.", "over": true},
+    {"id": "tabs", "name": "Label tabs", "group": "Words", "piece": "overlays/tabs", "description": "White tabs with dark words stacked above the head: an item's label (\"#1 Learning\") or the closing ask as lines. Props: lines, y, size, gap.", "over": true}
+  ]
+}

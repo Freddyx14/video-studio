@@ -1,0 +1,11 @@
+{
+  "reaction": {"clip": "assets/reaction.mov", "start": 0, "seconds": 3, "text": "never editing by hand again"},
+  "demo": [
+    {"clip": "assets/screen.mp4", "start": 0, "end": 4, "seconds": 1.2},
+    {"clip": "assets/screen.mp4", "start": 4, "end": 22, "seconds": 3.5},
+    {"clip": "assets/screen.mp4", "start": 22, "end": 180, "seconds": 2.5}
+  ],
+  "outcome": {"clip": "assets/finished.mp4", "moments": [12, 48, 95, 130, 210, 284], "each": 0.8, "label": "the result:"},
+  "cta": {"text": "comment GUIDE for the link", "seconds": 2.5},
+  "music": {"file": "assets/track.mp3", "start": 0}
+}

@@ -21,7 +21,11 @@ Start a spec by copying the template's `example.json`. Paths in a spec are relat
 
 | Template | Kind | What it makes |
 |---|---|---|
-| [compare](compare/) | direct | 2 to 4 videos side by side with labels (1080x960 for two, 1620x960 for three). |
+| [compare-videos](compare-videos/) | direct | 2 to 4 videos side by side with labels (1080x960 for two, 1620x960 for three). |
+| [watchlist](watchlist/) | storyboard | A talking-head list of recommended videos: an animated clip under the speaker for the hook, then one YouTube-style card per item, captions inside the window. |
+| [reaction-demo](reaction-demo/) | storyboard | A short with no voice-over: a person reacting under one plain line, screen recordings of the app at work (sped up), then the finished result jumping through its best moments under a label, and an optional closing ask. |
+| [video-effects-showcase](video-effects-showcase/) | storyboard | The Claude app types a slash command on your clip, the result reveals in the chat and zooms to full screen, item after item on the beat of your music (about 3 s each); ends on a comment-keyword card with a grid of every result. No voice. |
+| [chatgpt-visual-codes](chatgpt-visual-codes/) | storyboard | A talking-head list of slash commands: a label over the hook, then for each command the ChatGPT app where it is typed and sent, and the picture it makes popping up; one-word captions at a fixed spot. Takes the raw recording. |
 
 ## Making a template
 

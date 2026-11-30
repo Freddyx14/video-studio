@@ -147,6 +147,23 @@ def check_picture(video, p, issues):
     if frozen: flag(issues, 'picture', WARN, 'frozen picture: ' + fmt(frozen), 'nothing moves for 2 s or more; add a zoom, a graphic or a cut', at=frozen[0][0])
 
 
+def no_voice(folder):
+    """True when the storyboard says nobody speaks ("noVoice": true), as in the reaction-demo template: a video with
+    music only, or with no sound until one is added in the app. The voice level and the silence checks are then skipped."""
+    path = os.path.join(os.path.dirname(folder), 'storyboard.json')
+    try: return bool(json.load(open(path)).get('noVoice'))
+    except (OSError, ValueError): return False
+
+
+def captions_on_graphics(folder):
+    """True when the storyboard says its captions sit on a graphic on purpose ("captionsOnGraphics": true), as in the
+    watchlist template, whose captions run inside the media window. captions-collide is then not checked; the other
+    caption checks (face, safe zone, sync, size, contrast) still are."""
+    path = os.path.join(os.path.dirname(folder), 'storyboard.json')
+    try: return bool(json.load(open(path)).get('captionsOnGraphics'))
+    except (OSError, ValueError): return False
+
+
 def check_layout(layout, issues, info):
     W, H = layout['W'], layout['H']; sx, sy = W / 1080, H / 1920; occ = Occupancy(layout['occupancy']) if layout.get('occupancy') else None
     z = {k: v * (sx if k in ('left', 'right', 'right_low') else sy) for k, v in SAFE.items()}; tol = 6 * sx
@@ -167,6 +184,7 @@ def check_layout(layout, issues, info):
             if c > .03: on_face.append(t); worst = max(worst, (c, t))
         right = z['right_low'] if cap[3] > z['split'] else z['right']
         if cap[0] < z['left'] - tol or cap[1] < z['top'] - tol or cap[2] > right + tol or cap[3] > z['caption_bottom'] + tol: off_safe.append(t)
+        if layout.get('captions_on_graphics'): continue      # captions placed on a graphic on purpose (storyboard "captionsOnGraphics")
         if occ and occ.covered(t, cap) > .08: clash.append(t)
         # text drawn by a graphic under the caption (a full-frame shot has no occupancy map: its pieces' own words are
         # measured instead), e.g. a terminal's prompt line behind the caption
@@ -275,9 +293,19 @@ def transcribe(video, folder):
     return json.load(open(cache))['words']
 
 
+def spoken_forms(folder):
+    """Caption words written differently from how they are said: a word in words.json may carry "spoken", the words
+    that are heard for it ({"text": "/poster", "spoken": ["slash", "poster"]}: a command, a symbol, a figure).
+    Returns {caption word: [heard words]}, so the listening check counts those heard words as shown."""
+    try: words = json.load(open(os.path.join(os.path.dirname(folder), 'words.json'))).get('words', [])
+    except (OSError, ValueError, AttributeError): return {}
+    return {norm(w.get('text', '')): [norm(s) for s in w['spoken'] if norm(s)] for w in words if isinstance(w, dict) and w.get('spoken')}
+
+
 def check_heard(video, folder, lay, issues, info):
     """Listen to the finished video and compare: every word heard should be in the captions around that moment, and every caption word should be heard."""
     if not lay or not lay.get('captions') or not lay.get('words'): return
+    forms = spoken_forms(folder)
     heard = transcribe(video, folder)
     if heard is None:
         issues.append(dict(check='captions-heard', level=WARN, msg='could not listen to the video, so the captions were only checked against words.json', fix='install the transcriber: npm run setup')); return
@@ -288,11 +316,11 @@ def check_heard(video, folder, lay, issues, info):
         # Captions hidden on purpose (captionTrack "hide", under a graphic) are fine: a word near or inside such a
         # stretch is not counted, even mid-phrase (often you don't want captions on screen).
         if any(f.get('hidden') for f in fs): return None
-        return {x for f in fs if f.get('caption') for x in tokens(f['caption']['text'])}
+        return {y for f in fs if f.get('caption') for x in tokens(f['caption']['text']) for y in [x, *forms.get(x, [])]}
     said = [(norm(w['text']), (w['start'] + w['end']) / 2) for w in heard if norm(w['text']) and norm(w['text']) not in FILLERS]
     cap = [(norm(w), (a + b) / 2) for w, a, b in lay['words'] if norm(w) and norm(w) not in FILLERS]
     unshown = [(w, t) for w, t in said if (s := shown(t)) is not None and not any(similar(w, x) for x in s)]
-    unheard = [(w, t) for w, t in cap if (s := shown(t)) is not None and not any(similar(w, h) for h, ht in said if abs(ht - t) <= .6)]
+    unheard = [(w, t) for w, t in cap if (s := shown(t)) is not None and not any(similar(x, h) for x in [w, *forms.get(w, [])] for h, ht in said if abs(ht - t) <= .6)]
     rate = max(len(unshown) / max(1, len(said)), len(unheard) / max(1, len(cap)))
     info['heard_words'] = len(said); info['caption_word_mismatch'] = round(rate, 3)
     # Two runs of the recogniser rarely disagree on more than a word or two; a wrong caption word is seen by every viewer.
@@ -432,7 +460,7 @@ def main():
     if args.preview:            # before the make: placement, captions against the words, text size, contrast where the caption has its own box or outline
         lp = os.path.join(folder, 'layout-preview.json')
         if not os.path.isfile(lp): sys.exit(f'No preview yet. Run: npm run qa {args.target} --preview')
-        lay = json.load(open(lp)); info = {'preview': True, 'duration': round(lay['frames'][-1]['t'], 2) if lay['frames'] else 0}
+        lay = json.load(open(lp)); lay['captions_on_graphics'] = captions_on_graphics(folder); info = {'preview': True, 'duration': round(lay['frames'][-1]['t'], 2) if lay['frames'] else 0}
         check_layout(lay, issues, info); check_sync(lay, issues, info); check_readability(lay, issues)
         report(issues, info, os.path.join(folder, 'qa-preview.json'), args.json, f"preview of {args.target}, {info['duration']} s (audio, picture and words heard are checked on the finished video)")
         return
@@ -440,8 +468,9 @@ def main():
     if not os.path.isfile(video): sys.exit(f'No video at {video}. Make it first: npm run make {args.target}')
     lp = os.path.join(folder, 'layout.json')
     lay = json.load(open(lp)) if os.path.isfile(lp) and os.path.getmtime(lp) >= os.path.getmtime(video) - 600 else None
+    if lay: lay['captions_on_graphics'] = captions_on_graphics(folder)
     p = probe(video); info = {'video': os.path.abspath(video), 'size': f"{p['w']}x{p['h']}", 'fps': round(p['fps'], 2), 'duration': round(p['dur'], 2)}
-    check_format(p, issues); check_audio(video, p, issues, info); check_mix(folder, video, issues); check_picture(video, p, issues)
+    check_format(p, issues); check_audio(video, p, issues, info, no_voice(folder)); check_mix(folder, video, issues); check_picture(video, p, issues)
     if lay:
         check_layout(lay, issues, info); check_sync(lay, issues, info); check_heard(video, folder, lay, issues, info); check_readability(lay, issues, video, p)
     else: issues.append(dict(check='layout', level=WARN, msg='no layout.json for this video, so captions and placement were not checked',

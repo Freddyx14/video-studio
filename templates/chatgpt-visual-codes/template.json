@@ -1,0 +1,30 @@
+{
+  "id": "chatgpt-visual-codes",
+  "title": "ChatGPT visual codes (slash-command listicle with picture results)",
+  "kind": "storyboard",
+  "summary": "A talking-head list of slash commands for a chat app: a label over the hook, then for each command a phone screen where it is typed and sent, and the 9:16 picture it makes popping up over the speaker; one-word captions at a fixed spot.",
+  "inputs": {
+    "video": "the raw recording (it is cut here: dead air, fillers, repeated takes), or an already edited clip with \"uncut\": true",
+    "words": "optional words.json for it ({words: [{text, start, end}]}); transcribed locally without one",
+    "cut": "{drop, keep}: word numbers for the cut, as `npm run cut -- --list` prints them (false starts the detector missed, words it drops wrongly)",
+    "title": "the hook's label, one or two lines, e.g. [\"5 Photo Codes\", \"for Your Shop\"]",
+    "upload": "the picture the commands are run on (shown attached in the composer and in the chat); best as a 9:16 picture, since results tend to keep the shape of the upload",
+    "items": "[{command, result, upload, does, at, words, resultAt | resultSays}] - one per command, in the order they are said. `command` as typed (\"/poster\"). `result` is the 9:16 picture ChatGPT really made for it: the agent gets it by running the command in ChatGPT in the browser it controls and saving it as results/<nn>-<command>.png beside the spec (found there without \"result\"); the user is not asked to, and no other image model is used (README, \"Getting the results\"). `does` says what the picture should show (checked against the result, and shown on the storyboard page). `at` (the second \"slash\" is said) and `words` (how many words the command takes, \"slash\" included) are only needed when the command is not heard; `resultAt` (seconds) or `resultSays` (a word) moves the moment the picture lands",
+    "cta": "{at, lines}: where the closing ask starts (found from the words without it) and its label, e.g. [\"Comment CODES\", \"and I'll send the list\"]; false for no closing ask",
+    "statuses": "the two status lines while the picture is made (default [\"Thinking\", \"Sketching it out\"])",
+    "labelY": "the centre of the label's first line (default 290)",
+    "screen": "{x, y, width} to move or resize the phone screen (default x 130, y 130, 820 wide)",
+    "result": "{x, y, width, height} for the frame the pictures sit in (default a 9:16 frame: x 90, y 180, 900 x 1600)",
+    "anyShape": "true to accept results that are not 9:16 (the build stops on them otherwise); only when the user asks for other shapes",
+    "theme": "the storyboard's theme (default modern); its sounds are used, and the label wears its body font",
+    "accent": "the app's accent colour: blue by default (blue send button, tinted blue message); \"#000000\" for the app's own default black and grey"
+  },
+  "uses": [
+    "ui/chatgpt: overlays/composer, overlays/chat",
+    "shared: overlays/picture-pop, overlays/label-tabs",
+    "modern captions: outline-word",
+    "pipeline/cut.mjs",
+    "pipeline/footage.mjs",
+    "the agent's browser: ChatGPT, to run each command and save its result"
+  ]
+}

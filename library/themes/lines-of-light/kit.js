@@ -1,7 +1,7 @@
 // Lines of Light theme drawing kit. Every piece in this theme draws with this file; if two pieces
 // disagree about what the theme looks like, the fix belongs here.
 //
-// THE STYLE (the "Lines of Light" reel look)
+// THE STYLE (thin lines of light on near-black)
 //   Frame    ~90% near-black (#040506) with a deep teal haze (#1d3436) pooled round the light
 //            source, a soft vignette and a faint grain. Overlays have no background at all.
 //   Light    Thin 1-3 px lines only, never solid fills. Every line is drawn four times: a white

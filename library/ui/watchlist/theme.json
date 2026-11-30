@@ -1,0 +1,27 @@
+{
+  "id": "ui/watchlist",
+  "title": "Watch list",
+  "summary": "The pieces of a \"videos to watch\" recommendation listicle on talking-head footage: one media window under the speaker that holds an animated hook clip, then a YouTube-style video card per item (thumbnail, title, channel line), a two-line title over the hook, optional white label tabs, and a caption style that sits inside the window. Drawn in code (no logos); thumbnails, titles and numbers are props. Built by the `watchlist` template; any footage storyboard borrows a piece with \"theme\": \"ui/watchlist\".",
+  "categories": [
+    "overlays",
+    "captions",
+    "fonts"
+  ],
+  "pieceFonts": [
+    "500 20px \"Inter Tight\"",
+    "600 20px \"Inter Tight\"",
+    "700 20px \"Inter Tight\"",
+    "600 20px \"Inter\""
+  ],
+  "colors": {
+    "card": "#FFFFFF",
+    "text": "#0F0F0F",
+    "muted": "#606060",
+    "tab": "#FFFFFF"
+  },
+  "frame": {
+    "background": "#FFFFFF",
+    "headingFont": "Inter Tight",
+    "headingColor": "#0F0F0F"
+  }
+}

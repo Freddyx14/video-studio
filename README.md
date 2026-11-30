@@ -90,6 +90,7 @@ More prompts, effects, themes and settings: [docs/GUIDE.md](docs/GUIDE.md). For 
 | <img src="docs/readme/themes/horror.jpg" width="110" alt="horror"> | `horror` | Horror title sequence: near-black slate, bone-white condensed capitals, grain and flicker. |
 | <img src="docs/readme/themes/lines-of-light.jpg" width="110" alt="lines-of-light"> | `lines-of-light` | Thin neon lines on near-black and deep teal haze, each with a red and blue echo. |
 | <img src="docs/readme/themes/psychedelic.jpg" width="110" alt="psychedelic"> | `psychedelic` | UV blacklight poster: AI-painted space sky and mushroom forest, dark navy letters with a neon cyan rim and magenta glow. |
+| <img src="docs/readme/themes/chalkboard.jpg" width="110" alt="chalkboard"> | `chalkboard` | Classroom blackboard: green slate, handwritten white chalk with yellow for emphasis, taped printouts marked up in chalk. |
 
 **Effects**
 
@@ -164,7 +165,7 @@ contentskills/
 │   ├── review/            The review page where you pause the video and mark changes
 │   └── draft/             The quick preview player
 ├── library/             Everything that ends up on screen
-│   ├── themes/            One folder per look (13 themes): captions, text, effects,
+│   ├── themes/            One folder per look (15 themes): captions, text, effects,
 │   │                      transitions, D3 charts, Three.js 3D, Lottie, overlays and fonts.
 │   │                      BUILDING-A-THEME.md explains how to add one.
 │   ├── _shared/           Used by every theme: caption engine, placement and the app safe zone,
@@ -173,7 +174,7 @@ contentskills/
 │   ├── ui/                Look-alike app screens: Claude, Instagram, reel kit
 │   ├── voiceover/         The free voices, with samples
 │   └── models/            Small on-device models for face detection and cutting you out of the background
-├── templates/           Reusable video structures (for example "compare"), independent of the theme
+├── templates/           Reusable video structures (for example "compare-videos"), independent of the theme
 ├── examples/            Two complete projects to learn from: faceless-ai-voice and talking-head
 ├── dashboard/           The local web app: dashboard, My videos and the gallery (npm run link opens it)
 ├── gallery/             Finished reels and the showcase sheet at the top of this page

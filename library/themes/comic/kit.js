@@ -1,7 +1,7 @@
 // Comic Book theme drawing kit. Every piece in this theme draws with these colours, fonts, textures
 // and helpers; nothing else decides what the theme looks like.
 //
-// THE STYLE (written down from the user's reference before anything was built)
+// THE STYLE (original work in the genre of comic-book motion graphics)
 //   Page      A printed comic page: flat-colour panels separated by pale paper gutters, each panel
 //             boxed by a black ink line that is never quite square. The panel in focus is one flat
 //             primary (yellow, red, blue) or a secondary (teal, purple, orange, sage, cream paper).

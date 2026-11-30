@@ -138,6 +138,14 @@
    "piece": "overlays/emoji-pop",
    "description": "One emoji pops in on a word with an overshoot and a small wobble, then pops out at the end of its slot. Props: image (a PNG of the emoji: the renderer may not draw colour-emoji glyphs, so pass one), emoji (fallback character), x, y (centre, frame px), size, tilt, delay (pop-in, seconds into the slot), jitter (px: after the pop it shakes and swells like it is about to explode), seed.",
    "over": true
+  },
+  {
+   "id": "source-clip",
+   "name": "Source clip",
+   "group": "Accents",
+   "piece": "overlays/source-clip",
+   "description": "A real screenshot of an article, a post or a page on a hard-edged white sheet, with the key sentence marked as it is said: a highlighter wipe, an underline or a pen box per line of text. The sheet arrives on the beat, the view can push in on the passage, and a tab names the source. Props: src, imgWidth, imgHeight, x, y, width, height, crop, focus, pushAt, push, marks [{x, y, width, height, at, style}], sweep, color, tilt, enter (rise|drop|left|right|pop|cut), label, labelAt, backdrop.",
+   "over": true
   }
  ]
 }

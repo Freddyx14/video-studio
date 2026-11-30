@@ -112,6 +112,8 @@ async function board() {
       mix.ready = levels(ctx, project, timeline, audio).then(l => { Object.assign(mix, l); mix.voice.gain.value = l.voiceGain; }).catch(e => console.warn('mix levels', e));
     }
   }
+  // the whole video at a glance (npm run frames <p> -- --strip): one rendered frame every few seconds
+  const glance = storyboard.footage ? await fetch(`/projects/${project}/out/review/strip/strip.json`, {cache: 'no-store'}).then(r => (r.ok ? r.json() : null)).catch(() => null) : null;
   const pictures = scenes.every(s => s.ready), spoken = storyboard.footage || Boolean(voice);
 
   // ----- which voice the preview uses, in plain words
@@ -152,6 +154,7 @@ async function board() {
     for (const li of document.querySelectorAll('li.scene[data-scene]')) li.classList.toggle('current', li.dataset.scene === on?.id);
     for (const seg of $('strip').querySelectorAll('b')) seg.classList.toggle('current', seg.dataset.id === on?.id);
     $('head').style.left = `${duration ? time / duration * 100 : 0}%`;
+    if (glance) { const k = glance.frames.findLastIndex(f => f.t <= time + .01); [...$('glance').querySelectorAll('button')].forEach((b, i) => b.classList.toggle('current', i === Math.max(0, k))); }
     if (on && on.id !== shown) {                                    // a new scene on screen: bring its panel into view while playing
       shown = on.id;
       const typing = /TEXTAREA|INPUT/.test(document.activeElement?.tagName) && document.activeElement.id !== 'scrub';
@@ -338,6 +341,15 @@ async function board() {
     return li;
   }
 
+  function drawGlance() {
+    if (!glance?.frames?.length) return;
+    const old = status && glance.made < status.modified - 2000;       // the storyboard changed after these frames were drawn
+    $('glance').hidden = false;
+    $('glance').replaceChildren(h('h2', {}, 'Your video at a glance'),
+      h('p', {class: old ? 'old' : ''}, old ? 'These pictures are from an older version of the storyboard. Ask Claude to refresh them.' : `One picture every ${glance.step} s, as the video will look. Click one to jump there.`),
+      h('div', {class: 'row'}, glance.frames.map(f => h('button', {type: 'button', title: `${secs(f.t)} s`, onclick: () => scrubTo(f.t)},
+        h('img', {src: `/projects/${project}/out/review/strip/${f.file}?v=${glance.made}`, alt: `The video at ${secs(f.t)} s`, loading: 'lazy'}), h('span', {}, `${secs(f.t)} s`)))));
+  }
   let pendingDraw = false;
   function drawScenes() {
     if (document.activeElement?.tagName === 'TEXTAREA' && document.activeElement.dataset.scene) { pendingDraw = true; return; }
@@ -414,7 +426,7 @@ async function board() {
     notes = next; status = state;
     if (shownModified && state.modified !== shownModified) { toast('Claude changed the storyboard. Loading the new version…'); setTimeout(() => location.reload(), 900); return; }
     shownModified ??= state.modified;
-    if (changed) drawScenes();
+    if (changed) { drawGlance(); drawScenes(); }
     drawState();
   }
   await refresh();

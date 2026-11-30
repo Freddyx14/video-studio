@@ -1,0 +1,27 @@
+{
+  "id": "overlays",
+  "title": "ChatGPT app screens",
+  "summary": "App states of the ChatGPT mobile app (light). They read like a screen recording: a floating phone screen over the speaker by default (x 130, y 130, 820 wide), or the full width of the frame with x 0, y 0, width 1080.",
+  "usage": "composer: {\"piece\": \"overlays/composer\", \"theme\": \"ui/chatgpt\", \"start\": 1.0, \"end\": 2.6, \"props\": {\"text\": \"/poster\", \"image\": \"/projects/<name>/assets/product.jpg\", \"typeFrom\": 0.4, \"typeTo\": 1.4, \"sendAt\": 1.6}}, then chat from the send: {\"piece\": \"overlays/chat\", \"theme\": \"ui/chatgpt\", \"start\": 2.6, \"end\": 3.8, \"props\": {\"text\": \"/poster\", \"image\": \"/projects/<name>/assets/product.jpg\"}}. The chatgpt-visual-codes template (templates/chatgpt-visual-codes/) times both from the spoken words.",
+  "groups": [
+    "ChatGPT app"
+  ],
+  "items": [
+    {
+      "id": "composer",
+      "name": "Composer, typing",
+      "group": "ChatGPT app",
+      "piece": "overlays/composer",
+      "description": "The new-chat screen with the keyboard up: the Chat | Work toggle, a picture attached in the composer (optional) and a message or slash command typed letter by letter; the pressed key pops, the suggestion bar follows the word, the keyboard flips to the signs page for a \"/\", and the send button dips before the send. Props: text, image, placeholder, typeFrom, typeTo, sendAt, press, tabs, accent, x, y, width.",
+      "over": true
+    },
+    {
+      "id": "chat",
+      "name": "Chat, answering",
+      "group": "ChatGPT app",
+      "piece": "overlays/chat",
+      "description": "The chat after sending: your picture and your message bubble on the right, then the answer: a picture being made (a shimmering status line over a rippling dot grid; with \"result\" the finished picture resolves out of it at resultAt), or with \"reply\" a plain answer streaming in word by word. Props: text, image, statuses, statusHold, grid, result, resultAt, reply, replyAt, replyFor, placeholder, accent, x, y, width. Optional title labels the app; resultTour [{at, zoom, x, y}] scrolls the real generated image inside the assistant reply while the prompt and app controls remain visible.",
+      "over": true
+    }
+  ]
+}

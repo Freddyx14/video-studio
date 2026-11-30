@@ -1,0 +1,53 @@
+{
+  "title": "Video effects showcase",
+  "command": "/effects",
+  "command_desc": "video effects for your clips",
+  "items": [
+    {
+      "name": "gta6-title",
+      "desc": "a game-cover title over you",
+      "video": "../../gallery/reels/craziest-claude-gta6.mp4",
+      "from": 0,
+      "to": 3
+    },
+    {
+      "name": "charts",
+      "desc": "charts that draw as you speak",
+      "video": "../../gallery/reels/claude-edited-this-video.mp4",
+      "from": 21,
+      "to": 24
+    },
+    {
+      "name": "3d-city",
+      "desc": "a 3D city behind your words",
+      "video": "../../gallery/reels/craziest-claude-gta6.mp4",
+      "from": 15,
+      "to": 18.4,
+      "full": 1.4
+    },
+    {
+      "name": "editorial",
+      "desc": "big serif headlines",
+      "video": "../../gallery/reels/claude-edited-this-video-editorial.mp4",
+      "from": 0,
+      "to": 3
+    },
+    {
+      "name": "counter",
+      "desc": "a number that counts up",
+      "video": "../../gallery/reels/career-ops-mushroom.mp4",
+      "from": 23.5,
+      "to": 26.5,
+      "full": 1.0
+    }
+  ],
+  "music": {
+    "file": "example-music.wav",
+    "start": 0
+  },
+  "cta": {
+    "keyword": "claude",
+    "greeting": "Evening",
+    "more": 15
+  }
+}

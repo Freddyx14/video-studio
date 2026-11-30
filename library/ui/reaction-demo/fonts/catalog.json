@@ -1,0 +1,23 @@
+{
+  "id": "fonts",
+  "title": "Fonts",
+  "summary": "Inter, close to the plain text face of the short-video apps. Bundled with its OFL licence in files/.",
+  "usage": "The note piece uses Inter.",
+  "groups": [
+    "Words"
+  ],
+  "items": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "file": "files/Inter-Variable.ttf",
+      "group": "Words",
+      "weights": [
+        400,
+        800
+      ],
+      "note": "The one face of the kit.",
+      "license": "OFL-1.1"
+    }
+  ]
+}

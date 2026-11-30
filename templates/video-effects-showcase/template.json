@@ -1,0 +1,24 @@
+{
+  "id": "video-effects-showcase",
+  "title": "Video effects showcase",
+  "kind": "storyboard",
+  "summary": "The Claude app types a slash command on your clip, the result reveals in the chat and zooms to full screen, on the beat of your music. Ends on a comment-keyword end card. About 3 s per item.",
+  "inputs": {
+    "command": "the slash command typed each time (default /effects)",
+    "command_desc": "the autocomplete line under the command",
+    "clip": "optional: the attached clip shown as the thumbnail (default: a frame of the first result)",
+    "items": "[{name, desc, video | project, from, to, full, label}] - one per result, in order; from/to (seconds) show one stretch of a longer video",
+    "end_hold": "extra seconds on the last result (default 0.3)",
+    "sfx": "false turns the key, send and whoosh sounds off",
+    "music": "optional {file, start, gain, snap}: the soundtrack; zooms and cuts snap to its beats",
+    "menu": "slash-command list shown on the first item ([[command, description], ...]); false turns it off",
+    "stamp": "'first' (default), 'all' or false: the 'Edited by Claude' pill on full-screen results; stamp_text changes it",
+    "cta": "optional {keyword, greeting, reply, title, subtitle, more, hold}: the comment-keyword ending with a grid of every result",
+    "outro": "optional {title, steps: [string], note, hold}: a closing how-to screen with numbered steps (words in \"quotes\" show in orange) and one closing line"
+  },
+  "uses": [
+    "ui/claude theme: overlays/composer, chat, stamp, greeting, endcard",
+    "layouts: card -> full",
+    "sounds: key_run, pop, whoosh, blip_up"
+  ]
+}

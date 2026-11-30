@@ -43,7 +43,7 @@ export const MODES = {
     green: '#4f8a5b', red: '#c6523a', blue: '#5b84b1',
     hue: {blue: '#5b84b1', blueHi: '#6a9bcc', red: '#c6523a', orange: '#d97757', green: '#4f8a5b', violet: '#8a6fb3', pink: '#c6523a'},
   },
-  // Charcoal: the look of the best-performing faceless reels in viral-reels-analysis/ (the Claude app's dark mode):
+  // Charcoal: the Claude app's dark mode:
   // near-black #1a1a18 field, ivory cards that pop off it, clay-orange accent, white captions.
   charcoal: {
     bg: '#1a1a18', field: 'radial-gradient(90% 60% at 50% 42%, #2b2a27 0%, #1f1e1c 45%, #151513 100%)',

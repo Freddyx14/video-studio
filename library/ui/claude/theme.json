@@ -1,7 +1,7 @@
 {
   "id": "ui/claude",
   "title": "Claude app",
-  "summary": "The Claude app (Code tab, dark) as on-screen UI: the composer with a clip attached, slash-command autocomplete, the keyboard, and the chat while Claude works. Always looks like the real app, whatever the video's base theme. Used by the effects-showcase template; any footage storyboard can borrow its pieces with \"theme\": \"ui/claude\".",
+  "summary": "The Claude app (Code tab, dark) as on-screen UI: the composer with a clip attached, slash-command autocomplete, the keyboard, and the chat while Claude works. Always looks like the real app, whatever the video's base theme. Used by the video-effects-showcase template; any footage storyboard can borrow its pieces with \"theme\": \"ui/claude\".",
   "categories": [
     "overlays",
     "fonts"

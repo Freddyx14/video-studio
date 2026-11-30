@@ -85,7 +85,7 @@ small mushroom presenter talking along at the bottom. Watch it: `/pipeline/revie
 ![faceless walkthrough: ten moments from the video](readme/walkthrough-faceless.jpg)
 
 1. **Script.** `script.md`: the words, with every claim checked against this reference. Short lines, one idea each.
-2. **Look.** Taken from a reference reel (`npm run style -- from <reel>`): a dark Claude-app field, an ivory middle
+2. **Look.** A dark Claude-app field, an ivory middle
    stretch, one line of caption at the top with the key word highlighted. That is the `minimal` theme (`charcoal` and
    `claude` modes) plus the Claude app kit (`library/ui/claude/`) for the terminal, the prompt and the work log.
 3. **Voice.** One take of the whole script from a paid ElevenLabs voice at 1.1x, saved in `voice/src/`. `split-voice.py`
@@ -458,7 +458,7 @@ Full-screen cutaways are skipped by the face checks.
 **How captions keep clear.** In footage projects each caption phrase picks a spot (`library/_shared/placement.js`): the
 bottom of the safe zone, under the chin, above the head, then smaller sizes. It re-checks every frame and jumps to a
 clear spot if a graphic or the face moves into it. With no clear spot it gives up the safe zone first, then overlap with
-graphics, and never the face. `"captionPlacement": "fixed"` keeps each caption style's own position.
+graphics, and never the face. `"captionPlacement": "fixed"` keeps each caption style's own position. `"noVoice": true` says nobody speaks (the reaction-demo template: music only, or no sound until one is added in the app), so the voice level and the silence checks are skipped. `"captionsOnGraphics": true` says the captions sit on a graphic on purpose (the watchlist template runs them inside its media window), so `captions-collide` is not checked; every other caption check still is. A caption word written differently from how it is said carries what is heard: `{"text": "/poster", "start": 1.4, "end": 2.3, "solo": true, "spoken": ["slash", "poster"]}` in `words.json` (`solo` keeps it a caption of its own), and `captions-heard` counts those heard words as shown.
 
 **Files it uses.** `npm run make` writes `out/layout.json` (face, caption box, words, size and colours on every frame,
 and the words the captions come from) and, for footage, `out/occupancy.json` (where graphics are drawn, 5 times a
@@ -600,6 +600,7 @@ names its theme (`"theme": "gta6"`).
 | `horror` | Near-black slate, bone-white condensed capitals with one rose-red letter, grain, flicker, camcorder and case-file graphics. Mood only. |
 | `lines-of-light` | Thin lines of light on near-black and deep teal haze: every line has a white core with a red and a blue echo; timelines, waveforms and wireframes drawn in light. |
 | `psychedelic` | UV blacklight poster art: AI-painted grounds (space sky with a ringed planet, moonlit mushroom forest, jellyfish, sparkles) animated by code; Poppins Bold lettering with a dark navy body, thin cyan rim and magenta glow; highlighter yellow on the one emphasised word. Extends `fashion`; also ships Borumi compositions. |
+| `chalkboard` | A maths classroom blackboard: deep green slate with eraser smudges and chalk dust; fat chalk-marker capitals and Caveat handwriting in white chalk, yellow for emphasis, sky and pink for a second and third thing; printouts taped to the board and marked up in chalk; equations and graphs that draw themselves. Extends `fashion`. |
 
 What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minimal, `hud/` in futuristic, `overlays/` elsewhere; the dashboard calls them all Overlays). The 11 Effects (set pieces) are shared by every theme and not counted here:
 
@@ -619,6 +620,7 @@ What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minim
 | `horror` | 16 | 19 | 27 | 15 | 16 | 7 | 12 | 7 | 15 | 134 |
 | `lines-of-light` | 14 | 19 | 27 | 12 | 15 | 6 | 12 | 7 | 12 | 124 |
 | `psychedelic` | 33 | 19 | 34 | 18 | 14 | 11 | 16 | 7 | 12 | 164 |
+| `chalkboard` | 35 | 19 | 37 | 20 | 11 | 5 | 16 | 7 | 12 | 162 |
 
 - **Text animations** (folder `text/`) are the same 19 pieces in every theme that has them (11 full-frame title cards, 8
   footage overlays), drawn in that theme's style, so a storyboard can switch themes and keep its text.
@@ -663,4 +665,7 @@ or captured frame by frame and always looks the same.
 of its base theme. `ui/claude` is the Claude mobile app (Code tab, dark): `ui.js` is the drawing kit (colours, Inter
 Tight, top bar with the Chat | Code toggle, iOS keyboard with key pop-ups, icons, the spark), and
 `overlays/` holds the screens: `composer`, `chat`, `stamp`, `greeting`, `endcard` (see its `catalog.json`). Use one with
-`{"piece": "overlays/composer", "theme": "ui/claude", "props": {...}}`.
+`{"piece": "overlays/composer", "theme": "ui/claude", "props": {...}}`. `ui/chatgpt` is the ChatGPT mobile app (light):
+`ui.js` has its colours, the phone screen, the top bar with the Chat | Work toggle, the reply bar, the iOS keyboard and the
+icons, and `overlays/` holds `composer` (a picture attached, a message or slash command typed) and `chat` (your message,
+then a picture being made or an answer streaming in). Its `accent` prop is the app's accent colour.

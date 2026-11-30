@@ -1,7 +1,7 @@
 // Horror theme drawing kit. Every piece in this theme draws with these colours, fonts, textures
 // and motion helpers, which is what keeps title cards, overlays, diagrams and captions one style.
 //
-// THE STYLE (studied from the user's reference: a minimal horror title sequence / trailer theme)
+// THE STYLE (original work in the genre of minimal horror title sequences and trailers)
 //   Palette   Almost no colour. Near-black blue-grey slate (#0d1115) lifting to a faint grey glow
 //             in the middle, pure black for end cards, a cold night blue for exteriors. Lettering
 //             is bone white. ONE accent: a muted rose-red (#e0556b), used on a single letter or a

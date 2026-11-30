@@ -1,0 +1,36 @@
+{
+  "id": "captions",
+  "title": "Captions",
+  "summary": "Five caption styles in chalk, playing over the sample clip with its real word timings: handwriting on a small wood-framed slate, chalk straight on the picture, fat chalk capitals, and a taped paper note for light pictures. The spoken word is always the yellow one.",
+  "usage": "In a storyboard: {\"captions\": \"chalk-slate\"}. chalk-slate is the theme default; chalk-word shows one word at a time; chalk-line and chalk-loud write straight on the picture (use them where the picture behind the captions is dark); chalk-note is ink on paper, for light pictures. Styles: library/themes/chalkboard/captions/styles.js.",
+  "groups": [
+    "Slate",
+    "On the picture",
+    "Paper"
+  ],
+  "items": [
+    {
+      "id": "chalk-slate",
+      "group": "Slate",
+      "backed": true
+    },
+    {
+      "id": "chalk-word",
+      "group": "Slate",
+      "backed": true
+    },
+    {
+      "id": "chalk-line",
+      "group": "On the picture"
+    },
+    {
+      "id": "chalk-loud",
+      "group": "On the picture"
+    },
+    {
+      "id": "chalk-note",
+      "group": "Paper",
+      "backed": true
+    }
+  ]
+}

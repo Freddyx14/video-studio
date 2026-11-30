@@ -1,0 +1,36 @@
+{
+  "id": "fonts",
+  "title": "Fonts",
+  "summary": "Inter Tight, close to the app's own UI face, and Inter for the captions. Bundled with their OFL licences in files/.",
+  "usage": "Every piece uses Inter Tight; the caption style uses Inter.",
+  "groups": [
+    "UI",
+    "Captions"
+  ],
+  "items": [
+    {
+      "id": "inter-tight",
+      "family": "Inter Tight",
+      "file": "files/InterTight-Variable.ttf",
+      "group": "UI",
+      "weights": [
+        400,
+        800
+      ],
+      "note": "UI face for the whole kit.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "inter",
+      "family": "Inter",
+      "file": "files/Inter-Variable.ttf",
+      "group": "Captions",
+      "weights": [
+        400,
+        800
+      ],
+      "note": "Caption face: wider and more open than Inter Tight.",
+      "license": "OFL-1.1"
+    }
+  ]
+}

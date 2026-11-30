@@ -1,6 +1,6 @@
 // Historical theme drawing kit. Every piece in this theme draws with this file.
 //
-// THE STYLE (studied from the user's history-documentary reference; nothing of it is reused)
+// THE STYLE (original work in the genre of history documentaries)
 //   Palette   A near-black navy field (#0b1017 -> #1a2636) lit by slow cold steel-blue pulses. Photographs are
 //             silver black-and-white with a cool cast. Paper is bone/putty (#cbc3ae), aged and mottled. One
 //             colour only: a dry crimson (#a81e2d) for brush strokes and label bars. Type is off-white (#efe9dc).

@@ -120,6 +120,10 @@ change in seconds. At the storyboard stage do not render the video. That means:
 - no `frames --scenes`;
 - no frame sheets for every beat.
 
+The one exception is the strip: `npm run frames <name> -- --strip` draws one small frame every few seconds (about 20,
+no quality check) and the storyboard page shows them at the top as "Your video at a glance". Run it for a talking video
+before sending the page, and again after a change, unless the storyboard has picture effects that take minutes to draw.
+
 Effects that change the picture itself are rendered in Python (cut-outs, gta6_poster, reel_flythrough,
 text_behind_slice, 3D behind the person, grades). They cost minutes, and they belong to `npm run make`, after the user
 approves. The storyboard page plays the clip with the browser-drawn graphics live; say which scenes have a picture
@@ -148,7 +152,7 @@ effect the page cannot play live.
 `npm run make` and `npm run combine` refuse to write the first `out/cut.mp4` until the current storyboard is approved; a
 change to `storyboard.json` before that needs a new approval. After the first video, changes from the user's video notes need none. Run `npm run approve` only after they have said they approve,
 never on your own judgement. Section previews (`--section`), stills and sketches need no approval. A template that
-renders by itself (`compare`) has no storyboard: show the user the filled-in spec and wait for approval before running it.
+renders by itself (`compare-videos`) has no storyboard: show the user the filled-in spec and wait for approval before running it.
 Also stop for things that cost money or publish something (paid voices, posting), or when the brief is genuinely ambiguous.
 
 **From a topic or script**
@@ -284,6 +288,27 @@ A storyboard is where the video is won or lost. Hold every one to this:
   direction of motion, and the strongest visuals belong on the strongest lines.
 - **Pace for short video.** Something changes roughly every half second to a second, landing on
   stressed words; nothing holds still for more than about a second without motion inside it.
+
+## Showing a source (an article, a post, a page)
+
+When the speaker cites something, show the thing itself and mark the words that matter, in any theme:
+
+1. `npm run clip <project> <url> [-- --name <name> --quote "<the passage>"]` captures the headline block of an article
+   (or a post on X, as its public embed) to `projects/<project>/sources/<name>.png`, and writes `<name>.json` beside it
+   with where every word is. No login is used: a page behind a login or a paywall is captured as a visitor sees it.
+   Look at the picture before using it; name the block with `--selector "<css>"` when the guess is wrong.
+2. Put it on screen with the shared piece `overlays/source-clip` and name the passage; the piece finds its boxes:
+   `{"piece": "overlays/source-clip", "start": 20.2, "end": 23.9, "props": {"src": "/projects/<project>/sources/<name>.png",
+   "label": "Nature", "quotes": [{"text": "will need rigorous checking", "at": 0.6, "style": "marker"}]}}`.
+   Styles: `marker` (highlighter; on a dark page it becomes an underline by itself), `underline`, `box`, `circle` (a
+   number), `tick`. `marks` takes boxes in screenshot pixels instead. Time each mark (`at`) to the word that says it.
+3. The sheet, the pen and the source tab wear the theme's `look` (`card`, and optionally `clip: "tape"`, `hand`, `marker`,
+   `pen`), so one storyboard entry works in every theme. A theme's own `overlays/source-clip` wins (modern has one:
+   it takes `marks` with `marker`, `underline` or `box` only, so give it boxes, which `npm run clip --quote` prints).
+
+Vary it: a highlight on one, a loop round the number on the next, a push-in (`focus`) on a third, the speaker in a
+picture-in-picture beside it. Always keep the source's name on screen (`label`), quote only what is on the page (the
+words are the source's own, never retyped), and show a short excerpt, not the whole article.
 
 ## Superimposing on a person
 

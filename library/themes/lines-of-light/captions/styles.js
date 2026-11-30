@@ -65,7 +65,7 @@ export const styles = [
   },
   {
     id: 'prompt', name: 'Prompt card', font: 'IBM Plex Mono',
-    description: 'The phrase typed into a thin frame of light, like the prompt card in the original reels: a hairline box with red and blue echoes, a small PROMPT tag and mono text.',
+    description: 'The phrase typed into a thin frame of light, like a prompt card: a hairline box with red and blue echoes, a small PROMPT tag and mono text.',
     group: {maxWords: 5, maxChars: 26},
     css: `.cap-prompt{bottom:15%}
           .cap-prompt b{display:inline-block;position:relative;font:400 4.4cqw/1.5 "IBM Plex Mono";color:${CORE};text-align:left;padding:.55em .8em .45em;border:.12cqw solid ${CORE};background:rgba(4,5,6,.72);box-shadow:-.35cqw -.3cqw 0 -.05cqw rgba(255,46,64,.8),.35cqw .3cqw 0 -.05cqw rgba(40,110,255,.8),0 0 2cqw rgba(240,214,242,.35);white-space:pre-wrap}

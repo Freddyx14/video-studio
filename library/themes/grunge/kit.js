@@ -1,7 +1,7 @@
 // Grunge theme drawing kit. Every piece in this theme draws with these colours, fonts, textures and
 // helpers, which is what keeps overlays, text, diagrams and captions looking like one world.
 //
-// THE STYLE (studied from the user's reference; nothing of it is reproduced)
+// THE STYLE (original work in the genre of grunge collage edits)
 //   Palette   Soot black and charcoal; footage is drained to grey. Type is bone/off-white. ONE hot
 //             red-orange does all the shouting, a highlighter lime is used in single strokes only.
 //             Tinted washes (teal, plum, brick) appear for a frame or two at cuts, never as fills.

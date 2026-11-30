@@ -1,7 +1,7 @@
 // Writes storyboard.json for faceless-ai-voice. Edit this file, not the JSON: `node projects/faceless-ai-voice/build-storyboard.mjs`.
 // Owner brief (2026-11-21): the script in script.md, "very ADHD fast-paced with lots of graphics, animation and SFX".
-// Horror + Lines of Light, then Horror + GTA6 were rejected ("i dont like the theme at all"): now the Claude UI look of
-// her reference reel (style/references/De13S4Gi8El: dark Claude-app field, ivory middle section, one line of caption at
+// Horror + Lines of Light, then Horror + GTA6 were rejected ("i dont like the theme at all"): now the Claude UI look
+// (dark Claude-app field, ivory middle section, one line of caption at
 // the top with the key word on a blue highlight, glowing app icon, app cards, comment panel to close). Base theme
 // minimal (charcoal / claude modes) plus the Claude app kit (library/ui/claude) for the chat, terminal and work log.
 // Every beat lands on a spoken word: w(shot, word) reads voice/voice.json (seconds from the shot start).
@@ -53,7 +53,7 @@ function shot(id, narration, {emphasis = {}, transition, tone, fx = () => []}, m
   shots.push({id, narration, ...(duration ? {duration} : {}), emphasis, tone: tone ?? DARK, ...(shots.length && transition ? {transition} : {}),
     camera: {push: .05, kicks}, sounds, candidates});
 }
-// Pace (owner, from her reference reel measured 2026-11-21: a new visual about every 1.1 s, mid-sentence, on the key
+// Pace (owner's brief: a new visual about every 1.1 s, mid-sentence, on the key
 // word; something always moving; voice from frame 0): one scene per phrase, hard cuts inside a sentence (no
 // transition), a short punch between sentences, and timed beats inside every scene (stamps, strikes, chips, ticks).
 const CUT = undefined, PUNCH = T('punch_zoom', .2);
@@ -173,7 +173,7 @@ const storyboard = {
   title: 'Claude can now edit all your videos for free (contentskills how-to)',
   theme: 'minimal',
   format: {width: 1080, height: 1920, fps: 30},
-  // the reference's captions: one line at the top, key words bold / serif / on a blue highlight (emphasis 1/2/3)
+  // the captions: one line at the top, key words bold / serif / on a blue highlight (emphasis 1/2/3)
   captions: 'top-line',
   captionPlacement: 'fixed',
   lead: 0,

@@ -37,6 +37,14 @@
       "over": true
     },
     {
+      "id": "setup-steps",
+      "name": "Setup steps",
+      "group": "Claude app",
+      "piece": "overlays/setup-steps",
+      "description": "A closing how-to screen: a title, numbered steps landing one by one (words in \"double quotes\" show in orange, as what to type) and one closing line in an orange pill. Props: title, steps [string], note, first, every, size.",
+      "over": true
+    },
+    {
       "id": "stamp",
       "name": "Edited by Claude",
       "group": "Claude app",

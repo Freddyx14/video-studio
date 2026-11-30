@@ -7,7 +7,8 @@
   "Data",
   "Marks",
   "Media",
-  "Objects"
+  "Objects",
+  "Words"
  ],
  "items": [
   {
@@ -24,6 +25,14 @@
    "group": "Marks",
    "piece": "overlays/mark-circle",
    "description": "A pen circle that draws itself around a word, number or button, in the theme's accent. Props: x, y (centre), w, h (size of the thing circled), at, draw (seconds), width. Never around the face.",
+   "over": true
+  },
+  {
+   "id": "mark-arrow",
+   "name": "Big arrow",
+   "group": "Marks",
+   "piece": "overlays/mark-arrow",
+   "description": "A big solid arrow that shoots in from its tail and lands pointing at something on screen (a button, an input bar, a number), then keeps nudging toward it. Theme accent unless color is given; dark edge so it reads on a bright picture. Props: x1, y1 (tail), x2, y2 (tip), width (shaft), color, delay, fly (seconds), nudge. Never at or across the face.",
    "over": true
   },
   {
@@ -82,6 +91,54 @@
    "group": "Objects",
    "piece": "overlays/spatial-windows",
    "description": "Frosted app windows hanging in the air around the speaker at different depths, turned toward the speaker like a headset workspace: they fly in from far behind one after another, settle and float while their contents come alive (views counting up, Claude's progress bar, a reel playing, a bar chart growing, a REC chip). Use it twice for depth: {\"layer\": \"back\"} with \"behind\": \"person\", and {\"layer\": \"front\"}. Props: windows [{kind: stat|claude|player|bars|pill, x, y, w, h, z, ry, layer, ...text}], stagger, fly. Wears the theme: its fonts, corner radius and accent colour (\"accent\" overrides it).",
+   "over": true
+  },
+  {
+   "id": "picture-pop",
+   "name": "Picture pop",
+   "group": "Media",
+   "piece": "overlays/picture-pop",
+   "description": "A picture popping up over the speaker: it grows to full size in a few frames and holds, fitted inside its box whatever its shape (portrait, square, landscape). For a result, a product shot, a screenshot. Props: src, x, y, width, height (the box), radius, pop (seconds), from (starting size).",
+   "over": true
+  },
+  {
+   "id": "label-tabs",
+   "name": "Label tabs",
+   "group": "Words",
+   "piece": "overlays/label-tabs",
+   "description": "White tabs with dark words stacked above the head, like a phone editor's text labels: the promise over the hook, the closing ask at the end. One tab per line, touching; still and fully formed on the first frame. Props: lines, y, size, weight, pitch, fill, color.",
+   "over": true
+  },
+  {
+   "id": "clip-cards",
+   "name": "Clip cards",
+   "group": "Media",
+   "piece": "overlays/clip-cards",
+   "description": "Playing video clips as phone-shaped cards over the speaker: each card pops in on its moment and plays its clip (finished videos, examples, a wall of results). A clip is a sprite sheet of its frames, so playback is exact. Props: clips [{src, x, y, width, at, tilt}], cols, rows, frames, fps, shape, radius, border, borderColor, pop, loop, backdrop.",
+   "over": true
+  },
+  {
+   "id": "screen-pan",
+   "name": "Screen pan",
+   "group": "Media",
+   "piece": "overlays/screen-pan",
+   "description": "A wide (16:9) desktop screenshot in an upright video: it keeps its full height in a browser window and slides slowly sideways, left to right, so the whole screen is readable; a cursor drifts over it. Props: src, imgWidth, imgHeight, y, height, from, to, hold, url, backdrop, cursor. Optional tour [{at, zoom, x, y}] scrolls in 2 dimensions from an overview through details; at is a fraction of the slot, x/y are normalized pan travel. width, viewportHeight and x size the viewport.",
+   "over": true
+  },
+  {
+   "id": "file-drop",
+   "name": "File drop",
+   "group": "Media",
+   "piece": "overlays/file-drop",
+   "description": "A dashed drop zone with file cards (thumbnail, file name, small tag) falling into it one after another into a messy pile; the zone lights up on each landing and counts them. For dropping in raw footage, uploads, files. Props: files [{src, name}], tag, title, counted, x, y, width, height, step, first, fall, accent.",
+   "over": true
+  },
+  {
+   "id": "source-clip",
+   "name": "Source clip",
+   "group": "Media",
+   "piece": "overlays/source-clip",
+   "description": "A real screenshot of an article, a post or a page on a sheet, with the key passage marked while it is said: highlighter, underline, pen box, a loop round a number, a tick. Name the passage and the piece finds it (quotes: [{text, at, style}], from the <src>.json that npm run clip writes), or give boxes in screenshot pixels (marks). The sheet, pen and source tab wear the theme's look. Capture with: npm run clip <project> <url>. Props: src, x, y, width, crop, focus, pushAt, push, marks, quotes, sweep, color, tilt, enter, label, labelAt, backdrop.",
    "over": true
   }
  ]

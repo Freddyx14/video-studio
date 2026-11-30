@@ -68,6 +68,16 @@ body.sb{min-height:100vh;margin:0;--bar:60px;--foot:84px;--stage:min(460px,calc(
 
 .scenes{padding:22px 28px 0!important;min-width:0}
 .hook-row{list-style:none;margin:0 0 12px;padding:0}
+/* the whole video at a glance: one frame every few seconds, click to jump */
+.glance{margin:0 0 20px}
+.glance h2{margin:0 0 2px;font-size:15px}
+.glance p{margin:0 0 10px;color:var(--muted);font-size:12px}
+.glance p.old{color:var(--danger)}
+.glance .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.glance button{position:relative;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:9/16;background:#000;cursor:pointer}
+.glance button img{display:block;width:100%;height:100%;object-fit:cover}
+.glance button span{position:absolute;left:4px;top:4px;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.68);color:#fff;font:500 10px "Dash Mono"}
+.glance button.current{outline:2px solid var(--accent);outline-offset:1px}
 #scenes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 
 /* a scene panel: picture on top, the words under it, two buttons */

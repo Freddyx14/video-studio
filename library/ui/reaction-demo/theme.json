@@ -1,0 +1,22 @@
+{
+  "id": "ui/reaction-demo",
+  "title": "Reaction, then the demo",
+  "summary": "The on-screen words of a \"reaction, app at work, result\" short: one plain white line in the app's own text look (\"never editing by hand again\", \"the result:\"), with no box and no entrance. Built by the `reaction-demo` template; any footage storyboard borrows the piece with \"theme\": \"ui/reaction-demo\".",
+  "categories": [
+    "overlays",
+    "fonts"
+  ],
+  "pieceFonts": [
+    "500 20px \"Inter\"",
+    "600 20px \"Inter\""
+  ],
+  "colors": {
+    "text": "#FFFFFF",
+    "backdrop": "#0E0E10"
+  },
+  "frame": {
+    "background": "#0E0E10",
+    "headingFont": "Inter",
+    "headingColor": "#FFFFFF"
+  }
+}

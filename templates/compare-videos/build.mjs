@@ -1,4 +1,4 @@
-// compare: 2-4 videos side by side with labels, rendered straight to projects/<project>/out/cut.mp4.
+// compare-videos: 2-4 videos side by side with labels, rendered straight to projects/<project>/out/cut.mp4.
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -27,5 +27,5 @@ export default async function build({spec, resolve, dir, root, run}) {
   args.push('-shortest', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-movflags', '+faststart', join(out, 'cut.mp4'));
   console.log(`Comparing ${files.length} videos at ${w}x${h} each -> ${(w + gap) * files.length - gap}x${h}`);
   run('ffmpeg', args, 'The comparison render');
-  writeFileSync(join(dir, 'template.json'), JSON.stringify({template: 'compare', kind: 'direct', spec}, null, 2));   // marks a direct render: no storyboard
+  writeFileSync(join(dir, 'template.json'), JSON.stringify({template: 'compare-videos', kind: 'direct', spec}, null, 2));   // marks a direct render: no storyboard
 }

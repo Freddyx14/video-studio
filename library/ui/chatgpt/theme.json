@@ -1,0 +1,27 @@
+{
+  "id": "ui/chatgpt",
+  "title": "ChatGPT app",
+  "summary": "The ChatGPT mobile app (light) as on-screen UI: the new-chat screen with a picture attached and a message or slash command typed on the keyboard, and the chat after sending (your picture and message, then a picture being made over a rippling dot grid, or a plain answer streaming in). Always looks like the real app, whatever the video's base theme. Drawn in code: no logos, no app assets, nothing from anyone's account. Used by the chatgpt-visual-codes template; any footage storyboard can borrow its pieces with \"theme\": \"ui/chatgpt\".",
+  "categories": [
+    "overlays",
+    "fonts"
+  ],
+  "pieceFonts": [
+    "400 20px \"Inter\"",
+    "500 20px \"Inter\""
+  ],
+  "colors": {
+    "screen": "#FFFFFF",
+    "panel": "#F9F9F9",
+    "text": "#0D0D0D",
+    "muted": "#8F8F8F",
+    "blue": "#0285FF",
+    "message": "#F4F4F4",
+    "keyboard": "#D3D6DC"
+  },
+  "frame": {
+    "background": "#FFFFFF",
+    "headingFont": "Inter",
+    "headingColor": "#0D0D0D"
+  }
+}

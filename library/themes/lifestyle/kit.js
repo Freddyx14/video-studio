@@ -1,7 +1,7 @@
 // Lifestyle theme drawing kit. Every piece in the theme draws with these colours, fonts, shapes and
 // motion helpers, which is what keeps overlays, text, diagrams, 3D and captions looking like one system.
 //
-// THE STYLE (studied from the user's reference: a bright, airy lifestyle opener)
+// THE STYLE (original work in the genre of bright, airy lifestyle openers)
 //   Palette   A pale mint-cream paper field (never white, never dark) with warm brown-black ink.
 //             Over footage, type is the same cream as the paper. One fresh leaf green leads; a soft
 //             sage/teal, sun-yellow, clay and blush come from the faded, sunlit footage itself.

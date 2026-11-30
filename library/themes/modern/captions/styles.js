@@ -33,6 +33,15 @@ export const styles = [
     render: (p, t) => { const w = p.words[0]; return build(bare(w.text), t, w.start, .03, .05, seedOf(w)); },
   },
   {
+    id: 'outline-word', name: 'Outlined word', font: 'Montserrat',
+    description: 'One word at a time in heavy white capitals with a black edge and a hard shadow, at one fixed spot low in the frame: readable over the speaker, a phone screen or a picture alike, and the eye never has to look for it. Each word appears whole; a word written as typed (a slash command, "/POSTER") is one caption. Use with "captionPlacement": "fixed".',
+    group: {maxWords: 1, maxChars: 28},
+    // centre at y 1536 of 1920
+    css: `.cap-outline-word{bottom:20%;left:5%;right:5%;font:900 5.9cqw/1.1 Montserrat;color:#fff;text-transform:uppercase;letter-spacing:.01em}
+          .cap-outline-word span{-webkit-text-stroke:.75cqw #000;paint-order:stroke fill;stroke-linejoin:round;text-shadow:.22cqw .32cqw 0 #000,0 0 1.6cqw rgba(0,0,0,.55)}`,
+    render: p => `<span>${esc(p.words.map(w => w.text.replace(/[,.!?…;:]+$/, '')).join(' '))}</span>`,
+  },
+  {
     id: 'letter-stagger', name: 'Letter stagger', font: 'Montserrat',
     description: 'The phrase in heavy capitals; each word\'s letters arrive one at a time in a scattered order as the word starts (ghost, then solid). Words to come are not shown yet.',
     group: {maxWords: 3, maxChars: 16},

@@ -83,10 +83,11 @@ def normalise(source, rate, channels, target, eq=None, gains=None):
     j = json.loads(first[first.rfind('{'):first.rfind('}') + 1])
     # straight gain to the target, then a fast limiter catches the few peaks it pushes past the ceiling (a linear-only
     # loudnorm stops short of the target when the voice has sharp peaks); a second pass trims any residual error
-    gain = target - float(j['input_i'])
+    silent = not float(j['input_i']) > -70        # nothing to bring up (-inf, or under the meter's gate): gain would only amplify noise
+    gain = 0.0 if silent else target - float(j['input_i'])
     lim = f"alimiter=limit={10 ** ((CEILING - 1.2) / 20):.4f}:attack=1:release=60:level=disabled"
     x = None
-    for _ in range(4):
+    for _ in range(0 if silent else 4):
         af = f'{pre}volume={gain:.2f}dB,{lim}'
         probe = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', source, '-map', '0:a:0', '-af', af + ',ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
         got = float(probe[probe.rfind('I:'):].split()[1])

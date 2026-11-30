@@ -1,0 +1,11 @@
+{
+  "video": "../../projects/my-watchlist/edit/clean.mp4",
+  "title": ["5 Videos to Watch", "This Weekend"],
+  "hook": {"clip": "assets/hook-clip.mp4", "start": 0, "seconds": 4, "fps": 12},
+  "items": [
+    {"thumbnail": "assets/01.jpg", "title": "The exact title of the first video", "channel": "Channel name", "views": "7.7M", "age": "3 years ago", "duration": "18:19"},
+    {"thumbnail": "assets/02.jpg", "title": "The exact title of the second video", "channel": "Channel name", "views": "641K", "age": "1 year ago", "duration": "8:01"},
+    {"thumbnail": "assets/03.jpg", "title": "The exact title of the third video", "channel": "Channel name", "views": "140K", "age": "5 months ago", "duration": "32:09", "says": "three"}
+  ],
+  "cta": {}
+}

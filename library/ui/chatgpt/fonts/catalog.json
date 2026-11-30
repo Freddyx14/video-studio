@@ -1,0 +1,5 @@
+{
+  "id": "fonts", "title": "Fonts", "summary": "Inter, the closest free stand-in for the app's system font. Bundled with its OFL licence in files/.", "usage": "Every piece uses Inter (ui.js F).",
+  "groups": ["UI"],
+  "items": [{"id": "inter", "family": "Inter", "file": "files/Inter-Variable.ttf", "group": "UI", "weights": [400, 700], "note": "UI face for the whole kit: the top bar, the composer, messages, the keyboard.", "license": "OFL-1.1"}]
+}

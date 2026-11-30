@@ -1,0 +1,19 @@
+{
+  "id": "watchlist",
+  "title": "Videos to watch (recommendation listicle)",
+  "kind": "storyboard",
+  "summary": "A talking-head list of recommended videos: an animated clip under the speaker for the hook, then one YouTube-style card per item (thumbnail, title, channel line), captions inside the window.",
+  "inputs": {
+    "video": "the recording: the output of `npm run cut`, or an already edited clip with \"uncut\": true",
+    "words": "optional words.json for it ({words: [{text, start, end}]}); transcribed locally without one",
+    "title": "the hook's promise, one or two lines, e.g. [\"5 Videos to Watch\", \"This Weekend\"]",
+    "hook": "{clip, start, seconds, fps}: a few seconds of moving picture for the window during the hook and the closing ask (or {image} for a still, which holds attention less)",
+    "items": "[{thumbnail, title, channel, views, age, duration, avatar, label, at | says}] - one per video. `at` (seconds) or `says` (the word that opens the item) is only needed when the number is not heard; `label` adds a tab above the head",
+    "cta": "{at, lines}: where the closing ask starts (found from the words without it) and, optionally, its lines as tabs; false for no closing ask",
+    "dark": "true draws the cards in the app's dark look",
+    "framing": "\"full\" (footage shot with the face in the top half) or \"top\" (the footage in its own window above the media window); chosen from the face track without it",
+    "window": "{x, y, width} to move the media window (default x 70, y 930, 940 wide)",
+    "theme": "the storyboard's theme (default modern); only its sounds and base caption style are used"
+  },
+  "uses": ["ui/watchlist: overlays/video-card, overlays/clip-window, overlays/hook-title, overlays/tabs, captions/window", "pipeline/footage.mjs", "ffmpeg (hook clip to stills)"]
+}

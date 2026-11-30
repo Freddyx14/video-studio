@@ -30,6 +30,7 @@
     "sfx": "node pipeline/py.mjs library/_shared/sfx/generate.py",
     "style": "node pipeline/style.mjs",
     "pace": "node pipeline/py.mjs pipeline/pace.py",
+    "clip": "node pipeline/clip.mjs",
     "watch": "node pipeline/watch.mjs",
     "patch": "node pipeline/patch.mjs",
     "undo": "node pipeline/undo.mjs"

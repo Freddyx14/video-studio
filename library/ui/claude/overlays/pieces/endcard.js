@@ -13,7 +13,7 @@ export const defaults = {keyword: '{me.keyword}', reply: 'Comment "{me.keyword}"
 const CARD = {x: 30, y: 545, s: 632 / 1080};
 const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 let ids = 0;
-// The showcase's working look (templates/effects-showcase/assemble.py, Reveal): popping pixels in a dimmed
+// The showcase's working look (templates/video-effects-showcase/assemble.py, Reveal): popping pixels in a dimmed
 // blacklight palette (indigo, electric blue, violet, magenta), each pixel popping on its own beat, with little pixel mushrooms, so the end card resolves the same way.
 // Every pixel pops on its own random beat (a sharp flash fading back to dim); no waves.
 const pop01 = (h, t) => { const f = ((t * h.rate + h.ph) % 1 + 1) % 1; return Math.min(1, Math.max(0, 1 - f * 2) ** 2 * .85 + h.jit); };

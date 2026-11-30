@@ -3,6 +3,8 @@
 // effects, layouts, graphics, captions — everything but shader transitions and sound) at single moments.
 //   node pipeline/frames.mjs <project> <seconds> [<seconds> ...] [--scale 0.5] [--sheet]
 //   node pipeline/frames.mjs <project> --from 3 --to 6 --fps 6          a run of frames
+//   node pipeline/frames.mjs <project> --strip [seconds]   the whole video at a glance for the storyboard page: one small frame
+//                                                    every few seconds (out/review/strip/, about 20 frames; no quality check)
 //   node pipeline/frames.mjs <project> --scenes      one picture per section, at the moment its edit shows best, for the
 //                                                    storyboard page (out/review/NN-<id>.jpg), with effects drawn as in the final video
 // Graphics come from the frame cache where nothing changed (pipeline/cache.mjs), and what is drawn here is kept for the next make.
@@ -10,14 +12,14 @@
 // Then runs the preview quality check over the whole clip (npm run qa <project> --preview); --no-check skips it.
 import {spawnSync} from 'node:child_process';
 import {join} from 'node:path';
-import {rmSync, mkdirSync, readdirSync} from 'node:fs';
+import {rmSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {root, readStoryboard} from './check.mjs';
 import {combineFootage} from './combine.mjs';
 import {preview} from './qa.mjs';
 import {DEFAULT_FORMAT} from './timeline.js';
 
 const args = process.argv.slice(2), flag = (name, fallback) => args.includes(name) ? Number(args[args.indexOf(name) + 1]) : fallback;
-const flags = ['--scale', '--from', '--to', '--fps', '--cols', '--width'], project = args.find((a, i) => !a.startsWith('--') && !flags.includes(args[i - 1]));
+const flags = ['--scale', '--from', '--to', '--fps', '--cols', '--width', '--strip'], project = args.find((a, i) => !a.startsWith('--') && !flags.includes(args[i - 1]));
 try {
   const storyboard = readStoryboard(project);
   if (!storyboard.footage) throw Error('npm run frames is for footage projects. For shot storyboards use: npm run stills <project>');
@@ -28,6 +30,13 @@ try {
     const {sectionsOf} = await import('./sections.js');
     scenes = sectionsOf(storyboard, {}).map(s => ({...s, t: sceneMoment(storyboard, s), across: [0, 1, 2, 3].map(k => s.start + (s.end - s.start) * (k + .5) / 4)}));
     times.push(...scenes.flatMap(s => [s.t, ...s.across]));
+  }
+  let strip = null;
+  if (args.includes('--strip')) {       // even steps over the whole clip; the first frame a little in, where the hook is on screen
+    const D = storyboard.footage.duration, given = Number(args[args.indexOf('--strip') + 1]), step = given > 0 ? given : Math.max(1, Math.ceil(D / 24));
+    strip = {step, alone: !times.length && !scenes, times: [Math.min(.5, D / 2)]};
+    for (let t = step; t < D - .2; t += step) strip.times.push(t);
+    times.push(...strip.times);
   }
   if (args.includes('--from')) { const step = 1 / flag('--fps', 4); for (let t = flag('--from', 0); t <= flag('--to', storyboard.footage.duration) + 1e-6; t += step) times.push(t); }
   if (!times.length) throw Error('Usage: node pipeline/frames.mjs <project> <seconds> [...]   or   --from <s> --to <s> [--fps 4]');
@@ -48,6 +57,16 @@ try {
     });
     console.log(`Scene pictures: projects/${project}/out/review/ (${scenes.length})`);
   }
+  if (strip) {                        // the storyboard page's "whole video" strip: small frames plus when each one is
+    const dir = join(root, 'projects', project, 'out', 'review', 'strip'); rmSync(dir, {recursive: true, force: true}); mkdirSync(dir, {recursive: true});
+    const frames = strip.times.map((t, i) => {
+      const f = Math.max(0, Math.min(total - 1, Math.round(t * fps))), file = `${String(i + 1).padStart(2, '0')}.jpg`;
+      spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', join(output, String(f).padStart(5, '0') + '.jpg'), '-vf', 'scale=270:-2', '-q:v', '4', join(dir, file)], {stdio: 'inherit'});
+      return {t: +(f / fps).toFixed(2), file};
+    });
+    writeFileSync(join(dir, 'strip.json'), JSON.stringify({made: Date.now(), step: strip.step, duration: storyboard.footage.duration, frames}));
+    console.log(`Strip for the storyboard page: projects/${project}/out/review/strip/ (${frames.length} frames, one every ${strip.step} s)`);
+  }
   if (args.includes('--sheet')) {
     const cols = Math.min(only.length, flag('--cols', 6)), rows = Math.ceil(only.length / cols), w = flag('--width', 300), parts = [];
     only.forEach((f, i) => parts.push(`[${i}:v]scale=${w}:-1,drawtext=text='${(f / fps).toFixed(2)}':fontsize=20:fontcolor=yellow:box=1:boxcolor=black@0.7:x=3:y=3[v${i}]`));
@@ -58,7 +77,7 @@ try {
     console.log(`Sheet: projects/${project}/out/frames/sheet.jpg (${rows} row(s) of ${cols})`);
   }
   // Catch caption and text problems over the whole clip now, not after the full make (--no-check skips it).
-  if (!args.includes('--no-check') && await preview(project) !== 0) { console.log('Fix the FAILs above in the storyboard before making the video.'); process.exitCode = 1; }
+  if (!args.includes('--no-check') && !strip?.alone && await preview(project) !== 0) { console.log('Fix the FAILs above in the storyboard before making the video.'); process.exitCode = 1; }
 } catch (error) { console.error(error.message); process.exitCode = 1; }
 
 // The moment a section's edit shows best: inside the effect or graphic that covers most of it, at its strongest point

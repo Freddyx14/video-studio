@@ -1,0 +1,10 @@
+{
+  "id": "captions",
+  "title": "Captions",
+  "summary": "One caption style that sits inside the media window instead of along the bottom of the frame.",
+  "usage": "In a storyboard: \"captionPlacement\": \"fixed\" and \"captionTrack\": [{\"start\": 0, \"end\": <duration>, \"style\": \"window\", \"theme\": \"ui/watchlist\"}]. Styles: library/ui/watchlist/captions/styles.js.",
+  "groups": ["Window"],
+  "items": [
+    {"id": "window", "group": "Window"}
+  ]
+}

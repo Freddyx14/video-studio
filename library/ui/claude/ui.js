@@ -1,5 +1,5 @@
 // Drawing kit for the ui/claude theme: the Claude app (Code tab, dark) in frame pixels (1080x1920).
-// Plain SVG, no dependencies. Coordinates match the effects-showcase template so both look the same.
+// Plain SVG, no dependencies. Coordinates match the video-effects-showcase template so both look the same.
 const NS = 'http://www.w3.org/2000/svg';
 // Neutral greys sampled from claude.ai in dark mode (page #181818, input #2a2a2a with a #3b3b3b hairline, text #efefef).
 export const C = {bg: '#181818', surf: '#2a2a2a', surf2: '#3b3b3b', edge: '#3b3b3b', text: '#efefef', muted: '#9b9b9b', sub: '#b4b4b4',

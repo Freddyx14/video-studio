@@ -1,0 +1,10 @@
+{
+  "id": "overlays",
+  "title": "Reaction, then the demo",
+  "summary": "The words of a \"reaction, app at work, result\" short, as a see-through overlay for footage, 1080x1920: one plain white line that looks typed in the app.",
+  "usage": "Use the reaction-demo template (templates/reaction-demo/) rather than placing it by hand. By hand: {\"piece\": \"overlays/note\", \"theme\": \"ui/reaction-demo\", \"start\": 0, \"end\": 3, \"props\": {\"lines\": [\"never editing by hand again\"], \"y\": 420}}.",
+  "groups": ["Words"],
+  "items": [
+    {"id": "note", "name": "Plain note", "group": "Words", "piece": "overlays/note", "description": "One or two short white lines with a soft shadow, centred, no box: the reaction's caption above the head, or a label over a window (\"the result:\"). On screen whole from its first frame to its last, so it cuts with the picture. Props: lines, y (the first line's centre), size, weight, maxWidth.", "over": true}
+  ]
+}

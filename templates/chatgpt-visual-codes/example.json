@@ -1,0 +1,37 @@
+{
+  "video": "my-take.mov",
+  "title": [
+    "5 Photo Codes",
+    "for Your Shop"
+  ],
+  "upload": "assets/product.jpg",
+  "items": [
+    {
+      "command": "/poster",
+      "does": "a street poster of the product"
+    },
+    {
+      "command": "/adcreative",
+      "does": "an ad for social media"
+    },
+    {
+      "command": "/studio",
+      "does": "a studio product photo"
+    },
+    {
+      "command": "/turnaround",
+      "does": "the product from every side",
+      "resultSays": "every"
+    },
+    {
+      "command": "/inuse",
+      "does": "the product in everyday life"
+    }
+  ],
+  "cta": {
+    "lines": [
+      "Comment CODES",
+      "and I'll send the list"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import {stage, look, C, up, fit, capH, glyphs, pose, settle, wallpaper, fade, glide, span, leave, easeInOut} from '../../kit.js';
 
-// Overlay: one word, the way the reference film says a word. It first crosses the frame huge,
+// Overlay: one word, said big. It first crosses the frame huge,
 // in outline, then the same word settles small-to-medium in solid cream with its tracking
 // closing up, under a wide-caps kicker. `solid` puts it in ink on a paper band instead.
 // `y` is the middle of the word.

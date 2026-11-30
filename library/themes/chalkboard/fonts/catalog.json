@@ -1,0 +1,137 @@
+{
+  "id": "fonts",
+  "title": "Fonts",
+  "summary": "Chalk lettering and handwriting: Permanent Marker for the loud word, Caveat for everything else written on the board, eight alternates in the same family of hands, and Inter Tight for the small print on printouts. All bundled locally with open licences (see files/*-LICENSE.txt).",
+  "usage": "The theme uses Permanent Marker for the word, Caveat 700 for numbers, sentences, small print and captions, Inter Tight for source labels. The others are alternates.",
+  "groups": [
+    "Chalk",
+    "Hand",
+    "Text"
+  ],
+  "items": [
+    {
+      "id": "caveat",
+      "family": "Caveat",
+      "file": "files/Caveat-Variable.ttf",
+      "group": "Chalk",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "note": "Theme hand: numbers, sentences, small print and captions.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "permanent-marker",
+      "family": "Permanent Marker",
+      "file": "files/PermanentMarker-Regular.ttf",
+      "group": "Chalk",
+      "weights": [
+        400
+      ],
+      "note": "Theme word face: fat chalk-marker capitals for the one loud word.",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "fredericka-the-great",
+      "family": "Fredericka the Great",
+      "file": "files/FrederickatheGreat-Regular.ttf",
+      "group": "Chalk",
+      "weights": [
+        400
+      ],
+      "note": "A shaded sign-writer's serif, like a carefully lettered heading on the board. Alternate for titles.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "cabin-sketch",
+      "family": "Cabin Sketch",
+      "file": "files/CabinSketch-Bold.ttf",
+      "group": "Chalk",
+      "weights": [
+        700
+      ],
+      "note": "Sketched, hatched capitals: chalk filled in with the side of the stick. Alternate for one big word.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "rock-salt",
+      "family": "Rock Salt",
+      "file": "files/RockSalt-Regular.ttf",
+      "group": "Chalk",
+      "weights": [
+        400
+      ],
+      "note": "Scratchy, energetic marker hand. Alternate for a shouted word.",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "kalam",
+      "family": "Kalam",
+      "file": "files/Kalam-Bold.ttf",
+      "group": "Hand",
+      "weights": [
+        700
+      ],
+      "note": "A firm, upright handwriting. Alternate for sentences that need to read fast.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "patrick-hand",
+      "family": "Patrick Hand",
+      "file": "files/PatrickHand-Regular.ttf",
+      "group": "Hand",
+      "weights": [
+        400
+      ],
+      "note": "Neat teacher's handwriting. Alternate for lists and labels.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "gochi-hand",
+      "family": "Gochi Hand",
+      "file": "files/GochiHand-Regular.ttf",
+      "group": "Hand",
+      "weights": [
+        400
+      ],
+      "note": "Rounder, friendlier hand. Alternate for notes on paper.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "schoolbell",
+      "family": "Schoolbell",
+      "file": "files/Schoolbell-Regular.ttf",
+      "group": "Hand",
+      "weights": [
+        400
+      ],
+      "note": "A pupil's careful print. Alternate for small notes.",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "architects-daughter",
+      "family": "Architects Daughter",
+      "file": "files/ArchitectsDaughter-Regular.ttf",
+      "group": "Hand",
+      "weights": [
+        400
+      ],
+      "note": "Draughtsman's capitals, for diagram labels.",
+      "license": "OFL-1.1"
+    },
+    {
+      "id": "inter-tight",
+      "family": "Inter Tight",
+      "file": "files/InterTight-Variable.ttf",
+      "group": "Text",
+      "weights": [
+        500,
+        700
+      ],
+      "note": "The one typeset face: source labels on printouts.",
+      "license": "OFL-1.1"
+    }
+  ]
+}
