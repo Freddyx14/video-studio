@@ -7,6 +7,9 @@ import {fileURLToPath} from 'node:url';
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const tools = join(root, '.tools');
 const WIN = process.platform === 'win32';
+// Python on Windows reads text files in the system code page (cp1252), so a storyboard with an emoji or a curly quote
+// fails to load (UnicodeDecodeError). UTF-8 mode, inherited by every Python step the pipeline starts, fixes that.
+if (WIN) process.env.PYTHONUTF8 ??= '1';
 /** A Python environment's interpreter: bin/python on macOS and Linux, Scripts\python.exe on Windows. */
 const venvPython = dir => join(dir, WIN ? 'Scripts/python.exe' : 'bin/python');
 /** The headless browser's file name (Windows adds .exe). */
