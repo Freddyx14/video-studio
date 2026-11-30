@@ -37,6 +37,8 @@ reason = [None] * n
 
 # ---- what to drop
 FILLERS = {'um', 'umm', 'uh', 'uhh', 'uhm', 'er', 'erm', 'ah', 'hmm', 'mm', 'mhm'}
+SMALL = set("a an the of to in on at by for from with as and or but so if than then that this these those it its it's i you we they he she "
+            "my your our their is are was were be been am do does did have has had will would can could not no all some any each every".split())
 comma = lambda i: 0 <= i < n and words[i]['text'].rstrip().endswith((',', '…', '...'))
 for i in range(n):
     if norm[i] in FILLERS: reason[i] = 'filler'
@@ -48,7 +50,13 @@ while k < len(live):
     hit = None
     for size, reach in ((4, 16), (3, 14), (2, 6), (1, 1)):          # longer phrases may restart further on
         for later in range(k + size, min(k + reach, len(live) - size) + 1):
-            if all(norm[live[k + j]] == norm[live[later + j]] and norm[live[k + j]] for j in range(size)): hit = later
+            if all(norm[live[k + j]] == norm[live[later + j]] and norm[live[k + j]] for j in range(size)):
+                # Small words alone ("of the back end of the company") recur in any fluent sentence: they mark a
+                # restart only when said twice in a row.
+                if later > k + size and all(norm[live[k + j]] in SMALL for j in range(size)): continue
+                # The discarded stretch may end a sentence, but must not reach into the next one.
+                if any(words[i]['text'].rstrip().endswith(('.', '!', '?')) for i in range(live[k], live[later - 1])): break
+                hit = later
         if hit: break
     if hit and hit - k > 1:
         # A list, not a retake: "add some sirens, add some charts." The earlier phrase is a finished clause (it ends on
