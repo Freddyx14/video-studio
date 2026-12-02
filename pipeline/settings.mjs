@@ -20,7 +20,7 @@ export function merge(base, over) {
 const read = file => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch (error) { if (existsSync(file)) throw Error(`${file}: ${error.message}`); return {}; } };
 
 const NUMBERS = ['audio.voiceLufs', 'audio.truePeak', 'audio.music.gain', 'audio.music.max', 'audio.music.duck', 'audio.effects.gain', 'audio.effects.offset', 'audio.effects.max', 'audio.effects.duck', 'captions.bottom'];
-const OBJECTS = ['me', 'audio', 'audio.music', 'audio.effects', 'captions', 'style'];
+const OBJECTS = ['me', 'audio', 'audio.music', 'audio.effects', 'captions', 'voice', 'style'];
 const at = (o, path) => path.split('.').reduce((v, k) => isObject(v) ? v[k] : undefined, o);
 /** What is wrong with a settings object, as sentences (empty: fine). */
 export function settingsProblems(s) {

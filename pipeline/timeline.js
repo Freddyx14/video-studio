@@ -83,6 +83,31 @@ export function pickOf(shot) {
 }
 
 /**
+ * Which voice narrates a shot storyboard.
+ *
+ * @param storyboard  parsed storyboard.json
+ * @param voice       parsed voice/voice.json if narration has been generated, else null
+ * @param settings    parsed user settings (voice.provider)
+ * */
+export const voiceProvider = (storyboard, voice, settings) => storyboard.voice?.provider ?? (voice?.provider === 'recorded' ? 'recorded' : settings?.voice?.provider);
+
+/**
+ * The narration as the stretches of sound a player plays.
+ *
+ * A clip per shot is a stretch each. Shots that follow each other on one track are ONE
+ * stretch from `offset` in the file.
+ */
+export function voiceRuns(shots) {
+  const runs = [];
+  for (const {audio} of shots) {
+    if (!audio) continue;
+    const last = runs.at(-1), follows = last && audio.offset != null && last.file === audio.file && Math.abs(last.at + last.duration - audio.at) < .001 && Math.abs(last.offset + last.duration - audio.offset) < .001;
+    if (follows) last.duration = audio.at + audio.duration - last.at; else runs.push({...audio});
+  }
+  return runs;
+}
+
+/**
  * @param storyboard  parsed storyboard.json
  * @param cut         'all' (every shot, showing its pick or else its first candidate that is not rejected) or
  *                    'usable' (only shots that have a usable candidate, showing the pick)
@@ -91,8 +116,11 @@ export function pickOf(shot) {
  */
 export function buildTimeline(storyboard, cut = 'all', voice = null, viewing = {}) {
   const wpm = storyboard.wordsPerMinute ?? 160;
+  // The user's own recording is ONE track (voice.track, cut by `npm run voice <project> -- --from <recording>`): each
+  // shot is a stretch of it, so the recording sets the pace and no lead, tail or minimum is added.
+  const isRecordedVoice = Boolean(voice?.track);
   // "lead": seconds of silence before each shot's narration (default LEAD). 0 for tight, fast edits: the cut lands on the first word.
-  const lead = storyboard.lead ?? LEAD;
+  const lead = isRecordedVoice ? 0 : storyboard.lead ?? LEAD;
   const chosen = storyboard.shots.filter(shot => cut === 'usable' ? pickOf(shot) >= 0 : true);
   let cursor = 0;
   const shots = chosen.map(shot => {
@@ -104,9 +132,10 @@ export function buildTimeline(storyboard, cut = 'all', voice = null, viewing = {
     const spoken = voice?.shots?.[shot.id], narrated = Boolean(spoken && spoken.text === (shot.narration || '').trim());
     let duration, words, audio = null;
     if (narrated) {
-      duration = shot.duration ?? Math.max(1.5, lead + spoken.duration + TAIL);
+      const clip = lead + spoken.duration;
+      duration = isRecordedVoice ? (!spoken.runsOn && shot.duration > clip + .1 ? shot.duration : clip) : shot.duration ?? Math.max(1.5, clip + TAIL);
       words = spoken.words.map(w => ({text: w.text, start: cursor + lead + w.start, end: cursor + lead + w.end}));
-      audio = {file: spoken.file, at: cursor + lead, duration: spoken.duration};
+      audio = isRecordedVoice ? {file: voice.track.file, at: cursor, offset: spoken.start, duration: spoken.duration} : {file: spoken.file, at: cursor + lead, duration: spoken.duration};
     } else {
       const speech = tokens.length / wpm * 60;
       duration = shot.duration ?? Math.max(1.5, speech + lead + TAIL);

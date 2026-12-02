@@ -37,6 +37,11 @@ which the rough draft fills in.
 - `npm run voice <name>` narrates each shot with the free local Kokoro voice into `voice/`, with
   word timings. Until then, timing is estimated from the word count. Only shots whose line
   changed are re-narrated. It cannot spend credits: paid voices are not wired in.
+- `npm run voice <name> -- --from <recording>` narrates the video with your recording. Read the script aloud in one
+  recording (stumbles and retakes are fine): the recording is transcribed with the free local Whisper model, each line is
+  found in it, and it becomes the video's voice track with only discarded takes, ums and long pauses taken out. The
+  shots and captions follow your words. A line it cannot find is listed with what it heard, and you can record just
+  that line again.
 
 **2. Rough draft** — open `/pipeline/draft/?project=<name>`. The storyboard plays live in the
 browser with captions and narration; nothing is rendered, so edits show on reload. Click a
@@ -92,6 +97,7 @@ small mushroom presenter talking along at the bottom. Watch it: `/pipeline/revie
    transcribes it locally, lines the script up with it and cuts one clip per shot in the middle of each pause
    (`"voice": {"provider": "recorded"}`). The free route is `npm run voice`: it narrates every shot locally with Kokoro
    and gives real word timings too.
+   `npm run voice <name> -- --from <recording>` narrates a video with your own recording.
 4. **Storyboard from a script.** `build-storyboard.mjs` writes `storyboard.json`. Each shot has its narration, the piece
    that draws it, and beats timed to the word that triggers them (`w('hook', 'free')` looks the word's start up in
    `voice/voice.json`): a stamp, a tile, a tick. `"lead": 0` makes each cut land on the first word; `"emphasis"` marks

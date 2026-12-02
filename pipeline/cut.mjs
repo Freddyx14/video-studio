@@ -32,8 +32,8 @@ export function measureLoudness(file, filters = [], target = '') {
   return JSON.parse(stderr.slice(stderr.lastIndexOf('{'), stderr.lastIndexOf('}') + 1));
 }
 /** Transcribe a recording locally into {words: [{text, start, end}]}. */
-export function transcribe(video, output) {
-  const r = spawnSync(transcribePython(), [join(root, 'pipeline/transcribe.py'), video, output, transcribeModels()], {stdio: ['ignore', 'inherit', 'inherit']});
+export function transcribe(video, output, {flags = [], quiet = false} = {}) {
+  const r = spawnSync(transcribePython(), [join(root, 'pipeline/transcribe.py'), video, output, transcribeModels(), ...flags], {stdio: ['ignore', quiet ? 'ignore' : 'inherit', quiet ? 'ignore' : 'inherit']});
   if (r.status !== 0) throw Error('Transcribing failed.');
 }
 
@@ -68,18 +68,25 @@ const numbers = m => ({lufs: Number(m.input_i), truePeak: Number(m.input_tp), ra
  * more by `npm run footage`). A final trim (with a peak limiter at the ceiling) lands the level on target, and the
  * finished file is measured again. `rough` keeps its picture (copied); `words` are timings on rough's timeline. */
 function finishAudio(rough, words, clean, target, dir) {
-  const rode = join(dir, '.rode.wav'), report = join(dir, '.level.json'), before = measureLoudness(rough);
-  console.log(run(effectsPython(), [join(root, 'pipeline/level.py'), rough, words, rode, '--report', report], 'Levelling the voice').stdout.trim());
-  const levelling = JSON.parse(readFileSync(report, 'utf8')); rmSync(report);
-  const goal = `I=${target}:TP=${CEILING - CEILING_MARGIN}:LRA=11:`, first = measureLoudness(rode, [HIGHPASS], goal);
-  const second = `loudnorm=${goal}measured_I=${first.input_i}:measured_TP=${first.input_tp}:measured_LRA=${first.input_lra}:measured_thresh=${first.input_thresh}:offset=${first.target_offset}:linear=true`;
-  const levelled = join(dir, '.levelled.wav');
-  run('ffmpeg', ['-v', 'error', '-y', '-i', rode, '-af', `${HIGHPASS},${second},aresample=48000`, '-c:a', 'pcm_s24le', levelled], 'Normalising the audio');
+  const before = measureLoudness(rough), levelled = join(dir, '.levelled.wav'), levelling = levelVoice(rough, words, levelled, target, dir);
   const mid = measureLoudness(levelled), trim = Math.max(-3, Math.min(3, target - Number(mid.input_i)));
   const limit = 10 ** ((CEILING - CEILING_MARGIN) / 20);      // catches the few peaks the trim pushes over the ceiling; a fraction of a dB, not compression
   run('ffmpeg', ['-v', 'error', '-y', '-i', rough, '-i', levelled, '-map', '0:v', '-map', '1:a', '-af', `volume=${trim.toFixed(2)}dB,alimiter=limit=${limit.toFixed(4)}:attack=3:release=60:level=false`, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', clean], 'Writing the clean clip');
-  rmSync(rode); rmSync(levelled);
-  return {before, after: measureLoudness(clean), levelling: {phrases: levelling.phrases, spreadBefore: levelling.spreadBefore, spreadAfter: levelling.spreadAfter, maxUp: levelling.maxUp, maxDown: levelling.maxDown}};
+  rmSync(levelled);
+  return {before, after: measureLoudness(clean), levelling};
+}
+/** The voice of `media` with every phrase levelled (pipeline/level.py; `words` are its word timings) and the whole
+ * normalised to `target` LUFS, written to `out` (48 kHz WAV, same length). Returns what the levelling did. Shared by
+ * the footage cut above and a recorded voiceover (pipeline/voice-recorded.mjs). */
+export function levelVoice(media, words, out, target, dir) {
+  const rode = join(dir, '.rode.wav'), report = join(dir, '.level.json');
+  console.log(run(effectsPython(), [join(root, 'pipeline/level.py'), media, words, rode, '--report', report], 'Levelling the voice').stdout.trim());
+  const levelling = JSON.parse(readFileSync(report, 'utf8')); rmSync(report);
+  const goal = `I=${target}:TP=${CEILING - CEILING_MARGIN}:LRA=11:`, first = measureLoudness(rode, [HIGHPASS], goal);
+  const second = `loudnorm=${goal}measured_I=${first.input_i}:measured_TP=${first.input_tp}:measured_LRA=${first.input_lra}:measured_thresh=${first.input_thresh}:offset=${first.target_offset}:linear=true`;
+  run('ffmpeg', ['-v', 'error', '-y', '-i', rode, '-af', `${HIGHPASS},${second},aresample=48000`, '-c:a', 'pcm_s24le', out], 'Normalising the audio');
+  rmSync(rode);
+  return {phrases: levelling.phrases, spreadBefore: levelling.spreadBefore, spreadAfter: levelling.spreadAfter, maxUp: levelling.maxUp, maxDown: levelling.maxDown};
 }
 
 // --relevel: redo only the audio of an existing cut (edit/clean.mp4 with edit/words.json): level every phrase and

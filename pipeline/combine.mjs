@@ -19,7 +19,7 @@ import {join} from 'node:path';
 import {themePath} from '../library/_shared/themes.js';
 import {cpus} from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {DEFAULT_THEME, buildTimeline, effectPlan, transitionPlan, pickOf, buildFootageTimeline, zoomAt, panesAt} from './timeline.js';
+import {DEFAULT_THEME, buildTimeline, effectPlan, transitionPlan, pickOf, buildFootageTimeline, zoomAt, panesAt, voiceRuns} from './timeline.js';
 import {sectionsOf, resolveRange, secs} from './sections.js';
 import {root, problemsOf, readStoryboard, readVoice, readProjectJson, sfxDir} from './check.mjs';
 import {effectsPython, browserBinary} from './tools.mjs';
@@ -370,12 +370,13 @@ export async function combine(project, {all = false, partial = false, scale = .5
       picture = blended;
     }
 
-    // Narration: each shot's recording starts where the timeline says it does.
-    const voiced = shots.filter(shot => shot.audio);
+    // Narration: each stretch of it starts where the timeline says it does. A clip per shot is a stretch each; the user's
+    // recording is one track.
+    const voiced = shots.filter(shot => shot.audio), runs = voiceRuns(shots);
     if (voiced.length) {
-      const inputs = voiced.flatMap(shot => ['-i', join(root, 'projects', project, 'voice', shot.audio.file)]);
-      const delays = voiced.map((shot, i) => `[${i + 1}:a]adelay=${Math.max(0, Math.round((shot.audio.at - from / fps) * 1000))}:all=1[a${i}]`).join(';');
-      const mix = `${delays};${voiced.map((_, i) => `[a${i}]`).join('')}amix=inputs=${voiced.length}:normalize=0[voice]`;
+      const inputs = runs.flatMap(r => [...(r.offset != null ? ['-ss', r.offset.toFixed(3), '-t', r.duration.toFixed(3)] : []), '-i', join(root, 'projects', project, 'voice', r.file)]);
+      const delays = runs.map((r, i) => `[${i + 1}:a]${r.offset != null ? `afade=t=in:d=0.008,afade=t=out:st=${Math.max(0, r.duration - .008).toFixed(3)}:d=0.008,` : ''}adelay=${Math.max(0, Math.round((r.at - from / fps) * 1000))}:all=1[a${i}]`).join(';');
+      const mix = `${delays};${runs.map((_, i) => `[a${i}]`).join('')}amix=inputs=${runs.length}:normalize=0[voice]`;
       const voicedFile = join(outDir, `.voiced-${tag}.mp4`); scratch.push(voicedFile);
       run('ffmpeg', ['-v', 'error', '-y', '-i', picture, ...inputs, '-filter_complex', mix, '-map', '0:v', '-map', '[voice]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', String(frames / fps), '-movflags', '+faststart', voicedFile], 'Adding the narration');
       picture = voicedFile;

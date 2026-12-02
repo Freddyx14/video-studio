@@ -109,6 +109,7 @@ project has one, edit the script and re-run it, never the JSON.
 ```sh
 npm run check <name>      # every piece, effect, transition exists; prints the running order and sections
 npm run voice <name>      # free local narration with real word timings (only changed lines are redone)
+npm run voice <name> -- --from <recording>   # narration from a recording: cuts and stitches the recording of the script to create the voice track for the script
 npm run stills <name>     # out/review/<nn>-<shot>.jpg: every candidate side by side — open them and judge
 npm run mark <name> <shot> <A|B|…> <usable|rejected|pick>
 npm run sketch <name>     # one still image of the whole storyboard: look at every shot for words cut off by the frame edge and captions on the drawing, and fix before sending
@@ -243,6 +244,7 @@ You cannot watch video or hear sound. Look at stills, and say so: ask the user t
 | `npm run link [<name> [review]]` | Prints the right link (dashboard, storyboard page or review page); starts the server if needed |
 | `npm run check <name>` | Validate the storyboard; print the running order and the sections |
 | `npm run voice <name>` | Narrate a shot storyboard locally (free) |
+| `npm run voice <name> -- --from <recording> [--list \| --shot … --accept …]` | Narrate it with the user's own recording: finds each line in it and makes the one voice track the shots follow |
 | `npm run stills <name>` / `npm run mark …` | Review candidates of a shot storyboard without a browser |
 | `npm run cut <name> <raw video> [-- --list \| --drop … --keep …]` | Tighten a raw take; writes `edit/` |
 | `npm run transcribe <video> <words.json>` | Word timings only |

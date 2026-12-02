@@ -1,30 +1,34 @@
 #!/usr/bin/env node
-// Stage 1b: narrate a storyboard. Free local Kokoro by default; "voice": {"provider": "elevenlabs", ...} uses the
-// paid ElevenLabs voice (pipeline/voice_elevenlabs.py; spends credits, only for new or changed lines).
-//   node pipeline/voice.mjs <project>          node pipeline/voice.mjs --list-elevenlabs
+// Stage 1b: narrate a storyboard. The narration goes in voice/, with its word timings in voice/voice.json.
+// Which voice: the storyboard's "voice": {"provider": …}; without one, a project that has a recording uses it, and
+// any other gets the user's usual voice (settings voice.provider). See voiceProvider in pipeline/timeline.js.
+//   recorded     the user's own recording (pipeline/voice-recorded.mjs)
+//   kokoro       the free local voice (pipeline/voice.py)
+//   elevenlabs   the paid ElevenLabs voice (pipeline/voice_elevenlabs.py; spends credits, only for new or changed lines)
+//   node pipeline/voice.mjs <project>
+//   node pipeline/voice.mjs <project> --from <recording> [--shot <id>,<id>] [--accept <id>,<id>] [--list]
+//   node pipeline/voice.mjs --list-elevenlabs
 import {spawnSync} from 'node:child_process';
 import {join} from 'node:path';
-import {root, readStoryboard} from './check.mjs';
+import {root, readStoryboard, readVoice} from './check.mjs';
+import {settings} from './settings.mjs';
+import {voiceProvider} from './timeline.js';
 import {voicePython, voiceModels} from './tools.mjs';
+import {checkRecorded, cutTake} from './voice-recorded.mjs';
 
 try {
-  const project = process.argv[2];
+  const argv = process.argv.slice(2), valued = ['--from', '--shot', '--accept'], option = name => argv.includes(name) ? argv[argv.indexOf(name) + 1] : null;
+  const project = argv.find((a, i) => !a.startsWith('--') && !valued.includes(argv[i - 1])), ids = name => option(name)?.split(',').map(s => s.trim()).filter(Boolean);
   const eleven = join(root, 'pipeline/voice_elevenlabs.py');
-  if (project === '--list-elevenlabs') { process.exitCode = spawnSync(voicePython(), [eleven, '--list'], {stdio: 'inherit'}).status ?? 1; process.exit(); }
+  if (argv.includes('--list-elevenlabs')) { process.exitCode = spawnSync(voicePython(), [eleven, '--list'], {stdio: 'inherit'}).status ?? 1; process.exit(); }
+  if (valued.some(v => argv.includes(v) && !option(v))) throw Error('Usage: npm run voice <project> [-- --from <recording> [--shot <id>,<id>] [--accept <id>,<id>] [--list]]');
   const storyboard = readStoryboard(project);
-  // "provider": "recorded": the narration was made elsewhere (e.g. one ElevenLabs take split per shot by a project
-  // script) and is already in voice/voice.json. Nothing is generated; it only checks every line is covered.
-  if (storyboard?.voice?.provider === 'recorded') {
-    const {readFileSync, existsSync} = await import('node:fs');
-    const file = join(root, 'projects', project, 'voice/voice.json');
-    const spoken = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).shots ?? {} : {};
-    const missing = storyboard.shots.filter(s => s.narration && spoken[s.id]?.text !== s.narration.trim()).map(s => s.id);
-    if (missing.length) throw Error(`Recorded narration is missing or out of date for: ${missing.join(', ')} (voice/voice.json). Re-record or re-split it.`);
-    console.log(`Recorded narration covers all ${storyboard.shots.length} shots (voice/voice.json); nothing to generate.`);
-    process.exit(0);
-  }
-  const args = storyboard?.voice?.provider === 'elevenlabs' ? [eleven, join(root, 'projects', project)]
-    : [join(root, 'pipeline/voice.py'), join(root, 'projects', project), voiceModels()];
-  const result = spawnSync(voicePython(), args, {stdio: 'inherit'});
-  process.exitCode = result.status ?? 1;
+  // these only mean something with a recording: without this, a slip would narrate with the storyboard's voice (and spend credits on a paid one)
+  if (!option('--from') && ['--shot', '--accept', '--list'].some(flag => argv.includes(flag))) throw Error('--shot, --accept and --list go with --from <recording>.');
+  if (option('--from')) { if (!cutTake(project, option('--from'), {only: ids('--shot') ?? null, accept: ids('--accept') ?? [], list: argv.includes('--list')}).ok) process.exitCode = 1; process.exit(); }
+  const provider = voiceProvider(storyboard, readVoice(project), settings());
+  if (provider === 'recorded') checkRecorded(project);
+  else if (provider === 'elevenlabs') process.exitCode = spawnSync(voicePython(), [eleven, join(root, 'projects', project)], {stdio: 'inherit'}).status ?? 1;
+  else if (provider === 'kokoro') process.exitCode = spawnSync(voicePython(), [join(root, 'pipeline/voice.py'), join(root, 'projects', project), voiceModels()], {stdio: 'inherit'}).status ?? 1;
+  else throw Error(`Unknown voice "${provider}" (the storyboard's "voice": {"provider": …}, or voice.provider in settings).`);
 } catch (error) { console.error(error.message); process.exitCode = 1; }

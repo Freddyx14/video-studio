@@ -244,7 +244,7 @@ export async function shotFrameKeys(project, storyboard, timeline, {scale, frame
   const captions = !found ? null : found.unreadable ? {stamp: sha([storyboard.captions, captionStamp(theme), timeline.words]), list: null} : {stamp: sha([storyboard.captions, captionStamp(theme)]), list: phrases(timeline.words, found.group)};
   const shots = timeline.shots.map(shot => ({start: shot.start, end: shot.end, fixed: sha([shot.title ?? '', ...(shot.camera ? [shot.camera] : []), ['background', 'visual'].map(slot => shot[slot]?.piece ? [shot[slot], pieceInfo(shot[slot].theme ?? theme, shot[slot].piece).stamp, filesIn(shot[slot].props)] : null)])}));
   // the presenter talks along the whole narration, so its frames depend on the absolute time and on every clip
-  const presenter = storyboard.presenter ? sha([storyboard.presenter, fingerprint(['library/_shared/presenters']), timeline.shots.map(s => s.audio ? [s.audio.file, s.audio.at, fileStamp(join(root, 'projects', project, 'voice', s.audio.file))] : null)]) : null;
+  const presenter = storyboard.presenter ? sha([storyboard.presenter, fingerprint(['library/_shared/presenters']), timeline.shots.map(s => s.audio ? [s.audio.file, s.audio.at, s.audio.offset ?? 0, fileStamp(join(root, 'projects', project, 'voice', s.audio.file))] : null)]) : null;
   const keys = [];
   for (let frame = 0; frame < frames; frame++) {
     const time = Math.max(0, Math.min(timeline.duration, frame / fps)), shot = shots.find(s => time >= s.start && time < s.end) ?? shots.at(-1);

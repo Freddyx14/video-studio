@@ -10,7 +10,7 @@
 //   a change request  kind "change", status "open"   → `npm run review <name>` lists it for Claude Code
 //   a 👍               kind "keep",   status "done"   → ref "fp:<scene fingerprint>", so a 👍 on an older version shows as stale
 // "Make my video" is refused while change requests are open; it records the approval and runs `node pipeline/make.mjs`.
-import {buildTimeline, pickOf} from '/pipeline/timeline.js';
+import {buildTimeline, pickOf, voiceProvider, voiceRuns} from '/pipeline/timeline.js';
 import {settings} from '/library/_shared/settings.js';
 import {showAgentRequest} from '/pipeline/agent-request.js';
 
@@ -106,7 +106,7 @@ async function board() {
     sfx.buffers = buffers;
     // music bed: its level is set by the house mix below
     bed = timeline.music ? Object.assign(new Audio(`/library/_shared/music/${timeline.music.name}.mp3`), {volume: Math.min(1, .55 * Math.pow(10, (timeline.music.gain ?? -12) / 20 + .25)), preload: 'auto', startAt: timeline.music.start ?? 0}) : null;
-    audio = timeline.shots.filter(t => t.audio && byId[t.id]).map(t => ({at: t.audio.at, duration: t.audio.duration, el: new Audio(`/projects/${project}/voice/${t.audio.file}`)}));
+    audio = voiceRuns(timeline.shots.filter(t => byId[t.id])).map(r => ({at: r.at, offset: r.offset ?? 0, duration: r.duration, el: new Audio(`/projects/${project}/voice/${r.file}`)}));      // a clip per shot, or the user's recording as one stretch
     if (ctx) {
       for (const a of audio) ctx.createMediaElementSource(a.el).connect(mix.voice);
       if (bed) { ctx.createMediaElementSource(bed).connect(mix.music); bed.volume = 1; }
@@ -118,7 +118,8 @@ async function board() {
   const pictures = scenes.every(s => s.ready), spoken = storyboard.footage || Boolean(voice);
 
   // ----- which voice the preview uses, in plain words
-  const want = storyboard.voice?.provider ?? 'kokoro', have = voice?.provider;
+  const want = voiceProvider(storyboard, voice, settings), have = voice?.provider;
+  const unvoiced = want === 'recorded' && !storyboard.footage ? buildTimeline(storyboard, 'usable', !have || have === 'recorded' ? voice : null, {}).shots.filter(s => !s.narrated && /[\p{L}\p{N}]/u.test(s.narration ?? '')).length : 0;
   const ownVoice = have === 'elevenlabs' || have === 'recorded';
   $('voice').replaceChildren(storyboard.footage ? h('span', {class: 'tag own'}, '● Your recording') : !voice ? h('span', {class: 'tag'}, 'No voice yet · timing is estimated')
     : ownVoice ? h('span', {class: 'tag own'}, '● Your voice') : h('span', {class: 'tag'}, '● Draft voice (free)', want === 'elevenlabs' ? h('em', {}, ' · your voice is added when you make the video') : null));
@@ -164,7 +165,7 @@ async function board() {
     for (const a of audio) {
       const at = time - a.at, due = playing && at >= 0 && at < a.duration;
       if (!due) { if (!a.el.paused) a.el.pause(); continue; }
-      if (a.el.paused || Math.abs(a.el.currentTime - at) > .25) { a.el.currentTime = at; a.el.play().catch(() => {}); }
+      if (a.el.paused || Math.abs(a.el.currentTime - a.offset - at) > .25) { a.el.currentTime = a.offset + at; a.el.play().catch(() => {}); }
     }
   }
   const loop = now => { if (!playing) return; seek(time + (now - last) / 1000); last = now; if (time >= duration) return stop(); requestAnimationFrame(loop); };
@@ -391,14 +392,15 @@ async function board() {
     else if (make && make.code !== 0) lines.push(h('b', {class: 'bad'}, 'Something went wrong while making it. '), nameAgent('Tell your agent “the make failed”. The details are below.'));
     else if (open) lines.push(h('b', {}, `${plural(open, 'note')} saved.`), nameAgent(' Send them to your agent to apply, then make the video.'));
     else if (!pictures) lines.push(h('b', {}, 'Pictures on the way…'));
+    else if (unvoiced) lines.push(h('b', {}, 'Record your voiceover first. '), nameAgent('Give the recording to your agent: the video is made from your voice.'));
     else lines.push(h('b', {}, 'Type a note on any scene to change it,'), ' or make the video as it is.');
     $('state').replaceChildren(...lines);
     // the button and what it costs
     const btn = $('approve');
-    btn.disabled = Boolean(make?.running) || (!open && !pictures);
+    btn.disabled = Boolean(make?.running) || (!open && (!pictures || Boolean(unvoiced)));
     btn.dataset.mode = open ? 'notes' : 'make';
     btn.textContent = make?.running ? 'Making…' : open ? nameAgent('Send my notes to my agent') : status.video && a.approved ? 'Make it again' : 'Make my video';
-    btn.title = open ? 'Copies one line to paste into your agent; it applies every note' : !pictures ? 'Wait until every scene has its picture' : '';
+    btn.title = open ? 'Copies one line to paste into your agent; it applies every note' : !pictures ? 'Wait until every scene has its picture' : unvoiced ? 'Your recorded voiceover comes first' : '';
     const chars = (storyboard.shots ?? []).reduce((n, s) => n + (s.narration?.length ?? 0), 0);
     const paid = want === 'elevenlabs' && have !== 'elevenlabs';
     $('cost').textContent = !make?.running && paid ? `uses about ${Math.ceil(chars / 50) * 50} ElevenLabs credits` : '';   // only shown when it costs something
@@ -445,7 +447,7 @@ async function levels(ctx, project, timeline, audio) {
   const frames = (buf, hop = .05) => { const d = buf.getChannelData(0), n = Math.round(hop * buf.sampleRate), out = [];
     for (let i = 0; i + n <= d.length; i += n) { let e = 0; for (let j = i; j < i + n; j++) e += d[j] * d[j]; out.push(Math.sqrt(e / n)); } return out; };
   const clips = await Promise.all(audio.map(a => dec(a.el.src).catch(() => null)));
-  let peak = 0; const all = clips.map(c => (c ? frames(c) : [])); for (const f of all) for (const v of f) peak = Math.max(peak, v);
+  let peak = 0; const all = clips.map((c, i) => (c ? frames(c).slice(Math.round(audio[i].offset / .05), Math.round((audio[i].offset + audio[i].duration) / .05) || undefined) : [])); for (const f of all) for (const v of f) peak = Math.max(peak, v);
   const gate = peak * Math.pow(10, -30 / 20), talk = []; let sum = 0, cnt = 0;
   all.forEach((f, i) => f.forEach((v, k) => { if (v > gate) { sum += v; cnt++; const at = Math.floor(audio[i].at / .05) + k; for (let r = 0; r < 5; r++) talk[at + r] = true; } }));
   const vRms = cnt ? sum / cnt : .05, out = {target: TARGET, speech: talk};

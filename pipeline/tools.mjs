@@ -32,7 +32,7 @@ export const voiceModelFiles = [
 const need = (path, what) => { if (!existsSync(path)) throw Error(`${what} is not installed. Run:  npm run setup`); return path; };
 export const voicePython = () => process.env.CONTENTSKILLS_VOICE_PYTHON || need(paths.voicePython, 'The local voice');
 export const voiceModels = () => process.env.CONTENTSKILLS_VOICE_MODELS || need(paths.voiceModels, 'The local voice model');
-export const transcribePython = () => process.env.CONTENTSKILLS_TRANSCRIBE_PYTHON || need(paths.transcribePython, 'The transcriber (footage tools; a lite setup leaves it out)');
+export const transcribePython = () => process.env.CONTENTSKILLS_TRANSCRIBE_PYTHON || need(paths.transcribePython, 'The transcriber (for editing clips and for narrating with your own recording; a lite setup leaves it out)');
 export const transcribeModels = () => process.env.CONTENTSKILLS_TRANSCRIBE_MODELS || need(paths.transcribeModels, 'The speech model folder');
 export const effectsPython = () => process.env.CONTENTSKILLS_EFFECTS_PYTHON || need(paths.effectsPython, 'The effects engine');
 

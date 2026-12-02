@@ -135,5 +135,5 @@ try {
   }
   console.log(`✓ headless browser`);
   console.log('\nSetup complete. Next: npm run dashboard, then ask your agent for a video (docs/REFERENCE.md has two walkthroughs).');
-  if (LITE) console.log('Lite setup: the gallery and example videos are placeholders (npm run setup -- --media fetches them), and editing your own clips needs a full npm run setup.');
+  if (LITE) console.log('Lite setup: the gallery and example videos are placeholders (npm run setup -- --media fetches them), and editing your own clips or narrating with your own recording needs a full npm run setup.');
 } catch (error) { console.error('Setup failed: ' + error.message); process.exitCode = 1; }

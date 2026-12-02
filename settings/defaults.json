@@ -26,6 +26,9 @@
   "captions": {
     "bottom": 1650
   },
+  "voice": {
+    "provider": "kokoro"
+  },
   "style": {
     "cookiesBrowser": ""
   }

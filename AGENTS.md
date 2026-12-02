@@ -11,9 +11,9 @@ The details, written for a user who has never used a terminal, are in "Set me up
 **Lite setup** ("setup lite", "setup contentskills lite", a small or light install, little disk space): clone without
 history and without the Git LFS videos (Git for Windows ships git-lfs, which would otherwise pull about 450 MB):
 `git -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false clone --depth 1 https://github.com/blotato/contentskills`
-and run `npm run setup:lite` in step 3 (about 1 GB in all instead of about 2.5 GB). It has everything for faceless videos from a topic or script, and leaves out the example
-and gallery videos (`npm run setup -- --media` adds them) and the footage tools for editing the user's own clips (a
-plain `npm run setup` adds them; `npm run cut` says so if they are missing). Say this to the user in one line.
+and run `npm run setup:lite` in step 3 (about 1 GB in all instead of about 2.5 GB). It has everything for faceless videos from a topic or script in the built-in voice, and leaves out the example
+and gallery videos (`npm run setup -- --media` adds them) and the footage tools for editing the user's own clips or narrating with their own recording (a
+plain `npm run setup` adds them; `npm run cut` and `npm run voice` say so if they are missing). Say this to the user in one line.
 
 "setup blotato contentskills" always means this repository (https://github.com/blotato/contentskills), never the older
 `blotato-skills` one, whose skills moved here. Besides the video skills, `skills/` holds the writing skills (content-coach,
@@ -75,6 +75,8 @@ Everything about the person using this tool lives in two files, not in code, pie
   - `audio`: `voiceLufs` (the house voice level, default -14; a storyboard's `"voiceLufs"` still wins for one video),
     `truePeak`, and the mix against the voice: `music.{gain, max, duck}`, `effects.{gain, offset, max, duck}`.
   - `captions.bottom`: where they like the caption line (frame pixels); use it as `captionAt` when a storyboard sets one.
+  - `voice.provider`: the voice a shot video gets when its storyboard names none ("Voice", below). Set it to `recorded`
+    for a user who always narrates in their own voice.
   - `style.cookiesBrowser`: the browser `npm run style -- from <url>` may borrow a login from. Empty until they say so.
 - `style/profile.json` (git-ignored; `style/profile.example.json` is the template): their look and learnt tastes
   ("Styles", below).
@@ -166,14 +168,19 @@ effect the page cannot play live.
 change to `storyboard.json` before that needs a new approval. After the first video, changes from the user's video notes need none. Run `npm run approve` only after they have said they approve,
 never on your own judgement. Section previews (`--section`), stills and sketches need no approval. A template that
 renders by itself (`compare-videos`) has no storyboard: show the user the filled-in spec and wait for approval before running it.
-Also stop for things that cost money or publish something (paid voices, posting), or when the brief is genuinely ambiguous.
+Also stop for things that cost money or publish something (paid voices, posting), for the user's recording when they narrate it themselves, or when the brief is genuinely ambiguous.
 
 **From a topic or script**
 
 1. Write `projects/<name>/storyboard.json`: one shot per spoken line, 2–3 candidate pieces per shot,
    all from one theme (`"theme": "modern"` unless told otherwise).
 2. `npm run check <name>` — fix anything it reports.
-3. `npm run voice <name>` — free local narration with real word timings.
+3. `npm run voice <name>` — free local narration with real word timings. If narration is given by the user: put
+   `"voice": {"provider": "recorded"}` in the storyboard, send them the script as plain lines and stop until they give
+   a recording of it (one audio or video file, read in order; stumbles and retakes are fine). If they already have
+   one, transcribe it (`npm run transcribe`) and write the narration from what they said. Then
+   `npm run voice <name> -- --from <recording>` makes the voice track from it ("Voice", below); the shots take their
+   lengths from it, so steps 4 to 6 come after it.
 4. `npm run stills <name>` — then open each image in `out/review/` and judge the candidates yourself:
    does it show what the line says, is every label readable, is anything cut off?
 5. `npm run mark <name> <shot> <A|B|…> <usable|rejected|pick>` for each decision. If no candidate
@@ -392,7 +399,7 @@ Everything below is true of the code today; follow the pointers only when you ne
 | --- | --- |
 | `projects/<name>/storyboard.json` | the video. Shot videos: `shots[]` (`id`, `narration`, `candidates[]` each with a full-frame `background` piece, `pick`, optional `duration`, `emphasis`, `tone`), `sections[]`, `theme`, `captions`, `voice`. Footage videos: `footage` + `overlays[]`. Formats in `README.md`. |
 | `projects/<name>/build-storyboard.mjs` (or `.py`) | when present, the storyboard is generated: edit this, never the JSON |
-| `projects/<name>/voice/` | narration clips + `voice.json` (per-shot word timings) |
+| `projects/<name>/voice/` | narration clips + `voice.json` (per-shot word timings); from the user's recording, one track `voice.wav` instead, and `src/` holds the recordings |
 | `projects/<name>/review.json` | the user's notes: `stage: "storyboard"` (before the video) or `"video"` (on the finished cut). `npm run review <name>` reads them |
 | `projects/<name>/approval.json` | the user's approval, a fingerprint of `storyboard.json` (`pipeline/approve.mjs`) |
 | `projects/<name>/out/` | everything generated: `review/*.jpg` stills, `sketch/`, `cut.mp4`, `qa.png`, `make.log` (not committed) |
@@ -413,7 +420,8 @@ of the shot): no timers, no randomness. Add it to the category's `catalog.json`.
   with `--headless --screenshot=<png> --window-size=1080,1920 --virtual-time-budget=4000 <url>`.
 
 **Timing** (`pipeline/timeline.js`): a shot lasts `duration` if set, else 0.1 s lead + its narration + 0.3 s tail; its
-narration starts 0.1 s in. Time beats inside a scene to the spoken word that triggers them, using the word starts in
+narration starts 0.1 s in (narrated from the user's own recording, it lasts as long as its words: the recording sets the
+pace). Time beats inside a scene to the spoken word that triggers them, using the word starts in
 `voice/voice.json` (a small generator script with a helper that looks a word's start time up is the usual way). Per shot, `"emphasis": {"word": 1|2|3}`
 styles caption words and `"tone": "light"` darkens captions on light backgrounds.
 
@@ -421,10 +429,17 @@ styles caption words and `"tone": "light"` darkens captions on light backgrounds
 must stay inside x 35–1045 (945 on the right below y 1160) and y 220–1660 (captions may sit lower than graphics, whose bottom is 1470; the user's preferred caption line is `captions.bottom` in settings, about y 1650 by default, with captions on all the way through). Captions sync: the word being spoken must be
 in the caption on screen, so a phrase must not span a shot cut, and the last word of a shot must end before the cut.
 
-**Voice** (`pipeline/voice.mjs`): free local Kokoro by default. `"provider": "elevenlabs"` needs `ELEVENLABS_API_KEY` in
-`.env.local` and makes one call per shot with exact word timings; `"speed"` is applied afterwards with ffmpeg
-(ElevenLabs' own speed setting stops at 1.2). `"provider": "recorded"` uses clips already in `voice/` (one long take
-cut per shot at the pauses between lines), for when there is no key. Paid voices cost money: ask first.
+**Voice** (`pipeline/voice.mjs`): the narration goes in `voice/`, timed word by word in `voice/voice.json`. The
+storyboard's `"voice": {"provider": …}` decides; without it a project keeps its recording, else `voice.provider` in settings.
+- `kokoro`: the free local voice.
+- `elevenlabs`: needs `ELEVENLABS_API_KEY` in `.env.local` and makes one call per shot with exact word timings; `"speed"`
+  is applied afterwards with ffmpeg (ElevenLabs' own speed setting stops at 1.2). Paid voices cost money: ask first.
+- `recorded`: the user's own recording of the script. `npm run voice <name> -- --from <audio or video file>` finds each
+  line in it and makes the video's one voice track (`voice/voice.wav`): the recording with only discarded takes, ums
+  and long pauses taken out, sentences left as read. Each shot is a place on that track, so the picture follows the
+  recording: a `duration` can hold a shot only where the reading pauses. Captions keep the script's spelling. It
+  prints what to do about a line it cannot find: do that, never work around it. A later recording replaces only the
+  lines it contains. Until every line is on the track "Make my video" stays off. Re-time each scene's beats once it is cut.
 
 **Pace, camera and sound on shot videos:** a shot can carry
 `"camera": {"push": 0.012, "kicks": [{"at": 1.2, "amp": 0.9}]}` (slow push-in plus a zoom bump and decaying shake at

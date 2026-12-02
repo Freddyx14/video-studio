@@ -29,8 +29,8 @@ To install it, just tell your AI agent:
 setup https://github.com/blotato/contentskills
 ```
 
-**Lite install** (about 1 GB instead of about 2.5 GB), for faceless videos from a topic or script. It leaves out the
-gallery and example videos and the tools for editing your own clips; a normal setup adds them later:
+**Lite install** (about 1 GB instead of about 2.5 GB), for faceless videos from a topic or script in the built-in voice. It leaves out the
+gallery and example videos and the tools for editing your own clips or using your own voice recording; a normal setup adds them later:
 
 ```text
 setup lite https://github.com/blotato/contentskills
@@ -74,6 +74,7 @@ Open Claude Code in the folder you installed ContentSkills into (`~/contentskill
 | --- | --- |
 | Write a script | `write a 30-second script about Claude Code` |
 | Make a video | `make a faceless video on this topic: Claude Code` |
+| Narrate it yourself | `add my voiceover to this video: ~/Downloads/voiceover.m4a` |
 | Edit a video | `edit this video` |
 | Edit a video in a style you like | `edit this video based on this style: <paste Instagram reel URL>` |
 | Add an effect | `add the spatial windows effect behind me` |

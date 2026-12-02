@@ -20,9 +20,9 @@ one up when the user asks for ContentSkills.
    to run again.
    **Lite** (the user says "lite", "small", "light", or is short on space): clone without history or the Git LFS videos,
    `git -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false clone --depth 1 https://github.com/blotato/contentskills ~/contentskills`,
-   and run `npm run setup:lite` instead (about 1 GB in all). It has everything for faceless videos from a topic or script; it
+   and run `npm run setup:lite` instead (about 1 GB in all). It has everything for faceless videos from a topic or script in the built-in voice; it
    leaves out the gallery and example videos (`npm run setup -- --media` adds them) and the tools for editing their own
-   clips (a plain `npm run setup` adds them). Tell the user that in one line.
+   clips or narrating with their own recording (a plain `npm run setup` adds them). Tell the user that in one line.
 4. Run `npm run link` and open the address it prints: that is the dashboard.
 5. Tell the user to open Claude Code in that folder for video work, and that they can now say things like
    "make a faceless video about …" or "edit this video".

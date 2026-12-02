@@ -420,7 +420,9 @@ function api(req, res, path) {
     try {
       if (what === 'storyboard' && req.method === 'GET') {
         const video = versions(project).find(v => v.file === 'cut.mp4') ?? null;
-        return sendJson(res, 200, {modified: Math.round(statSync(file).mtimeMs), approval: approvalStatus(project), notes: openNotes(project).length, make: makeState(project), video, agent: agentOf(project).name});
+        // the user's recording, made into the voice track (voice/src/ holds it), changes the page too; a synthetic voice is rewritten by every make and must not
+        const voiced = join(root, 'projects', project, 'voice/voice.json'), recorded = existsSync(voiced) && existsSync(join(root, 'projects', project, 'voice/src'));
+        return sendJson(res, 200, {modified: Math.round(Math.max(statSync(file).mtimeMs, recorded ? statSync(voiced).mtimeMs : 0)), approval: approvalStatus(project), notes: openNotes(project).length, make: makeState(project), video, agent: agentOf(project).name});
       }
       if (what === 'approve' && req.method === 'POST') {
         const open = openNotes(project).length;

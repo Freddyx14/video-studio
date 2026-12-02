@@ -31,12 +31,13 @@ const LEAD = .04;
 async function mouthTrack(project, shots, words, duration) {
   const n = Math.ceil(duration * RATE) + 2, open = new Float32Array(n), zcr = new Float32Array(n), gate = new Float32Array(n);
   for (const w of words ?? []) for (let k = Math.max(0, Math.floor((w.start - .05) * RATE)); k <= Math.min(n - 1, Math.ceil((w.end + .02) * RATE)); k++) gate[k] = 1;
-  const decoder = new OfflineAudioContext(1, 1, 44100);
+  const decoder = new OfflineAudioContext(1, 1, 44100), decoded = new Map();      // a recording is one file for every shot: decode it once
   for (const shot of shots) {
     if (!shot.audio?.file) continue;
     let buf;
-    try { buf = await decoder.decodeAudioData(await (await fetch(`/projects/${project}/voice/${shot.audio.file}`)).arrayBuffer()); } catch { continue; }
-    const d = buf.getChannelData(0), hop = Math.round(buf.sampleRate / RATE), rms = [], zc = [];
+    try { if (!decoded.has(shot.audio.file)) decoded.set(shot.audio.file, await decoder.decodeAudioData(await (await fetch(`/projects/${project}/voice/${shot.audio.file}`)).arrayBuffer())); buf = decoded.get(shot.audio.file); } catch { continue; }
+    // the shot's own stretch of the file (all of a clip; `offset` and `duration` on a track)
+    const from = Math.round((shot.audio.offset ?? 0) * buf.sampleRate), d = shot.audio.offset == null ? buf.getChannelData(0) : buf.getChannelData(0).subarray(from, from + Math.round(shot.audio.duration * buf.sampleRate)), hop = Math.round(buf.sampleRate / RATE), rms = [], zc = [];
     for (let i = 0; i + hop <= d.length; i += hop) {
       let e = 0, c = 0; for (let j = i; j < i + hop; j++) { e += d[j] * d[j]; if (j > i && (d[j] >= 0) !== (d[j - 1] >= 0)) c++; }
       rms.push(Math.sqrt(e / hop)); zc.push(c / hop);
