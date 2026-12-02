@@ -9,6 +9,7 @@
   },
   "scripts": {
     "setup": "node pipeline/setup.mjs",
+    "setup:lite": "node pipeline/setup.mjs --lite",
     "dashboard": "node dashboard/serve.mjs",
     "studio": "node skills/personal-brand-os/scripts/open-viewer.mjs --root .",
     "link": "node pipeline/link.mjs",

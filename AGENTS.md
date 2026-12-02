@@ -8,6 +8,13 @@
 4. Run `npm run link`, open the address it prints, and tell the user: "Ask me for a video whenever you're ready."
 The details, written for a user who has never used a terminal, are in "Set me up" below.
 
+**Lite setup** ("setup lite", "setup contentskills lite", a small or light install, little disk space): clone without
+history and without the Git LFS videos (Git for Windows ships git-lfs, which would otherwise pull about 450 MB):
+`git -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false clone --depth 1 https://github.com/blotato/contentskills`
+and run `npm run setup:lite` in step 3 (about 1 GB in all instead of about 2.5 GB). It has everything for faceless videos from a topic or script, and leaves out the example
+and gallery videos (`npm run setup -- --media` adds them) and the footage tools for editing the user's own clips (a
+plain `npm run setup` adds them; `npm run cut` says so if they are missing). Say this to the user in one line.
+
 "setup blotato contentskills" always means this repository (https://github.com/blotato/contentskills), never the older
 `blotato-skills` one, whose skills moved here. Besides the video skills, `skills/` holds the writing skills (content-coach,
 brand-brief, post-writer, post-grader, viral-hooks, repurpose, post-scheduler), `personal-brand-os` (weekly 7-day calendar,

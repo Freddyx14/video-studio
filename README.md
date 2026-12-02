@@ -29,6 +29,13 @@ To install it, just tell your AI agent:
 setup https://github.com/blotato/contentskills
 ```
 
+**Lite install** (about 1 GB instead of about 2.5 GB), for faceless videos from a topic or script. It leaves out the
+gallery and example videos and the tools for editing your own clips; a normal setup adds them later:
+
+```text
+setup lite https://github.com/blotato/contentskills
+```
+
 As a Claude Code plugin: `/plugin marketplace add blotato/contentskills`, then
 `/plugin install contentskills --marketplace blotato/contentskills`
 
