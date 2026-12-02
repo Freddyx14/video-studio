@@ -1,6 +1,6 @@
 # ContentSkills guide
 
-Everything beyond the README: more prompts, how a video gets made, the library, your settings, Windows and Linux.
+Everything beyond the README: more prompts, how a video gets made, the library, your settings, Windows, macOS and Linux.
 
 ## How it works
 
@@ -148,7 +148,7 @@ Nothing about you is written into the code. Two files hold it, and neither is co
 
 Set `CONTENTSKILLS_SETTINGS=/path/to/file.json` to use a different settings file for one command.
 
-## Windows and Linux
+## Windows, macOS and Linux
 
 **Windows**
 
@@ -157,6 +157,13 @@ Set `CONTENTSKILLS_SETTINGS=/path/to/file.json` to use a different settings file
   `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg astral-sh.uv`, then close and reopen the Claude app and say **Set me up** again.
 - On Windows on ARM (Snapdragon laptops), setup installs the x64 Python by itself: the video tools have no ARM builds for Windows.
 - Setup asks uv for Python 3.13. On Windows 11, Smart App Control may block a module in a uv-managed Python installation if Windows cannot verify its publisher. The voice import check can still pass because it tests only the packages used for narration. If Windows reports a block, pause setup, keep your security protections enabled and note the blocked filename from the Windows Code Integrity log when reporting the issue.
+
+**macOS**
+
+- Use the Claude desktop app's **Code** tab, as above.
+- If "Set me up" can't install a tool on its own, install [Homebrew](https://brew.sh) first, then open **Terminal** and run:
+  `brew install node ffmpeg uv`, then close and reopen the Claude app and say **Set me up** again.
+- Check that `node --version` prints 22 or newer.
 
 **Linux**
 
