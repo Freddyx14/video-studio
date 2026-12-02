@@ -26,7 +26,7 @@
 //   GET    /api/projects/<name>/final                     {final: {file, finished, qa} | null}
 //   POST   /api/projects/<name>/final                     {file: "cut.mp4"|"cut-v<n>.mp4"} copy it to out/final.mp4 and record projects/<name>/final.json
 //   DELETE /api/projects/<name>/final                     reopen: forget the final mark (out/final.mp4 is kept)
-//   POST   /api/projects/<name>/apply                     run `claude -p` to apply the open notes and re-make; log in out/apply.log (501 + prompt without Claude Code)
+//   POST   /api/projects/<name>/apply                     run `claude -p` to apply the open notes and re-make; log in out/apply.log (501 + prompt without Claude Code or when another agent asked for the project's link)
 // Everything that writes checks the request came from a page of this server, and project names are plain folder names.
 import {createServer} from 'node:http';
 import {execFile, spawn, spawnSync} from 'node:child_process';
@@ -255,8 +255,8 @@ function startUndo(project, id) {
 }
 
 // ---------- "Make a new version": Claude Code applies the user's open video notes and re-makes, started from the review page ----------
-// Runs `claude -p` headless at the repository root with edits allowed and Bash limited to the project's own commands. Without Claude Code
-// installed the endpoint answers 501 with the prompt, and the page copies it to paste into any coding agent.
+// Runs `claude -p` headless at the repository root with edits allowed and Bash limited to the project's own commands. When another agent
+// asked for the project's link (or Claude Code is not installed) the endpoint answers 501 with the prompt, and the page hands it to the user's agent or copies it to paste into any coding agent.
 const applies = new Map();
 const CLAUDE = process.env.CLAUDE_BIN || 'claude';
 const applyPrompt = project => `Apply my open video notes for ${project} and make a new version of the video. `
@@ -265,6 +265,17 @@ const applyPrompt = project => `Apply my open video notes for ${project} and mak
   + `Finish by marking each note done: \`npm run review ${project} -- --done <id> "<what you changed>"\`.`;
 const openVideoNotes = project => readReview(root, project).marks.filter(m => m.stage !== 'storyboard' && m.kind !== 'keep' && m.status !== 'done');
 const hasClaude = () => { try { return spawnSync(CLAUDE, ['--version'], {timeout: 10000}).status === 0; } catch { return false; } };
+// Determine whether to start Claude Code or hand the request to the user.
+const AGENTS = {claude: 'Claude', chatgpt: 'ChatGPT', codex: 'Codex'};
+const agentOf = project => {
+  for (const note of [join('agent', `${project}.json`), 'agent.json']) try {
+    const {agent} = JSON.parse(readFileSync(join(root, '.cache', note), 'utf8'));
+    if (Object.hasOwn(AGENTS, agent)) return {agent, name: AGENTS[agent]};
+  } catch { /* A project can be opened without an agent. */ }
+  return {};
+};
+const isClaudeSession = project => (agentOf(project).agent ?? 'claude') === 'claude' && hasClaude();      // no agent known: Claude Code when it is installed
+const notePrompt = (project, id) => { const mark = readReview(root, project).marks.find(m => m.id === id); if (!mark) throw Error(`No note ${id}.`); if (!readStoryboard(project).footage) throw Error('Per-section changes work on talking-head (footage) videos. Use "Make a new version".'); return segmentPrompt(project, mark, mark.section || `${mark.start}-${mark.end}`); };
 function applyState(project) {
   const a = applies.get(project);
   return a ? {running: !a.finished, started: a.started, finished: a.finished ?? null, code: a.code ?? null, steps: a.steps, log: a.lines.slice(-40)} : null;
@@ -345,7 +356,7 @@ function api(req, res, path) {
     if (req.method === 'GET') return sendJson(res, 200, {apply: applyState(project), open: openVideoNotes(project).length, prompt: applyPrompt(project)});
     if (req.method !== 'POST') return sendJson(res, 405, {error: 'Method not allowed'});
     if (foreign(req)) return sendJson(res, 403, {error: 'Forbidden origin'});
-    if (!hasClaude()) return sendJson(res, 501, {error: 'Claude Code is not installed here.', prompt: applyPrompt(project)});
+    if (!isClaudeSession(project)) return sendJson(res, 501, {prompt: applyPrompt(project)});
     try { return sendJson(res, 202, {apply: startApply(project)}); } catch (error) { return sendJson(res, 409, {error: error.message}); }
   }
   if (req.method === 'GET' && path === '/api/settings') return sendJson(res, 200, readSettingsSafe());   // settings/defaults.json + settings/user.json
@@ -356,7 +367,7 @@ function api(req, res, path) {
       try {
         const s = JSON.parse(readFileSync(join(dir, name, 'storyboard.json'), 'utf8')), modified = statSync(join(dir, name, 'storyboard.json')).mtimeMs, video = versions(name), marks = readReview(root, name).marks;
         const archived = existsSync(join(dir, name, 'archived.json'));      // tests and theme trials: folded away in My videos
-        const jobs = Object.values(readJobs(name)), review = {video: video.some(v => v.file === 'cut.mp4'), versions: video.length, marks: marks.length, open: marks.filter(m => m.status !== 'done').length, final: finalOf(name)?.finished ?? null,
+        const jobs = Object.values(readJobs(name)), review = {agent: agentOf(name).name, video: video.some(v => v.file === 'cut.mp4'), versions: video.length, marks: marks.length, open: marks.filter(m => m.status !== 'done').length, final: finalOf(name)?.finished ?? null,
           working: jobs.filter(j => j.state !== 'done' && j.state !== 'failed').map(j => ({section: j.section, state: j.state})), failed: jobs.filter(j => j.state === 'failed').length};
         if (s.footage) return {name, title: s.title, modified, archived, footage: true, duration: s.footage.duration, graphics: (s.overlays ?? []).length, shots: 0, usable: 0, review};
         return {name, title: s.title, modified, archived, shots: s.shots.length, usable: s.shots.filter(x => x.candidates?.some(c => c.status === 'usable')).length, review};
@@ -371,15 +382,15 @@ function api(req, res, path) {
     if (!existsSync(join(root, 'projects', project, 'storyboard.json'))) return sendJson(res, 404, {error: `No project "${project}"`});
     if (write && foreign(req)) return sendJson(res, 403, {error: 'Forbidden origin'});
     try {
-      if (what === 'review' && req.method === 'GET') return sendJson(res, 200, {...readReview(root, project), versions: versions(project), jobs: readJobs(project), history: history(project)});
-      if (applyId && req.method === 'POST') { if (!hasClaude()) return sendJson(res, 501, {error: 'Claude Code is not installed here.'}); try { return sendJson(res, 202, startSegmentApply(project, applyId)); } catch (error) { return sendJson(res, 409, {error: error.message}); } }
+      if (what === 'review' && req.method === 'GET') return sendJson(res, 200, {...readReview(root, project), versions: versions(project), jobs: readJobs(project), history: history(project), agent: agentOf(project).name});
+      if (applyId && req.method === 'POST') { if (!isClaudeSession(project)) return sendJson(res, 501, {prompt: notePrompt(project, applyId)}); try { return sendJson(res, 202, startSegmentApply(project, applyId)); } catch (error) { return sendJson(res, 409, {error: error.message}); } }
       if (what === 'review/undo' && req.method === 'POST') return body(req, res, 1000, ({id: entry}) => { try { sendJson(res, 202, startUndo(project, entry)); } catch (error) { sendJson(res, 409, {error: error.message}); } });
       // A section Claude is changing is locked: no new notes there, no edits to its notes' words or range, no deletes
       // (status and reply updates still go through: that is how the run closes them).
       const lockedSection = sec => sec && busy(project, sec);
-      if (what === 'review/marks' && req.method === 'POST') return body(req, res, 20000, input => { if (input.stage !== 'storyboard' && lockedSection(input.section)) return sendJson(res, 423, {error: `Claude is changing ${input.section} right now: notes there are locked until it is done.`}); const data = readReview(root, project), mark = addMark(data, input); onTimeline(project, mark, input.round); writeReview(root, project, data); sendJson(res, 201, mark); });
-      if (id && (req.method === 'PATCH' || req.method === 'POST')) return body(req, res, 20000, patch => { const data = readReview(root, project), was = data.marks.find(m => m.id === id); if (was && lockedSection(was.section) && ['note', 'start', 'end', 'section', 'kind', 'shots'].some(k => k in patch)) return sendJson(res, 423, {error: `Claude is changing ${was.section} right now: this note is locked until it is done.`}); const mark = updateMark(data, id, patch); if (!mark) return sendJson(res, 404, {error: `No mark ${id}`}); if ('start' in patch || 'end' in patch) onTimeline(project, mark, patch.round); writeReview(root, project, data); sendJson(res, 200, mark); });
-      if (id && req.method === 'DELETE') { const data = readReview(root, project), was = data.marks.find(m => m.id === id); if (was && lockedSection(was.section) && was.status !== 'done') return sendJson(res, 423, {error: `Claude is changing ${was.section} right now: this note is locked until it is done.`}); if (!removeMark(data, id)) return sendJson(res, 404, {error: `No mark ${id}`}); writeReview(root, project, data); return sendJson(res, 200, {deleted: id}); }
+      if (what === 'review/marks' && req.method === 'POST') return body(req, res, 20000, input => { if (input.stage !== 'storyboard' && lockedSection(input.section)) return sendJson(res, 423, {error: `${agentOf(project).name ?? 'Your agent'} is changing ${input.section} right now: notes there are locked until it is done.`}); const data = readReview(root, project), mark = addMark(data, input); onTimeline(project, mark, input.round); writeReview(root, project, data); sendJson(res, 201, mark); });
+      if (id && (req.method === 'PATCH' || req.method === 'POST')) return body(req, res, 20000, patch => { const data = readReview(root, project), was = data.marks.find(m => m.id === id); if (was && lockedSection(was.section) && ['note', 'start', 'end', 'section', 'kind', 'shots'].some(k => k in patch)) return sendJson(res, 423, {error: `${agentOf(project).name ?? 'Your agent'} is changing ${was.section} right now: this note is locked until it is done.`}); const mark = updateMark(data, id, patch); if (!mark) return sendJson(res, 404, {error: `No mark ${id}`}); if ('start' in patch || 'end' in patch) onTimeline(project, mark, patch.round); writeReview(root, project, data); sendJson(res, 200, mark); });
+      if (id && req.method === 'DELETE') { const data = readReview(root, project), was = data.marks.find(m => m.id === id); if (was && lockedSection(was.section) && was.status !== 'done') return sendJson(res, 423, {error: `${agentOf(project).name ?? 'Your agent'} is changing ${was.section} right now: this note is locked until it is done.`}); if (!removeMark(data, id)) return sendJson(res, 404, {error: `No mark ${id}`}); writeReview(root, project, data); return sendJson(res, 200, {deleted: id}); }
       if (what === 'review/shots' && req.method === 'POST') return body(req, res, 8e6, ({image, at}) => sendJson(res, 201, {path: saveShot(root, project, image, Number(at))}));
       if (what === 'thumbnails' && req.method === 'POST') return body(req, res, 20000, async ({file, times}) => sendJson(res, 200, {file, thumbs: await thumbnails(project, file, times)}));
     } catch (error) { return sendJson(res, 400, {error: error.message}); }
@@ -409,11 +420,11 @@ function api(req, res, path) {
     try {
       if (what === 'storyboard' && req.method === 'GET') {
         const video = versions(project).find(v => v.file === 'cut.mp4') ?? null;
-        return sendJson(res, 200, {modified: Math.round(statSync(file).mtimeMs), approval: approvalStatus(project), notes: openNotes(project).length, make: makeState(project), video});
+        return sendJson(res, 200, {modified: Math.round(statSync(file).mtimeMs), approval: approvalStatus(project), notes: openNotes(project).length, make: makeState(project), video, agent: agentOf(project).name});
       }
       if (what === 'approve' && req.method === 'POST') {
         const open = openNotes(project).length;
-        if (open) return sendJson(res, 409, {error: `${open} note(s) on the storyboard are still open. Ask Claude Code to apply them, or delete them, first.`});
+        if (open) return sendJson(res, 409, {error: `${open} note(s) on the storyboard are still open. Ask ${agentOf(project).name ?? 'your agent'} to apply them, or delete them, first.`});
         approve(project, 'storyboard page');
         return sendJson(res, 200, {approval: approvalStatus(project)});
       }

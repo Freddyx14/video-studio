@@ -47,7 +47,6 @@
 <footer class="actions" id="actions" hidden>
   <div class="state" id="state"></div>
   <div class="buttons">
-    <button type="button" id="copy">Copy message for Claude</button>
     <label class="size"><input type="checkbox" id="quick"> Quick draft (half size)</label>
     <div class="go">
       <button type="button" id="approve" class="primary big">Make my video</button>
@@ -56,6 +55,11 @@
   </div>
   <pre id="log" hidden></pre>
 </footer>
+<aside id="agent-request-card" hidden>
+  <button id="agent-request-close" aria-label="Hide">×</button>
+  <b>Edit request ready</b>
+  <div class="agent-request" id="agent-request" role="status"></div>
+</aside>
 <div id="toast" role="status" hidden></div>
 <script type="module" src="storyboard.js"></script>
 </body>

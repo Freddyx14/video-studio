@@ -12,6 +12,7 @@
 // "Make my video" is refused while change requests are open; it records the approval and runs `node pipeline/make.mjs`.
 import {buildTimeline, pickOf} from '/pipeline/timeline.js';
 import {settings} from '/library/_shared/settings.js';
+import {showAgentRequest} from '/pipeline/agent-request.js';
 
 // The house mix, from the user's settings (audio.*): the same numbers pipeline/sounds.py mixes the made video with.
 const AUDIO = settings.audio ?? {}, FX = {gain: -14, offset: 6, max: -4, duck: 4, ...AUDIO.effects}, MUSIC = {gain: -15, max: -10, duck: 6, ...AUDIO.music};
@@ -202,6 +203,8 @@ async function board() {
 
   // ----- feedback per scene
   let notes = [], status = null;
+  // Reference the agent by name, if it's known
+  const nameAgent = text => status?.agent ? text.replace(/\b(?:[Yy]our|my) agent\b/g, status.agent) : text;
   const drafts = {};          // what they are typing per scene, kept across redraws
   const seen = store.get(`sb:${project}:seen`) ?? {};          // what this viewer last saw of each scene, to badge "Updated"
   const firstVisit = !Object.keys(seen).length;
@@ -346,7 +349,7 @@ async function board() {
     const old = status && glance.made < status.modified - 2000;       // the storyboard changed after these frames were drawn
     $('glance').hidden = false;
     $('glance').replaceChildren(h('h2', {}, 'Your video at a glance'),
-      h('p', {class: old ? 'old' : ''}, old ? 'These pictures are from an older version of the storyboard. Ask Claude to refresh them.' : `One picture every ${glance.step} s, as the video will look. Click one to jump there.`),
+      h('p', {class: old ? 'old' : ''}, old ? nameAgent('These pictures are from an older version of the storyboard. Ask your agent to refresh them.') : `One picture every ${glance.step} s, as the video will look. Click one to jump there.`),
       h('div', {class: 'row'}, glance.frames.map(f => h('button', {type: 'button', title: `${secs(f.t)} s`, onclick: () => scrubTo(f.t)},
         h('img', {src: `/projects/${project}/out/review/strip/${f.file}?v=${glance.made}`, alt: `The video at ${secs(f.t)} s`, loading: 'lazy'}), h('span', {}, `${secs(f.t)} s`)))));
   }
@@ -384,9 +387,9 @@ async function board() {
     const lines = [];
     if (make?.running) lines.push(h('b', {}, 'Making your video… '), `started ${new Date(make.started).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}. You can close this page.`);
     else if (make && make.code === 0) lines.push(h('b', {}, 'Your video is ready. '), h('a', {href: `/pipeline/review/?project=${project}`}, 'Watch it →'));
-    else if (make && make.qa === 'FAIL') lines.push(h('b', {class: 'bad'}, 'Your video is made, but it failed the quality check. '), 'Tell Claude “fix the quality check”, or ', h('a', {href: `/pipeline/review/?project=${project}`}, 'watch it →'));
-    else if (make && make.code !== 0) lines.push(h('b', {class: 'bad'}, 'Something went wrong while making it. '), 'Tell Claude “the make failed”. The details are below.');
-    else if (open) lines.push(h('b', {}, `${plural(open, 'note')} saved.`), ' Send them to Claude to apply, then make the video.');
+    else if (make && make.qa === 'FAIL') lines.push(h('b', {class: 'bad'}, 'Your video is made, but it failed the quality check. '), nameAgent('Tell your agent “fix the quality check”, or '), h('a', {href: `/pipeline/review/?project=${project}`}, 'watch it →'));
+    else if (make && make.code !== 0) lines.push(h('b', {class: 'bad'}, 'Something went wrong while making it. '), nameAgent('Tell your agent “the make failed”. The details are below.'));
+    else if (open) lines.push(h('b', {}, `${plural(open, 'note')} saved.`), nameAgent(' Send them to your agent to apply, then make the video.'));
     else if (!pictures) lines.push(h('b', {}, 'Pictures on the way…'));
     else lines.push(h('b', {}, 'Type a note on any scene to change it,'), ' or make the video as it is.');
     $('state').replaceChildren(...lines);
@@ -394,17 +397,21 @@ async function board() {
     const btn = $('approve');
     btn.disabled = Boolean(make?.running) || (!open && !pictures);
     btn.dataset.mode = open ? 'notes' : 'make';
-    btn.textContent = make?.running ? 'Making…' : open ? 'Send my notes to Claude' : status.video && a.approved ? 'Make it again' : 'Make my video';
-    btn.title = open ? 'Copies one line to paste into Claude Code; it applies every note' : !pictures ? 'Wait until every scene has its picture' : '';
+    btn.textContent = make?.running ? 'Making…' : open ? nameAgent('Send my notes to my agent') : status.video && a.approved ? 'Make it again' : 'Make my video';
+    btn.title = open ? 'Copies one line to paste into your agent; it applies every note' : !pictures ? 'Wait until every scene has its picture' : '';
     const chars = (storyboard.shots ?? []).reduce((n, s) => n + (s.narration?.length ?? 0), 0);
     const paid = want === 'elevenlabs' && have !== 'elevenlabs';
     $('cost').textContent = !make?.running && paid ? `uses about ${Math.ceil(chars / 50) * 50} ElevenLabs credits` : '';   // only shown when it costs something
-    $('copy').hidden = true;
+    if (!open) $('agent-request-card').hidden = true;
     const log = $('log'); log.hidden = !make || make.code === 0;
     if (make && !log.hidden) { const end = log.scrollTop + log.clientHeight >= log.scrollHeight - 8; log.textContent = make.log.join('\n'); if (end) log.scrollTop = log.scrollHeight; }
   }
   $('approve').addEventListener('click', async () => {
-    if ($('approve').dataset.mode === 'notes') return $('copy').click();
+    if ($('approve').dataset.mode === 'notes') {
+      const prompt = `Apply my storyboard changes for ${project} (npm run review ${project}).`;
+      $('agent-request-card').hidden = false;
+      return showAgentRequest($('agent-request'), prompt, status?.agent);
+    }
     try {
       if (!status.approval.approved) await send('POST', api + 'approve');
       await send('POST', api + 'make', {scale: $('quick').checked ? .5 : 1});
@@ -412,10 +419,7 @@ async function board() {
       await refresh();
     } catch (error) { toast(error.message, true); await refresh(); }
   });
-  $('copy').addEventListener('click', async () => {
-    const text = `Apply my storyboard changes for ${project} (npm run review ${project}).`;
-    try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into Claude Code.'); } catch { toast(text); }
-  });
+  $('agent-request-close').addEventListener('click', () => { $('agent-request-card').hidden = true; });
 
   // ----- keep in step with Claude: requests it answers, a storyboard it changes, a make that runs
   let shownModified = null;
@@ -424,7 +428,7 @@ async function board() {
     const next = review.marks.filter(m => m.stage === 'storyboard');
     const changed = JSON.stringify(next) !== JSON.stringify(notes) || state.modified !== status?.modified;
     notes = next; status = state;
-    if (shownModified && state.modified !== shownModified) { toast('Claude changed the storyboard. Loading the new version…'); setTimeout(() => location.reload(), 900); return; }
+    if (shownModified && state.modified !== shownModified) { toast(nameAgent('Your agent changed the storyboard. Loading the new version…')); setTimeout(() => location.reload(), 900); return; }
     shownModified ??= state.modified;
     if (changed) { drawGlance(); drawScenes(); }
     drawState();

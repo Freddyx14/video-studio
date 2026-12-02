@@ -6,6 +6,7 @@
 // saved through the local server into projects/<name>/review.json, where `npm run review <name>` reads them.
 import {buildTimeline, buildFootageTimeline} from '/pipeline/timeline.js';
 import {sectionsOf, lanesOf, within, touching, referenceOf, sectionAt, secs} from '/pipeline/sections.js';
+import {showAgentRequest} from '/pipeline/agent-request.js';
 
 const $ = id => document.getElementById(id);
 /** Tiny element builder: h('div', {class: 'x', onclick}, child, 'text'). */
@@ -21,7 +22,7 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 const getJson = async (url, optional = false) => { const r = await fetch(url, {cache: 'no-store'}); if (!r.ok) { if (optional) return null; throw Error((await r.json().catch(() => ({}))).error || `${url}: ${r.status}`); } return r.json(); };
-const send = async (method, url, data) => { const r = await fetch(url, {method, headers: {'content-type': 'application/json'}, body: data ? JSON.stringify(data) : undefined}), out = await r.json().catch(() => ({})); if (!r.ok) throw Error(out.error || `${r.status}`); return out; };
+const send = async (method, url, data) => { const r = await fetch(url, {method, headers: {'content-type': 'application/json'}, body: data ? JSON.stringify(data) : undefined}), out = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(out.error || `${r.status}`), {prompt: out.prompt}); return out; };
 let toastTimer;
 function toast(text, bad = false) { const t = $('toast'); t.textContent = text; t.className = bad ? 'bad' : ''; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, bad ? 4000 : 1400); }
 async function copy(text) {
@@ -31,10 +32,10 @@ async function copy(text) {
 }
 const KINDS = ['change', 'cut', 'keep', 'question'],
   // What each kind of mark means, in plain words: the button, the line under it, and the note's prompt.
-  KIND_INFO = {change: {label: 'Change it', hint: 'Tell Claude what to do differently in this part.', ask: 'What should change? e.g. make this chart bigger'},
+  KIND_INFO = {change: {label: 'Change it', hint: 'Tell your agent what to do differently in this part.', ask: 'What should change? e.g. make this chart bigger'},
     cut: {label: 'Remove it', hint: 'This part comes out of the video.', ask: 'Anything to add? e.g. cut the pause before "First"'},
     keep: {label: 'Keep it', hint: 'Leave this part exactly as it is.', ask: 'Optional: what you like about it'},
-    question: {label: 'Ask a question', hint: 'Claude answers you here; nothing in the video changes.', ask: 'Your question, e.g. why is the text orange here?'}}, STATUS_NAMES = {open: 'Open', 'in-progress': 'In progress', done: 'Done'};
+    question: {label: 'Ask a question', hint: 'Your agent answers you here; nothing in the video changes.', ask: 'Your question, e.g. why is the text orange here?'}}, STATUS_NAMES = {open: 'Open', 'in-progress': 'In progress', done: 'Done'};
 const project = new URLSearchParams(location.search).get('project');
 
 if (!project) await listProjects(); else await review(project).catch(error => { $('title').textContent = 'Cannot open this project'; $('list').hidden = false; $('list').replaceChildren(h('p', {}, error.message), h('p', {}, h('a', {href: '/pipeline/review/', style: 'color:var(--cyan)'}, 'All projects'))); document.body.classList.add('listing'); });
@@ -66,7 +67,10 @@ async function review(name) {
   const timeline = storyboard.footage ? buildFootageTimeline(storyboard, words, null) : buildTimeline(storyboard, 'all', await getJson(base + 'voice/voice.json', true));
   const sections = sectionsOf(storyboard, {words, timeline}), lanes = lanesOf(storyboard, timeline), D = timeline.duration, fps = timeline.format.fps;
   const video = $('video'), track = $('track'), scroll = $('scroll');
-  const state = {jobs: {}, applying: new Set(), history: [], marks: [], versions: [], version: 'cut.mp4', sel: null, loop: false, zoom: 1, editing: null, filter: 'open', kind: 'change', time: 0, modified: 0};
+  const state = {agent: null, jobs: {}, applying: new Set(), history: [], marks: [], versions: [], version: 'cut.mp4', sel: null, loop: false, zoom: 1, editing: null, filter: 'open', kind: 'change', time: 0, modified: 0};
+  // Reference the agent by name, if it's known
+  const nameAgent = text => state.agent ? text.replace(/\b(?:[Yy]our|my) agent\b/g, state.agent) : text;
+  const titled = [...document.querySelectorAll('[title*="our agent"]')].map(el => [el, el.title]);      // the page's own tooltips that name it
   document.title = `Review · ${storyboard.title || name}`;
   $('title').textContent = storyboard.title || name; $('draft-link').href = `/pipeline/draft/?project=${name}`; $('app').hidden = false; $('seek').max = String(D);
   const pct = t => `${t / D * 100}%`, snap = t => Math.max(0, Math.min(D, Math.round(t * fps) / fps));
@@ -231,7 +235,7 @@ async function review(name) {
   $('composer').addEventListener('submit', async e => {
     e.preventDefault(); const s = state.sel, note = $('note').value.trim();
     if (!s) return; if (!note) { $('note').focus(); toast('Write what should happen here first', true); return; }
-    const locked = busySection(s.start, s.end); if (locked) { toast(`Claude is changing ${locked.title || locked.id} right now. Notes there are locked until it is done.`, true); return; }
+    const locked = busySection(s.start, s.end); if (locked) { toast(nameAgent(`Your agent is changing ${locked.title || locked.id} right now. Notes there are locked until it is done.`), true); return; }
     const data = {round: ROUND, start: s.start, end: s.end, note, kind: state.kind, section: touching(sections, s.start, s.end)[0]?.id ?? '', ref: ref(s.start, s.end), shots: state.shots};
     try {
       if (state.editing) { const id = state.editing; await send('PATCH', `${api}review/marks/${id}`, data); toast('Mark updated'); if (state.applyNext) { state.applyNext = false; await applyMark(id); } }
@@ -267,15 +271,15 @@ async function review(name) {
               !locked && h('span', {class: 'tools'},
                 icon('Edit', 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', () => edit(m)),
                 icon('Delete', 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', remove, 'danger')),
-              !done && !locked && h('button', {type: 'button', class: 'apply-now', title: 'Claude changes just this part of the video now. The part is locked until it is done.', onclick: stop(() => applyMark(m.id))}, 'Apply now'),
-              locked && h('span', {class: 'lock', title: 'Claude is changing this part: notes here are locked until it is done'}, svg('M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z'), 'Locked')),
+              !done && !locked && h('button', {type: 'button', class: 'apply-now', title: nameAgent('Ask your agent to change only this part of the video.'), onclick: stop(() => applyMark(m.id))}, 'Apply now'),
+              locked && h('span', {class: 'lock', title: nameAgent('Your agent is changing this part: notes here are locked until it is done')}, svg('M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z'), 'Locked')),
             h('p', {class: 'note'}, h('span', {class: 'tc'}, clock(m.start)), m.note),
             m.shots?.length ? h('div', {class: 'shots'}, m.shots.map(path => h('a', {class: 'shot', href: base + path, target: '_blank', onclick: e => e.stopPropagation()}, h('img', {src: base + path, alt: 'Screenshot', loading: 'lazy'})))) : null,
             jobOf(m) && (jobOf(m).marks ?? []).includes(m.id) ? h('p', {class: `jobline ${jobOf(m).state}`, title: jobOf(m).error || jobOf(m).step || ''}, h('i'), JOB_NAMES[jobOf(m).state] ?? jobOf(m).state, jobOf(m).state === 'failed' && jobOf(m).error ? `: ${jobOf(m).error}` : '')
-              : m.status === 'in-progress' && !m.reply && h('p', {class: 'working'}, 'Claude is working on this…'))),
+              : m.status === 'in-progress' && !m.reply && h('p', {class: 'working'}, nameAgent('Your agent is working on this…')))),
         m.reply && h('div', {class: 'msg reply'},
-          h('span', {class: 'avatar claude'}, 'C'),
-          h('div', {class: 'body'}, h('div', {class: 'who'}, h('b', {}, 'Claude')), h('p', {class: 'note'}, m.reply))));
+          h('span', {class: 'avatar claude'}, state.agent ? state.agent[0] : 'AI'),
+          h('div', {class: 'body'}, h('div', {class: 'who'}, h('b', {}, nameAgent('Your agent'))), h('p', {class: 'note'}, m.reply))));
     }) : [h('p', {class: 'empty'}, all.length ? 'Everything is done. “All” shows the finished notes.' : 'No notes yet. Pause on a moment and type what should change.')]));
     markRow.replaceChildren(...all.map(m => h('div', {class: `mk${isDone(m) ? ' done' : ''}`, 'data-kind': m.kind, title: `${m.id} · ${m.kind} · ${STATUS_NAMES[m.status]} · ${m.note}`, style: `left:${pct(m.start)};width:${pct(m.end - m.start)}`, onclick: () => select(m.start, m.end, true)})));
     for (const [i, el] of secEls.entries()) { const n = open.filter(m => touching([sections[i]], m.start, m.end).length).length, badge = el.querySelector('.n'); badge.hidden = !n; badge.textContent = String(n); }
@@ -291,7 +295,9 @@ async function review(name) {
     const after = data.versions.find(v => v.file === state.version)?.modified;
     if (first || before !== after) { if (!first && after) toast('New render loaded'); showVersion(state.version); }
     const jobsChanged = JSON.stringify(data.jobs ?? {}) !== JSON.stringify(state.jobs); state.jobs = data.jobs ?? {}; state.history = data.history ?? [];
-    if (marksChanged || jobsChanged || first) drawMarks();
+    const agentChanged = (data.agent ?? null) !== state.agent; state.agent = data.agent ?? null;
+    if (agentChanged) for (const [el, title] of titled) el.title = nameAgent(title);
+    if (marksChanged || jobsChanged || agentChanged || first) drawMarks();
     drawJobs(); drawHistory();
     if (before !== after && !first) thumbnails();
   }
@@ -316,7 +322,7 @@ async function review(name) {
   async function applyMark(id) {
     state.applying.add(id); drawMarks();
     try { const r = await send('POST', `${api}review/marks/${id}/apply`); toast(`Claude is changing ${r.section}. Keep reviewing: other parts can change at the same time.`); await refresh(); }
-    catch (error) { toast(error.message, true); }
+    catch (error) { if (error.prompt) await handOver(error.prompt); else toast(error.message, true); }
     finally { state.applying.delete(id); drawMarks(); }
   }
   function drawHistory() {
@@ -466,9 +472,15 @@ async function review(name) {
   function showApply(title, last, log, done) {
     panel.hidden = false; panel.classList.toggle('done', Boolean(done));
     $('apply-title').textContent = title; $('apply-last').textContent = last || '';
+    $('apply-last').hidden = !last; $('agent-request').hidden = true;
     const pre = $('apply-log'), end = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
     pre.textContent = log || ''; if (end) pre.scrollTop = pre.scrollHeight; $('apply-more').hidden = !log;
     if (!done && !panel.dataset.opened) { $('apply-more').open = true; panel.dataset.opened = '1'; }      // live log open while it runs
+  }
+  async function handOver(prompt) {
+    showApply('Edit request ready', '', '', true);
+    dismissed = applyRun?.started ?? null;      // an earlier run's result must not come back over this
+    await showAgentRequest($('agent-request'), prompt, state.agent);
   }
   async function refreshApply() {
     const {apply: run, open} = await getJson(api + 'apply'), was = applyRun?.running; applyRun = run;
@@ -486,10 +498,8 @@ async function review(name) {
     remake.disabled = true;
     try {
       const r = await fetch(api + 'apply', {method: 'POST'}), out = await r.json().catch(() => ({}));
-      if (r.status === 501) {
-        let copied = true; try { await navigator.clipboard.writeText(out.prompt); } catch { copied = false; }
-        showApply('Claude Code is not installed here', copied ? 'Copied the request: paste it into your coding agent.' : out.prompt, '', true);
-      } else if (!r.ok) toast(out.error || 'Could not start', true);
+      if (r.status === 501) await handOver(out.prompt);
+      else if (!r.ok) toast(out.error || 'Could not start', true);
       else { dismissed = null; toast('Claude is applying your notes…'); }
     } catch (error) { toast(error.message, true); }
     await refreshApply().catch(() => {});

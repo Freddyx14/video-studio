@@ -156,7 +156,7 @@ npm run make <name>       # check + voice + combine -> out/cut.mp4 (full 1080x19
     crowd (AGENTS.md, "Sound effects follow the picture"). Do not write a `sounds` list by hand; override one moment with
     `"sound": "<sfx id>"` / `null` on that entry (`library/_shared/sfx/`, `gain` −10 to −20 dB, `siren` about −24).
     The voice is never altered; check `out/sound-report.json` after a make.
-11. **Approval.** `npm run check <name>`, check the layout with `npm run sketch <name>` (no rendering at this stage), then send the user the storyboard page (`/pipeline/storyboard/?project=<name>`) and a
+11. **Approval.** `npm run check <name>`, check the layout with `npm run sketch <name>` (no rendering at this stage), then send the user the storyboard link printed by `npm run link <name>` and a
     beat-by-beat summary, and stop. After they approve:
     `npm run approve <name>`, `npm run make <name>`. Fixing a FAIL in the final quality check needs no new approval.
     Approval is needed once: after the first video, the user's notes are applied and the video re-made directly.

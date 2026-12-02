@@ -138,3 +138,8 @@ button.primary:disabled{box-shadow:none}
 ::selection{background:color-mix(in srgb,var(--pink) 45%,transparent)}
 .mine a.vid small span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mine a.vid small em{flex:none;white-space:nowrap}
+
+.agent-request{display:grid;gap:8px;margin-top:6px;font-size:13px;line-height:1.45}
+.agent-request > div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.agent-request a{color:var(--accent);text-decoration:underline}
+.agent-request textarea{width:100%;resize:vertical;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--ink);color:var(--cream)}

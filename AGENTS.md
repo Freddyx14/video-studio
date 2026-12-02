@@ -112,8 +112,10 @@ storyboard, a piece or this file. Code reads them with `pipeline/settings.mjs` (
 - One render of a project at a time: `make` and `combine` take `out/.make.lock` (`pipeline/lock.mjs`) and wait, saying who
   holds it, while another run (another session, the user's review page's apply run) renders that project; `--no-wait` stops instead.
   A lock left by a crashed run is taken over. Before editing a project's storyboard, check no one else is mid-render on it.
-- The **Make a new version** button on the review page starts `claude -p` with the same request (`dashboard/serve.mjs`,
-  `/apply`, log in `out/apply.log`): it keeps the current cut as the next `cut-v<n>.mp4`, applies the open notes, re-makes and marks them done.
+- **Make a new version** prepares a request to keep the current cut as the next `cut-v<n>.mp4`, apply open notes, re-make and mark them done.
+  **Fix Now** and **Apply now** prepare a request for one note. If Claude Code is available and ChatGPT or Codex was not the last to run `npm run link <name>`, the review page starts it with `claude -p` with the same request (`dashboard/serve.mjs`,
+  `/apply`, log in `out/apply.log`).
+  Otherwise the editor copies the request for the user to paste into their current chat.
 - When they are happy they press **Finish video ✓**: the version on screen is copied to `out/final.mp4`, recorded in
   `projects/<name>/final.json` and downloaded; My videos shows it as Final. Never overwrite `out/final.mp4` yourself.
 - **No new storyboard approval at this stage.** Once the first video exists, apply the user's notes on the finished video and

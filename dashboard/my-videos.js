@@ -13,7 +13,7 @@
       const where = ready ? `/pipeline/review/?project=${p.name}` : `/pipeline/storyboard/?project=${p.name}`;
       // parts of the video Claude is changing right now (one per section, several at once: npm run patch)
       const working = p.review?.working ?? [], failed = p.review?.failed ?? 0;
-      const state = working.length ? `Claude is changing ${working.length} part${working.length > 1 ? 's' : ''}…` : failed ? `${failed} change${failed > 1 ? 's' : ''} failed` : open ? `${open} change${open > 1 ? 's' : ''} asked` : final ? 'Final ✓' : ready ? 'Ready to watch' : 'Storyboard';
+      const state = working.length ? `${p.review?.agent ?? 'Your agent'} is changing ${working.length} part${working.length > 1 ? 's' : ''}…` : failed ? `${failed} change${failed > 1 ? 's' : ''} failed` : open ? `${open} change${open > 1 ? 's' : ''} asked` : final ? 'Final ✓' : ready ? 'Ready to watch' : 'Storyboard';
       // The whole row is the link (an arrow shows on hover); the status has a coloured dot, the age sits on the right.
       return `<li data-status="${final ? 'final' : 'wip'}"><a class="vid ${working.length ? 'working' : failed ? 'failed' : open ? 'ask' : final ? 'final' : ready ? 'done' : 'draft'}" href="${where}" title="${esc(p.title || p.name)}"><b>${esc(p.title || p.name)}</b><small><span class="st"><i></i>${state}</span>${p.modified ? `<time>${ago(p.modified)}</time>` : ''}</small></a></li>`;
     };
@@ -21,11 +21,11 @@
     const example = p => p.archived || /-(demo|example)$/.test(p.name);      // archived: projects/<name>/archived.json
     const own = projects.filter(p => !example(p)), demos = projects.filter(example);
     if (limit) {
-      list.innerHTML = own.length ? own.slice(0, limit).map(row).join('') : '<li class="empty">No videos yet. Ask Claude to make one.</li>';
+      list.innerHTML = own.length ? own.slice(0, limit).map(row).join('') : '<li class="empty">No videos yet. Ask your agent to make one.</li>';
       if (seeAll && own.length > limit) { seeAll.textContent = `See all ${own.length}`; seeAll.hidden = false; }
       return;
     }
-    list.innerHTML = (own.length ? own.map(row).join('') : '<li class="empty">No videos yet. Ask Claude to make one.</li>')
+    list.innerHTML = (own.length ? own.map(row).join('') : '<li class="empty">No videos yet. Ask your agent to make one.</li>')
       + (demos.length ? `<li><details class="demos"><summary>Examples and tests (${demos.length})</summary><ol>${demos.map(row).join('')}</ol></details></li>` : '');
     const finals = own.filter(p => p.review?.final && !p.review?.open).length;
     const tally = document.getElementById('tally'); if (tally) tally.textContent = `${own.length} of yours: ${finals} final, ${own.length - finals} in progress${demos.length ? ` · ${demos.length} examples` : ''}.`;
