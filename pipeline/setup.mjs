@@ -87,17 +87,29 @@ async function media() {
 }
 
 function venv(name, python, requirements, probe) {
-  if (existsSync(python) && spawnSync(python, ['-c', probe]).status === 0) { console.log(`✓ ${name} environment`); return; }
+  const imports = () => spawnSync(python, ['-c', probe]).status === 0;
+  if (existsSync(python) && imports()) { refuseIfBlocked(name, python); console.log(`✓ ${name} environment`); return; }
   console.log(`… installing ${name} environment`);
   const dir = join(python, '../..');
   rmSync(dir, {recursive: true, force: true});
   run('uv', ['venv', '--python', PYTHON, '--quiet', dir]);
+  refuseIfBlocked(name, python);      // before the packages: a blocked Python cannot install them, and uv's error would not say why
   run('uv', ['pip', 'install', '--quiet', ...(LITE ? ['--no-cache'] : []), '--python', python, '-r', join(root, 'pipeline', requirements)]);
-  if (spawnSync(python, ['-c', probe]).status !== 0) throw Error(`${name} environment installed but does not import correctly`);
-  // The probe passes without them, but downloads and checksums need these two modules, the ones Smart App Control blocks.
-  if (smartAppControl() === 1 && spawnSync(python, ['-c', 'import _socket, _hashlib']).status !== 0)
-    throw Error(`Windows Smart App Control blocked part of the Python that uv installed for the ${name} environment. Setup stopped and changed none of your security settings; see "Windows" in docs/GUIDE.md.`);
+  if (!imports()) { refuseIfBlocked(name, python); throw Error(`${name} environment installed but does not import correctly`); }
   console.log(`✓ ${name} environment`);
+}
+
+/** With Smart App Control on, stops setup and says so when this Python shows its block: it does not start at all (the
+ *  launcher itself is blocked), or it starts without the two modules that downloads and checksums need (an import probe
+ *  passes without them). Does nothing when Smart App Control is off or the Python is healthy. */
+function refuseIfBlocked(name, python) {
+  if (smartAppControl() !== 1) return;
+  const starts = spawnSync(python, ['-c', 'pass']).status === 0;
+  if (starts && spawnSync(python, ['-c', 'import _socket, _hashlib']).status === 0) return;
+  const tail = 'Setup stopped and changed none of your security settings; see "Windows" in docs/GUIDE.md.';
+  throw Error(starts
+    ? `Windows Smart App Control blocked part of the Python that uv installed for the ${name} environment. ${tail}`
+    : `Windows Smart App Control is on and the Python that uv installed for the ${name} environment does not start, which is how its block shows. ${tail}`);
 }
 
 /** Smart App Control on Windows 11: 1 = on (it blocks code Windows cannot verify, which the Python uv installs is), 2 = evaluating, 0 = off, null = not Windows or unknown. */
