@@ -29,6 +29,15 @@ const LITE = process.argv.includes('--lite'), MEDIA_ONLY = process.argv.includes
 // use the x64 Python there (Windows runs it through its built-in emulation). Everywhere else: the machine's own Python.
 const WIN_ARM = WIN && [process.arch, process.env.PROCESSOR_ARCHITECTURE, process.env.PROCESSOR_ARCHITEW6432].some(a => /arm64/i.test(a ?? ''));
 const PYTHON = WIN_ARM ? 'cpython-3.13-windows-x86_64-none' : '3.13';
+// Windows: keep uv's Python inside the project. uv's default place is AppData, and an app installed as a Windows package (the
+// Claude desktop app) has its AppData writes redirected, so the folder link uv makes there points at nothing and every
+// environment fails ("Missing expected target directory for Python minor version link"). And trust the certificates Windows
+// trusts: with an antivirus or company proxy that checks downloads, uv's own list refuses them ("UnknownIssuer").
+// A value the user has set themselves is left alone.
+if (WIN) {
+  process.env.UV_PYTHON_INSTALL_DIR ??= join(tools, 'uv-python');
+  process.env.UV_SYSTEM_CERTS ??= '1'; process.env.UV_NATIVE_TLS ??= '1';      // the newer and the older name of the same setting
+}
 const run = (command, args) => { if (spawnSync(command, args, {stdio: 'inherit', shell: WIN && command === 'npx'}).status !== 0) throw Error(`${command} ${args[0]} failed`); };
 const has = command => spawnSync(WIN ? 'where' : 'which', [command]).status === 0;
 const sha256 = async file => { const hash = createHash('sha256'); await pipeline(createReadStream(file), hash); return hash.digest('hex'); };
