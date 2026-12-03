@@ -55,7 +55,7 @@ export function mount(el, props = defaults) {
     // 1. the shell: `claude` typed at launchAt (skipped when open)
     if (p.open) return frame(t, cy, true);
     const shellTyped = 'claude'.slice(0, Math.floor(clamp((t - p.launchAt) / .35) * 6));
-    mono(live, left, cy, `${p.cwd} %`, '#7fb37a', 600); mono(live, left + cw * (p.cwd.length + 3), cy, shellTyped);
+    if (!(LOG && t >= p.sendAt)) { mono(live, left, cy, `${p.cwd} %`, '#7fb37a', 600); mono(live, left + cw * (p.cwd.length + 3), cy, shellTyped); }
     const launched = t >= p.launchAt + .5;
     if (!launched) { if (blink) rr(live, left + cw * (p.cwd.length + 3 + shellTyped.length) + 2, cy - size * .62, left + cw * (p.cwd.length + 3 + shellTyped.length) + cw, cy + size * .62, 2, T); return; }
     frame(t, cy, false);
@@ -64,6 +64,8 @@ export function mount(el, props = defaults) {
   function frame(t, cy, open) {
     const blink = Math.floor(t * 2.2) % 2 === 0, left = x + pad;
     const L = LOG && t >= p.sendAt ? LOG : null, inner = L ? group(group(live, {'clip-path': `url(#${cid})`})) : null, tgt = inner ?? live;
+    // the shell line scrolls with the history once the log runs (seek draws it fixed until then)
+    if (L && !open) { mono(tgt, left, cy, `${p.cwd} %`, '#7fb37a', 600); mono(tgt, left + cw * (p.cwd.length + 3), cy, 'claude'); }
     // 2. the welcome box, drawing open
     const k = open ? 1 : ease((t - p.launchAt - .5) / .35), bx0 = left, bx1 = x + w - pad, by0 = cy + 40, by1 = by0 + 190;
     const g = group(tgt, {opacity: k.toFixed(3), transform: `translate(0 ${((1 - k) * 16).toFixed(1)})`});
