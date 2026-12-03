@@ -65,7 +65,7 @@
       "name": "Work log",
       "group": "Claude app",
       "piece": "overlays/worklog",
-      "description": "Claude at work as a floating dark card: the spinning spark and a title, then the steps of the job; each lights up with a turning ring while it runs and gets an orange tick and its figure when done, over a progress line. Props: title, label, steps [{label, detail, at, doneAt}], doneAt, done, x, y, w, size. Give it real steps and figures.",
+      "description": "Claude at work as a floating dark card: the spinning spark and a title, then the steps of the job; each lights up with a turning ring while it runs and gets an orange tick and its figure when done, over a progress line. Props: title, label, steps [{label, detail, at, doneAt}], doneAt, done, x, y, w, size, mode ('dark' or 'light', the app's light theme), field ([x0, y0, x1, y1]: fills that area with the app's page colour behind the card). Give it real steps and figures.",
       "over": true
     },
     {
