@@ -313,7 +313,9 @@ export function buildFootageTimeline(storyboard, words = [], faces = null) {
   const cuts = (storyboard.transitions ?? []).map(t => ({name: t.name, frame: Math.round(t.at * format.fps), frames: Math.max(2, Math.round((t.seconds ?? .4) * format.fps)), params: t.params, ...(t.theme ? {theme: t.theme} : {})}));
   // Caption words may be marked from the storyboard: "emphasis" (word numbers, or {number: level}; level 2 stands alone) and "captionBreaks" (a new phrase starts at these words).
   const levels = Array.isArray(storyboard.emphasis) ? Object.fromEntries(storyboard.emphasis.map(i => [i, 1])) : storyboard.emphasis ?? {}, breaks = new Set(storyboard.captionBreaks ?? []);
-  const marked = Object.keys(levels).length || breaks.size ? words.map((w, i) => ({...w, ...(levels[i] ? {emph: levels[i], solo: levels[i] >= 2} : {}), ...(breaks.has(i) ? {breakBefore: true} : {})})) : words;
+  // A caption-track entry with "tone" (e.g. "light" or "claude" while the backdrop is light) gives that tone to the words spoken in it; styles that know tones draw them in dark ink.
+  const tones = (storyboard.captionTrack ?? []).filter(c => c.tone), toneAt = t => tones.find(c => t >= c.start && t < c.end)?.tone;
+  const marked = Object.keys(levels).length || breaks.size || tones.length ? words.map((w, i) => ({...w, ...(levels[i] ? {emph: levels[i], solo: levels[i] >= 2} : {}), ...(breaks.has(i) || (i && toneAt(w.start) !== toneAt(words[i - 1].start)) ? {breakBefore: true} : {}), ...(toneAt(w.start) ? {tone: toneAt(w.start)} : {})})) : words;   // a phrase never mixes tones: it would carry dark ink onto the dark backdrop
   const sounds = soundCues(storyboard, duration);
   return {footage: true, duration, format, words: marked.filter(w => w.start < duration - .02), overlays, events, cuts, sounds, music: storyboard.music ?? null, voiceLufs: storyboard.voiceLufs, voiceEq: storyboard.voiceEq ?? null, voiceGains: storyboard.voiceGains ?? [], layouts: Boolean(storyboard.layouts), track: faces?.track ?? null, estimated: 0};
 }

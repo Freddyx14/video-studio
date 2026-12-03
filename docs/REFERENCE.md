@@ -278,7 +278,8 @@ Everything else stays in the storyboard's theme. Use it sparingly and on purpose
 
 **Captions that change along the way.** `"captionTrack": [{"start": 7.8, "end": 11.6, "style": "kinetic-ink"}]` switches
 the caption style for a while (dark captions while the backdrop is light, say); an entry may also carry `"theme"`,
-`"dy"` (move the captions by this many pixels, eased) or `"hide": true`. `"emphasis": {"9": 2, "14": 1}` marks words by
+`"dy"` (move the captions by this many pixels, eased), `"tone"` (the words spoken in it take that tone, e.g. `"light"` for dark
+ink over a light backdrop; only styles that know tones act on it, today the minimal theme's) or `"hide": true`. `"emphasis": {"9": 2, "14": 1}` marks words by
 their number in `words.json` (a list of numbers works too): styles that know about emphasis draw them larger, and level 2
 puts the word on screen alone. `"captionBreaks": [27]` starts a new caption phrase at that word.
 
