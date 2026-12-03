@@ -80,23 +80,28 @@ before choosing a theme or writing a storyboard. Reading its script or notes is 
 
 ## 3. The storyboard standard
 
-1. **Start from the ideas, not the library.** Write the visual plan first (AGENTS.md, "The visual plan"): for each
+1. **Lots of visuals by default.** Unless the user asks for a minimal or text-led video, most beats show a picture that
+   explains the line (chart, 3D scene, lottie, drawing, UI), never only the sentence in big type. If the theme has nothing
+   that draws the subject (an animal, a place, an object), build a piece in the theme. `check` fails a shot storyboard
+   with fewer than half picture shots, and a plan with fewer than a third picture beats; `"visuals": "minimal"` (only on
+   the user's word) waives it. A video that already exists keeps the counts it was made under.
+2. **Start from the ideas, not the library.** Write the visual plan first (AGENTS.md, "The visual plan"): for each
    beat, its kind (big text, just talking, or a picture that explains), then the theme piece that draws it, or a new
    piece built in the theme. Keep it varied; the key ideas get explanatory visuals; plan the story sounds (risers into reveals, hits on the big
    line, silence before a punchline). `check` enforces it on new projects.
-2. **Audition 2–4 candidates and pick by looking.** Put the real content in, render stills side by side, keep the one
+3. **Audition 2–4 candidates and pick by looking.** Put the real content in, render stills side by side, keep the one
    that reads fastest on a phone. Record what was tried and why the winner won (`auditions.md` in the project).
-3. **Every beat has a job** — hook, proof, demo, contrast, turn, payoff, ask. If a visual does not make the spoken
+4. **Every beat has a job** — hook, proof, demo, contrast, turn, payoff, ask. If a visual does not make the spoken
    point land faster than the words alone, cut it.
-4. **Contrast between neighbours**: consecutive beats differ in layout, scale, colour or direction of motion.
+5. **Contrast between neighbours**: consecutive beats differ in layout, scale, colour or direction of motion.
    Strongest visual on the strongest line.
-5. **Pace**: something changes every half second to a second, on stressed words; nothing sits still for more than
+6. **Pace**: something changes every half second to a second, on stressed words; nothing sits still for more than
    about a second. In a shot video (no footage) this means **one shot per phrase, not per sentence** (about 1-1.5 s),
    hard cuts inside a sentence (no transition) and a short punch between sentences, **timed beats inside every shot**
    (a stamp, strike, chip, tick or counter on the key word, from the word times), and `"lead": 0` in the storyboard
    so each shot opens on its first word instead of 0.1 s of silence (cut the take mid-pause, a hair after each last
    word). One scene per sentence at 2.4 s a shot reads as much slower than a fast-cut reference.
-6. **True data.** Numbers come from the script or from the project itself (`"use": "project"` pieces read the edit
+7. **True data.** Numbers come from the script or from the project itself (`"use": "project"` pieces read the edit
    decision list and the storyboard). Never invent figures — unless the user asks for made-up ones in their own video;
    then do it only where asked and record it in the project (a comment in the generator and a line in `auditions.md`).
 

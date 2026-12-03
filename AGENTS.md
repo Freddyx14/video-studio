@@ -172,8 +172,14 @@ Also stop for things that cost money or publish something (paid voices, posting)
 
 **From a topic or script**
 
-1. Write `projects/<name>/storyboard.json`: one shot per spoken line, 2–3 candidate pieces per shot,
-   all from one theme (`"theme": "editorial"` unless told otherwise).
+1. Write the visual plan first (`projects/<name>/plan.json`, "The visual plan" below, with `"plan": "plan.json"` in the
+   storyboard), then `projects/<name>/storyboard.json`: one shot per spoken line, 2–3 candidate pieces per shot,
+   all from one theme (`"theme": "editorial"` unless told otherwise). **Lots of visuals is the default**: most shots
+   show a picture that explains the line (a d3 chart, a three.js scene, lottie, a drawing, a UI), not the line set in
+   type. When the theme has no piece that draws the subject, build one in the theme. `npm run check` fails a shot
+   storyboard where fewer than half the shots show a picture or three words-only shots run in a row (a video that
+   already exists keeps the counts it was made under). Only when the user asks for a minimal or text-led video, set
+   `"visuals": "minimal"` (it waives the picture counts and the plan's variety rules).
 2. `npm run check <name>` — fix anything it reports.
 3. `npm run voice <name>` — free local narration with real word timings. If narration is given by the user: put
    `"voice": {"provider": "recorded"}` in the storyboard, send them the script as plain lines and stop until they give
@@ -251,7 +257,7 @@ a stamp, strike, chip or count lands on). With a reference, measure both with `n
 In a shot video set `"lead": 0` so cuts land on the first word.
 
 Then read the sequence as a whole: does it keep changing? Never the same kind three beats running; at least three kinds
-in a video; at least a quarter of the beats explain with a picture.
+in a video; at least a third of the beats explain with a picture (lots of visuals is the default).
 
 **Pass 2, the theme.** For each beat pick the piece in the base theme that draws that picture (overlays, d3 charts,
 three.js scenes, lottie, UI kits; check catalogs and `/dashboard/?theme=<theme>`). When none does, **build it in the
@@ -275,7 +281,7 @@ A beat is a phrase; one visual may span several beats (same `piece`, counted onc
 extra hits inside a beat (`at` + `what`). `npm run footage` puts `"plan":
 "plan.json"` in the storyboard, and from then on `npm run check` (and `make`) fails when the plan is missing or
 incomplete, when one kind runs three beats in a row, when it uses fewer than three kinds (six beats or more), when
-fewer than a quarter of the beats explain with a picture, when a picture beat uses a words-only piece, when a piece
+fewer than a third of the beats explain with a picture (unless the user asked for `"visuals": "minimal"`), when a picture beat uses a words-only piece, when a piece
 does not exist yet, when the storyboard does not show a beat's piece at its moment, when a planned sound cue is
 not in the storyboard around its beat, when nothing new lands for more than 3 s (outside a
 `talk` beat), or when a `talk` beat runs over 4 s. Title each section with its
@@ -294,6 +300,9 @@ A storyboard is where the video is won or lost. Hold every one to this:
   every graphic box and the face go inside it from the first storyboard; the user should never have to ask.
   `npm run check` refuses overlay regions and layouts that put a box or the face there, the storyboard page shades
   those edges, and the quality check fails headline words (`text-safe-zone`) or the face (`face-top-bar`) under them.
+- **Lots of visuals by default.** Whenever the user asks to make or edit a video, most beats show a picture that
+  explains the line, not the line set in type. Only when the user's own request asks for a minimal or text-led video,
+  set `"visuals": "minimal"` in the storyboard.
 - **Start from the library.** The themes already hold hundreds of visuals. For each beat, shortlist
   the existing pieces that could show it (the catalogs say what each does) before thinking about
   building anything. Build a new piece only when nothing fits.
