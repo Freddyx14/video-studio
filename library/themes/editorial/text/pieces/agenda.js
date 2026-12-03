@@ -5,7 +5,7 @@ import {page, sc, fade, gone, outOf} from './_local.js';
 // rising from its hairline, and the hairline drawing under it. The newest item's number is in the accent colour.
 // Props: title, kicker, items (up to 7; *accent* marks allowed), step (seconds between items) or times [seconds], labels (4), field.
 export const meta = {duration: 5, live: true};
-export const defaults = {title: 'The plan', kicker: 'Four moves', items: ['Find the hook', 'Write it short', 'Cut the fluff', 'Post it today'], labels: ['Contents', 'Today', '', ''], step: .45, times: null, field: 'paper'};
+export const defaults = {title: 'The plan', kicker: 'Four moves', items: ['Find the hook', 'Write it short', 'Cut the fluff', 'Post it today'], labels: ['', '', '', ''], step: .45, times: null, field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, pg = page(st, props.labels), out = outOf(props), items = [].concat(props.items ?? []).slice(0, 7).map(s => sc(s)), n = items.length;

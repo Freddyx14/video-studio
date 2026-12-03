@@ -1,0 +1,337 @@
+{
+  "id": "text",
+  "title": "Text animations",
+  "summary": "Title cards and text overlays in cut paper: every letter its own ransom-note scrap (a different paper, typeface, size and tilt) on torn paper with tape, hand-drawn circles and arrows. Everything slams in on a stepped 12 fps clock with an elastic overshoot, then boils like stop-motion.",
+  "usage": "Title cards fill the frame (square to 9:16): {\"background\": {\"piece\": \"text/collage-title\", \"props\": {\"lines\": [\"Make\", \"it *loud*\"]}}} or a footage \"cutaway\". Mark the one accent word *like this*. Overlays are see-through, in 1080x1920 frame pixels, and keep off the face by default: {\"piece\": \"text/collage-keyword\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"word\": \"Effortless\", \"y\": 330}}; they leave before `life` ends. Kit: library/themes/collage/kit.js (text helpers: text/pieces/_collage.js and _fx.js).",
+  "groups": [
+    "Title cards",
+    "Overlays"
+  ],
+  "items": [
+    {
+      "id": "collage-title",
+      "name": "Ransom-note title",
+      "group": "Title cards",
+      "piece": "text/collage-title",
+      "description": "1-3 lines where every letter is its own cut-out scrap (cream, kraft, white, ink, newsprint halftone, sand; a different typeface, size, tilt and torn or scissor edge each) that slams in letter by letter on a stepped 12 fps clock with an elastic overshoot, then boils like stop-motion; *marked* words are teal scraps; torn tape, optional dashed ring and arrow; scraps shake off at life. Props: lines [..], field, tape, circle, arrow, seed, boil, life.",
+      "tall": true
+    },
+    {
+      "id": "collage-stack",
+      "name": "Collage word stack",
+      "group": "Title cards",
+      "piece": "text/collage-stack",
+      "description": "2-4 short words, each its own big ransom-note word, stacked at different tilts on a torn sand sheet over kraft with tape, dashed hand-drawn arrows between the words and a ring round the *marked* teal word. Stepped 12 fps slams with boil. Props: words [..], field, tape, arrows, circle, seed, boil, life.",
+      "tall": true
+    },
+    {
+      "id": "collage-keyword",
+      "name": "Collage keyword",
+      "group": "Overlays",
+      "piece": "text/collage-keyword",
+      "description": "One word slammed over footage in ransom-note scraps (a different paper, typeface and tilt per letter), stepped 12 fps elastic slam, stop-motion boil, shaken off at life. See-through, keeps the middle clear. Props: word, x (centre), y (centre), size, life, tape, circle, seed.",
+      "over": true
+    },
+    {
+      "id": "collage-caption",
+      "name": "Collage caption",
+      "group": "Overlays",
+      "piece": "text/collage-caption",
+      "description": "A short phrase as small ransom-note scraps, word by word near the bottom (y about 1560, inside x 60-1020), each word popping in on the 12 fps clock and boiling quietly. Props: text, start (s), y, size, every (s per word), life, seed.",
+      "over": true
+    },
+    {
+      "id": "collage-lower",
+      "name": "Collage lower third",
+      "group": "Overlays",
+      "piece": "text/collage-lower",
+      "description": "Name strip that shoots in with overshoot: ransom-note name on kraft, role scrap under it. Sits under the speaker's chin (y 1425). Props: name, role, y, life."
+    },
+    {
+      "id": "collage-strike",
+      "name": "Collage strike and replace",
+      "group": "Overlays",
+      "piece": "text/collage-strike",
+      "description": "Old word slammed in, marker scribble strikes it, new word slams in. Top band (y 360). Props: from, to (*marked*), swap (s), y, size, life."
+    },
+    {
+      "id": "collage-burst",
+      "name": "Collage burst sticker",
+      "group": "Overlays",
+      "piece": "text/collage-burst",
+      "description": "Torn starburst of coloured paper spins in with the ransom-note word on it. Top band (y 370). Props: word, x, y, size, life."
+    },
+    {
+      "id": "collage-pointer",
+      "name": "Collage pointer",
+      "group": "Overlays",
+      "piece": "text/collage-pointer",
+      "description": "Ransom label, dashed hand-drawn arrow and ring pointing at a spot. Props: label, tx, ty, x, y, size, life."
+    },
+    {
+      "id": "collage-media",
+      "name": "Collage media placeholder",
+      "group": "Title cards",
+      "piece": "text/collage-media",
+      "description": "CUTAWAY: torn photo print on kraft with tape corners, play scrap and ransom label: a frame for a screenshot or clip. Props: label, color, life.",
+      "tall": true
+    },
+    {
+      "id": "collage-steps",
+      "name": "Collage steps",
+      "group": "Title cards",
+      "piece": "text/collage-steps",
+      "description": "CUTAWAY: 2-4 torn paper step cards with number discs and ransom words, flying in alternately with hand-drawn arrows. Props: steps, life.",
+      "tall": true
+    },
+    {
+      "id": "collage-bars",
+      "name": "Collage compare bars",
+      "group": "Title cards",
+      "piece": "text/collage-bars",
+      "description": "CUTAWAY: torn paper bars shooting up on a chart sheet with counted value tags. Props: title, items [{label, value}], life.",
+      "tall": true
+    },
+    {
+      "id": "collage-counter",
+      "name": "Collage counter",
+      "group": "Title cards",
+      "piece": "text/collage-counter",
+      "description": "CUTAWAY: a counter slapped on a torn sheet that counts up and slams to its value. Props: value, prefix, suffix, label, life.",
+      "tall": true
+    },
+    {
+      "id": "collage-sticker-label",
+      "name": "Collage Sticker Label",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-sticker-label",
+      "description": "A kraft label slapped on with elastic overshoot, ransom-note word on it, two tape strips and a small dashed hand-drawn arrow. Overlay in the top band. Props: label, x, y, size, tx, ty, arrow, paper, tilt, life, seed."
+    },
+    {
+      "id": "collage-arrow-note",
+      "name": "Collage Arrow Note",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-arrow-note",
+      "description": "A torn yellow sticky note with a handwritten-style line, taped on, and a dashed arrow whipping to a target spot marked with a tomato ring. Overlay in the top band. Props: note, x, y, tx, ty, size, paper, life, seed."
+    },
+    {
+      "id": "collage-circle-note",
+      "name": "Collage Circle Note",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-circle-note",
+      "description": "A wobbly hand-drawn tomato ring snaps around a box region, then a ransom-note label slams in beside it. Overlay in the top band. Props: label, cx, cy, w, h, x, y, size, life, seed."
+    },
+    {
+      "id": "collage-underline",
+      "name": "Collage Underline",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-underline",
+      "description": "A ransom-note word with a chunky marker underline that sweeps under it, overshoots and snaps back, plus a thin second pass. Overlay in the top band. Props: word, x, y, size, color, life, seed."
+    },
+    {
+      "id": "collage-bubble",
+      "name": "Collage Speech Bubble",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-bubble",
+      "description": "A torn paper speech bubble with a tail pops open from the tail tip with overshoot and a tomato quote-mark scrap. Overlay in the top band. Props: quote, x, y, tx, ty, size, life, seed."
+    },
+    {
+      "id": "collage-thought",
+      "name": "Collage Thought Bubble",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-thought",
+      "description": "Three paper dots pop in one by one, then a cloud of paper bumps pops open holding a short thought. Overlay in the top band. Props: thought, x, y, tx, ty, size, life, seed."
+    },
+    {
+      "id": "collage-price-tag",
+      "name": "Collage Price Tag",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-price-tag",
+      "description": "A kraft paper tag on a string from a tack drops in, swings and settles; the price is ransom-note scraps. Overlay in the top band. Props: price, label, note, x, y, string, life, seed."
+    },
+    {
+      "id": "collage-flag-banner",
+      "name": "Collage Flag Banner",
+      "group": "Collage callouts and labels",
+      "piece": "text/collage-flag-banner",
+      "description": "A bunting string drops across the top and torn triangle flags drop on one after another, one letter of the word per flag. Overlay in the top band. Props: word (max 6 letters), y, sag, slope, life, seed."
+    },
+    {
+      "id": "collage-big-number",
+      "name": "Collage Big Number",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-big-number",
+      "description": "Overlay in the top band: a huge ransom-note number slams in, counts up in three jumps, overshoots and settles on its value, with a small paper label scrap dropping under it. Props: value, prefix, suffix, decimals, label, x, y, size, life, seed."
+    },
+    {
+      "id": "collage-percent",
+      "name": "Collage Percent Donut",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-percent",
+      "description": "Cutaway: a kraft paper disc spins in and a torn tomato wedge fills it to the percent with overshoot; the big ransom-note number sits in a cream hole. Props: value (0-100), label, life, seed.",
+      "tall": true
+    },
+    {
+      "id": "collage-meter",
+      "name": "Collage Progress Meter",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-meter",
+      "description": "Overlay in the top band: a kraft strip drops in with a ransom label and a torn tomato bar fills a cream track with overshoot while a tag counts up. Props: label, value, max, suffix, x, y, life, seed."
+    },
+    {
+      "id": "collage-ranking",
+      "name": "Collage Ranking",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-ranking",
+      "description": "Cutaway: 3-5 torn paper strips with numbered discs, counting down from last place with #1 landing last and biggest, items in ransom-note words. Props: items [..] best first, life, seed.",
+      "tall": true
+    },
+    {
+      "id": "collage-timeline",
+      "name": "Collage Timeline",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-timeline",
+      "description": "Cutaway: a hand-drawn dashed line with 3-5 torn milestone cards popping from tomato dots, ransom-note year plus a label. Props: items [{year, label}], life, seed.",
+      "tall": true
+    },
+    {
+      "id": "collage-versus",
+      "name": "Collage Versus",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-versus",
+      "description": "Cutaway: two torn paper cards slam together from left and right with a table shake, then a tomato burst with ransom-note VS pops between them. Props: left, right, life, seed.",
+      "tall": true
+    },
+    {
+      "id": "collage-quote",
+      "name": "Collage Quote Card",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-quote",
+      "description": "Cutaway: a big torn quote card with taped corners and giant tomato quote marks, the quote lands in ransom-note words and the author sticks on a yellow strip. Props: quote, by, life, seed.",
+      "tall": true
+    },
+    {
+      "id": "collage-checklist",
+      "name": "Collage Checklist",
+      "group": "Collage numbers and data",
+      "piece": "text/collage-checklist",
+      "description": "Cutaway: a torn lined notepad with a tomato header; 3-5 items are written in ransom-note words and each is ticked in turn with a hand-drawn tomato tick that pops with overshoot. Props: items [..], title, life, seed.",
+      "tall": true
+    },
+    {
+      "id": "collage-comment",
+      "name": "Collage Comment card",
+      "group": "Collage social and app",
+      "piece": "text/collage-comment",
+      "description": "A torn paper comment card with a pink avatar scrap, the name and the comment in ransom-note letters, tomato heart and tape; slaps in with overshoot. Overlay in the band above the speaker's head. Props: name, comment, x, y, life."
+    },
+    {
+      "id": "collage-follow",
+      "name": "Collage Follow button",
+      "group": "Collage social and app",
+      "piece": "text/collage-follow",
+      "description": "A torn tomato FOLLOW button slams in, a hand-drawn cursor taps it (squash, ink sparks) and it flips to a white FOLLOWING button with a tick. Overlay in the top band. Props: word, done, x, y, life."
+    },
+    {
+      "id": "collage-notifications",
+      "name": "Collage Notifications",
+      "group": "Collage social and app",
+      "piece": "text/collage-notifications",
+      "description": "Up to 3 torn notification cards drop in one after another, each with a tomato dot and a short ransom-note text. Overlay in the top band. Props: items (up to 3 strings), x, y, life."
+    },
+    {
+      "id": "collage-chat",
+      "name": "Collage Chat thread",
+      "group": "Collage social and app",
+      "piece": "text/collage-chat",
+      "description": "A chat thread of 3-4 torn paper bubbles alternating left (white) and right (tomato), popping in with overshoot, text in ransom-note letters. Full-frame cutaway. Props: messages [{from:'me'|'them', text}], life.",
+      "tall": true
+    },
+    {
+      "id": "collage-phone",
+      "name": "Collage Phone",
+      "group": "Collage social and app",
+      "piece": "text/collage-phone",
+      "description": "A cut-paper phone with a black rounded screen and a media placeholder, tape corners, springing up from below under a ransom-note label. Full-frame cutaway. Props: label, life.",
+      "tall": true
+    },
+    {
+      "id": "collage-heart-burst",
+      "name": "Collage Heart burst",
+      "group": "Collage social and app",
+      "piece": "text/collage-heart-burst",
+      "description": "A tomato paper heart slams in, then small paper hearts and stars burst sideways and tumble away. Overlay in the top band. Props: x, y, life."
+    },
+    {
+      "id": "collage-stars",
+      "name": "Collage Star rating",
+      "group": "Collage social and app",
+      "piece": "text/collage-stars",
+      "description": "Five hand-cut paper stars pop on one after another (sun and tomato for the rating, pale kraft for the rest) with a ransom-note label and tape. Overlay in the top band. Props: rating (1-5), label, x, y, life."
+    },
+    {
+      "id": "collage-polaroids",
+      "name": "Collage Polaroid pile",
+      "group": "Collage social and app",
+      "piece": "text/collage-polaroids",
+      "description": "A pile of 2-4 torn white polaroids with dark placeholder photos, tape and ransom-note captions, dropped on the table one after another. Full-frame cutaway. Props: captions (2-4 strings), life.",
+      "tall": true
+    },
+    {
+      "id": "collage-tape-frame",
+      "name": "Collage Tape Frame",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-tape-frame",
+      "description": "Thin torn paper border slams around the whole picture (overshoots inward) and four washi tapes stick on the corners; the middle stays clear. Props: life, seed, paper (cream|kraft|white), thickness."
+    },
+    {
+      "id": "collage-corner-scraps",
+      "name": "Collage Corner Scraps",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-corner-scraps",
+      "description": "Clusters of small cut paper shapes (stars, arrows, triangles, discs) pop into the top corners and jitter at 12 fps. Props: life, seed."
+    },
+    {
+      "id": "collage-torn-divider",
+      "name": "Collage Torn Divider",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-torn-divider",
+      "description": "A long torn kraft strip rips across the top band with overshoot, a ransom word slams on it, then it is shaken off. Props: word, y, size, life, seed."
+    },
+    {
+      "id": "collage-marquee",
+      "name": "Collage Marquee",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-marquee",
+      "description": "Kraft ribbon under the speaker's chin bounces in; ransom-note words separated by paper stars scroll left at steady speed. Props: words (array or a|b), y, speed, size, life, seed."
+    },
+    {
+      "id": "collage-confetti",
+      "name": "Collage Confetti",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-confetti",
+      "description": "18-30 cut paper confetti scraps burst from the top band and flutter down in 12 fps steps, fading before the speaker's head. Props: count, y, life, seed."
+    },
+    {
+      "id": "collage-scribble",
+      "name": "Collage Scribble Highlight",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-scribble",
+      "description": "A rough tomato marker scribble is scrubbed stroke by stroke behind a ransom-note word. Props: word, x, y, size, life, seed."
+    },
+    {
+      "id": "collage-doodles",
+      "name": "Collage Doodles",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-doodles",
+      "description": "Four hand-drawn dashed doodles on paper stickers (star, bolt, spiral, heart) pop in one after another with overshoot. Props: y, life, seed."
+    },
+    {
+      "id": "collage-ticker",
+      "name": "Collage News Ticker",
+      "group": "Collage decor and frames",
+      "piece": "text/collage-ticker",
+      "description": "Torn paper ticker strip slides in from the right with overshoot, ransom-note headline slams on, BREAKING scrap label drops on its corner. Props: text, label, y, life, seed."
+    }
+  ]
+}

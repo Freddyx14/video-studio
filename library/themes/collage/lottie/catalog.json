@@ -1,0 +1,97 @@
+{
+ "id": "lottie",
+ "title": "Lottie",
+ "summary": "Small accents in the collage look, generated from code in lottie/generate.mjs from theme.json colours: scraps torn from paper with a white fibre rim and a soft ink shadow, hand-drawn marker strokes, tape. Elastic overshoot entries of about 0.3 s, every vertex re-jitters on a stepped 12 fps boil, exits are a fall.",
+ "usage": "{\"piece\": \"lottie/heart-pop\"}. Files: library/themes/collage/lottie/animations/ (regenerate with node library/themes/collage/lottie/generate.mjs).",
+ "groups": [
+  "Drawn marks",
+  "Pops",
+  "Scraps"
+ ],
+ "items": [
+  {
+   "id": "arrow-scribble",
+   "name": "Arrow scribble",
+   "group": "Drawn marks",
+   "piece": "lottie/arrow-scribble",
+   "description": "A tomato marker arrow with a loop in its shaft draws on, then the head scratches in; the line boils on the 12 fps clock and falls out."
+  },
+  {
+   "id": "hand-circle",
+   "name": "Hand circle",
+   "group": "Drawn marks",
+   "piece": "lottie/hand-circle",
+   "description": "A loose tomato marker circle drawn round about one and a quarter times, spiralling out a little: circles the thing the speaker just said."
+  },
+  {
+   "id": "underline-squiggle",
+   "name": "Underline squiggle",
+   "group": "Drawn marks",
+   "piece": "lottie/underline-squiggle",
+   "description": "A sun highlighter bar, a wavy tomato underline over it and a short ink squiggle below, each drawn on in turn."
+  },
+  {
+   "id": "star-burst",
+   "name": "Star burst",
+   "group": "Pops",
+   "piece": "lottie/star-burst",
+   "description": "A torn sun star with a tomato star inside pops in with an elastic overshoot and ink rays that flick out round it."
+  },
+  {
+   "id": "sparkle-scraps",
+   "name": "Sparkle scraps",
+   "group": "Pops",
+   "piece": "lottie/sparkle-scraps",
+   "description": "Three four-point sparkles cut from paper (sun, pink, tomato) pop in one after another and twinkle on the boil."
+  },
+  {
+   "id": "heart-pop",
+   "name": "Heart pop",
+   "group": "Pops",
+   "piece": "lottie/heart-pop",
+   "description": "A tomato paper heart pops with overshoot, throbs twice and flicks ink ticks: the like."
+  },
+  {
+   "id": "check-cut",
+   "name": "Check cut",
+   "group": "Pops",
+   "piece": "lottie/check-cut",
+   "description": "A torn tomato disc pops in, then a white paper check slaps onto it from a larger size and settles: done / correct."
+  },
+  {
+   "id": "speech-pop",
+   "name": "Speech pop",
+   "group": "Pops",
+   "piece": "lottie/speech-pop",
+   "description": "A torn sun speech bubble pops in and three marker lines write themselves inside (the last in tomato)."
+  },
+  {
+   "id": "tape-strip",
+   "name": "Tape strip",
+   "group": "Scraps",
+   "piece": "lottie/tape-strip",
+   "description": "A torn paper tile with marker lines; a strip of tape slaps across its corner from above and settles."
+  },
+  {
+   "id": "paper-confetti",
+   "name": "Paper confetti",
+   "group": "Scraps",
+   "piece": "lottie/paper-confetti",
+   "description": "Twenty torn paper scraps in the collage palette burst up from the middle, spin and fall out of frame."
+  },
+  {
+   "id": "pointing-hand",
+   "name": "Pointing hand",
+   "group": "Scraps",
+   "piece": "lottie/pointing-hand",
+   "description": "A hand cut from blush paper with a tomato cuff slides in from the left and pokes twice towards the right."
+  },
+  {
+   "id": "loading-dots",
+   "name": "Loading dots",
+   "group": "Scraps",
+   "piece": "lottie/loading-dots",
+   "description": "Three torn paper dots (ink, tomato, sun) hop one after another on the boil. Loops."
+  }
+ ]
+}

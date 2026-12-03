@@ -1,0 +1,41 @@
+{
+ "id": "captions",
+ "title": "Captions",
+ "summary": "Seven caption styles in the tech look, playing over the sample clip with its real word timings: heavy white capitals with ghosted words to come, one huge word at a time building letter by letter, a scattered letter stagger, a rounded accent capsule on the spoken word, quiet tracked credit lines and dark glass on white tabs for bright footage, and its reverse (white on glass chips) for white screens.",
+ "usage": "In a storyboard: {\"captions\": \"heavy\"}. Styles: library/themes/tech/captions/styles.js.",
+ "groups": [
+  "Word highlight",
+  "Build-up",
+  "Quiet"
+ ],
+ "items": [
+  {
+   "id": "heavy",
+   "group": "Word highlight"
+  },
+  {
+   "id": "block",
+   "group": "Word highlight"
+  },
+  {
+   "id": "ink-tab",
+   "group": "Word highlight"
+  },
+  {
+   "id": "coal-tab",
+   "group": "Word highlight"
+  },
+  {
+   "id": "one-word",
+   "group": "Build-up"
+  },
+  {
+   "id": "letter-stagger",
+   "group": "Build-up"
+  },
+  {
+   "id": "credit",
+   "group": "Quiet"
+  }
+ ]
+}

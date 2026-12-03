@@ -128,7 +128,8 @@ def _glyphs(s, font, size, border):
     Wc, Hc = int(size * (len(s) * .95 + 1)) + 2 * pad, int(size * 1.7) + 2 * pad
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as t: t.write(s); name = t.name
     try:
-        vf = (f"drawtext=fontfile='{FONTS / font}':textfile='{name}':fontsize={size}:fontcolor=white"
+        _e = lambda p: str(p).replace(chr(92), '/').replace(':', chr(92) + ':')   # Windows: drive-letter colons break drawtext paths
+        vf = (f"drawtext=fontfile='{_e(FONTS / font)}':textfile='{_e(name)}':fontsize={size}:fontcolor=white"
               f":borderw={border}:bordercolor=white:x={pad}:y={pad}")
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f'color=c=black:s={Wc}x{Hc}', '-vf', vf, '-frames:v', '1',
                               '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True, check=True).stdout

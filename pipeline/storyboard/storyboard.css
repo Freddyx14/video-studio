@@ -138,7 +138,10 @@ body.sb{min-height:100vh;margin:0;--bar:60px;--foot:84px;--stage:min(460px,calc(
   .steps li{padding-right:8px}.steps li:not(.now){font-size:0;gap:0}.bar .links{display:none}
 }
 @media (max-width:760px){
-  #board{grid-template-columns:1fr}.stage{position:static;height:auto;border-right:0}
+  /* the video stays pinned under the bar while the scenes scroll beneath it */
+  #board{grid-template-columns:1fr}
+  .stage{position:sticky;top:var(--bar);z-index:4;height:auto;padding:8px 12px!important;gap:6px;border-right:0;border-bottom:1px solid var(--line);background:var(--navy)}
+  .stage .voice,.stage .hint{display:none}.phone{padding:4px;border-radius:20px}.screen{border-radius:16px}
   .scene.hook{flex-direction:column}.scene.hook .pic-wrap{width:auto}
   .actions{grid-template-columns:1fr}.actions .buttons{flex-wrap:wrap}
 }
@@ -215,3 +218,8 @@ body.sb{--stage:min(480px,calc((100vh - var(--bar) - var(--foot) - 120px) * 9 / 
 /* the scene picture keeps the phone's shape (9:16) instead of stretching to the card's height */
 .scene .pic-wrap,.scene.hook .pic-wrap{align-self:flex-start}
 .scene .pic,.scene.hook .pic{height:auto!important;min-height:0!important;aspect-ratio:9/16!important}
+
+/* phone: a small pinned video (declared last so it beats the desktop --stage above) */
+@media (max-width:760px){
+  body.sb{--stage:min(calc((58vh - 80px) * 9 / 16),72vw)}
+}

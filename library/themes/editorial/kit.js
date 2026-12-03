@@ -18,23 +18,23 @@
 //
 // MEASURED ON THE FOOTAGE (projects/talking-head-2/edit/clean.mp4, 29.8 s, 13 segments, 6 frames each, k-means in
 // CIELAB, .tools/venv-effects; share of all pixels in brackets):
-//   whole clip, k = 8:  #C1C3BC (19.6%) wall in shade · #30171F (19.3%) jacket shadow · #DFE6E2 (14.2%) wall in light ·
+//   whole clip, k = 8:  #C1C3BC (19.6%) wall in shade · #30171F (19.3%) jacket shadow · #E6DCDB (14.2%) wall in light ·
 //                       #4E3E3D (11.3%) hair · #9D9D98 (11.1%) grey furniture · #896B65 (9.9%) hair/skin shadow ·
 //                       #CB927C (7.4%) skin · #6D1A31 (7.3%) jacket red
-//   light neutrals (26.4%): #E8EFEB / #D5DBD5 / #C3C8C1 — cool daylight white, a touch green; top 5% luma #E9EEEA
+//   light neutrals (26.4%): #EEE6E5 / #DCD2D2 / #C9BFBF — cool daylight white, a touch cool; top 5% luma #EEE7E6
 //   darks (13.5%):          #2C0F1C / #2E2326 / #1A0F17 — aubergine black (the plaid's dark squares)
 //   reds (12.2%, hue 330-15): #511827 (60%) · #7A2137 (30%) · #B5545B (9%); the bright knit top: #A70A3E (0.9%)
 //   skin (9.0%):            #C98F77 median, highlight #DFA78C, shade #9A6E5E;  hair (4.4%): #4B3933 / #644D44
-//   Saturated pixels: 28.9% of the picture, 97.7% of them within hue 330-30 (red to warm skin). No blue, no green.
+//   Saturated pixels: 28.9% of the picture, 97.7% of them within hue 330-30 (red to warm skin). No blue, no cool tints.
 //   The clip moves through seven spots of one white house; every segment has the same four families (white wall,
 //   aubergine shadow, wine red, warm skin), so one palette serves the whole clip.
 //
 // DERIVED PALETTE (WCAG contrast ratios for text)
-//   paper  #EDF0EB  the lit wall, lifted a hair          ink on paper 15.6 · wine on paper 8.7 · crimson on paper 7.0
-//   stone  #D5DBD5  the wall, mid                        ink on stone 12.7 · wine on stone 7.1
-//   fog    #C3C8C1  the wall in shade                    (rules and tints on paper; fog on ink 10.5)
+//   paper  #F1EBEA  the lit wall, lifted a hair          ink on paper 15.6 · wine on paper 8.7 · crimson on paper 7.0
+//   stone  #DCD2D2  the wall, mid                        ink on stone 12.7 · wine on stone 7.1
+//   fog    #C9BFBF  the wall in shade                    (rules and tints on paper; fog on ink 10.5)
 //   ink    #26101A  the jacket's dark squares            paper on ink 15.6 · blush on ink 8.6 · clay on ink 6.6
-//   umber  #4B3933  the hair                             umber on paper 9.5  (secondary text on paper)
+//   umber  #4B3933  the speaker's hair                             umber on paper 9.5  (secondary text on paper)
 //   mute   #6E625E  hair/skin shadow, greyed             mute on paper 5.1   (small labels on paper)
 //   wine   #7A2137  the jacket's red                     paper on wine 8.7 · blush on wine 4.8 (large type only)
 //   crimson #A70A3E the bright knit top                  paper on crimson 7.0 (the one hot accent; use once per frame)
@@ -43,6 +43,7 @@
 //   rule   #9D9D98  grey furniture                       hairlines only (2.4 on paper: never text)
 //
 // EXPORTS (every animated value is set from t inside seek(t): no timers, Math.random or Date.now)
+//   EDITORIAL: C has ink/surface/accent/alert/muted (theme.json), F.grot (Archivo 900), RISE/POP/MAIN/FALL eases, FR(frames), twoToneInk().
 //   C, F, FRAME, SAFE, M            colours, fonts {head, italic, serif (Didone), sans, mono}, frame, app safe zone, margin (72).
 //   clamp, span, mix                from the shared kit. span(t, start, length) -> 0..1.
 //   glide(x), smooth(x), easeIn(x), ease(x)   quart-out (the theme's arrival), cubic in-out, cubic in, cubic out.
@@ -75,12 +76,14 @@ import {clamp, span, mix} from '/library/_shared/kit.js';
 export {clamp, span, mix};
 
 // ---------------------------------------------------------------- theme
-export const C = {
-  paper: '#EDF0EB', stone: '#D5DBD5', fog: '#C3C8C1', ink: '#26101A', umber: '#4B3933', mute: '#6E625E',
-  wine: '#7A2137', crimson: '#A70A3E', blush: '#DFA78C', clay: '#C98F77', rule: '#9D9D98',
-  maroon: '#4A1222',      // the jacket's red in shadow: the deep ground (paper on maroon 13.9 · blush on maroon 7.6)
-};
-export const F = {head: '"Instrument Serif"', italic: '"Instrument Serif Italic"', serif: '"Bodoni Moda"', sans: '"Inter Tight"', mono: '"DM Mono"'};
+import TOKENS from './theme.json' with {type: 'json'};
+/** Colours by role (theme.json is the only place a hex lives). Legacy names (cream, gold, red, ...) are aliases of the roles. */
+export const C = (() => { const c = {...TOKENS.colors}; for (const [k, v] of Object.entries(TOKENS.aliases)) c[k] = c[v]; return c; })();
+export const SERIES = TOKENS.series;
+// Fonts: Instrument Serif (power words), its italic (payoff), Bodoni Moda (masthead only), Archivo at 900 (stacks, chips;
+// the Archivo Black look), DM Mono (micro labels), Inter Tight (UI text; plain Inter is not bundled).
+export const F = (f => ({head: `"${f.head}"`, italic: `"${f.italic}"`, serif: `"${f.serif}"`, sans: `"${f.sans}"`, mono: `"${f.mono}"`, grot: `"${f.grot}"`, soft: `"${f.soft}"`, softItalic: `"${f.softItalic}"`, news: `"${f.news}"`, newsItalic: `"${f.newsItalic}"`, play: `"${f.play}"`, poster: `"${f.poster}"`}))(TOKENS.fonts);
+export const GROT_WEIGHT = 900;
 export const FRAME = {width: 1080, height: 1920};
 export const SAFE = {left: 70, top: 250, right: 1010, bottom: 1440};
 export const M = 72;
@@ -91,12 +94,12 @@ const toneAlias = {white: 'paper', cream: 'paper', bone: 'paper', frost: 'paper'
 export const tone = c => C[c] ?? C[toneAlias[c]] ?? (/^(#|rgb|hsl)/.test(c ?? '') ? c : C.ink);
 /** Grounds: background, type colour, accent, secondary text and hairline on it. */
 export const fields = {
-  paper: {name: 'paper', bg: C.paper, fg: C.ink, accent: C.wine, sub: C.mute, rule: C.ink, dark: false},
-  stone: {name: 'stone', bg: C.stone, fg: C.ink, accent: C.wine, sub: C.umber, rule: C.ink, dark: false},
-  blush: {name: 'blush', bg: C.blush, fg: C.ink, accent: C.wine, sub: C.umber, rule: C.ink, dark: false},
-  ink: {name: 'ink', bg: C.ink, fg: C.paper, accent: C.blush, sub: C.fog, rule: C.paper, dark: true},
-  wine: {name: 'wine', bg: C.wine, fg: C.paper, accent: C.blush, sub: C.stone, rule: C.paper, dark: true},
-  maroon: {name: 'maroon', bg: C.maroon, fg: C.paper, accent: C.blush, sub: C.stone, rule: C.paper, dark: true},
+  paper: {name: 'paper', bg: C.paper, fg: C.ink, accent: C.ink, sub: C.muted, rule: C.ink, dark: false},
+  stone: {name: 'stone', bg: C.stone, fg: C.ink, accent: C.ink, sub: C.umber, rule: C.ink, dark: false},
+  blush: {name: 'blush', bg: C.gold, fg: C.ink, accent: C.ink, sub: C.umber, rule: C.ink, dark: false},
+  ink: {name: 'ink', bg: C.ink, fg: C.paper, accent: C.gold, sub: C.muted, rule: C.paper, dark: true},
+  wine: {name: 'wine', bg: C.wine, fg: C.paper, accent: C.gold, sub: C.muted, rule: C.paper, dark: true},
+  maroon: {name: 'maroon', bg: C.maroon, fg: C.paper, accent: C.gold, sub: C.muted, rule: C.paper, dark: true},
 };
 const fieldAlias = {white: 'paper', bone: 'paper', cream: 'paper', mist: 'paper', light: 'paper', frost: 'paper', grey: 'stone', gray: 'stone', graphite: 'ink', charcoal: 'ink', black: 'ink', noir: 'ink', dark: 'ink', void: 'ink', deep: 'ink', teal: 'ink', slate: 'ink',
   red: 'wine', poppy: 'wine', cobalt: 'wine', crimson: 'wine', dusk: 'wine', sun: 'blush', peach: 'blush', clay: 'blush'};
@@ -121,6 +124,21 @@ export const glide = x => 1 - Math.pow(1 - clamp(x), 4);
 export const ease = x => 1 - Math.pow(1 - clamp(x), 3);
 export const smooth = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 export const easeIn = x => Math.pow(clamp(x), 3);
+// merlot eases (reel timings: 30 fps frames). RISE expo-out over 3-5 f; POP back-out 1.7 over 5 f; MAIN in-out; FALL cubic-in.
+export const FPS = 30, FR = n => n / FPS;
+export const expoOut = x => { x = clamp(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+export const RISE = expoOut;                                    // cubic-bezier(0.16,1,0.3,1) over 3-5 f
+export const POP = (x, s = 1.7) => { x = clamp(x); if (x <= 0) return 0; const c3 = s + 1; return 1 + c3 * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };   // back-out, overshoots
+export const MAIN = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };                                           // cubic-bezier(0.7,0,0.2,1)-like in-out
+export const FALL = x => Math.pow(clamp(x), 3);                 // cubic-in (gravity); exits are faster than entries
+/** A hard-edged two-tone text fill. Draw two-tone text with fill = twoToneInk(): in the made video the compositor
+ *  (pipeline/composite.py) turns every pixel of that marker colour (a flag colour) merlot where the footage behind it is bright
+ *  (luma > .5) and cream where it is dark, under the person matte. The markers and both colours are theme.json "twoTone".
+ *  In the preview (no footage in the graphics pass) it shows cream. */
+export const TWO_TONE_MARK = TOKENS.twoTone.ink.marker;
+export const twoToneInk = () => (document.body.classList.contains('render') && !new URLSearchParams(location.search).has('embed')) ? TWO_TONE_MARK : C.cream;
+export const TWO_TONE_GOLD_MARK = TOKENS.twoTone.gold.marker;   // gold on dark footage, dark gold over bright footage
+export const twoToneGold = () => (document.body.classList.contains('render') && !new URLSearchParams(location.search).has('embed')) ? TWO_TONE_GOLD_MARK : C.gold;
 export const hash = (n, seed = 0) => { const x = Math.sin(n * 127.1 + seed * 311.7 + 74.7) * 43758.5453; return x - Math.floor(x); };
 
 // ---------------------------------------------------------------- stage
@@ -186,7 +204,7 @@ export function line(st, parent, str, x, y, size, {font = F.head, italicFont = F
   const inner = outer.append('g').attr('clip-path', `url(#${cid})`).append('g');
   let cx = x0;
   for (const r of rs) {
-    text(inner, cx, y, r.text, {font: r.italic ? italicFont : font, size, weight, track, color: r.italic ? (accent ?? st.accent) : (color ?? st.fg)}).attr('xml:space', 'preserve').style('white-space', 'pre');
+    text(inner, cx, y, r.text, {font: r.italic ? italicFont : font, size, weight, track, color: r.italic ? (accent ?? st.accent) : (color ?? st.fg)}).attr('xml:space', 'preserve').call(n => { if (r.italic && !accent && st.accent === C.accent) n.attr('fill', foil(st)); }).style('white-space', 'pre');
     cx += runW(r, size, o);
   }
   const self = {g: outer, w, x0, size, set(a = 1, b = 0) { const dy = (1 - glide(a)) * (asc + desc) - easeIn(b) * (asc + desc); inner.attr('transform', `translate(0 ${dy.toFixed(1)})`); outer.attr('opacity', a <= 0 || b >= 1 ? 0 : 1); return self; }};
@@ -217,16 +235,16 @@ export function rule(parent, x0, y0, x1, y1, {width = 2, color = C.ink, opacity 
 
 // ---------------------------------------------------------------- surfaces
 /** A paper card with a hairline edge and a soft aubergine shadow. set({a, b, dy}): glide up into place, leave downwards. */
-export function card(st, parent, {x, y, w, h, field = 'paper', radius = 6, shadow = true, border = true, opacity = 1} = {}) {
+export function card(st, parent, {x, y, w, h, field = 'ink', radius = 14, shadow = false, border = true, opacity = 1} = {}) {   // reel panel: merlot, radius 14, thin cream border, no shadow
   const f = fieldOf(field), outer = (parent.root ?? parent).append('g'), body = outer.append('g');
   const bg = body.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', radius).attr('fill', f.bg).attr('fill-opacity', opacity);
   if (shadow) bg.attr('filter', st.url('lift'));
-  if (border) body.append('rect').attr('x', x + .75).attr('y', y + .75).attr('width', w - 1.5).attr('height', h - 1.5).attr('rx', radius).attr('fill', 'none').attr('stroke', f.dark ? C.paper : C.ink).attr('stroke-opacity', f.dark ? .22 : .16).attr('stroke-width', 1.5);
+  if (border) body.append('rect').attr('x', x + .75).attr('y', y + .75).attr('width', w - 1.5).attr('height', h - 1.5).attr('rx', radius).attr('fill', 'none').attr('stroke', C.cream).attr('stroke-opacity', .15).attr('stroke-opacity', f.dark ? .22 : .16).attr('stroke-width', 1.5);
   const self = {g: outer, body, f, x, y, w, h, set({a = 1, b = 0, dy = 46} = {}) { const p = glide(a), q = easeIn(b); body.attr('transform', `translate(0 ${((1 - p) * dy + q * dy * .6).toFixed(1)})`); outer.attr('opacity', (ease(clamp(a * 1.6)) * (1 - q)).toFixed(3)); return self; }};
   return self;
 }
 /** Tints of the footage for pictures with no image: [from, to] of a soft diagonal light. */
-export const TINTS = {wall: ['#EDF0EB', '#C3C8C1'], shade: ['#C3C8C1', '#9D9D98'], wine: ['#A70A3E', '#511827'], plaid: ['#7A2137', '#2C0F1C'], skin: ['#DFA78C', '#C98F77'], hair: ['#644D44', '#372621'], ink: ['#4B3933', '#26101A']};
+export const TINTS = {wall: ['#F1EBEA', '#C9BFBF'], shade: ['#C9BFBF', '#9D9D98'], wine: ['#A70A3E', '#511827'], plaid: ['#7A2137', '#2C0F1C'], skin: ['#DFA78C', '#C98F77'], hair: ['#644D44', '#372621'], ink: ['#4B3933', '#26101A']};
 const tintNames = Object.keys(TINTS);
 export const tintOf = n => TINTS[n] ? n : typeof n === 'number' ? tintNames[n % tintNames.length] : 'wall';
 /** A framed picture: an image (cover-cropped) or a tint of the footage, clipped to a box with a hairline. set({x, y, w, h, opacity}). */
@@ -281,9 +299,31 @@ export function veil(st, parent, {top = .3, bottom = 0, color = 'paper', strengt
   return grp;
 }
 /** Page furniture: a hairline with a tracked label at each end (a running head or foot). Returns seek(q in, q out). */
-export function furniture(st, parent, {left = '', right = '', y = 150, color = null, size = 26, x0 = M, x1 = null, above = true} = {}) {
-  const col = color ?? st.fg, X1 = x1 ?? st.W - M, grp = (parent.root ?? parent).append('g'), ty = above ? y - size * .75 : y + size * 1.5;
-  const rl = rule(grp, x0, y, X1, y, {width: 2, color: col});
-  const a = left ? label(grp, x0, ty, left, {size, color: col}) : null, b = right ? folio(grp, X1, ty, up(right), {size, color: col, anchor: 'end'}) : null;
-  return (qi = 1, qo = 0) => { rl.range(ease(qo), glide(qi)); const o = ease(clamp(qi * 2 - .6)) * (1 - ease(qo)); a?.attr('opacity', o); b?.attr('opacity', o); };
+export function furniture(st, parent, o = {}) {
+  // this look draws no running heads, rules or folios (the earlier print/magazine look did). Same signature, draws nothing.
+  return (qi = 1, qo = 0) => {};
+}
+
+// ---------------------------------------------------------------- typography (polish)
+/** Gold foil: a soft top-lit gradient (glow to accent to clay) for the ONE accent word. Returns a fill url. */
+export function foil(st) {
+  if (st.foilId) return `url(#${st.foilId})`;
+  const id = st.foilId = st.uid('foil'), gr = st.defs.append('linearGradient').attr('id', id).attr('x1', 0).attr('x2', .25).attr('y1', 0).attr('y2', 1);
+  [[0, C.accent], [.34, C.glow], [.68, C.accent], [1, C.clay]].forEach(([o, c]) => gr.append('stop').attr('offset', o).attr('stop-color', c));
+  return `url(#${id})`;
+}
+/** A hairline, a small diamond, a hairline: the quiet divider. seek-style: .draw(q) 0..1. */
+export function ornament(parent, x, y, w = 360, {color = C.accent, width = 2, anchor = 'start'} = {}) {
+  const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x, mid = x0 + w / 2, gap = 22, g0 = (parent.root ?? parent).append('g');
+  const a = rule(g0, x0, y, mid - gap, y, {color, width}), b = rule(g0, x0 + w, y, mid + gap, y, {color, width}), d = g0.append('path').attr('d', `M${mid} ${y - 9}L${mid + 9} ${y}L${mid} ${y + 9}L${mid - 9} ${y}Z`).attr('fill', tone(color)).attr('opacity', 0);
+  const self = {g: g0, w, x0, draw(q) { q = clamp(q); a.draw(clamp(q * 1.3)); b.draw(clamp(q * 1.3)); d.attr('opacity', clamp((q - .55) * 3).toFixed(3)).attr('transform', `translate(${mid} ${y}) scale(${(.4 + .6 * clamp((q - .55) * 3)).toFixed(3)}) translate(${-mid} ${-y})`); return self; }};
+  return self.draw(0);
+}
+/** An eyebrow: tracked small capitals with a short rule and a diamond before them. .seek(q) 0..1. */
+export function eyebrow(parent, x, y, str, {size = 26, color = C.accent, track = .28, anchor = 'start', weight = 600} = {}) {
+  const g0 = (parent.root ?? parent).append('g'), w = measure(up(str), size, {font: F.sans, weight, track}), lead = 64, x0 = anchor === 'middle' ? x - (w + lead) / 2 : anchor === 'end' ? x - w - lead : x;
+  const r = rule(g0, x0, y - size * .34, x0 + 40, y - size * .34, {color, width: 2}), dm = g0.append('path').attr('d', `M${x0 + 48} ${y - size * .34 - 6}l6 6l-6 6l-6 -6z`).attr('fill', tone(color));
+  const tx = label(g0, x0 + lead, y, str, {size, color, track, weight});
+  const self = {g: g0, w: w + lead, x0, seek(q) { q = clamp(q); r.draw(clamp(q * 1.4)); dm.attr('opacity', clamp((q - .3) * 3)); tx.attr('opacity', clamp((q - .35) * 2.5)).attr('transform', `translate(${((1 - clamp((q - .35) * 2.5)) * -14).toFixed(1)} 0)`); return self; }};
+  return self.seek(0);
 }

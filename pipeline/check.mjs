@@ -41,6 +41,10 @@ export function readLibrary(theme = DEFAULT_THEME) {
   // Moments (gta6_poster, reel_flythrough, …) are effects shared by every theme, with their own catalog.
   const moments = join(root, 'library', '_shared', 'signature', 'catalog.json');
   if (existsSync(moments)) for (const item of JSON.parse(readFileSync(moments, 'utf8')).items) effects.add(item.id);
+  const overlayFx = join(root, 'library', '_shared', 'overlay-fx', 'catalog.json');       // overlay effects, shared by every theme
+  if (existsSync(overlayFx)) for (const item of JSON.parse(readFileSync(overlayFx, 'utf8')).items) effects.add(item.id);
+  const elementFx = join(root, 'library', '_shared', 'element-fx', 'catalog.json');         // element effects (coin_rain, gold_type, …), shared by every theme
+  if (existsSync(elementFx)) for (const item of JSON.parse(readFileSync(elementFx, 'utf8')).items) effects.add(item.id);
   return {pieces, captions, effects, transitions};
 }
 
@@ -168,6 +172,27 @@ function captionProblems(project, storyboard) {
   return weak.length && backed.length ? [`captions "${weak.join('", "')}": plain letters with no box, and the picture behind the captions is bright for ${Math.round(light * 100)}% of the clip, so they would fail the contrast check after the make. Use a style with its own box or outline: ${backed.join(', ')}.`] : [];
 }
 
+/**
+ * A style (style/) that carries colours repaints every piece and caption of the theme under it, so a "modern" or "editorial"
+ * video came out sage green with merlot captions (the owner, 2026-11-25). One video, one palette: a style that sets colours may
+ * only sit on the theme it was made for (its `"theme"` field), or be type-only (fonts, pace, notes: leave `colors` and the
+ * caption colours out, as an inline `"style": {...}` can). A video that is already made only gets a warning, so old cuts still re-make.
+ */
+export function styleProblems(project, storyboard) {
+  const spec = storyboard.style; if (!spec) return [];
+  let style = spec, name = 'inline style';
+  if (typeof spec === 'string') {
+    const file = join(root, spec === 'profile' ? 'style/profile.json' : `style/references/${spec}/style.json`); name = `style "${spec}"`;
+    if (!existsSync(file)) return [`${name} does not exist (${file}). Remove "style" from the storyboard or make one with npm run style -- from <reel>.`];
+    style = JSON.parse(readFileSync(file, 'utf8'));
+  }
+  const paints = Object.keys(style.colors ?? {}).length || style.captions?.background?.color || style.captions?.highlight?.color;
+  if (!paints || style.theme === storyboard.theme) return [];
+  const msg = `${name} sets its own colours${style.theme ? ` (made for the "${style.theme}" theme)` : ' and says no theme'}, so it would repaint the "${storyboard.theme}" theme and mix two palettes. Remove "style" from the storyboard (the theme's own colours stay), or keep only its fonts, pace and notes, or use the theme it was made for.`;
+  if (existsSync(join(root, 'projects', project, 'out', 'cut.mp4'))) { console.warn(`Warning: ${msg}`); return []; }
+  return [msg];
+}
+
 /** Every problem `npm run check` reports: pieces, effects, transitions, sounds and the storyboard's own sections. */
 export function problemsOf(storyboard) {
   const problems = storyboard.footage ? checkFootageStoryboard(storyboard, readLibrary(storyboard.theme), libraryOf, readSounds()) : checkStoryboard(storyboard, readLibrary(storyboard.theme), readSounds(), libraryOf);
@@ -243,7 +268,7 @@ export function readVoice(project) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const storyboard = readStoryboard(process.argv[2]), problems = [...cutProblems(process.argv[2], storyboard), ...captionProblems(process.argv[2], storyboard), ...planProblems(process.argv[2], storyboard), ...problemsOf(storyboard)];
+    const storyboard = readStoryboard(process.argv[2]), problems = [...cutProblems(process.argv[2], storyboard), ...styleProblems(process.argv[2], storyboard), ...captionProblems(process.argv[2], storyboard), ...planProblems(process.argv[2], storyboard), ...problemsOf(storyboard)];
     if (problems.length) { console.error(`${problems.length} problem(s) in projects/${process.argv[2]}/storyboard.json:\n` + problems.map(p => '  - ' + p).join('\n')); process.exit(1); }
     if (storyboard.footage) {
       console.log(`"${storyboard.title}" · footage, ${storyboard.footage.duration}s · ${(storyboard.overlays ?? []).length} overlays · ${(storyboard.zooms ?? []).length} zooms · ${(storyboard.effects ?? []).length} effects · ${(storyboard.transitions ?? []).length} transitions${storyboard.layouts ? ` · ${storyboard.layouts.length} layout changes` : ''}${(() => { const c = soundCues(storyboard, storyboard.footage.duration), auto = c.filter(x => x.auto).length; return c.length ? ` · ${c.length} sounds${auto ? ` (${auto} automatic)` : ''}` : ''; })()}\n`);

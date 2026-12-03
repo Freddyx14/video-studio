@@ -41,6 +41,38 @@
       "tall": true
     },
     {
+      "id": "statement-marker",
+      "name": "Statement, marker pen",
+      "group": "Title cards",
+      "piece": "text/statement-marker",
+      "description": "A gold marker sweeps behind the key phrase of an opinion sentence (*marked*, or named in emphasis) after the cream serif has risen; the phrase turns deep merlot on the gold. Props: statement, emphasis, tag, foot, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "statement-columns",
+      "name": "Statement, two columns",
+      "group": "Title cards",
+      "piece": "text/statement-columns",
+      "description": "A magazine spread for an opinion: eyebrow, serif headline, an italic running deck, then the argument in two columns split by a hairline with a gold foil drop cap. Props: statement, deck, body, tag, foot, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "statement-pull",
+      "name": "Statement, pull word by word",
+      "group": "Title cards",
+      "piece": "text/statement-pull",
+      "description": "The sentence in huge Newsreader, one word rising at a time and stepped like a cover line; the payoff word (*marked*, or named in emphasis) lands last in gold foil italic. Props: statement, emphasis, tag, foot, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "statement-ledger",
+      "name": "Statement, ledger",
+      "group": "Title cards",
+      "piece": "text/statement-ledger",
+      "description": "An opinion as an index: 3-6 numbered lines, each under a hairline that draws, mono folios at the left and optional page refs at the right; one word may be *marked* gold italic. Props: items, refs, tag, foot, labels (4), field.",
+      "tall": true
+    },
+    {
       "id": "big-number",
       "name": "By the numbers",
       "group": "Title cards",
@@ -54,6 +86,38 @@
       "group": "Title cards",
       "piece": "text/quote-card",
       "description": "A large Didone quotation mark in the accent colour, the quote in serif rising line by line (one *marked* word in italic), a short rule and the attribution in tracked capitals. Props: quote, by, role, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "quote-frame",
+      "name": "Framed quote",
+      "group": "Title cards",
+      "piece": "text/quote-frame",
+      "description": "A pull quote inside a thin rounded double hairline frame that draws itself, with a diamond at each corner; eyebrow, the quote rising line by line (one *marked* word in italic foil), an ornament and the attribution. Props: quote, by, role, tag, field.",
+      "tall": true
+    },
+    {
+      "id": "quote-centered",
+      "name": "Centred quote",
+      "group": "Title cards",
+      "piece": "text/quote-centered",
+      "description": "A centred pull quote in Playfair between two ornaments, rising line by line (one *marked* word in italic foil), the attribution in small tracked capitals. Props: quote, by, role, field.",
+      "tall": true
+    },
+    {
+      "id": "quote-margin",
+      "name": "Margin quote",
+      "group": "Title cards",
+      "piece": "text/quote-margin",
+      "description": "A tall gold rule draws down the left, the opening quotation mark hangs in the margin, the quote in Fraunces with the *marked* word in italic Fraunces, attribution below. Props: quote, by, role, field.",
+      "tall": true
+    },
+    {
+      "id": "quote-spotlight",
+      "name": "Spotlight quote",
+      "group": "Title cards",
+      "piece": "text/quote-spotlight",
+      "description": "The one *payoff* word enlarged huge in gold foil italic, the rest of the quote small above and below it, then an ornament and the attribution. Props: quote, by, field.",
       "tall": true
     },
     {
@@ -159,6 +223,38 @@
       "piece": "text/sticker",
       "description": "A round paper seal (solid: true = wine) with two hairline rings, the ring text in tracked capitals turning very slowly around the circle and one word in serif italic at the centre; it settles with a small turn. Props: text, ring, x, y (centre), r, tilt, solid.",
       "over": true
+    },
+    {
+      "id": "headline-masthead",
+      "name": "Masthead card",
+      "group": "Title cards",
+      "piece": "text/headline-masthead",
+      "description": "A centred masthead: eyebrow, Bodoni capitals fade up letter by letter, a double rule, the headline centred with one *marked* foil italic word, ornament and note. Props: masthead, eyebrow, lines, note, field.",
+      "tall": true
+    },
+    {
+      "id": "headline-stack",
+      "name": "Stacked words",
+      "group": "Title cards",
+      "piece": "text/headline-stack",
+      "description": "Giant stacked words in alternating sizes set flush right, the last word the foil italic payoff; eyebrow left, ornament and note under. Props: lines (one word per line), eyebrow, note, folio, field.",
+      "tall": true
+    },
+    {
+      "id": "headline-soft",
+      "name": "Soft numeral",
+      "group": "Title cards",
+      "piece": "text/headline-soft",
+      "description": "Fraunces soft serif, left aligned: a big foil numeral, then the headline with one *marked* word in soft italic foil, ornament and note. Props: numeral, eyebrow, lines, note, field.",
+      "tall": true
+    },
+    {
+      "id": "headline-index",
+      "name": "Index card",
+      "group": "Title cards",
+      "piece": "text/headline-index",
+      "description": "A huge mono numeral over a hairline, a Playfair headline with a foil italic word, then two hairline columns each with a mono label and a short line. Props: numeral, eyebrow, lines, columns, field.",
+      "tall": true
     }
   ]
 }

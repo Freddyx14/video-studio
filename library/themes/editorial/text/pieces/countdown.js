@@ -5,7 +5,7 @@ import {page, sc, fade, gone, outOf} from './_local.js';
 // the next one arrives; a row of mono folios keeps the place; on the last beat the `go` word rises in accent italic.
 // Props: from, go, label, note, labels (4), field. The beats divide the piece's time evenly.
 export const meta = {duration: 4};
-export const defaults = {from: 3, go: 'Begin', label: 'Starting in', note: 'Hold still', labels: ['Stand by', 'Take 01', '', ''], field: 'paper'};
+export const defaults = {from: 3, go: 'Begin', label: 'Starting in', note: 'Hold still', labels: ['', '', '', ''], field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, pg = page(st, props.labels), n = Math.max(1, Math.min(9, Math.round(props.from ?? 3))), life = props.life ?? meta.duration, beat = life / (n + 1), out = outOf(props);

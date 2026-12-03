@@ -1,288 +1,592 @@
 {
  "id": "overlays",
  "title": "Overlays",
- "summary": "See-through graphics for footage in the editorial look: serif headlines that rise from behind a hairline, one big word, pull quotes and drop caps, Didone figures, contents and strike lists, contact sheets and a storyboard strip, typed note and comment cards, a follow button, and page furniture (running heads, folios, keylines, tags, a timecode). Paper cards with hairline edges in the footage's own colours. Defaults keep the middle of the frame (the face) clear.",
- "usage": "In a footage storyboard: {\"piece\": \"overlays/headline\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"lines\": [\"One message,\", \"a *finished* reel\"], \"y\": 250}}. Positions are 1080x1920 frame pixels; *asterisks* mark the italic accent word in any text; each piece leaves before its end when the player passes `life`. Cards take field: paper (default), stone, blush, ink, wine. Ink type on bright footage, paper type on dark; headline, masthead and caption-rule lay their own soft veil. Kit: library/themes/editorial/kit.js.",
+ "summary": "See-through graphics for footage in the editorial look: the reel pieces (serif-behind-head, grotesk-stack, payoff-word, caption-fly, prompt-bar, grade-wipe, line-panel, pop-cards, icon-strike, magazine-cover, pip-recursive, tile-wall, comment-cta, follow-chip), concept scenes, the dense d-* scenes and hand-drawn draw-* marks.",
+ "usage": "In a footage storyboard: {\"piece\": \"overlays/grotesk-stack\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"steps\": [{\"at\": 0, \"lines\": [\"ONE MESSAGE\", \"A FINISHED REEL\"]}], \"y\": 300}}. Positions are 1080x1920 frame pixels; *asterisks* mark the italic accent word in any text; each piece leaves before its end when the player passes `life`. Cards take field: paper (default), stone, blush, ink, wine. Two-tone type (theme.json \"twoTone\") is merlot over bright footage and cream over dark. Kit: library/themes/editorial/kit.js.",
  "groups": [
+  "Frame",
   "Type",
-  "Data",
-  "Lists",
-  "Pictures",
   "Interface",
-  "Page furniture"
+  "Panels",
+  "Pictures",
+  "Concepts",
+  "Dense"
  ],
  "items": [
   {
-   "id": "headline",
-   "name": "Headline",
+   "id": "hook-field",
+   "name": "Hook field",
+   "group": "Frame",
+   "piece": "overlays/hook-field",
+   "description": "Merlot field with a soft pool of light and a gentle vignette; hard-cuts on and off behind the person for the hook (use with behind: person). Props: color, glow, glowY.",
+   "over": true
+  },
+  {
+   "id": "serif-behind-head",
+   "name": "Serif word behind the head",
    "group": "Type",
-   "piece": "overlays/headline",
-   "description": "A magazine headline over footage: a tracked kicker, a hairline that draws, serif lines that rise from behind it one after another; *marked* words are italic in the accent. A soft paper (or ink) veil keeps it readable. Props: kicker, lines, y, x, width, size, align, ground (paper|ink|none), folio.",
-   "over": true
-  },
-  {
-   "id": "big-word",
-   "name": "Big word",
-   "group": "Type",
-   "piece": "overlays/big-word",
-   "description": "One big serif word across the frame, its letters fading up one after another; optionally italic, with a kicker and hairline. Works with \"behind\": \"person\". Props: word, y (baseline), size, width, italic, color, kicker, step, x.",
-   "over": true
-  },
-  {
-   "id": "pull-quote",
-   "name": "Pull quote",
-   "group": "Type",
-   "piece": "overlays/pull-quote",
-   "description": "A pull quote on a paper card: a large Didone quotation mark in the accent, serif lines rising one after another, a hairline and a tracked attribution. Props: quote, by, x, y, w, size, field.",
-   "over": true
-  },
-  {
-   "id": "drop-cap",
-   "name": "Drop cap",
-   "group": "Type",
-   "piece": "overlays/drop-cap",
-   "description": "The opening paragraph of an article: a Didone drop cap in the accent and a few lines of serif that rise beside and under it. Props: kicker, text, x, y, w, size, field.",
-   "over": true
-  },
-  {
-   "id": "caption-rule",
-   "name": "Picture caption",
-   "group": "Type",
-   "piece": "overlays/caption-rule",
-   "description": "A picture caption: a hairline draws, a serif line rises above it, a tracked credit and a mono index sit beneath. Lower frame by default. Props: caption, sub, index, y, x0, x1, color (ink|paper), size, ground.",
-   "over": true
-  },
-  {
-   "id": "byline",
-   "name": "Byline",
-   "group": "Type",
-   "piece": "overlays/byline",
-   "description": "A byline strap: a paper strip glides in from the left edge with a tracked role over a hairline and a name in serif. Props: role, name, y, field, size.",
-   "over": true
-  },
-  {
-   "id": "figure",
-   "name": "Figure",
-   "group": "Data",
-   "piece": "overlays/figure",
-   "description": "A big Didone numeral that counts up on a small paper card, a tracked label above a hairline and an italic note beneath. Props: value, prefix, suffix, decimals, label, note, x, y, w, size, field, startAt, seconds.",
-   "over": true
-  },
-  {
-   "id": "stat-row",
-   "name": "By the numbers",
-   "group": "Data",
-   "piece": "overlays/stat-row",
-   "description": "Two to four Didone figures in a row over hairlines, counting up, a tracked label under each. With \"use\": \"project\" an item may name a key of the project's own counts (graphics, effects, transitions, zooms, layouts, sounds, changes, cuts, pauses, before, after). Props: title, items [{value|key, label, suffix, decimals}], x, y, w, field, note, use.",
-   "over": true
-  },
-  {
-   "id": "swatches",
-   "name": "Swatches",
-   "group": "Data",
-   "piece": "overlays/swatches",
-   "description": "The palette as printed colour chips that wipe down in turn, each with its name and hex value. Defaults are the theme's colours as measured on its footage. Props: title, chips [{color, name}], x, y, w, field, step.",
-   "over": true
-  },
-  {
-   "id": "progress-rule",
-   "name": "Progress rule",
-   "group": "Data",
-   "piece": "overlays/progress-rule",
-   "description": "A job in progress drawn as a rule: a serif label and a thick wine rule that fills past named stage ticks and stops at holdAt; no percentage is printed. Props: label, stages [{label, at}], startAt, seconds, holdAt, x, y, w, field, note.",
-   "over": true
-  },
-  {
-   "id": "strike-list",
-   "name": "Strike list",
-   "group": "Lists",
-   "piece": "overlays/strike-list",
-   "description": "Things no longer needed: serif items rise one by one and a crimson rule draws through each at its strike time. Props: title, items [{label, at, strike, icon (app|timeline|file|clock)}], x, y, w, size, field, foot.",
-   "over": true
-  },
-  {
-   "id": "index-list",
-   "name": "Contents",
-   "group": "Lists",
-   "piece": "overlays/index-list",
-   "description": "A contents page: numbered serif entries rise one per step with hairlines between; the newest (or `active`) entry carries full ink. Props: title, items, step, startAt, x, y, w, size, field, active.",
-   "over": true
-  },
-  {
-   "id": "contact-sheet",
-   "name": "Contact sheet",
-   "group": "Pictures",
-   "piece": "overlays/contact-sheet",
-   "description": "A contact sheet: a grid of small frames laid down one after another (your images, or tints of the footage) with mono frame numbers and a running counter. Props: title, note, count, cols, images, step, startAt, x, y, w, field, ratio, pick, pickAt.",
-   "over": true
-  },
-  {
-   "id": "storyboard-strip",
-   "name": "Storyboard strip",
-   "group": "Pictures",
-   "piece": "overlays/storyboard-strip",
-   "description": "A storyboard, shot by shot: a row of small frames, the current shot large beneath with its number and title, changing on each step; an editor's note types on beside a crimson margin rule and is marked applied. Props: title, kicker, shots [{title}], images, steps [{shot, at}], note {text, at, seconds, done}, x, y, w, big, field.",
-   "over": true
-  },
-  {
-   "id": "screen-push",
-   "name": "Screen push",
-   "group": "Pictures",
-   "piece": "overlays/screen-push",
-   "description": "A real screenshot on a paper card: rises in showing the whole screen, then pushes in on one region (focus, shares of the image) and keeps drifting, a crimson outline settling on it. Use for showing the actual tool, e.g. the editor's review page for this video.",
-   "over": true
-  },
-  {
-   "id": "view-slam",
-   "name": "View slam",
-   "group": "Figures",
-   "piece": "overlays/view-slam",
-   "description": "Which posts worked, in your face: up to three rows of a cover thumbnail beside a huge serif figure that counts up as the row slams in; the biggest lands last in the accent colour with a Worked flag and a jolt. Real figures only.",
-   "over": true
-  },
-  {
-   "id": "note-card",
-   "name": "Note card",
-   "group": "Interface",
-   "piece": "overlays/note-card",
-   "description": "One message, typed and sent: a paper card, a line of serif italic typing with a caret, and a round wine send button that fills with a tick. Props: label, done, text, typeAt, typeFor, sendAt, x, y, w, size, field, folio.",
-   "over": true
-  },
-  {
-   "id": "comment-card",
-   "name": "Comment card",
-   "group": "Interface",
-   "piece": "overlays/comment-card",
-   "description": "A comment being left: the word typed in large Didone capitals with a caret, then posted; optionally a reply rises underneath. Props: label, text, name, typeAt, typeFor, postAt, reply {name, text, at}, x, y, w, size, field.",
-   "over": true
-  },
-  {
-   "id": "follow-card",
-   "name": "Follow card",
-   "group": "Interface",
-   "piece": "overlays/follow-card",
-   "description": "A follow button being pressed: a paper pill with a monogram and handle; the wine Follow button becomes an outlined Following with a tick at pressAt. Props: handle, sub, initial, label, done, pressAt, x, y, w, field.",
-   "over": true
-  },
-  {
-   "id": "margin-note",
-   "name": "Margin note",
-   "group": "Interface",
-   "piece": "overlays/margin-note",
-   "description": "An editor's note in the margin: a small paper slip with a tracked label and a line of italic, and a hairline with a dot that draws to the thing it is about. Props: label, note, x, y, w, to [x, y], size, field.",
-   "over": true
-  },
-  {
-   "id": "masthead",
-   "name": "Running head",
-   "group": "Page furniture",
-   "piece": "overlays/masthead",
-   "description": "A running head: a hairline with a tracked section label at the left and a mono folio at the right, optionally a small Didone title above. Can run a whole clip. Props: left, right, title, y, color (ink|paper), ground.",
-   "over": true
-  },
-  {
-   "id": "folio",
-   "name": "Folio",
-   "group": "Page furniture",
-   "piece": "overlays/folio",
-   "description": "A page number on a small tab in a corner: a Didone figure, a short hairline, a tracked section name. Props: index, total, label, x, y, align, field.",
-   "over": true
-  },
-  {
-   "id": "frame-lines",
-   "name": "Keyline frame",
-   "group": "Page furniture",
-   "piece": "overlays/frame-lines",
-   "description": "A thin printed frame inside the picture that draws from a corner, with small tracked labels in up to four corners. Props: inset, top, bottom, color (paper|ink), labels, width.",
-   "over": true
-  },
-  {
-   "id": "tag",
-   "name": "Section tag",
-   "group": "Page furniture",
-   "piece": "overlays/tag",
-   "description": "A small tracked label in a tight box that wipes open from the left, with an optional number. Props: text, number, x, y, field (ink|wine|paper|blush|crimson), size, align.",
-   "over": true
-  },
-  {
-   "id": "timecode",
-   "name": "Timecode",
-   "group": "Page furniture",
-   "piece": "overlays/timecode",
-   "description": "A running mm:ss:ff timecode of the clip on a small ink tab with a tracked label and a slow dot. Props: label, fps, x, y, align, field, from.",
-   "over": true
-  },
-  {
-   "id": "veil",
-   "name": "Veil",
-   "group": "Page furniture",
-   "piece": "overlays/veil",
-   "description": "A quiet ground for type on footage: a soft gradient of paper (or ink) from the top and/or bottom of the frame. Props: top, bottom, color, strength.",
-   "over": true
-  },
-  {
-   "id": "cover-field",
-   "name": "Cover field",
-   "group": "Type",
-   "piece": "overlays/cover-field",
-   "description": "A flat field of one of the theme's grounds fills the frame and a headline assembles on it fast: a rule snaps across, lines slide in from opposite sides out of a blur. Made for \"behind\": \"person\" (the speaker cut out in front of the field). Props: field, lines, left, right, y, size, step, at, slide, outAt.",
-   "over": true
-  },
-  {
-   "id": "reel-grid",
-   "name": "Reel grid",
-   "group": "Pictures",
-   "piece": "overlays/reel-grid",
-   "description": "A profile's grid of reels the way a phone shows it: three columns of 9:16 tiles with a small reel mark, under tab glyphs; tiles land fast, then the grid scrolls. No app logo or name, and no view counts unless `counts` is given. Props: title, note, images, count, startAt, step, scrollAt, scrollFor, rows, x, y, w, field, counts.",
-   "over": true
-  },
-  {
-   "id": "beacon",
-   "name": "Beacon lamps",
-   "group": "Page furniture",
-   "piece": "overlays/beacon",
-   "description": "Two emergency lamps in the theme's line style, one red and one blue, lighting in turn with a soft turning wedge each; for the top corners, with the siren_beams effect. Props: left, right, size, rate, colors, reach.",
-   "over": true
-  },
-  {
-   "id": "type-takeover",
-   "name": "Type takeover",
-   "group": "Type",
-   "piece": "overlays/type-takeover",
-   "description": "The words are the picture: a sequence of steps, each replacing the one before on its beat, giant lines in the serif, its italic, Didone capitals or a heavy condensed grotesque on a flat field that can flip with every step, each landing with its own move (slam, roll, track, letters, cut). Made for \"behind\": \"person\". Props: steps [{at, field, y, gap, enter, lines [{text, face, color, max, width, swipe, caps}]}], left, right, headY, x, width.",
-   "over": true
-  },
-  {
-   "id": "tile-burst",
-   "name": "Tile burst",
-   "group": "Pictures",
-   "piece": "overlays/tile-burst",
-   "description": "A wall of pictures tiled edge to edge that bursts open: tiles are pulled away one after another, alternately up and down, onto what is underneath. For the first half second of a video. Props: images, cols, rows, startAt, step, out, gap, order.",
-   "over": true
-  },
-  {
-   "id": "grid-ground",
-   "name": "Grid ground",
-   "group": "Grounds",
-   "piece": "overlays/grid-ground",
-   "description": "One colour with subtle grid squares (graph paper) instead of a flat ground. Put it behind the clip's windows (behind: true).",
-   "over": true
-  },
-  {
-   "id": "chat-thread",
-   "name": "AI assistant thread",
-   "group": "Cards",
-   "piece": "overlays/chat-thread",
-   "description": "A business's AI assistant answering customers: a paper card with a tracked label over a rule, customer messages sliding in left in a soft bubble, the assistant's replies typing on right in the accent with a small tag (Sales, Support). Props: label, messages [{from: them|bot, text, at, tag}], typeFor, x, y, w, size, field.",
-   "over": true
-  },
-  {
-   "id": "phone-app",
-   "name": "Phone app",
-   "group": "Cards",
-   "piece": "overlays/phone-app",
+   "piece": "overlays/serif-behind-head",
    "over": true,
-   "description": "Your own app on a flat ink phone: the phone rises in, the app name sets in serif, list rows slide in with mono figures, a wide accent button lands and is pressed. Flat and printed, no glass. Props: name, kicker, rows [{label, value}], button, x (centre), y (top), h, rowAt, step, pressAt."
+   "description": "A big serif power word, letter by letter (a letter every ~1.5 frames, each fading and unblurring over 7 frames), held to the end with no exit move; two-tone fill (cream over dark footage, merlot over bright). Use with \"behind\": \"person\". masthead: true sets a cover masthead in Bodoni Moda with a small mono kicker. Props: word, y (baseline), size (max, fitted to width), width, x, align (middle|start|end), stagger (frames per letter), dur (frames), masthead, kicker, at. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)"
+  },
+  {
+   "id": "grotesk-stack",
+   "name": "Grotesk stack with line roll",
+   "group": "Type",
+   "piece": "overlays/grotesk-stack",
+   "over": true,
+   "description": "A heavy grotesk (Archivo 900) stack that rises under a mask (one line height in 3 frames, expo-out); when a step changes the line rolls (old up and out, new from below, 3 frames, with blur), lines 2 frames apart; optional mono timecode that counts. Two-tone type on footage, or box: true for cream on a merlot box per line. Props: steps [{at, lines: [..]}], box, timecode {from, to, at, dur} (seconds, or null), x, y (top), size (max), width, lag."
+  },
+  {
+   "id": "payoff-word",
+   "name": "Italic payoff word",
+   "group": "Type",
+   "piece": "overlays/payoff-word",
+   "over": true,
+   "description": "The italic serif payoff after a setup, four variants: settle (lands at 140% and settles in 2 frames, gold, optional cream `setup` before it), fade (fades in and out, cream), wipe (wipes in from the left on a merlot box, gold; optional `over` = bigger grotesk word on a merlot box above), slam (merlot on a cream label, slams in from 150% tilted and settles at -4 degrees in 3 frames). Gold on the hero answer only. Props: variant, text, setup, over, x (centre), y (baseline), size, width, at, color. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)"
+  },
+  {
+   "id": "caption-fly",
+   "name": "Caption flies into a title stack",
+   "group": "Type",
+   "piece": "overlays/caption-fly",
+   "over": true,
+   "description": "A caption-sized grotesk word in the caption spot flies up and grows into the title (cream on a merlot box) in 6 frames with motion blur; an optional gold italic `sub` wipes in under it, word chips pop in one per spoken word and a slam label lands at the end. Props: word, size, x, y, capY, flyAt, sub {text, at}, chips [{text, at}], chipsY, chipSize, slam {text, at}, slamY, slamSize."
+  },
+  {
+   "id": "prompt-bar",
+   "name": "Prompt bar",
+   "group": "Interface",
+   "piece": "overlays/prompt-bar",
+   "over": true,
+   "description": "A message to an AI being typed: a grey pill grows into a cream bar (3 frames), a small mono label, text types ~1 character per frame with a caret (wraps to up to 3 lines), the send arrow turns into a check, the text swaps to `doneText`, then the bar shrinks to a small circle and fades. Props: text, label (default TO AI), doneText, at, typeAt, sendAt, x (centre), y (top), w, size. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)"
+  },
+  {
+   "id": "grade-wipe",
+   "name": "Grade wipe",
+   "group": "Panels",
+   "piece": "overlays/grade-wipe",
+   "description": "Before/after slider: a thin light line sweeps in 8-15 frames, a semi-transparent tinted wash on the passed side stands in for the new grade. variant diagonal (slanted line, round handle, BEFORE/AFTER labels, warm wash) or horizontal (top to bottom, moody wash). Props: variant, at, sweep (frames), tint, strength, labels, showLabels, labelsFor, labelY, handleY, lineColor. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)",
+   "over": true
+  },
+  {
+   "id": "line-panel",
+   "name": "Line panel",
+   "group": "Panels",
+   "piece": "overlays/line-panel",
+   "description": "Dark merlot panels (cream 15% border) that grow from a horizontal line, open vertically and fold back into a line that becomes the next panel. variant timeline | counter (digits roll, RAW 1:16 -> EDIT 0:54) | dropzone (file chip flies in) | clip (raw clip + label). Chainable: chain [{variant, at, end, ...}]. Props: variant, x, y, at, end, w, h, chain; timeline: title, tracks; counter: from, to, labels, rollAt; dropzone: file, hint, doneText, flyAt; clip: label, value, sub. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)",
+   "over": true
+  },
+  {
+   "id": "pop-cards",
+   "name": "Pop cards",
+   "group": "Panels",
+   "piece": "overlays/pop-cards",
+   "description": "N generic placeholder cards (gradient tints) pop with overshoot, staggered, slight tilt, then drift up. Props: count, labels, tilts, tints, x, y, w, h, span, at, step (frames), pop, drift, zig. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)",
+   "over": true
+  },
+  {
+   "id": "icon-strike",
+   "name": "Icon strike",
+   "group": "Panels",
+   "piece": "overlays/icon-strike",
+   "description": "Generic icons (play, blades, film) pop in, a red line strikes each, the row re-centres; on fallAt they tumble and fall under gravity. Props: icons [{kind: play|blades|film, label, struck}], struck, fallAt (null = no fall), at, gap, strikeDelay, x, y, size, pitch, spin. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)",
+   "over": true
+  },
+  {
+   "id": "comment-cta",
+   "name": "Comment CTA",
+   "group": "Panels",
+   "piece": "overlays/comment-cta",
+   "description": "End sequence: white comment pill grows, keyword types in, reply row drops in, heart turns red, comment rows fade; the black-on-white CTA chip stays. Props: keyword, chipText, replyText, replyName, youName, x, y (chip centre), chipW, pillW, at, chipAt, typeAt, replyAt, heartAt, fadeAt, cps. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)",
+   "over": true
+  },
+  {
+   "id": "follow-chip",
+   "name": "Follow chip",
+   "group": "Panels",
+   "piece": "overlays/follow-chip",
+   "description": "Dark merlot chip slides up into the lower third (avatar placeholder, handle), Follow flips to Following ~0.3 s later. Props: handle (@yourname), sub, x, y, w, at, flipAfter, followText, followingText. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)",
+   "over": true
+  },
+  {
+   "id": "magazine-cover",
+   "name": "Magazine cover",
+   "group": "Type",
+   "piece": "overlays/magazine-cover",
+   "over": true,
+   "description": "A magazine cover over the footage: a gold frame fades in, the Bodoni masthead (two-tone ink, use with \"behind\": \"person\") types in letter by letter, then dateline and cover lines slide up from masks 4 f apart, a generic barcode and a gold seal pop in. Props: masthead, lines [\"Kicker|Headline\", ...] (alternating left/right), seal, dateline, x, y (masthead baseline), size, width, frame."
+  },
+  {
+   "id": "pip-recursive",
+   "name": "Recursive picture-in-picture",
+   "group": "Pictures",
+   "piece": "overlays/pip-recursive",
+   "over": true,
+   "description": "The whole frame shrinks (6 f) into a white-bordered 9:16 window that shows the frame again inside itself (levels deep), then an infinite zoom into the window (9 f) hands over to the next shot. Frames are a tinted placeholder (the footage cannot be drawn by an overlay); outside the window is transparent unless outer > 0. Props: levels, tint, picture, fill, outer, x, y, w, at, zoomAt. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)"
+  },
+  {
+   "id": "tile-wall",
+   "name": "Tile wall",
+   "group": "Pictures",
+   "piece": "overlays/tile-wall",
+   "over": true,
+   "description": "A 3x3 wall of tiles on merlot: the frame shrinks into the see-through centre tile, the other tiles pop in around it 1 f apart (seeded order and tints, generic placeholders), then the camera zooms back into the centre tile to full frame. Props: cols, rows, gap, seed, margin, at, zoomAt. (The start delay prop is `begin`, not `at`: the draft player overwrites props.at with the overlay's absolute start.)"
+  },
+  {
+   "id": "money-five",
+   "name": "Five ways to make money",
+   "group": "Concepts",
+   "piece": "overlays/money-five",
+   "description": "Merlot panel: five gold $ coins pop in one by one (0.2 s apart, rising) while a big gold count ticks 1..count; label under. Props: count (5), label, gap, begin (start delay in s; never 'at'), x, y (panel centre, default 415), scale.",
+   "over": true
+  },
+  {
+   "id": "battery-burnout",
+   "name": "Battery burnout",
+   "group": "Concepts",
+   "piece": "overlays/battery-burnout",
+   "description": "Creator avatar beside a battery that drains segment by segment (bell-curve ease) to one blinking red segment, then empty with a red strike and a red BURNOUT stamp; avatar droops. Props: segments (5), label, drainFor (s), begin (start delay in s; never 'at'), x, y, scale.",
+   "over": true
+  },
+  {
+   "id": "platform-payout",
+   "name": "Platform payout $0.00",
+   "group": "Concepts",
+   "piece": "overlays/platform-payout",
+   "description": "Three generic platform tiles (play, heart, camera); a coin drops on each, hops off, the counter rolls digits and settles at red $0.00. Props: amounts (['$0.00','$0.00','$0.00']), label, coinAt (s of first coin drop), gap, begin (start delay in s; never 'at'), x, y, scale.",
+   "over": true
+  },
+  {
+   "id": "hamster-wheel",
+   "name": "Hamster wheel",
+   "group": "Concepts",
+   "piece": "overlays/hamster-wheel",
+   "description": "A big wheel turns (bell-curve ease: winds up, winds down) with a stick runner running in place; a sponsorship $ coin hangs on a stick just ahead and never arrives; green 'SPONSOR DEAL' tag. Props: label, begin (start delay in s, never 'at'), spin (turns), spinFor (s), x, y, scale.",
+   "over": true
+  },
+  {
+   "id": "content-ad",
+   "name": "Content is the ad",
+   "group": "Concepts",
+   "piece": "overlays/content-ad",
+   "description": "A phone plays a video thumbnail; on flipAt it flips and becomes an advert (price tag + SHOP button), an arrow draws to a storefront with a BUSINESS sign and a coin flies into the shop; caption pill 'CONTENT = AD'. Props: begin (start delay in s, never 'at'), flipAt (s), price (illustrative), labels {business, caption}, x, y, scale.",
+   "over": true
+  },
+  {
+   "id": "path-dropoff",
+   "name": "Path drop-off",
+   "group": "Concepts",
+   "piece": "overlays/path-dropoff",
+   "description": "A road draws left to right from a CONTENT flag to a BUSINESS finish flag; small creator figures walk it, most slow down and drop out with a red X, survivors reach the finish and turn gold. Props: dots, survivors, labels {start, end}, begin (start delay in s, never 'at'), walkFor (s), x, y, scale.",
+   "over": true
+  },
+  {
+   "id": "clock-9to5",
+   "name": "Clock 9 to 5",
+   "group": "Concepts",
+   "piece": "overlays/clock-9to5",
+   "description": "A clock whose hands sweep (bell-curve ease) from 9 to 5 while a briefcase slides in and '9 -> 5' lands; a red strike crosses CREATOR which becomes JOB. Props: from (9), to (5), label ('' draws 'from -> to'), words ['CREATOR','JOB'], begin (start delay in s; never at), sweep (s), x, y, scale, life.",
+   "over": true
+  },
+  {
+   "id": "way-card",
+   "name": "Way card",
+   "group": "Concepts",
+   "piece": "overlays/way-card",
+   "description": "One of five ways to make money as a mini-scene on a merlot panel with number badge + label. variant: coaching (chat bubbles, 1:1) | product (document, download, price tag) | consulting (calendar slot + phone call) | community (member ring, counter, lock/key PAID) | app (phone, list rows, tap ripple). Props: variant, number, label, begin (start delay in s; never at), x, y (panel centre), w, h, price, count, life.",
+   "over": true
+  },
+  {
+   "id": "ways-rail",
+   "name": "List progress rail",
+   "group": "Concepts",
+   "piece": "overlays/ways-rail",
+   "description": "A slim row of count rounded merlot chips on a thin cream track; chip i pops gold at marks[i] (seconds from the piece start) and stays lit while the track fills to it, so a spoken list reads '3 of 5'. Sits in the top slot above a panel. Props: count (5), marks, labels (optional), y (262), x, w (900), h (58), begin.",
+   "over": true
+  },
+  {
+   "id": "keyword-visual",
+   "name": "Keyword visual card",
+   "group": "Concepts",
+   "piece": "overlays/keyword-visual",
+   "description": "A merlot panel with a number badge and label over one generic mini-scene for a kind of visual: variant manga (comic panels + POW), timeline (line draws, cards pop), exploded (layers lift apart), mindmap (hub + five branches) or cheatsheet (one-page sheet ticking in). Props: variant, number, label, begin, x, y (panel centre), w, h, life.",
+   "over": true
+  },
+  {
+   "id": "step-manga",
+   "name": "Step scene: manga page",
+   "group": "Concepts",
+   "piece": "overlays/step-manga",
+   "over": true,
+   "description": "Numbered step scene (shared shell `_scene.js`): a rounded chip rolls into the top slot, grows into a full-screen merlot gradient scene (drifting pools on the absolute clock, so neighbours share one background), plays its content, shrinks back into the chip and rolls away. Times in props are seconds from the overlay start; `drift` = overlay start in the clip. Prompt bar types a topic + keyword, a manga page (anime eye in speed lines, speech bubble, lightbulb burst, WOW strip, remembered sticker) rises and draws panel by panel. Props: num, title, expandAt, collapseAt, rollOut, drift, barAt, typeAt, kwAt, sendAt, pageAt, p1..p4, sticker. Built custom for th4-merlot-custom."
+  },
+  {
+   "id": "step-timeline",
+   "name": "Step scene: vertical timeline",
+   "group": "Concepts",
+   "piece": "overlays/step-timeline",
+   "over": true,
+   "description": "Numbered step scene (shared shell `_scene.js`): a rounded chip rolls into the top slot, grows into a full-screen merlot gradient scene (drifting pools on the absolute clock, so neighbours share one background), plays its content, shrinks back into the chip and rolls away. Times in props are seconds from the overlay start; `drift` = overlay start in the clip. Keyword typed, spine draws, five event cards glide in, gold playhead sweeps and checks every node. Props: labels, spineAt, nodeAt, nodeStep, sweepAt, sweepLen + shell props."
+  },
+  {
+   "id": "step-exploded",
+   "name": "Step scene: exploded view",
+   "group": "Concepts",
+   "piece": "overlays/step-exploded",
+   "over": true,
+   "description": "Numbered step scene (shared shell `_scene.js`): a rounded chip rolls into the top slot, grows into a full-screen merlot gradient scene (drifting pools on the absolute clock, so neighbours share one background), plays its content, shrinks back into the chip and rolls away. Times in props are seconds from the overlay start; `drift` = overlay start in the clip. Five rounded isometric slabs pop in closed, explode along a dashed axis, callout pills label the parts, a gold pulse climbs the axis, the layers drop back together. Props: parts, stackAt, explodeAt, labelAt, pulseAt, buildAt, buildStep + shell props."
+  },
+  {
+   "id": "step-mindmap",
+   "name": "Step scene: mind map",
+   "group": "Concepts",
+   "piece": "overlays/step-mindmap",
+   "over": true,
+   "description": "Numbered step scene (shared shell `_scene.js`): a rounded chip rolls into the top slot, grows into a full-screen merlot gradient scene (drifting pools on the absolute clock, so neighbours share one background), plays its content, shrinks back into the chip and rolls away. Times in props are seconds from the overlay start; `drift` = overlay start in the clip. Keyword typed, gold topic node, five idea branches grow out, dashed cross-links draw, sub-ideas sprout, ring pulse. Props: labels, centerAt, branchAt, linkAt, subAt, pulseAt + shell props."
+  },
+  {
+   "id": "step-cheatsheet",
+   "name": "Step scene: visual cheat sheet",
+   "group": "Concepts",
+   "piece": "overlays/step-cheatsheet",
+   "over": true,
+   "description": "Numbered step scene (shared shell `_scene.js`): a rounded chip rolls into the top slot, grows into a full-screen merlot gradient scene (drifting pools on the absolute clock, so neighbours share one background), plays its content, shrinks back into the chip and rolls away. Times in props are seconds from the overlay start; `drift` = overlay start in the clip. Keyword + subject typed, a one-pager rises and fills (title block, bars, ring, checklist, mini timeline), a gold highlighter sweeps the key-info strip, KEY stamp. Props: subjAt, pageAt, titleAt, cardAt, keyAt, stampAt + shell props."
+  },
+  {
+   "id": "hook-five",
+   "name": "Hook: five glyph tiles",
+   "group": "Concepts",
+   "piece": "overlays/hook-five",
+   "over": true,
+   "description": "Top-slot hook for \"five visual power words\": five rounded keycap tiles pop in on the words, each with a glyph (manga page, timeline, exploded stack, mind map, cheat sheet); gold sweep underneath; tiles shrink together at the end. Props: tiles (5 pop times), sweepAt, liftAt, life, y."
+  },
+  {
+   "id": "open-chat",
+   "name": "Open chat: model chips",
+   "group": "Concepts",
+   "piece": "overlays/open-chat",
+   "over": true,
+   "description": "Top-slot rounded chat window; three model chips drop into its picker row on their names, gold equals signs link them (\"any one works\"). Props: labels, windowAt, chips (3 times), eqAt, life."
+  },
+  {
+   "id": "d-hook",
+   "name": "Dense: hook card",
+   "group": "Dense",
+   "piece": "overlays/d-hook",
+   "over": true,
+   "description": "Top-slot card, gold 5 counts up while 'visual power words' rise, five pips, italic payoff line, light beam. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-open",
+   "name": "Dense: open any chat",
+   "group": "Dense",
+   "piece": "overlays/d-open",
+   "over": true,
+   "description": "Top-slot card: three generic app tiles light up on their names, equals signs, 'any one works' chip with a check. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-anime",
+   "name": "Dense: anime explainer",
+   "group": "Dense",
+   "piece": "overlays/d-anime",
+   "over": true,
+   "description": "Full-screen item scene (mode chip|scene): prompt types a topic + gold 'manga' keyword, step strip, four-panel manga page (speed lines, halftone bubble, blinking anime face, topic-story-memory), MANGA stamp, bulb. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-timeline",
+   "name": "Dense: timeline view",
+   "group": "Dense",
+   "piece": "overlays/d-timeline",
+   "over": true,
+   "description": "Full-screen item scene: prompt, spine draws, five event cards land, gold playhead rides the spine lighting nodes, recall check. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-exploded",
+   "name": "Dense: exploded view",
+   "group": "Dense",
+   "piece": "overlays/d-exploded",
+   "over": true,
+   "description": "Full-screen item scene: blueprint grid with scan line, four isometric plates stack then fly apart, leader lines and labels, flow dots, numbered build badges. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-mindmap",
+   "name": "Dense: mind map",
+   "group": "Dense",
+   "piece": "overlays/d-mindmap",
+   "over": true,
+   "description": "Full-screen item scene: prompt, centre node, six branches grow, gold relationship links, leaf nodes sprout. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-cheat",
+   "name": "Dense: visual cheat sheet",
+   "group": "Dense",
+   "piece": "overlays/d-cheat",
+   "over": true,
+   "description": "Full-screen item scene: prompt, cream one-pager flips up, four blocks fill (terms, steps, bars, remember), 1 PAGE badge, highlighter sweeps, check stamp. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "d-cta-edge",
+   "name": "Dense: ask pills",
+   "group": "Dense",
+   "piece": "overlays/d-cta-edge",
+   "over": true,
+   "description": "Side-margin pills (FOLLOW flips to a check, WIZARD bubble) that stay off the top slot and off the speaker's face for the closing ask. Built for th4-merlot-dense-2026-11-24; draws with kit.js via _dense.js."
+  },
+  {
+   "id": "ph-fan",
+   "name": "Five-card hand",
+   "group": "Morph",
+   "piece": "overlays/ph-fan",
+   "description": "top slot: five cream cards dealt and fanned, an ink pill reads the line",
+   "over": true
+  },
+  {
+   "id": "ph-redact",
+   "name": "Redacted sheet",
+   "group": "Morph",
+   "piece": "overlays/ph-redact",
+   "description": "top slot: a paper sheet whose lines are blacked out one by one, a gold THIS tag stamps down",
+   "over": true
+  },
+  {
+   "id": "ph-after",
+   "name": "Morphing object + rolling headline",
+   "group": "Morph",
+   "piece": "overlays/ph-after",
+   "description": "full-screen: candle > calendar > pot with sprout > hourglass with platforms, one object and one headline slot",
+   "over": true
+  },
+  {
+   "id": "draw-obj-coffee",
+   "name": "Coffee cup",
+   "group": "Drawings: Objects",
+   "piece": "overlays/draw-obj-coffee",
+   "description": "Drawn sample: coffee cup",
+   "over": true
+  },
+  {
+   "id": "draw-obj-bulb",
+   "name": "Lightbulb",
+   "group": "Drawings: Objects",
+   "piece": "overlays/draw-obj-bulb",
+   "description": "Drawn sample: lightbulb",
+   "over": true
+  },
+  {
+   "id": "draw-obj-rocket",
+   "name": "Rocket",
+   "group": "Drawings: Objects",
+   "piece": "overlays/draw-obj-rocket",
+   "description": "Drawn sample: rocket",
+   "over": true
+  },
+  {
+   "id": "draw-obj-phone",
+   "name": "Smartphone",
+   "group": "Drawings: Objects",
+   "piece": "overlays/draw-obj-phone",
+   "description": "Drawn sample: smartphone",
+   "over": true
+  },
+  {
+   "id": "draw-obj-key",
+   "name": "Antique key",
+   "group": "Drawings: Objects",
+   "piece": "overlays/draw-obj-key",
+   "description": "Drawn sample: antique key",
+   "over": true
+  },
+  {
+   "id": "draw-biz-coins",
+   "name": "Coin stack, one tipping",
+   "group": "Drawings: Money",
+   "piece": "overlays/draw-biz-coins",
+   "description": "Drawn sample: coin stack, one tipping",
+   "over": true
+  },
+  {
+   "id": "draw-biz-bars",
+   "name": "Rising bars with arrow",
+   "group": "Drawings: Money",
+   "piece": "overlays/draw-biz-bars",
+   "description": "Drawn sample: rising bars with arrow",
+   "over": true
+  },
+  {
+   "id": "draw-biz-wallet",
+   "name": "Leather wallet with note",
+   "group": "Drawings: Money",
+   "piece": "overlays/draw-biz-wallet",
+   "description": "Drawn sample: leather wallet with note",
+   "over": true
+  },
+  {
+   "id": "draw-biz-target",
+   "name": "Target with landing arrow",
+   "group": "Drawings: Money",
+   "piece": "overlays/draw-biz-target",
+   "description": "Drawn sample: target with landing arrow",
+   "over": true
+  },
+  {
+   "id": "draw-biz-trophy",
+   "name": "Gold trophy",
+   "group": "Drawings: Money",
+   "piece": "overlays/draw-biz-trophy",
+   "description": "Drawn sample: gold trophy",
+   "over": true
+  },
+  {
+   "id": "draw-tool-plant",
+   "name": "Potted seedling",
+   "group": "Drawings: Tools and nature",
+   "piece": "overlays/draw-tool-plant",
+   "description": "Drawn sample: potted seedling",
+   "over": true
+  },
+  {
+   "id": "draw-tool-hourglass",
+   "name": "Hourglass",
+   "group": "Drawings: Tools and nature",
+   "piece": "overlays/draw-tool-hourglass",
+   "description": "Drawn sample: hourglass",
+   "over": true
+  },
+  {
+   "id": "draw-tool-compass",
+   "name": "Brass compass",
+   "group": "Drawings: Tools and nature",
+   "piece": "overlays/draw-tool-compass",
+   "description": "Drawn sample: brass compass",
+   "over": true
+  },
+  {
+   "id": "draw-tool-book",
+   "name": "Open book",
+   "group": "Drawings: Tools and nature",
+   "piece": "overlays/draw-tool-book",
+   "description": "Drawn sample: open book",
+   "over": true
+  },
+  {
+   "id": "draw-tool-magnifier",
+   "name": "Magnifier over check",
+   "group": "Drawings: Tools and nature",
+   "piece": "overlays/draw-tool-magnifier",
+   "description": "Drawn sample: magnifier over check",
+   "over": true
+  },
+  {
+   "id": "draw-mark-arrow",
+   "name": "Inked loop arrow",
+   "group": "Drawings: Marks",
+   "piece": "overlays/draw-mark-arrow",
+   "description": "Drawn sample: inked loop arrow",
+   "over": true
+  },
+  {
+   "id": "draw-mark-underline",
+   "name": "Wavy double underline",
+   "group": "Drawings: Marks",
+   "piece": "overlays/draw-mark-underline",
+   "description": "Drawn sample: wavy double underline",
+   "over": true
+  },
+  {
+   "id": "draw-mark-scribble-circle",
+   "name": "Scribble circle",
+   "group": "Drawings: Marks",
+   "piece": "overlays/draw-mark-scribble-circle",
+   "description": "Drawn sample: scribble circle",
+   "over": true
+  },
+  {
+   "id": "draw-mark-braces",
+   "name": "Curly brace pair",
+   "group": "Drawings: Marks",
+   "piece": "overlays/draw-mark-braces",
+   "description": "Drawn sample: curly brace pair",
+   "over": true
+  },
+  {
+   "id": "draw-mark-sparkles",
+   "name": "Twinkle cluster",
+   "group": "Drawings: Marks",
+   "piece": "overlays/draw-mark-sparkles",
+   "description": "Drawn sample: twinkle cluster",
+   "over": true
+  },
+  {
+   "id": "focus-story",
+   "name": "Focus story (one continuous scene)",
+   "group": "Frame",
+   "piece": "overlays/focus-story",
+   "description": "Full-screen story scene on one merlot ground: a six-row to-do list, a scan lands on one row, it grows, becomes a time block (lock, guests), a compass, a ball climbing five steps, a finished row while the other rows float lighter, then tomorrow's list. A pure function of props.base + t; props.ev holds the event times from the narration."
+  },
+  {
+   "id": "story-ground",
+   "name": "Story ground (background of a shot video told in beats)",
+   "group": "Frame",
+   "piece": "overlays/story-ground",
+   "description": "The one merlot ground of a beats video: gradient, pools and grid on the absolute story clock (props.base), running head, headline slot with one italic accent word, and a gold comet that leads the eye to the shot's drawing."
+  },
+  {
+   "id": "fig-beats",
+   "name": "Figure beats (one editorial drawing per phrase)",
+   "group": "Frame",
+   "piece": "overlays/fig-beats",
+   "description": "A printed illustration per phrase in the editorial hand (props.beat: list, same, find, just, window, protect, check, busy, small, direction, fast, finish, lighter, again), timed by props.ev (seconds into the shot) and numbered FIG. nn."
+  },
+  {
+   "id": "draft-ground",
+   "name": "Draft ground (background of the ugly-first-draft shot video)",
+   "group": "Frame",
+   "piece": "overlays/draft-ground",
+   "description": "The one merlot ground of a beats video, set like a magazine cover line (cream serif line, stepped italic gold word, rising from behind a mask line; the previous words leave as the new rise) with a gold comet to the shot drawing (props.figure)."
+  },
+  {
+   "id": "fig-draft",
+   "name": "Figure draft (one editorial drawing per phrase of the ugly-first-draft script)",
+   "group": "Frame",
+   "piece": "overlays/fig-draft",
+   "description": "Drawn per phrase (props.beat: finish, bad, ask, polish, cut, keep, edit, blank, ugly, good, done; the last three are one vase that is lumpy, straightened, glazed), timed by props.ev."
+  },
+  {
+   "id": "style-story",
+   "name": "Style story (rules card told in one scene)",
+   "group": "Frame",
+   "piece": "overlays/style-story",
+   "description": "Full-screen story on the merlot ground for the script 'teach it your style once': one chat bubble repeated and tallied, grows into a five-rule index card, sits in a clipboard, pastes into a prompt bar with a stopwatch, opens chat windows that all start with a gold 5 RULES chip, a reply in your tone, a gold underline on its first line, an ink stamp, an infinity loop of cards. Pure function of props.base + t; props.ev holds absolute event times from the narration.",
+   "over": true
+  },
+  {
+   "id": "fig-ask",
+   "name": "Figure beats: the one-task rule",
+   "group": "Frame",
+   "piece": "overlays/fig-ask",
+   "description": "Editorial drawings for the one-task rule, mounted by story-ground with figure.set 'ask': ask (five task chips drop into one prompt bar), avg (five identical answer sheets, a gold dashed average line), one (four sheets leave, one grows into the task card), check (loupe scans the card, gold tick), fix (one line struck in red, rewritten in gold by a pencil), next (finished card slides away, the next glides in), slow (stopwatch ticking in small steps with footprints), redo (a redo loop around a messy pile is struck out, the pile settles with a gold tick), loop (task, check, repeat ring with an orbiting dot). props.ev holds word times; contIn/contOut keep an object standing across cuts."
+  },
+  {
+   "id": "fig-automate",
+   "name": "Figure beats: three questions before you automate",
+   "group": "Frame",
+   "piece": "overlays/fig-automate",
+   "description": "Drawings for the automate-questions script (props.beat: hooka, hookb, seal, q1b, q2b, q3b, yeses, auto, else, hand, start, hate) plus a three-box Q1/Q2/Q3 rail that is asked and answered yes (gold) or no (alert) on its own times (props.rail). Mounted by story-ground with figure.set 'automate'."
+  },
+  {
+   "id": "fig-brief",
+   "name": "Figure set: brief vs wish",
+   "group": "Frame",
+   "piece": "overlays/fig-brief",
+   "description": "Drawn illustrations in the editorial hand for a script about briefs vs wishes (wrong, wish, brief, says, post, who, do, good, three, reading, next, example, sameai, minute, diff, first), mounted inside story-ground with figure.set = \"brief\"; parts that carry over a cut are redrawn settled so nothing re-enters."
+  },
+  {
+   "id": "track-world",
+   "name": "Track world: one closed belt the camera rides (one-task rule, hyper v4)",
+   "group": "Frame",
+   "piece": "overlays/track-world",
+   "description": "One persistent closed production track drawn as a pure function of absolute story time (props.base + t, props.wt = word start times): stations for ask, average answers, one task, check, fix, next, small steps, redo, finish and the loop, with a camera that whips, punches in, rolls and pulls back to show the whole loop."
   }
  ]
 }

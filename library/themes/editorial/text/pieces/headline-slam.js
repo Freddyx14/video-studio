@@ -1,11 +1,11 @@
-import {F, M, stage, lines, letters, label, folio, rule, fit, capH, up, span, glide} from '../../kit.js';
+import {F, M, stage, lines, letters, label, folio, rule, eyebrow, ornament, fit, capH, up, span, glide} from '../../kit.js';
 import {page, scAll, fade, gone, outOf} from './_local.js';
 
 // A magazine cover: the masthead in Didone capitals fades up letter by letter, a rule draws under it with the issue
 // labels, then the cover line rises line by line (one word *marked* is italic in the accent colour), a kicker above it
 // and a note below. Props: masthead, lines, kicker, note, labels [issue left, issue right, foot left, foot right], foot, field.
 export const meta = {duration: 4.5, live: true};
-export const defaults = {masthead: 'Edition', lines: ['The quiet', '*edit*'], kicker: 'The cover story', note: 'A film in three parts', labels: ['Vol. 01', 'No. 26', 'Editorial', 'Pg. 01'], foot: '', field: 'paper'};
+export const defaults = {masthead: '', lines: ['The quiet', '*edit*'], kicker: 'The cover story', note: 'A film in three parts', labels: ['', '', '', ''], foot: '', field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, arr = scAll(props.lines), L = [].concat(props.labels ?? []), ft = [].concat(props.foot ?? []);
@@ -17,16 +17,16 @@ export function mount(el, props = defaults) {
   const kh = props.kicker ? 62 : 0, nh = props.note ? 96 : 0, a0 = ry + 66 + 40, a1 = pg.bottom - 40, lead = .98;
   const size = Math.min(fit(arr, w, sq ? 210 : 310), (a1 - a0 - kh - nh) / (arr.length * lead + .1)), bh = capH(size) + (arr.length - 1) * size * lead + size * .24;
   const top = a0 + (a1 - a0 - kh - bh - nh) * (sq ? .5 : .56);
-  const kick = props.kicker ? label(st.root, M, top + 28, props.kicker, {size: 28, color: st.accent}) : null;
+  const kick = props.kicker ? eyebrow(st.root, M, top + 28, props.kicker, {size: 26, color: st.accent}) : null;
   const hd = lines(st, st.root, arr, M, top + kh, size, {leading: lead}), ny = top + kh + bh + 34;
-  const nr = props.note ? rule(st.root, M, ny, M + 120, ny, {color: st.fg, width: 2}) : null, note = props.note ? label(st.root, M, ny + 50, props.note, {size: 28, color: st.sub, weight: 500}) : null;
+  const nr = props.note ? ornament(st.root, M, ny, 220, {color: st.accent}) : null, note = props.note ? label(st.root, M, ny + 50, props.note, {size: 28, color: st.sub, weight: 500}) : null;
   return {seek(t) {
     const q = gone(t, out);
     mh?.seek(t, {at: 0, step: .05, dur: .34, out});
     r1.range(q, glide(span(t, .15, .5))); r2.range(q, glide(span(t, .3, .5)));
     la?.attr('opacity', fade(t, .35, out)); lb?.attr('opacity', fade(t, .42, out));
-    kick?.attr('opacity', fade(t, .55, out)); hd.seek(t, .65, out, .12);
-    nr?.range(q, glide(span(t, 1 + arr.length * .12, .4))); note?.attr('opacity', fade(t, 1.1 + arr.length * .12, out));
+    kick?.seek(span(t, .5, .6) * (1 - gone(t, out))); hd.seek(t, .65, out, .12);
+    nr?.draw(glide(span(t, 1 + arr.length * .12, .5)) * (1 - gone(t, out))); note?.attr('opacity', fade(t, 1.1 + arr.length * .12, out));
     pg.seek(t, .5, out);
   }};
 }

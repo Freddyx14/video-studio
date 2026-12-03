@@ -1,0 +1,59 @@
+{
+  "id": "elements",
+  "title": "General effects",
+  "summary": "General effects, not part of any theme: they look the same in every video and have their own page in the dashboard (/dashboard/effects.html). Six designed full-frame looks that put elements around the speaker: coins, chat bubbles, gold 3D type, a light bulb, hearts and marker notes. Each dims and tints the shot behind the speaker, keeps the speaker's cut-out in front, and never covers the speaker's face.",
+  "usage": "{\"name\": \"gold_type\", \"at\": 2, \"seconds\": 2.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"VIRAL\", \"label\": \"/gold-type\"}}. Common prop: label (a chip at the foot, empty = none). gold_type: word. scribble_notes: lines [headline, big word]. chat_bubbles: name, messages [{text, mine}] x4. Framing: drawn for a head in the upper-middle of a 9:16 frame (elements sit above, beside and below the speaker). Code: library/_shared/element_fx.py.",
+  "groups": [
+    "Elements"
+  ],
+  "items": [
+    {
+      "id": "coin_rain",
+      "name": "coin rain",
+      "group": "Elements",
+      "src": "clips/coin_rain.mp4",
+      "portrait": true,
+      "description": "The room goes dark gold; coins tumble past in three depths, the big ones in front of the speaker's edges, sparkles twinkling. Props: label."
+    },
+    {
+      "id": "chat_bubbles",
+      "name": "chat bubbles",
+      "group": "Elements",
+      "src": "clips/chat_bubbles.mp4",
+      "portrait": true,
+      "description": "A dark-mode messenger thread above the speaker's face: header with online avatar, call and video, grey incoming bubbles, blue-to-violet outgoing ones, typing dots and a seen avatar. Even margins inside the safe area. Props: name, messages (four {text, mine}), label."
+    },
+    {
+      "id": "gold_type",
+      "name": "gold type",
+      "group": "Elements",
+      "src": "clips/gold_type.mp4",
+      "portrait": true,
+      "description": "A heavy gold extruded word drops in letter by letter with a shake, a shine sweep and sparkles, on a deep teal wash. Props: word (up to 9 letters), label."
+    },
+    {
+      "id": "idea_bulb",
+      "name": "idea bulb",
+      "group": "Elements",
+      "src": "clips/idea_bulb.mp4",
+      "portrait": true,
+      "description": "A light bulb flickers on above the speaker's head, rays burst out and the room warms. Props: label."
+    },
+    {
+      "id": "heart_burst",
+      "name": "heart burst",
+      "group": "Elements",
+      "src": "clips/heart_burst.mp4",
+      "portrait": true,
+      "description": "Glossy hearts float up behind and in front of the speaker on a wine-pink wash. Props: label."
+    },
+    {
+      "id": "scribble_notes",
+      "name": "scribble notes",
+      "group": "Elements",
+      "src": "clips/scribble_notes.mp4",
+      "portrait": true,
+      "description": "Marker notes: a highlighter swipe, a handwritten headline, a circle that overshoots, an arrow, stars and a hand-drawn heart. Props: lines (headline, big word), label."
+    }
+  ]
+}

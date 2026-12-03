@@ -13,10 +13,14 @@ All original. Every transition is a pure function of the two frames and progress
 at 1); none uses randomness at all.
 """
 # Colours for the shared transitions (first two rows) and this theme's own names (theme.json / kit.js).
+import json as _json, os as _os
+_T = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'theme.json'), encoding='utf8'))['colors']   # theme.json is the single source
 PALETTE = {
-    'BG': '#EDF0EB', 'EDGE': '#EDF0EB', 'ACCENT': '#7A2137', 'HEAT': '#DFA78C', 'HOT': '#EDF0EB',
-    'BACK': '#D5DBD5', 'GRID': '#000000', 'EDGE_MIX': 1., 'BACK_SHADE': 1., 'VIGNETTE': .0,      # mesh tiles: paper edges and stone backs lit like paper, no grid, no glow
-    'PAPER': '#EDF0EB', 'STONE': '#D5DBD5', 'INK': '#26101A', 'WINE': '#7A2137', 'CRIMSON': '#A70A3E', 'BLUSH': '#DFA78C',
+    'BG': _T['surface'], 'EDGE': _T['surface'], 'ACCENT': _T['accent'], 'HEAT': _T['accent'], 'HOT': _T['surface'],
+    'BACK': _T['stone'], 'GRID': '#000000', 'EDGE_MIX': 1., 'BACK_SHADE': 1., 'VIGNETTE': .0,      # mesh tiles: cream edges and stone backs lit like paper, no grid, no glow
+    # merlot: PAPER is the cream, INK the merlot (every surface), WINE the lifted merlot, BLUSH the gold, CRIMSON the red (negation only)
+    'PAPER': _T['surface'], 'STONE': _T['stone'], 'INK': _T['ink'], 'WINE': _T['wine'], 'CRIMSON': _T['alert'], 'BLUSH': _T['accent'],
+    'CREAM': _T['surface'], 'GOLD': _T['accent'],
 }
 
 HELPERS = '''
@@ -213,3 +217,45 @@ void displace(inout V v) {
   v.shade = lit / mix(.4, 1., abs(v.nrm.z));                             // the engine shades by facing; this sets the paper's own light
 }
 ''')
+
+
+# --- merlot's reel transitions: both are a hard cut hidden inside a blur. They are centred on the cut:
+# `cut` is the progress at which the picture changes (A before it, B after it), so at 0.2 s (6 f) the cut sits at 3 f.
+
+# Defocus: A's Gaussian blur ramps up over the first half (3 f), hard cut, B arrives blurred and clears over the
+# second half (3 f). A round disc of samples (golden-angle spiral, weights fall off like a Gaussian); r is 0 at
+# both ends so the first and last frames are exactly A and B.
+PIXEL['defocus'] = HELPERS + '''
+vec3 transition(vec2 uv) {
+  float p = progress, onA = step(p, .5);
+  float q = onA > .5 ? p * 2. : (1. - p) * 2.;                       // 0 at the ends, 1 at the cut
+  float r = .05 * pow(q, 1.6);                                      // blur radius (fraction of the frame width) at the cut
+  if (r < .0004) return onA > .5 ? getA(uv) : getB(uv);
+  vec3 col = vec3(0.); float total = 0.;
+  for (int i = 0; i < 96; i++) {
+    float t = (float(i) + .5) / 96., ang = float(i) * 2.39996323, w = exp(-2.2 * t);
+    vec2 o = vec2(cos(ang), sin(ang) * ratio) * sqrt(t) * r;
+    col += (onA > .5 ? getA(uv + o) : getB(uv + o)) * w; total += w;
+  }
+  return col / total;
+}
+'''
+
+# Zoom-blur: A pushes in 20% with a growing radial (zoom) blur over the first ~3 f, hard cut, then B settles from
+# 115% to 100% while its blur clears over the next ~4 f (the cut is at 43% of the length: 3 of 7 frames).
+PARAMS['zoom_blur'] = {}
+PIXEL['zoom_blur'] = HELPERS + '''
+vec3 transition(vec2 uv) {
+  float p = progress, cut = .43, onA = step(p, cut);
+  float q = onA > .5 ? p / cut : 1. - (p - cut) / (1. - cut);        // 0 at the ends, 1 at the cut
+  float z = onA > .5 ? 1. + .2 * q * q : 1. + .15 * pow(q, 1.7);    // A: 100 -> 120%; B: 115% -> 100%
+  float b = (onA > .5 ? .13 : .1) * pow(q, 1.3);                     // blur length as a share of the zoom
+  vec3 col = vec3(0.);
+  for (int i = 0; i < 40; i++) {
+    float t = (float(i) + .5) / 40.;
+    vec2 s = zoomAt(uv, z * (1. + b * (t - .5)), FACE);
+    col += onA > .5 ? getA(s) : getB(s);
+  }
+  return col / 40.;
+}
+'''

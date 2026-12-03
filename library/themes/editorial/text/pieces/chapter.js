@@ -4,7 +4,7 @@ import {page, sc, fitWrap, fade, gone, outOf} from './_local.js';
 // A chapter opener: a tracked kicker, a huge Didone numeral in the accent colour rising from a rule that draws, the
 // chapter title in serif under it (one word *marked* in italic) and a small note. Props: number, kicker, title, note, labels (4), field.
 export const meta = {duration: 4.5, live: true};
-export const defaults = {number: '02', kicker: 'Chapter', title: 'The *build*', note: 'Where the idea\nbecomes a thing', labels: ['Section', 'Pt. 02', '', ''], field: 'paper'};
+export const defaults = {number: '02', kicker: 'Chapter', title: 'The *build*', note: 'Where the idea\nbecomes a thing', labels: ['', '', '', ''], field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, pg = page(st, props.labels), out = outOf(props), no = {font: F.serif, weight: 400}, number = String(props.number ?? '');

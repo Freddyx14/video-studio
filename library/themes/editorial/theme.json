@@ -1,7 +1,7 @@
 {
   "id": "editorial",
   "title": "Editorial",
-  "summary": "A clean, modern magazine look whose colours are measured on the footage itself: cool daylight paper, aubergine ink, the wine red of a plaid jacket and warm skin blush. A condensed high-contrast serif (Instrument Serif) with its italic for the one word that matters, a Didone (Bodoni Moda) for mastheads and big numerals, small widely tracked Inter Tight capitals, DM Mono folios. Thin rules, folios, issue numbers, pull quotes, drop caps, a 12-column grid and generous margins. Smooth, precise motion: text rises from behind a hairline, rules draw, paper cards glide and settle, letters fade up, soft focus pulls and glides between pictures. Nothing bounces, flashes or glows. Original work in the genre of editorial design.",
+  "summary": "A deep merlot (maroon) and cream talking-head reel look, NOT a recoloured magazine: no rules, folios, running heads or issue numbers. Loud heavy grotesk stacks (Archivo 900), one huge Instrument Serif word behind the head, an italic payoff with a single gold word, tight merlot caption boxes at ~70% down, rounded merlot panels with a thin cream border, a typing prompt bar, grade wipes, overshoot pop cards, defocus/zoom-blur transitions. Titles flip merlot/cream over bright and dark footage. Captions use the `box` style at ONE fixed place (captionPlacement fixed, dy 222). Laws and the dense-scene recipe (the d-* overlay pieces): RULES.md.",
   "categories": [
     "overlays",
     "text",
@@ -27,21 +27,86 @@
     "900 20px Archivo",
     "800 20px Archivo"
   ],
-  "look": {"surface":"#EDF0EB","ink":"#26101A","dim":"#4B3933","line":"#C3C8C1","accent":"#A70A3E","accent2":"#7A2137","head":"Instrument Serif","headWeight":400,"body":"Inter Tight","mono":"DM Mono","card":"paper","radius":2},
+  "look": {
+    "surface": "#EFEBDF",
+    "ink": "#4A1A26",
+    "dim": "#6E3340",
+    "line": "#B08A90",
+    "accent": "#C1A85C",
+    "accent2": "#E0453A",
+    "head": "Instrument Serif",
+    "headWeight": 400,
+    "body": "Inter Tight",
+    "mono": "DM Mono",
+    "card": "paper",
+    "radius": 14
+  },
   "colors": {
-    "paper": "#EDF0EB",
-    "stone": "#D5DBD5",
-    "fog": "#C3C8C1",
-    "ink": "#26101A",
-    "umber": "#4B3933",
-    "wine": "#7A2137",
-    "crimson": "#A70A3E",
-    "blush": "#DFA78C",
-    "clay": "#C98F77"
+    "surface": "#EFEBDF",
+    "stone": "#E2DECE",
+    "fog": "#C7C4B5",
+    "line": "#B08A90",
+    "muted": "#9C727A",
+    "umber": "#6E3340",
+    "wine": "#5E2130",
+    "ink": "#4A1A26",
+    "deep": "#2E0F17",
+    "accent": "#C1A85C",
+    "glow": "#E6CF8A",
+    "rose": "#D98A97",
+    "clay": "#A8956B",
+    "alert": "#E0453A",
+    "white": "#FFFFFF",
+    "black": "#000000"
+  },
+  "fonts": {
+    "head": "Instrument Serif",
+    "italic": "Instrument Serif Italic",
+    "serif": "Bodoni Moda",
+    "sans": "Inter Tight",
+    "mono": "DM Mono",
+    "grot": "Archivo",
+    "soft": "Fraunces",
+    "softItalic": "Fraunces Italic",
+    "news": "Newsreader",
+    "newsItalic": "Newsreader Italic",
+    "play": "Playfair Display",
+    "poster": "DM Serif Display"
+  },
+  "series": [
+    "#C1A85C",
+    "#D98A97",
+    "#EFEBDF",
+    "#9C727A",
+    "#E0453A",
+    "#A8956B"
+  ],
+  "twoTone": {
+    "ink": {"marker": "#FF00FF", "bright": "ink", "dark": "surface"},
+    "gold": {"marker": "#FFFF00", "bright": "#8A6D1F", "dark": "accent"}
+  },
+  "aliases": {
+    "cream": "surface",
+    "paper": "surface",
+    "gold": "accent",
+    "blush": "accent",
+    "red": "alert",
+    "crimson": "alert",
+    "maroon": "deep",
+    "rule": "line",
+    "mute": "muted"
+  },
+  "roles": {
+    "surface": "the type colour and light cards",
+    "ink": "every dark panel, box and caption background",
+    "deep": "the darkest backdrop (b-roll panels, vignettes)",
+    "accent": "the ONE payoff word / highlight per scene",
+    "alert": "negation only (strikes, errors, empty)",
+    "head": "power words; italic = the payoff word; grot (900) = stacks and chips; mono = micro labels; sans = UI text; serif = masthead only"
   },
   "frame": {
-    "background": "#EDF0EB",
+    "background": "#4A1A26",
     "headingFont": "Instrument Serif",
-    "headingColor": "#26101A"
+    "headingColor": "#EFEBDF"
   }
 }

@@ -4,10 +4,11 @@
 import {mountCaptions} from '/library/_shared/captions.js';
 import {loadTheme, loadThemeFonts} from '/library/_shared/loader.js';
 import {themePath, COMMON} from '/library/_shared/themes.js';
+import {DEFAULT_THEME} from '/pipeline/timeline.js';
 
 const themeNames = await (await fetch('/library/themes/index.json')).json();
 const requested = new URLSearchParams(location.search).get('theme');
-const THEME = themeNames.includes(requested) ? requested : themeNames[0];
+const THEME = themeNames.includes(requested) ? requested : themeNames.includes(DEFAULT_THEME) ? DEFAULT_THEME : themeNames[0];
 const BASE = `/library/${themePath(THEME)}`;
 const theme = await loadTheme(THEME), ORDER = theme.categories;
 const {styles: captionStyles} = await import(`${BASE}/captions/styles.js`);
@@ -34,12 +35,14 @@ const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 // in every theme, so they share one catalog too, shown just before the theme's own effects catalog, titled "Filters".
 const SHARED = {voiceover: '/library/voiceover', moments: '/library/_shared/signature'};
 const dir = id => SHARED[id] ?? `${BASE}/${id}`;
-const SECTIONS = ORDER.includes('effects') ? ORDER.flatMap(id => id === 'effects' ? ['moments', id] : [id]) : ['moments', ...ORDER];
+// A theme that is still being built can set "ownOnly": true in its theme.json: its dashboard then shows only its own pieces (no shared pieces, no shared set pieces).
+const OWN_ONLY = !!(await json(`${BASE}/theme.json`).catch(() => ({}))).ownOnly;
+const SECTIONS = OWN_ONLY ? ORDER : ORDER.includes('effects') ? ORDER.flatMap(id => id === 'effects' ? ['moments', id] : [id]) : ['moments', ...ORDER];
 const catalogs = (await Promise.all(SECTIONS.map(id => json(`${dir(id)}/catalog.json`).catch(() => null)))).filter(Boolean);      // a section whose catalog is not installed is left out
 // Shared pieces (library/_shared/common) are worn by every theme: listed in the theme's section of the same name (marked
 // "shared"), or as their own section when the theme has none. A theme's own piece of the same name wins.
 const COMMON_CATS = ['overlays', 'd3', 'three'];
-for (const id of COMMON_CATS) {
+for (const id of OWN_ONLY ? [] : COMMON_CATS) {
   const shared = await fetch(`/library/${COMMON}/${id}/catalog.json`).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!shared?.items?.length) continue;
   const own = catalogs.find(c => c.id === id), have = new Set(own?.items.map(i => i.piece));

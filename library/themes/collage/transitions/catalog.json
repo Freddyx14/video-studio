@@ -1,0 +1,94 @@
+{
+ "id": "transitions",
+ "title": "Transitions",
+ "summary": "Ten hand-made paper-collage transitions: the next shot arrives as paper (a rip, tape strips, scraps slapped down, a page peeled back, ransom-note tiles, scissors, a sticker, a crumpled ball, a smear of glue, a dropped polaroid). Every piece of paper has a white fibre rim and a soft shadow; motion is stepped (about 12 steps a second) with a little jitter and overshoot on the landings. No flashes, glow, halftone or green.",
+ "usage": "On a shot (the transition INTO it from the shot before): {\"transition\": {\"name\": \"tear_rip\", \"seconds\": 0.3}}. In a footage storyboard, at a cut: \"transitions\": [{\"name\": \"tape_wipe\", \"at\": 7.8, \"seconds\": 0.33}]. Each description gives its best length (7-12 frames at 30 fps). Engine: library/_shared/shader_transitions.py (moderngl); this theme's own shaders and colours are in transitions/theme_transitions.py.",
+ "groups": [
+  "Tear",
+  "Stick",
+  "Cut",
+  "Drop"
+ ],
+ "items": [
+  {
+   "id": "tear_rip",
+   "name": "tear rip",
+   "group": "Tear",
+   "src": "clips/tear_rip.mp4",
+   "portrait": true,
+   "description": "The shot is torn off from the top of the frame to the bottom along a tilted ragged line: the torn strip hangs above the tear showing its paper back, the shot below keeps a white fibre rim, the next shot lies underneath. Best at 0.27-0.4 s (8-12 frames)."
+  },
+  {
+   "id": "tape_wipe",
+   "name": "tape wipe",
+   "group": "Stick",
+   "src": "clips/tape_wipe.mp4",
+   "portrait": true,
+   "description": "The frame is six rows; a strip of masking tape is slapped across each in turn (left to right, then right to left), the next shot lying behind the tape, which carries on out of the frame. Busy: best at 0.33-0.5 s (10-15 frames)."
+  },
+  {
+   "id": "scrap_slap",
+   "name": "scrap slap",
+   "group": "Stick",
+   "src": "clips/scrap_slap.mp4",
+   "portrait": true,
+   "description": "Torn scraps of the next shot are slapped onto the frame one after another, each popping in with an overshoot and a tilt, a white rim and a shadow; the last one is big enough to cover everything. Best at 0.33-0.5 s (10-15 frames)."
+  },
+  {
+   "id": "page_peel",
+   "name": "page peel",
+   "group": "Tear",
+   "src": "clips/page_peel.mp4",
+   "portrait": true,
+   "description": "The shot is peeled from the right edge and folded over to the left: its paper back shows with the picture ghosting through, a lit crease runs along the fold and a soft shadow falls on the next shot. Best at 0.3-0.5 s (9-15 frames)."
+  },
+  {
+   "id": "ransom_shuffle",
+   "name": "ransom shuffle",
+   "group": "Cut",
+   "src": "clips/ransom_shuffle.mp4",
+   "portrait": true,
+   "description": "The frame is cut into 6 x 11 ransom-note tiles; each one in turn lifts, tilts, flips over to the next shot and lands, kraft paper showing in the gaps. Busier than the others: best at 0.33-0.5 s (10-15 frames)."
+  },
+  {
+   "id": "scissor_cut",
+   "name": "scissor cut",
+   "group": "Cut",
+   "src": "clips/scissor_cut.mp4",
+   "portrait": true,
+   "description": "Scissors cut the frame along a steep diagonal (a dashed pencil line marks the path); behind the blades the two halves slide apart in a widening V, white rims on the cut edges, and the next shot shows between them. Best at 0.27-0.4 s."
+  },
+  {
+   "id": "sticker_slap",
+   "name": "sticker slap",
+   "group": "Stick",
+   "src": "clips/sticker_slap.mp4",
+   "portrait": true,
+   "description": "A round die-cut sticker of the next shot, with a thick white border, is slapped onto the frame from above and settles with an overshoot, then grows out to cover the whole frame. Best at 0.3-0.45 s."
+  },
+  {
+   "id": "crumple_toss",
+   "name": "crumple toss",
+   "group": "Tear",
+   "src": "clips/crumple_toss.mp4",
+   "portrait": true,
+   "description": "The shot is scrunched into a creased, faceted paper ball with a ragged white-rimmed edge that shrinks toward the middle of the frame until it is gone, the next shot appearing around it. Best at 0.3-0.45 s."
+  },
+  {
+   "id": "glue_smear",
+   "name": "glue smear",
+   "group": "Stick",
+   "src": "clips/glue_smear.mp4",
+   "portrait": true,
+   "description": "A pale glossy smear of glue sweeps left to right: ahead of the stroke the shot is stretched into streaks, each row with its own length and a layer of glue over it; behind it the next shot lies under a thin film. Best at 0.3-0.45 s."
+  },
+  {
+   "id": "polaroid_drop",
+   "name": "polaroid drop",
+   "group": "Drop",
+   "src": "clips/polaroid_drop.mp4",
+   "portrait": true,
+   "description": "A white polaroid holding the next shot falls from above, bounces and swings to rest on the table (a pen scribble in its bottom margin), then moves in until the photo fills the frame. Best at 0.4-0.55 s (12-16 frames)."
+  }
+ ]
+}

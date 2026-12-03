@@ -136,13 +136,6 @@
    "group": "Charts",
    "piece": "d3/cut-tally",
    "description": "Who made the cuts: a round portrait and a Didone figure against the Claude spark (from library/ui/claude) and its figure counting up, while a blade travels along a strip of film leaving one cut mark per count. Props: title, unit, note, index, a {label, value, image}, b {label, value}, countAt, countFor, field, clear."
-  },
-  {
-   "id": "quit-year",
-   "name": "Year of half-tries",
-   "group": "Sequences",
-   "piece": "d3/quit-year",
-   "description": "A year of half-tries: one row per attempt across a 52-week year (month letters on top); each attempt's accent bar grows for its few weeks, then stops with a struck X, the rest of the row an empty faint track. Props: tries [{label, start (week), weeks}], rowAt, step, growFor, quitAt."
   }
  ]
 }

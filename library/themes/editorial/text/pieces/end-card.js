@@ -5,7 +5,7 @@ import {page, scAll, fade, gone, outOf} from './_local.js';
 // tracked capitals, the handle in mono inside a hairline box that draws itself, and a quiet sign-off at the foot.
 // Props: lines, action, handle, strip, labels (4), field.
 export const meta = {duration: 5, live: true};
-export const defaults = {lines: ['Follow', 'for *more*'], action: 'New video every week', handle: '@yourname', strip: 'See you next time', labels: ['The end', 'Fin.', '', ''], field: 'paper'};
+export const defaults = {lines: ['Follow', 'for *more*'], action: 'New video every week', handle: '@yourname', strip: 'See you next time', labels: ['', '', '', ''], field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, pg = page(st, props.labels), out = outOf(props), arr = scAll(props.lines), cx = W / 2;

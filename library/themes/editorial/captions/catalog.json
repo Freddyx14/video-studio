@@ -1,16 +1,56 @@
 {
-  "id": "captions",
-  "title": "Captions",
-  "summary": "Seven caption styles in the editorial look, playing over the sample clip with its real word timings: a small sentence-case serif on a tight box in the footage's own colours (aubergine, paper, wine), the spoken word in the accent, emphasised words in italic. Words rise from behind the baseline or clear from a soft fade; nothing bounces.",
-  "usage": "In a storyboard: {\"captions\": \"column\"}. column is the theme default and reads on any footage; column-paper for dark backdrops, column-wine as an accent, rise for the masked word-by-word reveal, one-word for a stretch read word by word, underline on paper cards, small-caps under a busy graphic. Words in \"emphasis\" are italic; level 2 stands alone. Styles: library/themes/editorial/captions/styles.js.",
-  "groups": ["Boxed serif", "Reveal", "Quiet"],
-  "items": [
-    {"id": "column", "group": "Boxed serif"},
-    {"id": "column-paper", "group": "Boxed serif"},
-    {"id": "column-wine", "group": "Boxed serif"},
-    {"id": "rise", "group": "Reveal"},
-    {"id": "one-word", "group": "Reveal"},
-    {"id": "underline", "group": "Quiet"},
-    {"id": "small-caps", "group": "Quiet"}
-  ]
+ "id": "captions",
+ "title": "Captions",
+ "summary": "Caption styles in the editorial look: the merlot box first, then the earlier caption set recoloured to merlot and cream.",
+ "usage": "In a storyboard: {\"captions\": \"box\"}; switch to box-big with captionTrack {\"start\", \"end\", \"style\": \"box-big\"}.",
+ "groups": [
+  "Reel",
+  "Boxed serif",
+  "Reveal",
+  "Quiet"
+ ],
+ "items": [
+  {
+   "id": "box",
+   "name": "Box",
+   "group": "Reel",
+   "piece": "captions/box",
+   "description": "The reel caption: cream Instrument Serif on a tight merlot box about 70% down the frame; no motion, spoken words cream, upcoming words muted rose (#9C727A)."
+  },
+  {
+   "id": "box-big",
+   "name": "Box, big",
+   "group": "Reel",
+   "piece": "captions/box-big",
+   "description": "The same caption at 1.5x for a line about the captions themselves."
+  },
+  {
+   "id": "column",
+   "group": "Boxed serif"
+  },
+  {
+   "id": "column-paper",
+   "group": "Boxed serif"
+  },
+  {
+   "id": "column-wine",
+   "group": "Boxed serif"
+  },
+  {
+   "id": "rise",
+   "group": "Reveal"
+  },
+  {
+   "id": "one-word",
+   "group": "Reveal"
+  },
+  {
+   "id": "underline",
+   "group": "Quiet"
+  },
+  {
+   "id": "small-caps",
+   "group": "Quiet"
+  }
+ ]
 }

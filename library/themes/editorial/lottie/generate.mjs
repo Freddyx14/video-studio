@@ -8,7 +8,7 @@
 // Run: node library/themes/editorial/lottie/generate.mjs
 import {writeFileSync, mkdirSync} from 'node:fs';
 
-const P = {paper: '#EDF0EB', stone: '#D5DBD5', fog: '#C3C8C1', ink: '#26101A', umber: '#4B3933', wine: '#7A2137', crimson: '#A70A3E', blush: '#DFA78C'};
+const P = {paper: '#F1EBEA', stone: '#DCD2D2', fog: '#C9BFBF', ink: '#26101A', umber: '#4B3933', wine: '#7A2137', crimson: '#A70A3E', blush: '#DFA78C'};
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const rgba = h => rgb(h).concat(1);
 const arr = v => Array.isArray(v) ? v : [v];

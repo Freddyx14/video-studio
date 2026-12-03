@@ -1,0 +1,257 @@
+{
+ "id": "overlays",
+ "title": "Overlays",
+ "summary": "See-through graphics for footage in the collage look: paper scraps, torn strips, tape, die-cut stickers and hand-drawn marker lines laid over the clip. Printed type (Fraunces, DM Sans, DM Mono) on paper so every line stays readable; elastic overshoot entrances on a stepped 12 fps clock with a +-1 px boil, exits are a fall. Defaults keep to the band above the speaker's head (y 232-600) or under the speaker's chin (ends by y 1470), never on the speaker's face.",
+ "usage": "In a footage storyboard: {\"piece\": \"overlays/stat-card\", \"start\": 1.2, \"end\": 4.4, \"props\": {\"value\": \"2,400\", \"label\": \"DAILY VIEWS\"}}. Positions are 1080x1920 frame pixels; each piece falls off the table before its end when the player passes `life`. Default placement: top band y 232-600 (quote-scrap, headline-strip, kicker, stat-card, counter-strip, progress-strips, rating-cutout, price-slash, callout-circle, location-pin, scribble-divider, timestamp-tab, checklist-note, step-badge, comment-bubble, subscribe-sticker and face-sticker at right of the speaker's head), under the chin y ~1385 (name-tag, cta-ribbon), corner-frame around the picture (y 232-1150). Added templates for the user's brand (top band, never on the speaker's face): link-card, post-card, listicle-number, hot-take, before-after-tag, step-card, countdown-tag, definition-card, testimonial-scrap, comment-reply. Helpers: overlays/pieces/_ov.js, _paper.js.",
+ "groups": [
+  "Name and type",
+  "Data",
+  "Pointers and frames",
+  "Interface and stickers",
+  "Calls to action",
+  "Social and quotes",
+  "Steps and lists"
+ ],
+ "items": [
+  {
+   "id": "name-tag",
+   "name": "Name tag",
+   "group": "Name and type",
+   "piece": "overlays/name-tag",
+   "description": "A white card held down by two tape strips slaps in from the left under the speaker's chin (default centre y 1385, ends by y 1470); name in black Fraunces, a sun-yellow marker swipe draws behind the role. Props: name, role, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "quote-scrap",
+   "name": "Quote scrap",
+   "group": "Name and type",
+   "piece": "overlays/quote-scrap",
+   "description": "A torn sand-paper scrap with a tomato quotation disc, the quote in italic Fraunces (shrinks to fit the top band y 250-590), a mono attribution and a tape strip; drops in with a tilt. Props: quote, by, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "headline-strip",
+   "name": "Headline strips",
+   "group": "Name and type",
+   "piece": "overlays/headline-strip",
+   "description": "One or two torn paper strips at opposite tilts across the top band (y 262-520), heavy Fraunces cut to fit, taped at the ends; they slam in from opposite edges. Props: lines [..], x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "kicker",
+   "name": "Kicker label",
+   "group": "Name and type",
+   "piece": "overlays/kicker",
+   "description": "A small torn label (tomato, sun, sky, ink, paper, pink) with a corner tape strip and tracked caps, optional round number scrap; top-left of the top band (y 290). Props: text, number, x, y, fill, size, align, life, seed.",
+   "over": true
+  },
+  {
+   "id": "cta-ribbon",
+   "name": "CTA ribbon",
+   "group": "Name and type",
+   "piece": "overlays/cta-ribbon",
+   "description": "A tomato paper ribbon with swallow-tail folded ends and white stitching, one line of heavy white Fraunces; slams in from the right under the speaker's chin (centre y 1385, ends by y 1470). For save this / follow / link in bio. Props: text, x, y, color (crimson|sky|ink), life, seed.",
+   "over": true
+  },
+  {
+   "id": "stat-card",
+   "name": "Stat card",
+   "group": "Data",
+   "piece": "overlays/stat-card",
+   "description": "A taped white card with a sun-yellow scrap behind a huge tomato number that ticks up on the 12 fps clock, a caps label and an italic note; top band y 250-550. Props: value, label, note, x, y, w, startAt, seconds, life, seed. Real figures only.",
+   "over": true
+  },
+  {
+   "id": "counter-strip",
+   "name": "Counter strip",
+   "group": "Data",
+   "piece": "overlays/counter-strip",
+   "description": "A long ink-black torn strip with mono sun-yellow digits that tick up like an odometer, a tomato label scrap taped on the corner; top band centre y 340. Props: value, label, x, y, startAt, seconds, life, seed.",
+   "over": true
+  },
+  {
+   "id": "progress-strips",
+   "name": "Progress strips",
+   "group": "Data",
+   "piece": "overlays/progress-strips",
+   "description": "A row of torn pale-kraft strips, tomato strips slap on one by one (3 frames apart) up to value of steps, a label scrap above and an n/steps disc; top band y 270-440. Props: label, steps, value, x, y, w, startAt, life, seed.",
+   "over": true
+  },
+  {
+   "id": "rating-cutout",
+   "name": "Rating stars",
+   "group": "Data",
+   "piece": "overlays/rating-cutout",
+   "description": "Five stars cut from paper (sun yellow with a white border, a partly filled one for 4.8, the rest pale and dashed) on a taped kraft strip pop on one after another, rating in Fraunces and a mono review count; top band y 250-480. Props: rating, count, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "price-slash",
+   "name": "Price slash",
+   "group": "Data",
+   "piece": "overlays/price-slash",
+   "description": "A taped white price card: the old price in grey Fraunces gets a tomato marker slash, the new price slams in big and tomato, a sun caps scrap across the top edge; top band y 250-510. Props: was, now, label, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "callout-circle",
+   "name": "Callout circle",
+   "group": "Pointers and frames",
+   "piece": "overlays/callout-circle",
+   "description": "A taped note with a hand-drawn dashed tomato circle that draws round whatever `target` points at, plus a dashed ink arrow from the note; default note in the top band, target right of the speaker's head (keep it off the speaker's face). Props: text, note [x, y], target [x, y], size [w, h], w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "location-pin",
+   "name": "Location pin",
+   "group": "Pointers and frames",
+   "piece": "overlays/location-pin",
+   "description": "A torn scrap of map (creases, dashed road, sky river) lands, a tomato paper pin drops onto it and bounces twice with a squashing shadow, a white place-name strip slaps on below; top band left. Props: place, sub, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "scribble-divider",
+   "name": "Scribble divider",
+   "group": "Pointers and frames",
+   "piece": "overlays/scribble-divider",
+   "description": "A marker scribble runs across the frame in eight stepped pulls over a fainter ink pass, then a small torn scrap with a word slaps onto its middle; top band y 330. Splits sections. Props: word, x, y, w, color (crimson|sky|ink|sun), life, seed.",
+   "over": true
+  },
+  {
+   "id": "corner-frame",
+   "name": "Corner frame",
+   "group": "Pointers and frames",
+   "piece": "overlays/corner-frame",
+   "description": "Four kraft/tomato photo-corner mounts snap onto the corners of a frame (default x 60-1020, y 232-1150, clear of the button column) one after another; only the corners draw so the speaker's face stays clear; optional caps labels. Props: labels [..], x0, y0, x1, y1, leg, life, seed.",
+   "over": true
+  },
+  {
+   "id": "timestamp-tab",
+   "name": "Timestamp tab",
+   "group": "Pointers and frames",
+   "piece": "overlays/timestamp-tab",
+   "description": "A kraft folder tab with a running mono mm:ss:ff timecode (frames tick at 12 fps from `from` seconds), a caps label on the tab and a tomato tape strip; slides in at the top-left (tab top y 262). Props: label, from, x, y, align, life, seed.",
+   "over": true
+  },
+  {
+   "id": "checklist-note",
+   "name": "Checklist note",
+   "group": "Interface and stickers",
+   "piece": "overlays/checklist-note",
+   "description": "A taped sheet of lined paper with a title and up to four lines; a tomato marker tick draws beside each line on its `at` time (or every `step` s from `tickAt`), the ticked line gets a sun swipe; top band y 250-590. Props: title, items [text | {text, at}], x, y, w, tickAt, step, life, seed.",
+   "over": true
+  },
+  {
+   "id": "step-badge",
+   "name": "Step badge",
+   "group": "Interface and stickers",
+   "piece": "overlays/step-badge",
+   "description": "A ragged tomato scrap with STEP and a big white numeral spins in with a hard overshoot, then a kraft title strip slides out from behind it; top band, centre y 390. Props: n, title, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "comment-bubble",
+   "name": "Comment bubble",
+   "group": "Interface and stickers",
+   "piece": "overlays/comment-bubble",
+   "description": "A torn white speech bubble with a tail, a sun initial disc, a mono @name and the comment in DM Sans; a tomato paper heart pops on the corner with its count; top band y 250-560. Props: name, text, likes, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "subscribe-sticker",
+   "name": "Subscribe sticker",
+   "group": "Interface and stickers",
+   "piece": "overlays/subscribe-sticker",
+   "description": "A die-cut tomato sticker with a thick white border and a paper bell slaps on right of the speaker's head (centre 830, 410); the bell rings on the stepped clock and a sun '1' notification dot pops. Props: word, x, y, r, life, seed.",
+   "over": true
+  },
+  {
+   "id": "face-sticker",
+   "name": "Face sticker",
+   "group": "Interface and stickers",
+   "piece": "overlays/face-sticker",
+   "description": "An emoji-like die-cut sun-yellow sticker with cut-out features (face: smile | wow | wink | love | cool), jittering ink spark dashes and an optional tomato word strip; right of the speaker's head (centre 830, 410). Props: face, word, x, y, r, life, seed.",
+   "over": true
+  },
+  {
+   "id": "link-card",
+   "name": "Link card",
+   "group": "Calls to action",
+   "piece": "overlays/link-card",
+   "description": "A white taped card with a mono LINK IN COMMENTS kicker, a short url and a tomato scrap whose hand-drawn arrow draws itself; top band, top y 250 (card ends y 440). Props: kicker, url, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "post-card",
+   "name": "Post card",
+   "group": "Social and quotes",
+   "piece": "overlays/post-card",
+   "description": "A social-post style paper card: pink avatar scrap, name, neutral handle, post text and three paper icons (heart pops); no counts. Top band y 250-580. Props: name, handle, text, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "listicle-number",
+   "name": "Listicle number",
+   "group": "Steps and lists",
+   "piece": "overlays/listicle-number",
+   "description": "A huge cut-out tomato numeral scrap spins in, a kraft strip with one line of the point slides out; top band, centre y 400, left side. Props: n, line, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "hot-take",
+   "name": "Hot take",
+   "group": "Social and quotes",
+   "piece": "overlays/hot-take",
+   "description": "A tilted torn tomato strip with the opinion in white type and a sun-yellow burst reading HOT TAKE that jitters; top band, centre y 400. Props: take, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "before-after-tag",
+   "name": "Before / after tag",
+   "group": "Steps and lists",
+   "piece": "overlays/before-after-tag",
+   "description": "Two small torn tabs: BEFORE drops in, an ink arrow draws, AFTER (tomato, taped) overshoots in; top band, centre y 330. Props: before, after, x, y, life, seed.",
+   "over": true
+  },
+  {
+   "id": "step-card",
+   "name": "Step card",
+   "group": "Steps and lists",
+   "piece": "overlays/step-card",
+   "description": "A taped card with STEP N OF M, the title and a strip of paper cells that fill tomato one by one, the current cell pulsing sun; top band, top y 250 (ends y 482). Props: n, of, title, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "countdown-tag",
+   "name": "Countdown tag",
+   "group": "Steps and lists",
+   "piece": "overlays/countdown-tag",
+   "description": "A die-cut sun sticker disc whose numeral ticks 3-2-1 each second with a pop and a tomato ring that draws round it, then GO; top band, centre y 410. Props: from, go, x, y, r, life, seed.",
+   "over": true
+  },
+  {
+   "id": "definition-card",
+   "name": "Definition card",
+   "group": "Social and quotes",
+   "piece": "overlays/definition-card",
+   "description": "A taped card with a big term over a sun marker swipe, a mono part of speech and a short meaning in up to 3 lines; top band, top y 250. Props: term, pos, meaning, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "testimonial-scrap",
+   "name": "Testimonial scrap",
+   "group": "Social and quotes",
+   "piece": "overlays/testimonial-scrap",
+   "description": "A torn cream sheet with a tomato quote mark, stars that pop one by one, an italic quote and a kraft name strip; props-only neutral text; top band, top y 250. Props: quote, name, stars, x, y, w, life, seed.",
+   "over": true
+  },
+  {
+   "id": "comment-reply",
+   "name": "Comment + reply",
+   "group": "Calls to action",
+   "piece": "overlays/comment-reply",
+   "description": "A comment card where the word (default edit) is typed on the stepped clock with a caret, then a tomato reply bubble (default LINK) tilts in under it; top band y 250-570. Props: comment, reply, handle, x, y, w, life, seed.",
+   "over": true
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 // One-time setup: installs the pipeline's own tools into .tools/ .
 //   npm run setup
 // - Python environment for the local voice (Kokoro)      -> .tools/venv-voice
-// - Python environment for effects and transitions (OpenCV, moderngl) -> .tools/venv-effects
+// - Python environment for effects and transitions (OpenCV, moderngl, Pillow) -> .tools/venv-effects
 // - Python environment for transcribing footage (faster-whisper) -> .tools/venv-transcribe
 // - The Kokoro voice model (about 380 MB)                -> .tools/voice-models
 // - The Whisper small.en speech model (about 470 MB)     -> .tools/transcribe-models
@@ -116,7 +116,7 @@ try {
   for (const command of ['uv', 'ffmpeg']) if (!has(command)) throw Error(`"${command}" is required and was not found on PATH.`);
   mkdirSync(tools, {recursive: true});
   venv('voice', paths.voicePython, 'requirements-voice.txt', 'import kokoro_onnx, phonemizer, soundfile');
-  venv('effects', paths.effectsPython, 'requirements-effects.txt', 'import cv2, numpy, moderngl');
+  venv('effects', paths.effectsPython, 'requirements-effects.txt', 'import cv2, numpy, moderngl, PIL');
   if (!LITE) venv('transcribe', paths.transcribePython, 'requirements-transcribe.txt', 'import faster_whisper, av');
   else if (!existsSync(paths.transcribePython)) console.log('· footage tools left out (to edit your own clips later: npm run setup, about 600 MB more)');
 

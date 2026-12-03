@@ -55,7 +55,7 @@ before choosing a theme or writing a storyboard. Reading its script or notes is 
   longest still stretch) and write the numbers into `reference.md`. A contact sheet shows the look, not the pace: step
   through the first 6 s at 6 frames a second (`fps=6,tile=12x3`) and note what lands on which word.
 - **Pick the theme that matches.** Then say in one line which theme or UI kit matches and what differs. If none
-  matches, adapt or build one; do not fall back on the default (`modern`).
+  matches, adapt or build one; do not fall back on the default (`editorial`).
 - **Compare before reporting.** Put the reference's sheet beside your own (`npm run frames ... -- --sheet`) at the same
   beats and fix what does not match. Then render a section of ours and run `npm run pace` on it: our visual hits per
   second and longest still stretch must be within about 20% of the reference's before the storyboard goes to the user.

@@ -71,7 +71,7 @@ const LOOK = {surface: '#2b2b2e', ink: '#f5f5f2', dim: '#9a9a9f', line: '#5d5d62
   head: 'Montserrat', headWeight: 800, body: 'Inter Tight', mono: 'Space Mono', card: 'flat', radius: 28};
 
 /** Mount a piece. `style` (optional) is a resolved style (library/_shared/style.js): the theme's colours and fonts swapped for it. */
-export async function loadPiece(el, id, props, theme = 'modern', style = null) {
+export async function loadPiece(el, id, props, theme = 'editorial', style = null) {
   const {category, name} = parsePieceId(id);
   if (vendor[category] && !window[global[category]]) await script('/library/_shared/vendor/' + vendor[category]);
   await loadThemeFonts(theme);

@@ -5,7 +5,7 @@ import {page, sc, fitWrap, fade, gone, outOf} from './_local.js';
 // a serif line under it (*accent* word in italic), then a mono note (say "illustrative" when the figure is a sample).
 // Props: value, kicker, label, note, labels (4), field.
 export const meta = {duration: 4.5, live: true};
-export const defaults = {value: '30', kicker: 'The count', label: 'days, one *habit*', note: 'Illustrative', labels: ['By the numbers', 'No. 01', '', ''], field: 'paper'};
+export const defaults = {value: '30', kicker: 'The count', label: 'days, one *habit*', note: 'Illustrative', labels: ['', '', '', ''], field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, pg = page(st, props.labels), out = outOf(props), no = {font: F.serif, weight: 400}, value = String(props.value ?? '');

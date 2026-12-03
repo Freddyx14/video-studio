@@ -4,7 +4,7 @@
 
 The style: a clean magazine film. Everything here is smooth: slow pushes, glides that ease out, focus pulls,
 one band of warm light, a grade measured on the footage the theme was built for (a bright cool-white house, a
-wine-red plaid jacket, warm skin: paper #EDF0EB, ink #26101A, wine #7A2137, crimson #A70A3E, blush #DFA78C).
+wine-red plaid jacket, warm skin: paper #F1EBEA, ink #26101A, wine #7A2137, crimson #A70A3E, blush #DFA78C).
 Nothing strobes, flashes to white, splits channels or shakes; no effect ever shows a black edge (pictures that
 move are scaled up a little first) and none clips whites.
 
@@ -27,7 +27,7 @@ import numpy as np
 
 
 def _bgr(hex_color): return np.array([int(hex_color[i:i + 2], 16) / 255 for i in (5, 3, 1)], np.float32)
-PAPER, STONE, INK, WINE, CRIMSON, BLUSH = (_bgr(c) for c in ('#EDF0EB', '#D5DBD5', '#26101A', '#7A2137', '#A70A3E', '#DFA78C'))
+PAPER, STONE, INK, WINE, CRIMSON, BLUSH = (_bgr(c) for c in ('#F1EBEA', '#DCD2D2', '#26101A', '#7A2137', '#A70A3E', '#DFA78C'))
 NIGHT = _bgr('#1F3FA8')                                   # the siren's blue: the only blue in the theme
 WHITE_POINT = .962                                        # where pure white lands after the grades: never 255
 

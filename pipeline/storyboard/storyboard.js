@@ -127,7 +127,7 @@ async function board() {
   // ----- the live picture
   const frame = $('player');
   frame.src = `/pipeline/draft/?project=${project}&render=1&cut=usable${storyboard.footage ? '&embed=1' : ''}`;   // embed: talking videos show the clip too
-  let draft = null, time = Math.min(1.2, scenes[0]?.end || 0), playing = false, last = 0, shown = null;      // a moment with something on screen, not the empty first frame
+  let draft = null, time = Math.min(1.2, (scenes[0]?.end || 0) * .3), playing = false, last = 0, shown = null;      // a moment with something on screen, not the empty first frame
   const ready = new Promise(ok => { const poll = () => (frame.contentWindow?.__ready && frame.contentWindow.draft ? ok(frame.contentWindow.draft) : setTimeout(poll, 100)); frame.addEventListener('load', poll); });
   const fit = () => { const box = $('screen').getBoundingClientRect(); frame.style.transform = `scale(${box.width / 1080})`; };
   new ResizeObserver(fit).observe($('screen')); fit();
@@ -160,7 +160,8 @@ async function board() {
     if (on && on.id !== shown) {                                    // a new scene on screen: bring its panel into view while playing
       shown = on.id;
       const typing = /TEXTAREA|INPUT/.test(document.activeElement?.tagName) && document.activeElement.id !== 'scrub';
-      if (playing && !typing) document.querySelector(`li.scene[data-scene="${on.id}"]`)?.scrollIntoView({block: 'center', behavior: 'smooth'});
+      const narrow = matchMedia('(max-width:760px)').matches;        // on a phone the video is pinned on top: never drag the page down after it
+      if (playing && !typing && !narrow) document.querySelector(`li.scene[data-scene="${on.id}"]`)?.scrollIntoView({block: 'center', behavior: 'smooth'});
     }
     for (const a of audio) {
       const at = time - a.at, due = playing && at >= 0 && at < a.duration;

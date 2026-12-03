@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>Overlay effects</title>
+<style>body{margin:0;background:#15161b;color:#f5f6fa;font:15px system-ui;padding:24px}h1{font-size:26px;margin:0 0 6px}p.s{color:#9aa0b4;margin:0 0 20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}.c{background:#1e2028;border-radius:18px;padding:12px}video{width:100%;border-radius:12px;display:block;background:#000}h2{font-size:16px;margin:10px 0 2px}.t{color:#9aa0b4;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.d{color:#c4c8d6;font-size:13px;line-height:1.4;margin-top:6px}</style>
+<h1>Overlay effects</h1><p class=s>Every theme. 2-second previews on the sample clip, looping.</p><div class=g id=g></div>
+<script>
+fetch('catalog.json').then(r=>r.json()).then(c=>{g.innerHTML=c.items.map(i=>`<div class=c><video src="${i.src}" autoplay loop muted playsinline></video><h2>${i.name}</h2><div class=t>${i.group} · ${i.id}</div><div class=d>${i.description}</div></div>`).join('')})
+</script>

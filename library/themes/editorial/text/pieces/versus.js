@@ -5,7 +5,7 @@ import {page, sc, fade, gone, outOf} from './_local.js';
 // ground with word B in accent italic set to the right; a small printed seal on the seam carries "or" / "vs".
 // Props: a, b, mark, aNote, bNote, labels (4), fields [upper, lower] (paper, stone, blush, ink, wine).
 export const meta = {duration: 4.5, live: true};
-export const defaults = {a: 'Fast', b: 'Perfect', mark: 'or', aNote: 'Ships today', bNote: 'Ships someday', labels: ['Round one', 'Pick a side', '', ''], fields: ['paper', 'wine'], field: null};
+export const defaults = {a: 'Fast', b: 'Perfect', mark: 'or', aNote: 'Ships today', bNote: 'Ships someday', labels: ['', '', '', ''], fields: ['paper', 'wine'], field: null};
 
 export function mount(el, props = defaults) {
   const fa = fieldOf(props.field ?? props.fields?.[0] ?? 'paper'); let fb = fieldOf(props.fields?.[1] ?? 'wine'); if (fb.name === fa.name) fb = fieldOf(fa.dark ? 'paper' : 'wine');

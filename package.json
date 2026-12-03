@@ -14,6 +14,8 @@
     "studio": "node skills/personal-brand-os/scripts/open-viewer.mjs --root .",
     "link": "node pipeline/link.mjs",
     "check": "node pipeline/check.mjs",
+    "check-theme": "node pipeline/check-theme.mjs",
+    "theme-test": "node pipeline/theme-test.mjs",
     "voice": "node pipeline/voice.mjs",
     "stills": "node pipeline/stills.mjs",
     "sketch": "node pipeline/sketch.mjs",

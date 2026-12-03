@@ -11,7 +11,7 @@
 
 export const STATUSES = ['draft', 'usable', 'rejected'];
 /** The theme a storyboard uses when it does not name one ("theme": "horror"). */
-export const DEFAULT_THEME = 'modern';
+export const DEFAULT_THEME = 'editorial';
 /** Short name of a candidate for lists: its visual, and/or the full-frame background behind it. */
 export const describe = c => [c.visual?.piece, c.background?.piece && (c.visual ? `over ${c.background.piece}` : c.background.piece), c.effect && `+ ${c.effect.name}`].filter(Boolean).join(' ');
 export const DEFAULT_FORMAT = {width: 1080, height: 1920, fps: 30};

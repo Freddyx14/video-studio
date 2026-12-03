@@ -1,0 +1,39 @@
+{
+ "id": "three",
+ "title": "3D",
+ "summary": "Paper-craft 3D on the cream table: folded kraft and cream card with torn white rims, fibre speckle and ransom-note letters printed on the faces, tape, pins and marker dashes, under soft shadowless light with a painted contact shade. Stop-motion: everything moves on the 12 fps stepped clock, lands with an elastic overshoot and boils a little; exits are a fall (pass \"life\"). Core Three.js only.",
+ "usage": "{\"piece\": \"three/paper-box\", \"props\": {\"letters\": \"PACKED\"}} or {\"background\": {\"piece\": \"three/paper-globe\"}}. Pass \"clear\": true for a transparent canvas over footage, \"field\" for the table colour. Files: library/themes/collage/three/pieces/ (shared stage and paper textures: _scene.js).",
+ "groups": [
+  "Craft"
+ ],
+ "items": [
+  {
+   "id": "paper-box",
+   "name": "Paper box",
+   "group": "Craft",
+   "piece": "three/paper-box",
+   "description": "A cross-shaped paper net lies flat, its walls fold up one after another (swinging past square and settling), the lid flaps shut, tape slaps on and the cube hops and turns in stop-motion steps; every face has a ransom-note letter. Props: letters (6 characters), accent, field, clear, life."
+  },
+  {
+   "id": "paper-planes",
+   "name": "Paper planes",
+   "group": "Craft",
+   "piece": "three/paper-planes",
+   "description": "A flock of folded paper planes launches one after another and sails across on lazy curves with marker-dash trails; the leader is the accent. Props: count, accent, field, clear, life."
+  },
+  {
+   "id": "paper-cards",
+   "name": "Flipping cards",
+   "group": "Craft",
+   "piece": "three/paper-cards",
+   "description": "A pile of kraft card backs on the left; one by one the top card is flicked over the gap, flips and lands face up on a second pile, each face a different paper with a big ransom-note character, the last in the accent. Props: labels (3-8), accent, field, clear, life."
+  },
+  {
+   "id": "paper-globe",
+   "name": "Paper globe",
+   "group": "Craft",
+   "piece": "three/paper-globe",
+   "description": "A globe papered with torn kraft and sand continents (stylised) over a cream ocean with a dashed marker graticule, on a paper stand; it turns in steps and a crimson pin drops on the chosen spot with a bounce and a marker ring. Props: lat, lon, accent, field, clear, life."
+  }
+ ]
+}

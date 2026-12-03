@@ -10,7 +10,7 @@ import {C, stage, group, rr, circle, line, text, image, topBar, keyboard, KEYS, 
 // `pace` stretches the typing (1.6 = 1.6x slower; the overlay must be long enough: 0.15 + 0.8 x pace + hold s).
 // Start it part-way ("offset" on the overlay, e.g. 0.25 s) for a cold open that is already typing on frame one.
 export const meta = {duration: 0.95, live: true};   // live: a longer overlay (a "hold") keeps the timing running instead of freezing at 0.95 s
-export const defaults = {command: '/effects', commandDesc: 'video effects for your clips', name: 'glitch', desc: 'the frame tears apart on a cut', thumb: '', menu: null, hold: 0, pace: 1, prompt: '', typeFor: 1.2, dropAt: null};
+export const defaults = {command: '/effects', commandDesc: 'video effects for your clips', name: 'glitch', desc: 'the frame tears apart on a cut', thumb: '', menu: null, hold: 0, pace: 1, prompt: '', typeFor: 1.2, dropAt: null, direct: false};
 
 const START = .15;
 function promptEvents(text, typeFor, hold = 0) {
@@ -20,6 +20,13 @@ function promptEvents(text, typeFor, hold = 0) {
   out.push([typeFor + .12, text, null, 'send', '']);
   return out.map(e => [e[0] + hold, ...e.slice(1)]);
 }
+// `direct`: the whole command is the thing (/idea), typed letter by letter with its autocomplete, then sent: no argument.
+function directEvents(cmd, hold = 0, pace = 1) {
+  const n = cmd.length, ev = [];
+  for (let i = 1; i <= n; i++) ev.push([(i - 1) * (.62 / n), cmd.slice(0, i), 'cmd', cmd[i - 1].toLowerCase(), cmd.slice(1, i)]);
+  ev.push([.75, cmd, null, 'send', '']);
+  return ev.map((e, i) => i ? [e[0] * pace + hold, ...e.slice(1)] : e);
+}
 function events(cmd, name, hold = 0, pace = 1) {
   const first = name[0];
   return [[0, '/', 'cmd', '/', ''], [.1, '/' + cmd[1], 'cmd', cmd[1], cmd[1]], [.2, cmd.slice(0, 3), 'cmd', cmd[2], cmd.slice(1, 3)],
@@ -28,7 +35,7 @@ function events(cmd, name, hold = 0, pace = 1) {
 }
 
 export function mount(el, props = defaults) {
-  const p = {...defaults, ...props}, svg = stage(el), base = group(svg), live = group(svg), ev = p.prompt ? promptEvents(String(p.prompt), Number(p.typeFor) || 1.2, Number(p.hold) || 0) : events(p.command, p.name, Number(p.hold) || 0, Number(p.pace) || 1);
+  const p = {...defaults, ...props}, svg = stage(el), base = group(svg), live = group(svg), ev = p.prompt ? promptEvents(String(p.prompt), Number(p.typeFor) || 1.2, Number(p.hold) || 0) : p.direct ? directEvents(p.command, Number(p.hold) || 0, Number(p.pace) || 1) : events(p.command, p.name, Number(p.hold) || 0, Number(p.pace) || 1);
   topBar(base);
   rr(base, 38, 815, 1048, 1220, 48, C.surf, EDGE);                                       // composer
   let drop = null;

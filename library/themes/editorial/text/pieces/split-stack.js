@@ -4,7 +4,7 @@ import {page, sc, fade, gone, outOf, labelW} from './_local.js';
 // A two-deck headline: the top word in upright serif on the left, a hairline with a small caption between, and the
 // bottom word in accent italic set to the right. Props: top, bottom, caption, note, labels (4), field.
 export const meta = {duration: 4.5, live: true};
-export const defaults = {top: 'Think', bottom: 'bigger', caption: 'Start before\nyou feel ready', note: 'The first draft can be bad', labels: ['Part two', 'Mindset', 'Notes', 'Pg. 04'], field: 'paper'};
+export const defaults = {top: 'Think', bottom: 'bigger', caption: 'Start before\nyou feel ready', note: 'The first draft can be bad', labels: ['', '', '', ''], field: 'paper'};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, u = sq ? .8 : 1, w = W - 2 * M, pg = page(st, props.labels), out = outOf(props);

@@ -1,0 +1,123 @@
+{
+  "id": "effects",
+  "title": "Collage effects",
+  "summary": "Hand-made magazine collage and stop-motion: the footage rebuilt as torn paper with thin white cut borders and soft paper shadows, halftone newsprint dots, mis-registered ink, scraps and tape. Everything moves on a stepped 12 fps clock so it feels animated frame by frame. Palette: cream, sand, kraft, white, ink and one tomato accent.",
+  "usage": "In a footage storyboard \"effects\": {\"name\": \"collage_cutout\", \"at\": 4.2, \"seconds\": 2.4, \"where\": \"all\", \"amount\": 1} (same shape for every id below). All of them time themselves over their seconds, so use \"where\": \"all\"; collage_rip_reveal starts covered and ends clear (put it on a cut that should open), collage_halftone ends fully printed. Optional \"props\": {\"size\": 1.3} makes the halftone dots coarser. Own effects: library/themes/collage/effects/theme_effects.py. Rendered in Python by npm run make, not live on the storyboard page. collage_text_behind takes props: {\"text\": \"POST|DAILY\", \"times\": [0.2, 0.6], \"y\": 0.37, \"scale\": 1} (| splits lines, times = when each word lands, in seconds into the effect). Needs the person matte, so it renders in make. Needs the person matte (renders in make): collage_text_behind, collage_torn_person, collage_offset_shadow. Props: collage_paper_grade {strength}, collage_offset_shadow {dx, dy}, collage_cutpaper_zoom {face_x, face_y}, collage_jitter_strips {strips, shake}, collage_split_cut {gap}, collage_torn_bands {top, bottom, out}, collage_creased {wrinkles}. collage_jitter_strips is bell-shaped (clean at both ends); collage_torn_bands slides out over its last `out` seconds; collage_paper_grade and collage_creased stay on to the end.",
+  "groups": [
+    "Collage"
+  ],
+  "items": [
+    {
+      "id": "collage_cutout",
+      "name": "collage cutout",
+      "group": "Collage",
+      "src": "clips/collage_cutout.mp4",
+      "portrait": true,
+      "description": "The picture split into 5-6 irregular torn paper pieces, each nudged and rotated a little with a white fibre border and a soft shadow, kraft paper and a tomato scrap showing in the gaps. The big middle piece keeps the face whole. Pieces re-jitter every 1/12 s."
+    },
+    {
+      "id": "collage_stopmotion",
+      "name": "collage stopmotion",
+      "group": "Collage",
+      "src": "clips/collage_stopmotion.mp4",
+      "portrait": true,
+      "description": "The picture shrinks into a torn photo print on a sand collage table; kraft and white scraps pop onto the table, tape lands on two corners and a dashed tomato hand-drawn arrow appears. The print boils at 12 fps (about 1 degree, 3 px, torn edge re-cut)."
+    },
+    {
+      "id": "collage_scraps",
+      "name": "collage scraps",
+      "group": "Collage",
+      "src": "clips/collage_scraps.mp4",
+      "portrait": true,
+      "description": "The picture stays untouched in the middle 60% while torn paper scraps, tape strips and cut-out shapes (circle, star, arrow) pop in around the edges one after another and flutter at 12 fps."
+    },
+    {
+      "id": "collage_rip_reveal",
+      "name": "collage rip reveal",
+      "group": "Collage",
+      "src": "clips/collage_rip_reveal.mp4",
+      "portrait": true,
+      "description": "The picture starts hidden under two paper layers (kraft with a tomato stripe over dotted sand), torn into strips. The strips are ripped away one by one with a white fibre rim on each torn edge, jerking sideways on a 12 fps clock, until the picture is clear."
+    },
+    {
+      "id": "collage_text_behind",
+      "name": "collage text behind the speaker",
+      "group": "Collage",
+      "src": "clips/collage_text_behind.mp4",
+      "portrait": true,
+      "description": "The title behind the person, drawn as ransom-note letters on torn paper tiles in cream, tomato, sun, sky, pink and ink. A collage table (kraft band, scraps, tape) drops in over the background with an overshoot, each letter pops in on the word and jitters at 12 fps, and the table rolls off at the end. The speaker stays in front."
+    },
+    {
+      "id": "collage_torn_person",
+      "name": "collage torn person",
+      "group": "Collage",
+      "src": "clips/collage_torn_person.mp4",
+      "portrait": true,
+      "description": "The person cut out of the footage with a torn white fibre rim and a soft paper shadow, standing on a collage table (cream sheet, kraft band, scraps, tape) instead of the room. The rim re-tears and the speaker jitters 1-2 px at 12 fps. Needs the person matte: renders in make."
+    },
+    {
+      "id": "collage_tape_frame",
+      "name": "collage tape frame",
+      "group": "Collage",
+      "src": "clips/collage_tape_frame.mp4",
+      "portrait": true,
+      "description": "The picture as a photo print with a thick white border, taped by all four corners to a sand collage table with kraft scraps under it. The print slaps down with an overshoot, then boils at 12 fps; the four tape strips land one after another."
+    },
+    {
+      "id": "collage_paper_grade",
+      "name": "collage paper grade",
+      "group": "Collage",
+      "src": "clips/collage_paper_grade.mp4",
+      "portrait": true,
+      "description": "A grade: the footage printed on cheap warm paper. Blacks lifted to a faded ink, colours 20% quieter and warmed, paper grain and fibres that re-roll at 12 fps, edges a little darker like a worn print. Full by 25% of its length."
+    },
+    {
+      "id": "collage_offset_shadow",
+      "name": "collage offset shadow",
+      "group": "Collage",
+      "src": "clips/collage_offset_shadow.mp4",
+      "portrait": true,
+      "description": "A flat tomato cut-paper silhouette of the person pasted slightly behind and to the right of the speaker (props dx, dy), a torn white rim round the speaker, the room washed paler. The silhouette jumps 1-3 px at 12 fps. Needs the person matte: renders in make."
+    },
+    {
+      "id": "collage_cutpaper_zoom",
+      "name": "collage cut-paper zoom",
+      "group": "Collage",
+      "src": "clips/collage_cutpaper_zoom.mp4",
+      "portrait": true,
+      "description": "A zoom made of paper: three ever tighter prints of the same picture (1.3x, 1.75x, 2.3x toward the face) are slapped down one on top of the other, each with a torn white rim and shadow and an overshoot, kraft table round the edges. Props face_x, face_y aim it."
+    },
+    {
+      "id": "collage_jitter_strips",
+      "name": "collage jitter strips",
+      "group": "Collage",
+      "src": "clips/collage_jitter_strips.mp4",
+      "portrait": true,
+      "description": "Glitch made of paper: the picture is cut into 9 torn horizontal strips that slide sideways and settle back, each on its own 1/12 s beat, white rim and shadow on every strip, kraft showing at the ends. Clean at both ends, wildest in the middle; best at 0.4-0.8 s."
+    },
+    {
+      "id": "collage_split_cut",
+      "name": "collage split cut",
+      "group": "Collage",
+      "src": "clips/collage_split_cut.mp4",
+      "portrait": true,
+      "description": "The picture cut in two along a slanted line: the halves slide apart and tilt in opposite ways over a kraft table (boiling at 12 fps), white cut rims, and a strip of tape slaps across the seam. Prop gap sets the opening."
+    },
+    {
+      "id": "collage_torn_bands",
+      "name": "collage torn bands",
+      "group": "Collage",
+      "src": "clips/collage_torn_bands.mp4",
+      "portrait": true,
+      "description": "Two torn paper bands (kraft under cream) slap in over the top and the bottom of the picture with tape at the corners, leaving the middle clear: room for a headline above and a caption below. They boil at 12 fps and slide out over the last `out` seconds."
+    },
+    {
+      "id": "collage_creased",
+      "name": "collage creased",
+      "group": "Collage",
+      "src": "clips/collage_creased.mp4",
+      "portrait": true,
+      "description": "The picture as a print folded in four and opened out again: white stress lines and a soft light and shade along an off-centre cross of creases plus a few small wrinkles, over a paper grain. The creases come in over the first 40% and stay."
+    }
+  ]
+}

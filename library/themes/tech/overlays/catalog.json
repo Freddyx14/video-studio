@@ -1,0 +1,656 @@
+{
+ "id": "overlays",
+ "title": "Overlays",
+ "summary": "See-through graphics for footage in the tech editorial look: one huge white word that builds and drops out letter by letter, words in frosted glass capsules, slots and tabs, minimal tracked credits and captions on thin rules, huge stats, heavy lists, frame numbers, letterbox bars and strip guides. White and dark glass only; colour comes from the footage. Defaults keep the middle of the frame (the face) clear.",
+ "usage": "In a footage storyboard: {\"piece\": \"overlays/big-word\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"word\": \"STYLE\", \"y\": 1520}}. Positions are 1080x1920 frame pixels; each piece leaves before its end when the player passes `life`. frame-counter, letterbox and guides can run a whole clip. White type carries a faint shadow; on a very bright background use color: ink (big-word, keyword-slam) or a charcoal piece (slot-word, strip-word). Kit: library/themes/tech/kit.js.",
+ "groups": [
+  "Reel effects",
+  "Word",
+  "Data",
+  "Labels",
+  "Frame",
+  "Accents"
+ ],
+ "items": [
+  {
+   "id": "fx-noise",
+   "name": "Noise",
+   "group": "Reel effects",
+   "piece": "overlays/fx-noise",
+   "description": "Reel cards drop in one after another (every quarter second) and pile up around the speaker, frosted portrait cards with a glowing play mark, face kept clear. Props: label, every.",
+   "over": true
+  },
+  {
+   "id": "fx-lineup",
+   "name": "Lineup",
+   "group": "Reel effects",
+   "piece": "overlays/fx-lineup",
+   "description": "Numbered glass tiles fan out in an arc above the head from a common pivot, springing to their angle left to right. Props: count (3-9), label, from.",
+   "over": true
+  },
+  {
+   "id": "fx-locked-on",
+   "name": "Locked on",
+   "group": "Reel effects",
+   "piece": "overlays/fx-locked-on",
+   "description": "Glowing corner brackets fly in and snap onto the face, then follow it with a living drift; a scan line sweeps the box and a match readout counts up. Props: box, word, readout (or track/locate to follow the real face).",
+   "over": true
+  },
+  {
+   "id": "fx-orbit",
+   "name": "Orbit",
+   "group": "Reel effects",
+   "piece": "overlays/fx-orbit",
+   "description": "Reel cards circle the head on a wide ellipse, big and bright in front along the bottom, small and dim over the top. Props: count (3-8), label, speed.",
+   "over": true
+  },
+  {
+   "id": "fx-lean-in",
+   "name": "Lean in",
+   "group": "Reel effects",
+   "piece": "overlays/fx-lean-in",
+   "description": "A punch-in on one word: feathered vignette closes in, rounded viewfinder corners snap inward, the word slams in letter by letter with a chip. Props: word, y, size, tag.",
+   "over": true
+  },
+  {
+   "id": "fx-backdrop-word",
+   "name": "Backdrop word",
+   "group": "Reel effects",
+   "piece": "overlays/fx-backdrop-word",
+   "description": "A giant word drops in over the head-room, each letter falling with a spring and landing hard, over a soft accent glow with a kicker. Props: word, kicker, y, size.",
+   "over": true
+  },
+  {
+   "id": "fx-spotlight",
+   "name": "Spotlight",
+   "group": "Reel effects",
+   "piece": "overlays/fx-spotlight",
+   "description": "The lights go out: a dark veil falls with a soft feathered oval cut out around the face, tightening, with a faint accent rim. Props: box (or track/locate), tag, dark.",
+   "over": true
+  },
+  {
+   "id": "fx-the-bill",
+   "name": "The bill",
+   "group": "Reel effects",
+   "piece": "overlays/fx-the-bill",
+   "description": "A glass ticket rises out of a glowing slot under the speaker's chin and types each instruction line, then a total in the accent. Props: header, lines (up to 4), total.",
+   "over": true
+  },
+  {
+   "id": "fx-moody",
+   "name": "Moody",
+   "group": "Reel effects",
+   "piece": "overlays/fx-moody",
+   "description": "A moody grade over the footage: darkens, softens, cool accent cast in the shadows with a feathered vignette, plus a glass card setting shadows/mids/highs bars. Props: tag, strength.",
+   "over": true
+  },
+  {
+   "id": "fx-swipe",
+   "name": "Swipe",
+   "group": "Reel effects",
+   "piece": "overlays/fx-swipe",
+   "description": "A before/after slider: a glowing handle sweeps across the frame, the side it has not reached stays dimmed (BEFORE), the crossed side is clear (AFTER), with two glass chips. Props: before, after, y (handle height).",
+   "over": true
+  },
+  {
+   "id": "fx-todo",
+   "name": "To-do",
+   "group": "Reel effects",
+   "piece": "overlays/fx-todo",
+   "description": "A glass checklist card under the speaker's chin that ticks its lines off one by one (circle fills, tick draws, line strikes and dims) with a live count. Props: title, items (up to 4), y.",
+   "over": true
+  },
+  {
+   "id": "fx-comment-box",
+   "name": "Comment box",
+   "group": "Reel effects",
+   "piece": "overlays/fx-comment-box",
+   "description": "A comments sheet: the speaker's word types into the input, posts as a comment, earns a popping heart, and a reply lands under it. Props: word, reply, name, y.",
+   "over": true
+  },
+  {
+   "id": "fx-tap",
+   "name": "Tap",
+   "group": "Reel effects",
+   "piece": "overlays/fx-tap",
+   "description": "A Follow button springs in, a tap ripple lands, it flips over into Following with a check and a few sparks. Props: label, done, y.",
+   "over": true
+  },
+  {
+   "id": "fx-pause-point",
+   "name": "Pause and point",
+   "group": "Reel effects",
+   "piece": "overlays/fx-pause-point",
+   "description": "Freeze the frame: dim, corner brackets lock on, a PAUSED chip drops in and a hand-drawn arrow from a glass note circles in on a pulsing ring. Props: text, tx, ty (target), ny (note height).",
+   "over": true
+  },
+  {
+   "id": "fx-uninstall",
+   "name": "Uninstall",
+   "group": "Reel effects",
+   "piece": "overlays/fx-uninstall",
+   "description": "A glass uninstall card fills its progress bar, then the frame glitches (light bands slide sideways, the card tears and collapses) and a REMOVED chip settles in. Props: app, y.",
+   "over": true
+  },
+  {
+   "id": "fx-reel-frame",
+   "name": "Reel frame",
+   "group": "Reel effects",
+   "piece": "overlays/fx-reel-frame",
+   "description": "The video shrinks into a rounded reel window on a dimmed frame, then the app chrome (REELS chip, handle, heart, comment, share) springs on. Props: handle, likes.",
+   "over": true
+  },
+  {
+   "id": "fx-shortcut-rain",
+   "name": "Shortcut rain",
+   "group": "Reel effects",
+   "piece": "overlays/fx-shortcut-rain",
+   "description": "Glass keycaps tumble down both sides of the frame under gravity, keeping the face clear, and fade out near the bottom. Props: keys (legends), count.",
+   "over": true
+  },
+  {
+   "id": "fx-reject-stamp",
+   "name": "Reject stamp",
+   "group": "Reel effects",
+   "piece": "overlays/fx-reject-stamp",
+   "description": "A big stamp slams onto the frame with a hard drop, shockwave ring, flash and damped shake, then rings out and fades. Props: word, y, angle.",
+   "over": true
+  },
+  {
+   "id": "fx-countdown-flip",
+   "name": "Countdown flip",
+   "group": "Reel effects",
+   "piece": "overlays/fx-countdown-flip",
+   "description": "A 3-2-1 flip clock above the head: one glass tile whose digit folds shut and opens on each number, a glowing hairline and a progress bar, ending on GO. Props: from, start, step, end, kicker, y.",
+   "over": true
+  },
+  {
+   "id": "fx-rabbit-hole",
+   "name": "Rabbit hole",
+   "group": "Reel effects",
+   "piece": "overlays/fx-rabbit-hole",
+   "description": "The frame tunnels into itself: rounded outlines rush toward a glowing vanishing point, each turned more than the last so the picture spirals. Props: cx, cy, spin, speed, rings.",
+   "over": true
+  },
+  {
+   "id": "fx-cover-star",
+   "name": "Cover star",
+   "group": "Reel effects",
+   "piece": "overlays/fx-cover-star",
+   "description": "The shot becomes a magazine cover: a huge masthead builds across the top, a rounded frame draws round the picture, cover lines at the left and a glass barcode tab. Props: word, issue, lines, price.",
+   "over": true
+  },
+  {
+   "id": "fx-scribble",
+   "name": "Scribble",
+   "group": "Reel effects",
+   "piece": "overlays/fx-scribble",
+   "description": "Marker doodles draw themselves round the speaker: a loop, a curly arrow, a wavy underline, sparkles and dots, then fade away. Props: arrowX, arrowY.",
+   "over": true
+  },
+  {
+   "id": "fx-glass-widgets",
+   "name": "Glass widgets",
+   "group": "Reel effects",
+   "piece": "overlays/fx-glass-widgets",
+   "description": "Frosted glass widgets float round the head: a ring gauge that counts up, a small bar chart, two switches that flip on, and an 'edited by' pill. Props: value, caption, pill.",
+   "over": true
+  },
+  {
+   "id": "fx-red-collage",
+   "name": "Collage word",
+   "group": "Reel effects",
+   "piece": "overlays/fx-red-collage",
+   "description": "An accent-tinted frame with one giant word standing up the left edge and three heavy stacked lines at the foot, the last in the brand colour. Props: word, lines, tint.",
+   "over": true
+  },
+  {
+   "id": "fx-split-headline",
+   "name": "Split headline",
+   "group": "Reel effects",
+   "piece": "overlays/fx-split-headline",
+   "description": "A clean headline card springs down from the top edge above the head: kicker, two heavy lines (the second in the accent) and a drawn rule, all one unit. Props: kicker, line1, line2.",
+   "over": true
+  },
+  {
+   "id": "fx-pastel-word",
+   "name": "Soft word",
+   "group": "Reel effects",
+   "piece": "overlays/fx-pastel-word",
+   "description": "A soft light wash, one giant ghosted word across the top and a profile card at the foot whose Follow button presses and turns to Following. Props: word, name, handle, tint.",
+   "over": true
+  },
+  {
+   "id": "fx-check-pills",
+   "name": "Check pills",
+   "group": "Reel effects",
+   "piece": "overlays/fx-check-pills",
+   "description": "A faint grid-paper room with four glass pills round the speaker; a cursor glides to each, clicks, and its dot turns into a glowing tick. Props: items, start, gap.",
+   "over": true
+  },
+  {
+   "id": "fx-timeline",
+   "name": "Timeline",
+   "group": "Reel effects",
+   "piece": "overlays/fx-timeline",
+   "description": "A glass editing timeline under the speaker's chin: clips draw into three tracks while a glowing playhead sweeps them, with a REC chip and running timecode at the top. Props: title, rec, tracks (1-4), seed.",
+   "over": true
+  },
+  {
+   "id": "fx-headline-box",
+   "name": "Headline box",
+   "group": "Reel effects",
+   "piece": "overlays/fx-headline-box",
+   "description": "A two-line headline above the speaker's head: line one builds letter by letter, line two sits in a tinted glass box that springs in as one unit. Props: line1, line2, y, size.",
+   "over": true
+  },
+  {
+   "id": "fx-profile-wall",
+   "name": "Profile wall",
+   "group": "Reel effects",
+   "piece": "overlays/fx-profile-wall",
+   "description": "Rounded reel tiles with view counts spring in above and below the speaker's head while a follower counter card ticks up between them. Props: value, label, views, images, seed.",
+   "over": true
+  },
+  {
+   "id": "fx-tier-list",
+   "name": "Tier list",
+   "group": "Reel effects",
+   "piece": "overlays/fx-tier-list",
+   "description": "A glass S/A/B/C tier list under the speaker's chin; the hero chip flies in from the right and lands in S as the cell lights. Props: hero, title, tiers ({A,B,C: [chips]}).",
+   "over": true
+  },
+  {
+   "id": "fx-broll-split",
+   "name": "B-roll split",
+   "group": "Reel effects",
+   "piece": "overlays/fx-broll-split",
+   "description": "A rounded b-roll window drops over the top half with a sticker chip and glowing divider; the speaker stays in the bottom half. Props: image, sticker, tag.",
+   "over": true
+  },
+  {
+   "id": "fx-phone-fan",
+   "name": "Phone fan",
+   "group": "Reel effects",
+   "piece": "overlays/fx-phone-fan",
+   "description": "Glass phones fan out like a hand of cards below the speaker's chin under a two-line headline. Props: line1, line2, count (3-7), images, views.",
+   "over": true
+  },
+  {
+   "id": "fx-dot-reveal",
+   "name": "Dot reveal",
+   "group": "Reel effects",
+   "piece": "overlays/fx-dot-reveal",
+   "description": "The shot builds itself out of round windows opening from the centre through an ink veil, flaring a brand ring, then merging into the full picture. Props: cols, hold.",
+   "over": true
+  },
+  {
+   "id": "fx-headline-wall",
+   "name": "Headline wall",
+   "group": "Reel effects",
+   "piece": "overlays/fx-headline-wall",
+   "description": "Rows of glass headline chips pile up above and below the speaker's head, then a big total card pops in front and counts up. Props: headlines, value, label, seed.",
+   "over": true
+  },
+  {
+   "id": "fx-checklist",
+   "name": "Checklist",
+   "group": "Reel effects",
+   "piece": "overlays/fx-checklist",
+   "description": "A glass task card under the speaker's chin: each step slides in, its ring spins, then fills and ticks. Props: title, steps (up to 5), note.",
+   "over": true
+  },
+  {
+   "id": "big-word",
+   "name": "Big word",
+   "group": "Word",
+   "piece": "overlays/big-word",
+   "description": "The theme's signature: one huge white word centred across the frame, letters building in a scattered order through a translucent ghost and dropping out one by one in another order before the overlay ends. Props: word, y, size, color (white|ink), order, seed, step, kicker.",
+   "over": true
+  },
+  {
+   "id": "ghost-stack",
+   "name": "Ghost stack",
+   "group": "Word",
+   "piece": "overlays/ghost-stack",
+   "description": "One word stacked three times, ghost / solid / ghost, the rows sliding in from opposite sides; the solid row builds letter by letter. Props: word, y, size, gap.",
+   "over": true
+  },
+  {
+   "id": "slot-word",
+   "name": "Slot word",
+   "group": "Word",
+   "piece": "overlays/slot-word",
+   "description": "A glass capsule opens from a thin line to the word's width, the word builds inside it in white, a small white tab label underneath; closes back to a line. Props: word, y, size, sub, align.",
+   "over": true
+  },
+  {
+   "id": "strip-word",
+   "name": "Strip word",
+   "group": "Word",
+   "piece": "overlays/strip-word",
+   "description": "A narrow frosted glass capsule drops down the frame edge with a word stacked letter over letter inside it, building from the top; a small label at its foot. Props: word, x, width, top, bottom, label.",
+   "over": true
+  },
+  {
+   "id": "stat",
+   "name": "Stat",
+   "group": "Data",
+   "piece": "overlays/stat",
+   "description": "A statistic in huge heavy type counting up to its value, a tracked label building under it and a small white tab note above (default note says ILLUSTRATIVE). Props: value, label, note, y, size.",
+   "over": true
+  },
+  {
+   "id": "list",
+   "name": "List",
+   "group": "Data",
+   "piece": "overlays/list",
+   "description": "A list in heavy capitals, one item per beat: mono number, letter-by-letter build, soft. Props: items, x, y, step, size, numbered.",
+   "over": true
+  },
+  {
+   "id": "credit",
+   "name": "Credit",
+   "group": "Labels",
+   "piece": "overlays/credit",
+   "description": "A minimal opening credit: role in small tracked capitals, a short rule, the name in heavy capitals, typing on. Props: role, name, x, y, align.",
+   "over": true
+  },
+  {
+   "id": "rule-caption",
+   "name": "Rule caption",
+   "group": "Labels",
+   "piece": "overlays/rule-caption",
+   "description": "A thin white rule draws across the frame; a caption in heavy tracked capitals types on above it, a sub line and mono index below. Props: caption, sub, index, y, x0, x1.",
+   "over": true
+  },
+  {
+   "id": "tag",
+   "name": "Index tag",
+   "group": "Labels",
+   "piece": "overlays/tag",
+   "description": "A small white (or dark glass) block with a mono index and a heavy word, wiping open from its left edge. Props: index, text, x, y, align, dark.",
+   "over": true
+  },
+  {
+   "id": "frame-counter",
+   "name": "Frame counter",
+   "group": "Frame",
+   "piece": "overlays/frame-counter",
+   "description": "A running frame number in Space Mono with a glowing dot blinking on the beat and a tracked format tag; can run the whole clip. Props: x, y, align, fps, start, tag.",
+   "over": true
+  },
+  {
+   "id": "letterbox",
+   "name": "Letterbox",
+   "group": "Frame",
+   "piece": "overlays/letterbox",
+   "description": "Charcoal bars slide in at the top and bottom (a cinematic crop) with a small tracked title and a running frame number; can run the whole clip. Props: top, bottom, title, note.",
+   "over": true
+  },
+  {
+   "id": "guides",
+   "name": "Strip guides",
+   "group": "Frame",
+   "piece": "overlays/guides",
+   "description": "Quiet layout guides: thin rules split the frame into strips, corner crop marks lock on, small strip numbers at the top; a whole-clip frame. Props: strips, opacity, labels.",
+   "over": true
+  },
+  {
+   "id": "face-frame",
+   "name": "Face frame",
+   "group": "Frame",
+   "piece": "overlays/face-frame",
+   "description": "Four white crop brackets snap in round the speaker's face and follow it (props.locate / track / box), with a small tag; never covers the face. Props: tag, pad.",
+   "over": true
+  },
+  {
+   "id": "beat-bars",
+   "name": "Beat bars",
+   "group": "Accents",
+   "piece": "overlays/beat-bars",
+   "description": "A strip-wipe flicker: three dark glass bars sweep across the frame in turn in under a second, for a cut or a hit. Props: n, width, color (coal|white).",
+   "over": true
+  },
+  {
+   "id": "agent-parade",
+   "name": "Agent parade",
+   "group": "Accents",
+   "piece": "overlays/agent-parade",
+   "description": "A full-frame card for behind the person (\"behind\": \"person\", best with \"exit\": \"slice\"): a psychedelic purple field of wavy rings pulsing out from behind the head, a parade of little orange agents marching down the frame in columns with depth, and the theme's big white words building over the top. Props: titles [{lines, at, until, times}], y, size, count, speed, agent, palette, cy, seed.",
+   "over": true
+  },
+  {
+   "id": "emoji-pop",
+   "name": "Emoji pop",
+   "group": "Accents",
+   "piece": "overlays/emoji-pop",
+   "description": "One emoji pops in on a word with an overshoot and a small wobble, then pops out at the end of its slot. Props: image (a PNG of the emoji: the renderer may not draw colour-emoji glyphs, so pass one), emoji (fallback character), x, y (centre, frame px), size, tilt, delay (pop-in, seconds into the slot), jitter (px: after the pop it shakes and swells like it is about to explode), seed.",
+   "over": true
+  },
+  {
+   "id": "layers",
+   "name": "Exploded layers",
+   "group": "Data",
+   "piece": "overlays/layers",
+   "description": "Full-frame cutaway (use \"cutaway\": true). An exploded view: layer cards stacked tight, then pulled apart with a soft settle; each layer is one unit. Props: word, kicker, layers, labels, field.",
+   "over": true
+  },
+  {
+   "id": "node-map",
+   "name": "Node map",
+   "group": "Data",
+   "piece": "overlays/node-map",
+   "description": "Full-frame cutaway (use \"cutaway\": true). A mind map: white centre block, softs draw out to white tag blocks (mono index + heavy word) opening one per beat, huge word at the top. Props: word, kicker, center, nodes, labels, field.",
+   "over": true
+  },
+  {
+   "id": "event-line",
+   "name": "Event line",
+   "group": "Data",
+   "piece": "overlays/event-line",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A timeline: a thin spine draws down the frame and one event card lands per beat, alternating sides; each card is one unit (glass, index, label, connector move together). Props: word, kicker, events, labels, field."
+  },
+  {
+   "id": "one-pager",
+   "name": "One pager",
+   "group": "Data",
+   "piece": "overlays/one-pager",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A cheat sheet: four glass cells, each one unit (index, heading and lines spring in and out with it). Props: word, kicker, sections, labels, field."
+  },
+  {
+   "id": "funnel",
+   "name": "Funnel",
+   "group": "Data",
+   "piece": "overlays/funnel",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A funnel: stage cards narrow as they stack, each with a label and a value; shows loss step by step. Props: word, kicker, stages ([{label, value}], up to 5), labels, field."
+  },
+  {
+   "id": "process-flow",
+   "name": "Process flow",
+   "group": "Data",
+   "piece": "overlays/process-flow",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A process: step cards chained top to bottom with a drawn arrow between them, each with number, title and note. Props: word, kicker, steps ([{label, note}], up to 5), labels, field."
+  },
+  {
+   "id": "cycle",
+   "name": "Cycle",
+   "group": "Data",
+   "piece": "overlays/cycle",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A loop: step cards round a ring joined by drawn lines that close the loop, a centre word states what it is. Props: word, kicker, center, steps (3-5), labels, field."
+  },
+  {
+   "id": "panel-strips",
+   "name": "Panel strips (deprecated)",
+   "group": "Data",
+   "piece": "overlays/panel-strips",
+   "over": true,
+   "description": "DEPRECATED: adds no meaning to a beat; kept only so older projects (th4-default, th4-modern) still validate. Do not use in new storyboards; build a beat-specific visual instead (funnel, process-flow, cycle, event-line, layers, node-map)."
+  },
+  {
+   "id": "sketch-funnel",
+   "name": "Sketch: funnel",
+   "group": "Drawings",
+   "piece": "overlays/sketch-funnel",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a funnel draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch-lightbulb",
+   "name": "Sketch: lightbulb",
+   "group": "Drawings",
+   "piece": "overlays/sketch-lightbulb",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a lightbulb draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch-target",
+   "name": "Sketch: target",
+   "group": "Drawings",
+   "piece": "overlays/sketch-target",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a target draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch-rocket",
+   "name": "Sketch: rocket",
+   "group": "Drawings",
+   "piece": "overlays/sketch-rocket",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a rocket draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch-magnifier",
+   "name": "Sketch: magnifier",
+   "group": "Drawings",
+   "piece": "overlays/sketch-magnifier",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a magnifier draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch-stairs",
+   "name": "Sketch: stairs",
+   "group": "Drawings",
+   "piece": "overlays/sketch-stairs",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a stairs draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch-chat",
+   "name": "Sketch: chat",
+   "group": "Drawings",
+   "piece": "overlays/sketch-chat",
+   "over": true,
+   "description": "Full-frame cutaway (use \"cutaway\": true). A hand-built line drawing of a chat draws itself stroke by stroke inside one glass card, accent on the meaningful part, then moves. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "sketch",
+   "name": "Sketch (any drawing)",
+   "group": "Drawings",
+   "piece": "overlays/sketch",
+   "over": true,
+   "description": "Full-frame cutaway. Same as the sketch-* pieces with a `drawing` prop: funnel, lightbulb, target, rocket, magnifier, stairs, chat. Props: drawing, word, kicker, caption, labels, field."
+  },
+  {
+   "id": "guide-stack",
+   "name": "Guide stack",
+   "group": "Data",
+   "piece": "overlays/guide-stack",
+   "over": true,
+   "description": "Full-frame cutaway. Glass sheets land one on another into a tall pile; the cover counts up its pages and a chip stamps 'opened 0 times'. Each sheet is one unit. Props: word, kicker, cover, pages, sheets, stamp, labels, field."
+  },
+  {
+   "id": "cheat-sheet",
+   "name": "Cheat sheet",
+   "group": "Data",
+   "piece": "overlays/cheat-sheet",
+   "over": true,
+   "description": "Full-frame cutaway. A page outline draws, then three glass blocks (steps, rules, example) land one per beat, each one unit. Props: word, kicker, blocks [{head, lines, mono}], at [seconds], labels, field."
+  },
+  {
+   "id": "sketch-stopwatch",
+   "name": "Sketch: stopwatch",
+   "group": "Drawings",
+   "piece": "overlays/sketch-stopwatch",
+   "over": true,
+   "description": "Full-frame cutaway. A stopwatch drawn stroke by stroke in one glass card; the accent hand sweeps a turn and a check lands. Props: word, kicker, caption, labels, field."
+  },
+  {
+   "id": "lost-in-guide",
+   "name": "Lost in a guide",
+   "group": "Data",
+   "piece": "overlays/lost-in-guide",
+   "over": true,
+   "description": "Full-frame cutaway. A glass window with a very long column of text scrolling on, a magnifier hunting over it, the accent line it never reaches, then a NOT FOUND chip. Props: word, kicker, found, verdict, labels, field."
+  },
+  {
+   "id": "depth-pages",
+   "name": "Depth pages",
+   "group": "Data",
+   "piece": "overlays/depth-pages",
+   "over": true,
+   "description": "Full-frame cutaway. Three document cards of growing size stack downward, joined by a drawn arrow pointing deeper (the page, the detail, the full guide). Props: word, kicker, pages [{label, note}], labels, field."
+  },
+  {
+   "id": "prompt-bar",
+   "name": "Prompt bar",
+   "group": "Labels",
+   "piece": "overlays/prompt-bar",
+   "over": true,
+   "description": "A glass chat bar above the speaker's head typing a prompt, topic in white then the keyword in accent, caret blinking, optional badge. Props: text, keyword, badge, y, size."
+  },
+  {
+   "id": "either-chat",
+   "name": "Either chat",
+   "group": "Labels",
+   "piece": "overlays/either-chat",
+   "over": true,
+   "description": "Two app pills (names) with OR between them and a ticked note pill under. Props: a, b, note, y."
+  },
+  {
+   "id": "manga-page",
+   "name": "Manga page",
+   "group": "Data",
+   "piece": "overlays/manga-page",
+   "over": true,
+   "description": "Full-frame cutaway. A prompt types into a glass bar, then five drawn manga panels slam on one by one. Props: word, kicker, topic, keyword, labels."
+  },
+  {
+   "id": "snake-timeline",
+   "name": "Snaking timeline",
+   "group": "Data",
+   "piece": "overlays/snake-timeline",
+   "over": true,
+   "description": "Full-frame cutaway. A glowing S-curve draws down the frame with a comet; each milestone card opens as the comet reaches it. Props: word, kicker, events [{label, note}], labels."
+  },
+  {
+   "id": "exploded-iso",
+   "name": "Exploded isometric",
+   "group": "Data",
+   "piece": "overlays/exploded-iso",
+   "over": true,
+   "description": "Full-frame cutaway. Four thick isometric slabs slide apart along one axis with dashed guides and labelled leader lines. Props: word, kicker, layers, labels."
+  },
+  {
+   "id": "thought-bloom",
+   "name": "Thought bloom",
+   "group": "Data",
+   "piece": "overlays/thought-bloom",
+   "over": true,
+   "description": "Full-frame cutaway. A centre idea grows curved roots to bubbles of different sizes that sprout seed dots. Props: word, kicker, center, nodes, labels."
+  },
+  {
+   "id": "cheat-poster",
+   "name": "Cheat poster",
+   "group": "Data",
+   "piece": "overlays/cheat-poster",
+   "over": true,
+   "description": "Full-frame cutaway. A one-page cheat sheet laid out like the real thing (terms, bar chart, formula, remember list) with a sticky note landing last. Props: word, kicker, topic, terms, formula, remember, sticky, labels."
+  }
+ ]
+}

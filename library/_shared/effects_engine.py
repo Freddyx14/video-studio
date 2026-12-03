@@ -420,3 +420,21 @@ def style_grade(img, p, a, frame, seed, props=None):
     return np.rint(img.astype(np.float32) + (out - img) * a).clip(0, 255).astype(np.uint8)
 style_grade.takes_props = True
 _theme_effects['style_grade'] = style_grade
+
+
+# ---------------------------------------------------------------- Overlay effects (every theme)
+# handheld_drift, bokeh_drift, anamorphic_streak, rolling_jello, camcorder_hud from library/_shared/overlay_fx.py.
+# Registered like signature effects; they take options through `props` and a theme may still override one by name.
+from overlay_fx import OVERLAY as _OVERLAY
+SPATIAL = SPATIAL + tuple(_OVERLAY)
+CATALOG = SPATIAL + TEMPORAL
+_theme_effects.update(_OVERLAY)
+
+
+# ---------------------------------------------------------------- Element effects (every theme)
+# coin_rain, chat_bubbles, gold_type, idea_bulb, heart_burst, scribble_notes from library/_shared/element_fx.py.
+# Full-frame designed looks with the speaker's cut-out kept in front; registered like the overlay effects, options through `props`.
+from element_fx import ELEMENT as _ELEMENT
+SPATIAL = SPATIAL + tuple(_ELEMENT)
+CATALOG = SPATIAL + TEMPORAL
+_theme_effects.update(_ELEMENT)

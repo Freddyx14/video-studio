@@ -8,7 +8,7 @@
 //        The fonts and caption look cannot be measured: look at sheet.jpg and frames/, then fill in "fonts" and
 //        "captions" (npm run style -- fonts lists the families bundled here) and delete "todo".
 //   npm run style -- use <name>          make a reference style the user's profile (style/profile.json); the user's learnt prefs are kept
-//   npm run style -- apply <project> [profile|<name>]   name the style in a project's storyboard ("style")
+//   npm run style -- apply <project> [profile|<name>] [--force]   name the style in a project's storyboard ("style")
 //   npm run style -- learn "<preference>" [--project <name>]   remember a taste the user showed (from a review mark, say)
 //   npm run style -- set <field.path> <json value>     change one field of the profile, e.g. set captions.size 5
 //   npm run style -- show [name]         print the profile (or a reference style)
@@ -84,13 +84,15 @@ try {
   else if (cmd === 'use' && args[0]) {
     const ref = read(refFile(args[0])); if (ref.todo) throw Error(`style/references/${args[0]}/style.json still has a "todo": finish it first.`);
     const old = existsSync(PROFILE) ? read(PROFILE) : {};
-    write(PROFILE, {...ref, from: args[0], prefs: old.prefs ?? []});
-    console.log(`style/profile.json is now "${ref.name}"${old.prefs?.length ? ` (kept ${old.prefs.length} learnt preference(s))` : ''}. New footage projects use it; for an existing one: npm run style -- apply <project>`);
+    write(PROFILE, {...ref, from: args[0], ...(opts.theme ? {theme: opts.theme} : {}), prefs: old.prefs ?? []});
+    console.log(`style/profile.json is now "${ref.name}"${old.prefs?.length ? ` (kept ${old.prefs.length} learnt preference(s))` : ''}. A project only wears it when you ask: npm run style -- apply <project>. A style with colours belongs to one theme (set it with --theme <theme> here, or "theme" in the file), so it never repaints another theme.`);
   }
   else if (cmd === 'apply' && args[0]) {
     const file = join(root, 'projects', args[0], 'storyboard.json'), name = args[1] ?? 'profile', sb = read(file);
     if (name !== 'profile' && !existsSync(refFile(name))) throw Error(`No such style: ${name}`);
     if (name === 'profile' && !existsSync(PROFILE)) throw Error('There is no style/profile.json yet: npm run style -- use <name>');
+    const st = read(name === 'profile' ? PROFILE : refFile(name)), paints = Object.keys(st.colors ?? {}).length || st.captions?.background?.color || st.captions?.highlight?.color;
+    if (paints && st.theme !== sb.theme && !opts.force) throw Error(`Style "${name}" sets its own colours${st.theme ? ` for the "${st.theme}" theme` : ' and names no theme'}; this project uses "${sb.theme}". Applying it would mix two palettes. Pick the matching theme, or add --force.`);
     sb.style = name; write(file, sb);
     console.log(`projects/${args[0]}/storyboard.json now uses style "${name}".` + (existsSync(join(root, 'projects', args[0], 'build-storyboard.py')) ? ` This project has build-storyboard.py: also set 'style': '${name}' there, or the next build drops it.` : ''));
   }

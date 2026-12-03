@@ -125,6 +125,22 @@
    "src": "clips/cube_spin.mp4",
    "portrait": true,
    "description": "Shared: the two shots are faces of a box that turns a quarter of the way round, here on a paper backdrop. The largest move in the set: best at 0.45-0.6 s, once in a video."
+  },
+  {
+   "id": "defocus",
+   "name": "defocus",
+   "group": "Glide",
+   "src": "clips/defocus.mp4",
+   "portrait": true,
+   "description": "The reel's defocus cut: a Gaussian blur ramps up on the shot over 3 frames, hard cut, and the next shot arrives blurred and clears over 3 frames. Best at 0.2 s (6 frames); calm up to 0.35 s."
+  },
+  {
+   "id": "zoom_blur",
+   "name": "zoom blur",
+   "group": "Glide",
+   "src": "clips/zoom_blur.mp4",
+   "portrait": true,
+   "description": "The reel's zoom-blur cut: a fast 20% push-in with radial motion blur over about 3 frames, hard cut, then the next shot settles from 115% while its blur clears over about 4 frames. Best at 0.23 s (7 frames); the cut sits 43% in."
   }
  ]
 }

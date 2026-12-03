@@ -1,0 +1,54 @@
+{
+  "id": "overlay-fx",
+  "title": "Overlay effects",
+  "summary": "Five effects that wear every theme: hand-held drift, bokeh, an anamorphic streak, rolling-shutter jello and a camcorder viewfinder.",
+  "usage": "{\"name\": \"camcorder_hud\", \"at\": 0, \"seconds\": 4, \"where\": \"all\", \"amount\": 1, \"props\": {\"date\": \"SEP 14 2026\"}}. Code: library/_shared/overlay_fx.py.",
+  "groups": [
+    "Texture",
+    "Light",
+    "Hit",
+    "Overlay"
+  ],
+  "items": [
+    {
+      "id": "handheld_drift",
+      "name": "handheld drift",
+      "group": "Texture",
+      "src": "clips/handheld_drift.mp4",
+      "portrait": true,
+      "description": "A slow organic wobble and breathing, like a phone held in the hand (camera_shake is a hit; this never stops). Options (\"props\"): sway (.007), roll (.35 deg), breathe (.006), speed (1). Use \"where\": \"all\"."
+    },
+    {
+      "id": "bokeh_drift",
+      "name": "bokeh drift",
+      "group": "Light",
+      "src": "clips/bokeh_drift.mp4",
+      "portrait": true,
+      "description": "Soft out-of-focus light discs drift up and sideways and glow, screened over the picture. Options: n (22), size (.13), tint (warm, cool, rose, white or [b,g,r]), strength (.8), speed (1)."
+    },
+    {
+      "id": "anamorphic_streak",
+      "name": "anamorphic streak",
+      "group": "Light",
+      "src": "clips/anamorphic_streak.mp4",
+      "portrait": true,
+      "description": "A horizontal lens streak and glow grow out of the highlights and sweep left to right, peaking mid-way. Options: threshold (.55), length (.7), tint (blue, amber, white), strength (1.8), sweep (true)."
+    },
+    {
+      "id": "rolling_jello",
+      "name": "rolling jello",
+      "group": "Hit",
+      "src": "clips/rolling_jello.mp4",
+      "portrait": true,
+      "description": "Rolling-shutter wobble: rows lag each other after a jolt and settle. Put it on an impact or a whip. Options: amp (.03), cycles (1.4), freq (7 Hz), decay (5), hits ([0], seconds into the effect)."
+    },
+    {
+      "id": "camcorder_hud",
+      "name": "camcorder HUD",
+      "group": "Overlay",
+      "src": "clips/camcorder_hud.mp4",
+      "portrait": true,
+      "description": "Viewfinder: corner brackets, blinking REC, running timecode, battery, SP and an optional date, all inside the app safe zone and off the face. Options: start (s), label (REC), mode (SP), date, battery (.8), cross (false), jitter (0 px)."
+    }
+  ]
+}

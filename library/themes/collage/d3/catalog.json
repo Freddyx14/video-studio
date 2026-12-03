@@ -1,0 +1,100 @@
+{
+ "id": "d3",
+ "title": "Diagrams",
+ "summary": "Charts built from torn paper: a taped, torn cream sheet slaps onto the table with a ransom-note title; the marks are torn strips, wedges, scraps and tags that pop in on the 12 fps stepped clock with an elastic overshoot and a boil, the datum that matters in the single accent paper and ringed in marker; exits are a fall (pass \"life\"). Sample data is illustrative and says so.",
+ "usage": "{\"piece\": \"d3/strip-bars\", \"props\": {\"title\": \"Views by *format*\", \"unit\": \"K\", \"items\": [{\"label\": \"Reels\", \"value\": 48}]}}. Every chart takes title (*marked* letters become accent scraps), note (source line, false to hide), accent (crimson, sky, sun, pink or wine), life (seconds on screen, then the sheet falls). Files: library/themes/collage/d3/pieces/ (shared page: _cc.js).",
+ "groups": [
+  "Charts",
+  "Shares",
+  "Flows",
+  "Compare",
+  "Sequences",
+  "Figures"
+ ],
+ "items": [
+  {
+   "id": "strip-bars",
+   "name": "Strip bars",
+   "group": "Charts",
+   "piece": "d3/strip-bars",
+   "description": "Bar chart where each bar is a pile of torn paper strips that drop on one by one; the winner is the accent paper, its value on a ringed tag. Props: title, items [{label, value}] (2-5), unit, highlight, accent, note, life."
+  },
+  {
+   "id": "marker-line",
+   "name": "Marker line",
+   "group": "Charts",
+   "piece": "d3/marker-line",
+   "description": "A trend drawn in thick marker on a ruled sheet taped to the page, paper dots at each reading, last value on a ringed tag counting up. Props: title, values, labels [first, last], caption, prefix, suffix, decimals, accent."
+  },
+  {
+   "id": "torn-pie",
+   "name": "Torn pie",
+   "group": "Shares",
+   "piece": "d3/torn-pie",
+   "description": "Pie of torn paper wedges that swing in round the clock; the key wedge is the accent paper and is pulled out; torn tags name each share. Props: title, items [{label, value}] (2-6), highlight, accent."
+  },
+  {
+   "id": "paper-donut",
+   "name": "Paper donut",
+   "group": "Shares",
+   "piece": "d3/paper-donut",
+   "description": "A ring of torn arc scraps round a hole; the key share's percentage counts up on a card scrap in the middle and a swatch key sits below. Props: title, items [{label, value}] (2-5), highlight, accent."
+  },
+  {
+   "id": "paper-funnel",
+   "name": "Paper funnel",
+   "group": "Flows",
+   "piece": "d3/paper-funnel",
+   "description": "A funnel of torn trapezoids narrowing stage to stage, figures counting up, the last stage in the accent and ringed; names on torn tags. Props: title, items [{label, value}] (3-5, widest first), accent."
+  },
+  {
+   "id": "paper-scales",
+   "name": "Paper scales",
+   "group": "Compare",
+   "piece": "d3/paper-scales",
+   "description": "Comparison scales: a kraft beam on a paper post with a pan of stacked paper at each end; the beam rocks to the heavier side with elastic swings. Props: title, left {label, value}, right {label, value}, unit, accent."
+  },
+  {
+   "id": "taped-timeline",
+   "name": "Taped timeline",
+   "group": "Sequences",
+   "piece": "d3/taped-timeline",
+   "description": "A marker spine drawn down the sheet with paper dots and taped date tags slapped on left and right; the last event is the accent. Props: title, items [{when, label}] (2-5), accent."
+  },
+  {
+   "id": "paper-gauge",
+   "name": "Paper gauge",
+   "group": "Figures",
+   "piece": "d3/paper-gauge",
+   "description": "A progress gauge: half ring of torn arc scraps that turn accent as an elastic paper needle passes, figure counting up below. Props: title, value, max, unit, label, accent."
+  },
+  {
+   "id": "paper-heatmap",
+   "name": "Paper heatmap",
+   "group": "Compare",
+   "piece": "d3/paper-heatmap",
+   "description": "A grid of torn paper squares, darker kraft for more, the strongest cell in the accent and ringed, named on a tag. Props: title, rows, cols, values [[...]], unit, accent."
+  },
+  {
+   "id": "ransom-leaderboard",
+   "name": "Ransom leaderboard",
+   "group": "Compare",
+   "piece": "d3/ransom-leaderboard",
+   "description": "Ranked rows: a rank scrap, the name in ransom-note letters and a tag with the figure counting up; first place in the accent and ringed. Props: title, items [{label, value}] (3-5), unit, accent."
+  },
+  {
+   "id": "tally-big",
+   "name": "Big number tally",
+   "group": "Figures",
+   "piece": "d3/tally-big",
+   "description": "A big figure slammed down in ransom-note digits with the count scratched below in marker tally strokes, every fifth a slash in the accent. Props: title, value, tally (up to 40), label, per, accent."
+  },
+  {
+   "id": "before-after",
+   "name": "Before and after",
+   "group": "Compare",
+   "piece": "d3/before-after",
+   "description": "Two taped sheets, a sand one for the old figure and a white one for the new in the accent, with a ringed new value and a tag saying how much changed. Props: title, before {label, value, unit}, after {label, value, unit}, delta, accent."
+  }
+ ]
+}
