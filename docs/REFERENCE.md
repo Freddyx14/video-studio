@@ -56,6 +56,15 @@ and lays the narration underneath. It stops if a shot has no usable piece yet; `
 such shots out, `--all` uses their first candidate. Half size by default; `--scale 1` for full
 1080×1920.
 
+**Fast path for simple footage videos** — `npm run lean-make <name>` renders a footage project whose
+storyboard uses no zooms, layouts, storyboard effects, shader transitions, footage look or
+`"behind": "person"` graphics in one headless-Chrome session, streaming the drawn frames straight
+into an ffmpeg overlay over the footage: no per-frame cache keys, no PNG frame cache, no Python
+composite pass and no quality-check gate. It writes `projects/<name>/out/lean/cut.mp4` (the stock
+`out/cut.mp4` is never touched), mixes the sound with the stock `pipeline/sounds.py`, and refuses —
+with a message pointing back to `npm run make` — any storyboard it cannot reproduce faithfully.
+`--frames-dir <dir>` draws the graphics frames only, for compositing or diffing with the stock path.
+
 `npm run make <name>` runs check, voice, combine and the quality check in one go. It makes `out/cut.mp4` only from a
 storyboard the user approved on the storyboard page (below), or with `npm run approve <name>` after they say so in chat (pipeline/approve.mjs
 keeps a fingerprint of the approved storyboard in `projects/<name>/approval.json`; any later change needs a new approval;

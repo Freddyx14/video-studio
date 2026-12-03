@@ -405,7 +405,7 @@ Everything below is true of the code today; follow the pointers only when you ne
 | `projects/<name>/out/` | everything generated: `review/*.jpg` stills, `sketch/`, `cut.mp4`, `qa.png`, `make.log` (not committed) |
 | `library/themes/<theme>/` | a style: `theme.json`, `kit.js` (drawing helpers), and one folder per category (`scenes/`, `overlays/`, `captions/`, `transitions/`, …) each with `catalog.json` + `pieces/*.js` |
 | `library/_shared/` | loader, captions engine (`captions.js`), safe zone (`placement.js`), `stage.html` (one piece on its own) |
-| `pipeline/` | the commands (`check`, `voice`, `stills`, `sketch`, `approve`, `make`, `qa`, `review`) and the browser pages: `storyboard/` (the user's sign-off), `draft/` (live player, also what frames are drawn from), `review/` (finished video) |
+| `pipeline/` | the commands (`check`, `voice`, `stills`, `sketch`, `approve`, `make`, `lean-make`, `qa`, `review`) and the browser pages: `storyboard/` (the user's sign-off), `draft/` (live player, also what frames are drawn from), `review/` (finished video) |
 | `settings/` | `defaults.json` (shared defaults) and the user's own `user.json` (git-ignored): name, handle, loudness, mix. See "The user's settings" |
 | `dashboard/serve.mjs` | the local server (`npm run dashboard`; port 4600, or the next free one: `npm run link` prints the address) and its JSON API, listed at the top of the file |
 

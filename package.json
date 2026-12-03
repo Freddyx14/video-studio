@@ -20,6 +20,7 @@
     "mark": "node pipeline/mark.mjs",
     "combine": "node pipeline/combine.mjs",
     "make": "node pipeline/make.mjs",
+    "lean-make": "node pipeline/lean-make.mjs",
     "approve": "node pipeline/approve.mjs",
     "template": "node pipeline/template.mjs",
     "qa": "node pipeline/qa.mjs",
