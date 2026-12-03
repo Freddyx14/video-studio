@@ -13,7 +13,7 @@ export const STATUSES = ['draft', 'usable', 'rejected'];
 /** The theme a storyboard uses when it does not name one ("theme": "horror"). */
 export const DEFAULT_THEME = 'editorial';
 /** Short name of a candidate for lists: its visual, and/or the full-frame background behind it. */
-export const describe = c => [c.visual?.piece, c.background?.piece && (c.visual ? `over ${c.background.piece}` : c.background.piece), c.effect && `+ ${c.effect.name}`].filter(Boolean).join(' ');
+export const describe = c => [c.visual?.piece, ...[c.overlay].flat().map(o => o?.piece && `+ ${o.piece}`), c.background?.piece && (c.visual ? `over ${c.background.piece}` : c.background.piece), c.effect && `+ ${c.effect.name}`].filter(Boolean).join(' ');
 export const DEFAULT_FORMAT = {width: 1080, height: 1920, fps: 30};
 /** Where a shot's visual sits in a 1080x1920 frame. Keep in step with .visual in draft/player.css. */
 // ---------- sound design: sounds follow what happens on screen ----------
@@ -153,7 +153,7 @@ export function buildTimeline(storyboard, cut = 'all', voice = null, viewing = {
       if (level) word.emph = level;
       if (shot.tone) word.tone = shot.tone;
     }
-    const placed = {...shot, visual: candidate.visual, background: candidate.background, effect: candidate.effect, status: candidate.status ?? 'draft',
+    const placed = {...shot, visual: candidate.visual, overlay: candidate.overlay, background: candidate.background, effect: candidate.effect, status: candidate.status ?? 'draft',
       candidateIndex: index, picked: index === pick, start: cursor, end: cursor + duration, words, audio, narrated};
     cursor += duration;
     return placed;
@@ -249,7 +249,12 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
         if (candidate.effect.amount != null && !(candidate.effect.amount >= 0 && candidate.effect.amount <= 1)) problems.push(`${label}: effect amount must be between 0 and 1.`);
         if (candidate.effect.where && !EFFECT_PLACES.includes(candidate.effect.where)) problems.push(`${label}: effect "where" must be one of ${EFFECT_PLACES.join(', ')}.`);
       }
-      for (const slot of ['visual', 'background']) {
+      for (const slot of ['visual', 'overlay', 'background']) {
+        // "overlay" may be a list of full-frame graphics, drawn in order
+        if (slot === 'overlay' && Array.isArray(candidate.overlay)) {
+          for (const o of candidate.overlay) if (!o?.piece || !libFor(o.theme).pieces.has(o.piece)) problems.push(`${label}: overlay piece "${o?.piece}" is not in the ${o?.theme ?? 'storyboard'} theme.`);
+          continue;
+        }
         const piece = candidate[slot]?.piece;
         // A full-frame background card can stand on its own; otherwise the shot needs a visual.
         if (slot === 'visual' && !piece && !candidate.background?.piece) problems.push(`${label}: needs a "visual" (or a full-frame "background") with a "piece" id from the library.`);

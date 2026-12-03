@@ -66,13 +66,18 @@ if (!project) {
       // field colour) still fills the frame, and captions are not touched
       // storyboard.room = {scale, origin} does the same to keep the graphics clear of a caption band (no presenter needed)
       const room = storyboard.presenter ? {scale: storyboard.presenter.room ?? .8, origin: '50% 13%'} : storyboard.room;
-      if (room) for (const child of host.children) Object.assign(child.style, {transform: `scale(${room.scale ?? .8})`, transformOrigin: room.origin ?? '50% 13%'});
+      // a slot with "room": false fills the whole frame anyway (a full-bleed wall or storm of graphics)
+      if (room && spec.room !== false) for (const child of host.children) Object.assign(child.style, {transform: `scale(${room.scale ?? .8})`, transformOrigin: room.origin ?? '50% 13%'});
       if (piece.background && className === 'visual') host.style.background = piece.background;
       // a theme's ambient layer (kit sets el.__ambient) keeps moving on the shot's own clock, past the piece's duration
       const amb = () => host.__ambient ?? host.querySelector('*')?.__ambient;
       return local => { piece.seek(piece.loops ? local % piece.duration : Math.min(local, piece.duration)); amb()?.(local); };
     };
     const background = await slot('bg', shot.background);
+    // a full-frame transparent graphic over the background (a theme's overlay/panel piece at its real size)
+    // "overlay" may be a list: each one is its own full-frame layer, drawn in order (a headline band plus a meter below it)
+    const overlays = []; for (const spec of [shot.overlay].flat()) overlays.push(await slot('over', spec));
+    const overlay = local => { for (const draw of overlays) draw(local); };
     if (shot.title) root.append(el('div', {className: 'heading'}, shot.title));
     const visual = await slot('visual', shot.visual);
     const flag = el('div', {className: 'flag'}); root.append(flag);
@@ -90,7 +95,7 @@ if (!project) {
       }
       bgHost.style.transform = `translate(${x.toFixed(3)}%, ${y.toFixed(3)}%) scale(${scale.toFixed(4)})`;
     };
-    return {root, flag, sound, draw: local => { camera(local); background(local); visual(local); }, dispose: () => { sound?.pause(); for (const piece of pieces) piece.dispose?.(); root.remove(); }};
+    return {root, flag, sound, draw: local => { camera(local); background(local); overlay(local); visual(local); }, dispose: () => { sound?.pause(); for (const piece of pieces) piece.dispose?.(); root.remove(); }};
   }
 
   async function build() {

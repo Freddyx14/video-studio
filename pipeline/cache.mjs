@@ -242,7 +242,9 @@ export async function shotFrameKeys(project, storyboard, timeline, {scale, frame
   const found = look?.captions ? {group: captionGroup(look.captions)} : storyboard.captions ? await captionStyle(theme, storyboard.captions) : null;
   const placement = storyboard.captionPlacement === 'fixed' ? 0 : fileStamp(join(root, 'library/_shared/placement.js'));      // captions kept inside the safe zone
   const captions = !found ? null : found.unreadable ? {stamp: sha([storyboard.captions, captionStamp(theme), timeline.words]), list: null} : {stamp: sha([storyboard.captions, captionStamp(theme)]), list: phrases(timeline.words, found.group)};
-  const shots = timeline.shots.map(shot => ({start: shot.start, end: shot.end, fixed: sha([shot.title ?? '', ...(shot.camera ? [shot.camera] : []), ['background', 'visual'].map(slot => shot[slot]?.piece ? [shot[slot], pieceInfo(shot[slot].theme ?? theme, shot[slot].piece).stamp, filesIn(shot[slot].props)] : null)])}));
+  // every graphic a shot draws is in its key: the background, the visual and each full-frame overlay (one or a list)
+  const drawn = spec => spec?.piece ? [spec, pieceInfo(spec.theme ?? theme, spec.piece).stamp, filesIn(spec.props)] : null;
+  const shots = timeline.shots.map(shot => ({start: shot.start, end: shot.end, fixed: sha([shot.title ?? '', ...(shot.camera ? [shot.camera] : []), [shot.background, shot.visual].map(drawn), ...[shot.overlay].flat().filter(o => o?.piece).map(drawn)])}));
   // the presenter talks along the whole narration, so its frames depend on the absolute time and on every clip
   const presenter = storyboard.presenter ? sha([storyboard.presenter, fingerprint(['library/_shared/presenters']), timeline.shots.map(s => s.audio ? [s.audio.file, s.audio.at, s.audio.offset ?? 0, fileStamp(join(root, 'projects', project, 'voice', s.audio.file))] : null)]) : null;
   const keys = [];

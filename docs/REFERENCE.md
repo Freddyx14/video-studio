@@ -27,7 +27,9 @@ Write more candidates than you need; the rough draft is where the usable ones ge
 
 Per shot: `id`, `narration`, optional `title` (headline) and `duration` (seconds; otherwise the
 length of the narration). Per candidate: `visual` (with optional `props`, your data), optional
-`background` (a full-frame piece behind everything), optional `effect`, e.g.
+`background` (a full-frame piece behind everything), optional `overlay` (a see-through full-frame
+graphic drawn over the background and under the visual, usually one of the theme's `overlays/`
+pieces; a list draws several, in order, e.g. a headline band plus a meter below it), optional `effect`, e.g.
 `{"name": "whip", "amount": 0.7, "where": "in", "seconds": 0.4}` — `where` is `in` (fades away
 after the cut), `out` (builds toward it), `pulse` (swells mid-shot) or `all` — and `status`,
 which the rough draft fills in.

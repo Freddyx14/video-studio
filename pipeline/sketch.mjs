@@ -34,7 +34,7 @@ async function shotPanels(project, storyboard, raw) {
         await draft.evaluate(`window.draft.seek(${shot.start + (shot.end - shot.start) * .85})`);
         const src = join(raw, `${n + 1}-${LETTERS[i]}.jpg`); writeFileSync(src, await draft.screenshot());
         const c = shot.candidates[i], status = c.status ?? 'draft';
-        const tags = [c.visual && pieceName(c.visual), c.background && `background: ${pieceName(c.background)}`, c.effect && `effect: ${c.effect.name}`].filter(Boolean);
+        const tags = [c.visual && pieceName(c.visual), ...[c.overlay].flat().map(o => o?.piece && `overlay: ${pieceName(o)}`), c.background && `background: ${pieceName(c.background)}`, c.effect && `effect: ${c.effect.name}`].filter(Boolean);
         row.panels.push({src, name: `${n + 1}${LETTERS[i]}`, label: LETTERS[i], tags, status, picked: shot.pick === i, face: null, boxes: []});
       }
       rows.push(row);

@@ -7,6 +7,8 @@ body.draft{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100vh;o
 .shot .bg{position:absolute;inset:0}
 .shot .bg>*{display:block;width:100%;height:100%}
 .shot .heading{position:absolute;left:70px;right:70px;top:150px;height:200px;display:grid;place-items:center;text-align:center;font:84px/1.05 var(--heading-font,"Archivo Black");color:var(--heading-color,#FFF1D8);text-transform:uppercase;text-shadow:0 6px 24px #0008}
+.shot .over{position:absolute;inset:0;pointer-events:none}
+.shot .over>*{display:block;width:100%;height:100%}
 .shot .visual{position:absolute;left:60px;top:380px;width:960px;height:960px;border-radius:40px;overflow:hidden;background:#151B36}
 .shot .visual>*{display:block;width:100%;height:100%}
 .shot .flag{position:absolute;left:60px;top:60px;padding:10px 22px;border-radius:999px;font:700 30px Manrope;letter-spacing:.08em;text-transform:uppercase;background:#171426cc;color:#FFD16E}

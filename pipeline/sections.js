@@ -164,7 +164,7 @@ export function lanesOf(storyboard, timeline) {
     if (at < D - 1e-6 && base) captions.push({start: at, end: D, label: base});
     lane('captions', 'Captions', captions);
   } else {
-    lane('graphics', 'Graphics', timeline.shots.flatMap(shot => [shot.visual?.piece && {start: shot.start, end: shot.end, label: shot.visual.piece, detail: `shot ${shot.id}`}, shot.background?.piece && {start: shot.start, end: shot.end, label: shot.background.piece, detail: `shot ${shot.id} · background`}].filter(Boolean)));
+    lane('graphics', 'Graphics', timeline.shots.flatMap(shot => [shot.visual?.piece && {start: shot.start, end: shot.end, label: shot.visual.piece, detail: `shot ${shot.id}`}, ...[shot.overlay].flat().map(o => o?.piece && {start: shot.start, end: shot.end, label: o.piece, detail: `shot ${shot.id} · overlay`}), shot.background?.piece && {start: shot.start, end: shot.end, label: shot.background.piece, detail: `shot ${shot.id} · background`}].filter(Boolean)));
     lane('effects', 'Effects', effectPlan(timeline).events.map(e => ({start: e.start / fps, end: e.end / fps, label: e.effect, detail: `${e.where} · amount ${e.amount}`})));
     lane('transitions', 'Transitions', transitionPlan(timeline).cuts.map(c => ({start: (c.frame - c.frames / 2) / fps, end: (c.frame + c.frames / 2) / fps, at: c.frame / fps, label: c.name, detail: `${r3(c.frames / fps)}s`})));
     if (storyboard.captions) lane('captions', 'Captions', [{start: 0, end: D, label: storyboard.captions}]);

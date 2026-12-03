@@ -272,7 +272,7 @@ function overuseProblems(storyboard) {
   }
   for (const shot of storyboard.shots ?? []) {
     const pick = (shot.candidates ?? []).find(c => c.status !== 'rejected') ?? shot.candidates?.[0];
-    for (const slot of ['background', 'visual', 'overlay']) { const piece = pick?.[slot]?.theme ? null : pick?.[slot]?.piece; if (piece) (used[piece] ??= []).push(shot.id); }
+    for (const spec of [pick?.background, pick?.visual, pick?.overlay].flat()) { const piece = spec?.theme ? null : spec?.piece; if (piece) (used[piece] ??= []).push(shot.id); }
   }
   return Object.entries(used).filter(([piece, ids]) => limits[piece] && ids.length > limits[piece])
     .map(([piece, ids]) => `"${piece}" is used in ${ids.length} shots (${ids.join(', ')}); at most ${limits[piece]} per video. Give the other lines their own picture.`);
