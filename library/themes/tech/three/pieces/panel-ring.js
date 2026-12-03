@@ -1,4 +1,4 @@
-import {stage3, picture, frame, word3, C, STEP, span, snap, punch} from './_scene.js';
+import {stage3, picture, sampleShots, frame, word3, C, STEP, span, snap, punch} from './_scene.js';
 
 // A carousel: ten tall picture panels standing on a ring, seen from slightly above. The ring turns
 // one panel per bar on the beat, landing hard with a small overshoot, so a new picture swings to the
@@ -7,7 +7,8 @@ import {stage3, picture, frame, word3, C, STEP, span, snap, punch} from './_scen
 export const meta = {duration: 8, loop: true};
 export const defaults = {clear: false, word: '', count: 10, tones: ['ember', 'steel', 'bone', 'teal', 'rose', 'sand', 'cobalt', 'olive', 'rose', 'steel'], images: []};
 
-export function mount(el, props = defaults) {
+export async function mount(el, props = defaults) {
+  await sampleShots();      // the stills its pictures fall back to
   const s = stage3(el, props, {fov: 34}), {T, scene, camera} = s, N = Math.max(4, Math.min(16, props.count ?? 10)), tones = props.tones ?? defaults.tones;
   const R = N * .27, ring = new T.Group(); scene.add(ring);
   const panels = Array.from({length: N}, (_, i) => {

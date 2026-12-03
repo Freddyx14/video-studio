@@ -1,32 +1,25 @@
-import {C, STEP, stage, g, panel, slot, veil, word, label, corners, fit, up, span, snap} from '../../kit.js';
+import {C, stage, board, unit, portrait, word, label, corners, fit, up, span, snap, mix} from '../../kit.js';
 
-// Two words stacked. The top word builds on charcoal; on the beat a picture slot opens below it and widens to the
-// frame edges, and the bottom word builds over the picture. A caption sits under the top word, a note at the foot.
+// Two words around a person. The top word builds on charcoal with its caption; a rounded presenter card springs up under
+// it and the bottom word builds across the foot of the card. `image` (optional) replaces the sample presenter.
 export const meta = {duration: 4.5, live: true};
-export const defaults = {
-  top: 'THINK', bottom: 'BIGGER', caption: 'START BEFORE\nYOU FEEL READY', note: 'THE FIRST DRAFT CAN BE BAD',
-  labels: ['PART TWO', 'MINDSET', 'NOTES', 'PG. 04'], image: null, tone: 'teal', field: 'charcoal',
-};
+export const defaults = {top: 'THINK', bottom: 'BIGGER', caption: 'START BEFORE\nYOU FEEL READY', note: '', labels: [], image: null, field: 'charcoal'};
 
-export function mount(el, props = defaults) {
-  const st = stage(el, {mode: 'tall', field: props.field}), {W, H, k} = st, top = up(props.top), bottom = up(props.bottom);
-  const half = H * .46, pics = g(st);
-  const sl = slot(st, pics, {tone: props.tone, image: props.image, w0: 70, w1: W, y: half, h: H - half});
-  veil(st, pics, .22).attr('y', half);
-  const size1 = fit(top, W * .82, 250 * (.7 + .3 * k)), size2 = fit(bottom, W * .86, 250 * (.7 + .3 * k));
-  const w1 = word(st.root, top, W / 2, half - H * .1, size1, {color: st.fg, seed: 4});
-  const w2 = word(st.root, bottom, W / 2, half + (H - half) * .5 + size2 * .36, size2, {seed: 9, lift: st});
-  const cap = props.caption ? label(st.root, W / 2, half - H * .1 + 64 * (.6 + .4 * k), up(props.caption), {size: 22 + 4 * k, anchor: 'middle', track: .3, color: st.fg}) : null;
-  const note = props.note ? label(st.root, W / 2, H - 70 * (.7 + .3 * k), up(props.note), {size: 20 + 4 * k, anchor: 'middle', track: .3, opacity: .85}) : null;
-  const cl = corners(st, st.root, [props.labels?.[0], props.labels?.[1]]);
-  const out = meta.duration - .8;
+export async function mount(el, props = defaults) {
+  const st = stage(el, {mode: 'tall', field: props.field}), b = board(st), top = up(props.top), bottom = up(props.bottom);
+  const w1 = word(b, top, 540, 470, fit(top, 860, 190, {track: .03}), {track: .03, color: st.fg, seed: 4, glow: false});
+  const cap = props.caption ? label(b, 540, 550, up(props.caption), {size: 32, anchor: 'middle', track: .22, color: C.dim}) : null;
+  const u = unit(st, b, {x: 90, y: 660, w: 900, h: 780, r: 60, from: [0, 120]});
+  const pic = await portrait(st, u.g, {x: 106, y: 676, w: 868, h: 748, r: 46, image: props.image, sample: 1, focus: .54});
+  u.g.append('rect').attr('x', 130).attr('y', 1220).attr('width', 820).attr('height', 180).attr('rx', 40).attr('fill', C.ink).attr('opacity', .74);
+  const w2 = word(u.g, bottom, 540, 1362, fit(bottom, 740, 150, {track: .03}), {track: .03, seed: 9, color: C.white, glow: false});
+  const note = props.note ? label(b, 540, 610, up(props.note), {size: 22, anchor: 'middle', track: .3, color: C.mute}) : null;
+  const cl = corners(st, st.root, props.labels), out = meta.duration - .55;
   return {seek(t) {
     st.tick(t);
-    w1.seek(t, {at: .1, out});
-    cap?.attr('opacity', t > .6 && t < out ? .9 : 0);
-    sl.seek(t, .9, STEP * 2.5, out + .35);
-    w2.seek(t, {at: 1.35, out: out + .1});
-    note?.attr('opacity', t > 1.9 && t < out + .3 ? .85 : 0);
+    const gone = span(t, out, .4);
+    w1.seek(t, {at: .1, step: .045, out}); cap?.attr('opacity', snap(span(t, .6, .35)) * (1 - gone)); note?.attr('opacity', snap(span(t, 1.9, .4)) * (1 - gone));
+    u.set(span(t, .75, .7), gone); pic.zoom(mix(1.12, 1.02, snap(span(t, .75, 3)))); w2.seek(t, {at: 1.35, step: .04});
     cl(t, .4, out);
   }};
 }

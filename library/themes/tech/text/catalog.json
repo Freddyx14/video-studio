@@ -13,7 +13,7 @@
    "name": "Headline",
    "group": "Title cards",
    "piece": "text/headline-slam",
-   "description": "Three picture strips slide in from alternate ends with staggered edges; the headline builds letter by letter in a scattered order (ghost, then solid) across them, then drops out and the strips leave. images: stills for the strips.",
+   "description": "A rounded presenter card springs up with a kicker pill on its edge; the headline builds letter by letter under it.",
    "tall": true
   },
   {
@@ -21,7 +21,7 @@
    "name": "Split stack",
    "group": "Title cards",
    "piece": "text/split-stack",
-   "description": "Top word builds on dark glass; a picture slot opens below and widens to the edges and the bottom word builds over it. Caption under the top word, note at the foot.",
+   "description": "The top word builds on charcoal; a rounded presenter card springs up and the bottom word builds across its foot.",
    "tall": true
   },
   {
@@ -45,7 +45,7 @@
    "name": "Big number",
    "group": "Title cards",
    "piece": "text/big-number",
-   "description": "A picture card punches up from the middle to full frame on the beat while a huge figure counts up over it; kicker above, label and note below.",
+   "description": "A frosted card springs up; a huge figure counts up while an accent bar fills under it.",
    "tall": true
   },
   {
@@ -53,7 +53,7 @@
    "name": "Quote card",
    "group": "Title cards",
    "piece": "text/quote-card",
-   "description": "A narrow picture slot opens and widens at the top with a quote mark on it; the quote arrives a word per beat in heavy sentence case; rule and attribution.",
+   "description": "A frosted card with the speaker's round portrait on its top edge; the quote arrives word by word.",
    "tall": true
   },
   {
@@ -61,7 +61,7 @@
    "name": "Agenda",
    "group": "Title cards",
    "piece": "text/agenda",
-   "description": "Title builds at the top; each item lands on its beat with a picture-strip thumbnail wiping in, a mono number and heavy capitals.",
+   "description": "The title builds; each item lands as its own frosted row card with a numbered accent tile.",
    "tall": true
   },
   {
@@ -69,7 +69,7 @@
    "name": "Versus",
    "group": "Title cards",
    "piece": "text/versus",
-   "description": "Upper and lower picture panels slide in from opposite sides; word A builds on top, word B below, VS in a glass chip on the seam.",
+   "description": "Two frosted cards spring in from opposite sides with a round VS badge on the seam; the lower one takes the accent.",
    "tall": true
   },
   {
@@ -77,7 +77,7 @@
    "name": "Chapter",
    "group": "Title cards",
    "piece": "text/chapter",
-   "description": "A huge ghosted chapter number, a picture slot opening across the middle and the title building over it; kicker and note.",
+   "description": "A frosted card with an accent number tile popping onto its top edge; the title builds letter by letter.",
    "tall": true
   },
   {
@@ -93,7 +93,7 @@
    "name": "End card",
    "group": "Title cards",
    "piece": "text/end-card",
-   "description": "A 2x2 picture mosaic wipes in cell by cell; the closing lines build over it; action, handle and a strip of small type.",
+   "description": "The creator's portrait in a glowing accent ring, the closing lines, and the handle as an accent button.",
    "tall": true
   },
   {
@@ -165,7 +165,7 @@
    "name": "Word wall",
    "group": "Overlays",
    "piece": "text/word-wall",
-   "description": "A cobalt wall wipes up behind the speaker and fills with huge condensed words, one slammed on each spoken word (props.words [{text, at}]); every slam kicks the wall, earlier rows dim. Use with behind: person and a slice exit.",
+   "description": "A deep accent wall wipes up behind the speaker and fills with huge condensed words, one slammed on each spoken word (props.words [{text, at}]); every slam kicks the wall, earlier rows dim. Use with behind: person and a slice exit.",
    "over": true
   },
   {
@@ -173,7 +173,7 @@
    "name": "Hook wall",
    "group": "Overlays",
    "piece": "text/hook-wall",
-   "description": "Hook frames behind the speaker: slash (clay wall, giant slash), term (dark terminal, outlined command), burst (cobalt rays). Props: variant, lines, cmd.",
+   "description": "Hook frames behind the speaker: slash (dark wall, one glowing accent slash), term (dark terminal, outlined command), burst (accent rays). Props: variant, lines, cmd.",
    "over": true
   }
  ]

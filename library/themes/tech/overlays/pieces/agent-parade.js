@@ -1,7 +1,7 @@
-import {C, stage, word, fit, capH, up, hash} from '../../kit.js';
+import {C, stage, word, fit, capH, up, hash, mixHex} from '../../kit.js';
 
-// A full-frame card for behind the person ("behind": "person"): a psychedelic purple field of wavy rings pulsing out
-// from behind the head, a parade of little orange agents marching down the frame in columns (near ones big and fast,
+// A full-frame card for behind the person ("behind": "person"): a deep accent field of wavy rings pulsing out
+// from behind the head, a parade of little accent-blue agents marching down the frame in columns (near ones big and fast,
 // far ones small and slow), and the theme's big white words building over the top. Use it with "exit": "slice".
 // Props: titles [{lines: [...], at, until?, times?}] (times: when each line lands, seconds into the piece),
 // y (centre of the words, frame px), size (max type size), count (columns of agents), speed (px/s of the near column),
@@ -11,8 +11,8 @@ import {C, stage, word, fit, capH, up, hash} from '../../kit.js';
 export const meta = {duration: 1.7, live: true};
 export const defaults = {
   titles: [{lines: ['IN THIS', 'VIDEO'], at: 0.04, until: 0.72, times: [0.04, 0.34]}, {lines: ['CLAUDE', 'DID'], at: 0.74, times: [0.74, 1.08]}],
-  y: 440, size: 230, count: 9, speed: 520, agent: '#D97757', cy: 760, seed: 5,
-  palette: ['#2a0a5e', '#6a1fd1', '#b23cff', '#ff4fd8', '#8a2be2', '#3d0f8f', '#e06bff', '#5b22c9'],
+  y: 440, size: 230, count: 9, speed: 520, agent: C.accent, cy: 760, seed: 5,
+  palette: [.9, .78, .64, .84, .72, .93, .58, .81].map(q => mixHex(C.accent, C.bg, q)),     // accent shades, deep to light
 };
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -21,8 +21,8 @@ export async function mount(el, props = defaults) {
   const p = {...defaults, ...props};
   if (p.font) await document.fonts?.load(`${p.weight ?? 900} 100px "${p.font}"`).catch(() => {});   // measured below, so loaded first
   const st = stage(el, {mode: 'overlay'}), {W, H} = st;
-  const bg = st.back.append('g'), crowd = st.root.append('g'), type = st.root.append('g'), flash = st.root.append('rect').attr('width', W).attr('height', H).attr('fill', '#fff').attr('opacity', 0);
-  bg.append('rect').attr('width', W).attr('height', H).attr('fill', '#14042b');
+  const bg = st.back.append('g'), crowd = st.root.append('g'), type = st.root.append('g'), flash = st.root.append('rect').attr('width', W).attr('height', H).attr('fill', C.white).attr('opacity', 0);
+  bg.append('rect').attr('width', W).attr('height', H).attr('fill', C.ink);
 
   // ---- the psychedelic field: wavy rings that keep pulsing outward, colours cycling as they travel
   const N = 18, step = Math.hypot(W, H) / N * 1.05, cx = W / 2, cy = p.cy;
@@ -31,7 +31,7 @@ export async function mount(el, props = defaults) {
   for (let k = 0; k < 14; k++) {
     const a0 = k / 14 * Math.PI * 2, a1 = a0 + Math.PI / 28, R = Math.hypot(W, H);
     rays.append('path').attr('d', `M0 0L${R * Math.cos(a0)} ${R * Math.sin(a0)}L${R * Math.cos(a1)} ${R * Math.sin(a1)}Z`)
-      .attr('fill', k % 2 ? '#ff7af0' : '#9d6bff').attr('opacity', .1);
+      .attr('fill', k % 2 ? C.accent2 ?? C.accent : C.accent).attr('opacity', .07);
   }
   const ringPath = (R, ph) => {
     let d = '';
@@ -106,17 +106,17 @@ export async function mount(el, props = defaults) {
   }};
 }
 
-/** One little agent, drawn around (0, 0) at size s: a rounded orange block with eyes, waving arms, stepping legs and a spark on top. */
+/** One little agent, drawn around (0, 0) at size s: a rounded block with eyes, waving arms, stepping legs and a spark on top. */
 function drawAgent(parent, s, col, depth) {
   const g = parent.append('g').attr('opacity', .7 + .3 * depth);
-  const dark = '#a9503a', light = '#f0a385';
+  const dark = mixHex(col, C.bg, .45), light = mixHex(col, C.white, .5);
   const legs = [-.34, -.12, .12, .34].map(x => g.append('rect').attr('x', (x - .055) * s).attr('y', .22 * s).attr('width', .11 * s).attr('height', .22 * s).attr('rx', .04 * s).attr('fill', dark));
   const arms = [0, 1].map(k => g.append('rect').attr('x', k ? .46 * s : -.62 * s).attr('y', -.1 * s).attr('width', .16 * s).attr('height', .1 * s).attr('rx', .05 * s).attr('fill', col));
   g.append('rect').attr('x', -.5 * s).attr('y', -.42 * s).attr('width', s).attr('height', .72 * s).attr('rx', .16 * s).attr('fill', col);
   g.append('rect').attr('x', -.4 * s).attr('y', -.36 * s).attr('width', .8 * s).attr('height', .12 * s).attr('rx', .06 * s).attr('fill', light).attr('opacity', .55);
-  for (const x of [-.18, .18]) g.append('rect').attr('x', (x - .05) * s).attr('y', -.2 * s).attr('width', .1 * s).attr('height', .17 * s).attr('rx', .03 * s).attr('fill', '#1b1410');
+  for (const x of [-.18, .18]) g.append('rect').attr('x', (x - .05) * s).attr('y', -.2 * s).attr('width', .1 * s).attr('height', .17 * s).attr('rx', .03 * s).attr('fill', C.ink);
   const spark = g.append('g').attr('transform', `translate(0 ${-.56 * s})`);
   for (let k = 0; k < 4; k++) spark.append('rect').attr('x', -.03 * s).attr('y', -.12 * s).attr('width', .06 * s).attr('height', .24 * s).attr('rx', .03 * s)
-    .attr('fill', '#fff3e6').attr('transform', `rotate(${k * 45})`);
+    .attr('fill', C.white).attr('transform', `rotate(${k * 45})`);
   return {g, legs, arms};
 }

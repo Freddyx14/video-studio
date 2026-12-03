@@ -3,7 +3,7 @@ import {C, F, stage, unit, label, chip, span, glide, snap, count, up} from '../.
 // Frosted glass widgets float round the head, each one a unit that springs in, bobs gently and leaves: a ring gauge, a small bar chart,
 // a pair of switches and a pill at the foot. Props: value (gauge number), caption, pill.
 export const meta = {duration: 4, live: true};
-export const defaults = {value: '38', caption: 'EFFECTS', pill: 'EDITED BY CLAUDE'};
+export const defaults = {value: '38', caption: 'EFFECTS', pill: 'AUTO EDIT'};
 
 export function mount(el, props = defaults) {
   const p = {...defaults, ...props}, st = stage(el, {mode: 'overlay'}), {W} = st;

@@ -4,8 +4,8 @@
 // with the kit's studio-light TONES as canvas textures (no lights needed: the light is in the
 // picture), white or charcoal everything else, and the kit's beat (snap = expo-out arrivals).
 // Three.js r160 core only (no addons). Everything is set from seek(t): no clocks, no Math.random.
-import {C, F, TONES, STEP, toneOf, hash, clamp, span, mix, snap, punch, spring, settle, glide, io, easeIn, grainURL, tone, SERIES} from '../../kit.js';
-export {C, F, TONES, STEP, toneOf, hash, clamp, span, mix, snap, punch, spring, settle, glide, io, easeIn, tone, SERIES};
+import {C, F, TONES, STEP, toneOf, hash, clamp, span, mix, snap, punch, spring, settle, glide, io, easeIn, grainURL, tone, SERIES, SHOTS, sampleShots} from '../../kit.js';
+export {C, F, TONES, STEP, toneOf, hash, clamp, span, mix, snap, punch, spring, settle, glide, io, easeIn, tone, SERIES, sampleShots};
 
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const texCache = new Map();
@@ -43,9 +43,19 @@ export function roundedShape(w, h, r) {
   sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
   sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); return sh;
 }
-/** A flat ROUNDED picture panel (w x h world units) showing a glass tone or an image URL, with a faint glowing edge, centred on its origin. */
+/** A sample still as a texture (cut to the panel, face kept in view), for a panel with no image. The piece awaits sampleShots() in its mount first. */
+export function sampleTexture(w, h, seed) {
+  const T = window.THREE, pic = SHOTS[Math.abs(Math.round(seed)) % SHOTS.length], c = document.createElement('canvas'), cw = c.width = 384, ch = c.height = Math.round(384 * h / w);
+  const nw = pic?.naturalWidth || cw, nh = pic?.naturalHeight || ch, s = Math.max(cw / nw, ch / nh), x = c.getContext('2d');
+  x.fillStyle = C.ink; x.fillRect(0, 0, cw, ch);
+  if (pic?.naturalWidth) x.drawImage(pic, (cw - nw * s) / 2, Math.min(0, Math.max(ch - nh * s, ch / 2 - .46 * nh * s)), nw * s, nh * s);
+  x.globalAlpha = .18; x.fillStyle = C.ink; x.fillRect(0, 0, cw, ch);
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
+
+/** A flat ROUNDED picture panel (w x h world units) showing a sample still (await sampleShots() first) or an image URL, with a faint glowing edge, centred on its origin. */
 export function picture(w, h, {tone = 'ember', image = null, seed = 1, side = 'double', radius = .14} = {}) {
-  const T = window.THREE, mat = new T.MeshBasicMaterial({map: image ? null : toneTexture(tone, 256, Math.round(256 * h / w), seed), side: side === 'double' ? T.DoubleSide : T.FrontSide, transparent: true});
+  const T = window.THREE, mat = new T.MeshBasicMaterial({map: image ? null : sampleTexture(w, h, seed), side: side === 'double' ? T.DoubleSide : T.FrontSide, transparent: true});
   if (image) new T.TextureLoader().load(image, tex => { tex.colorSpace = T.SRGBColorSpace; const a = tex.image.width / tex.image.height, b = w / h;
     if (a > b) { tex.repeat.set(b / a, 1); tex.offset.set((1 - b / a) / 2, 0); } else { tex.repeat.set(1, a / b); tex.offset.set(0, (1 - a / b) / 2); } mat.map = tex; mat.needsUpdate = true; });
   const r = Math.min(w, h) * radius, shape = roundedShape(w, h, r), geo = new T.ShapeGeometry(shape, 10), pos = geo.attributes.position, uv = geo.attributes.uv;

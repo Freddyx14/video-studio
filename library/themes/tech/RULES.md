@@ -24,3 +24,8 @@ Thirty-six overlay effects (noise, lineup, locked-on, orbit, ... checklist) draw
 12. **One brand colour.** "Red" and "pastel" ideas become accent tints; no new hue.
 13. **Neutral defaults.** Text, names, handles and numbers in defaults are placeholders (`Your name`, `@yourhandle`, round figures), never a real creator's or the owner's data; picture slots draw nothing without an `image` prop.
 14. **Check on real footage before sending.** A still on a grey backdrop does not prove face clearance: render over the actual clip and look.
+
+## Text cards
+
+- No drawn filler (stand-in people, scenery, strips or panels behind words). A card is type on a clean surface.
+- When a card needs a person, use `portrait()` from kit.js: the owner's picture when given, else the sample presenter.

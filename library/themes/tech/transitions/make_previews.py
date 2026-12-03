@@ -15,23 +15,15 @@ from effects_engine import effect, load_theme
 load_theme(here.parent)
 
 W, H, HOLD, MOVE = 270, 480, 8, 24          # frames: hold, transition, hold = 40 at 30 fps (transitions here are short)
-CHAR, WHITE, DIM = (30, 28, 28), (242, 245, 245), (159, 154, 154)
-TONES = [((40, 70, 150), (20, 30, 60)), ((120, 110, 60), (40, 40, 30)), ((170, 180, 196), (90, 96, 110))]   # ember, teal, bone (BGR, lit / shade)
+_C = json.loads((here.parent / 'theme.json').read_text(encoding='utf-8'))['colors']
+def bgr(name): h = _C[name].lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (4, 2, 0))
+CHAR, WHITE, DIM = bgr('bg'), bgr('white'), bgr('dim')
 
 def graphic():
-    """A stand-in for a title card in the theme's look (BGR): the charcoal canvas, three vertical studio-tone strips
-    with staggered edges, one heavy white word across them and small tracked labels. Drawn at 4x and reduced."""
+    """A stand-in for a title card (BGR): the theme's plain background, one heavy white word and small tracked labels.
+    Nothing else on it (owner rule: no strips or panels behind the words). Drawn at 4x and reduced."""
     s = 4; w, h = W * s, H * s
-    image = np.zeros((h, w, 3), np.float32) + np.float32(CHAR)
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    gap, sw = 6 * s, (w - 2 * 18 * s - 2 * 6 * s) / 3
-    for i, (top, bottom) in enumerate(((.16, .78), (.1, .86), (.2, .74))):
-        x0 = 18 * s + i * (sw + gap); lit, shade = (np.float32(c) for c in TONES[i])
-        light = np.exp(-(((x - x0 - sw * .35) / (sw * .7)) ** 2 + ((y - h * .38) / (h * .35)) ** 2))[..., None]
-        box = ((x >= x0) & (x < x0 + sw) & (y >= h * top) & (y < h * bottom))[..., None]
-        image = np.where(box, shade + (lit - shade) * light, image)
-    image += np.random.default_rng(3).normal(0, 2.5, (h, w, 1)).astype(np.float32)
-    image = np.clip(image, 0, 255).astype(np.uint8)
+    image = np.zeros((h, w, 3), np.uint8); image[:] = CHAR
     def text(label, yy, scale, color, thick, gap, font=cv2.FONT_HERSHEY_DUPLEX):
         sizes = [cv2.getTextSize(c, font, scale * s, thick * s)[0][0] for c in label]; total = sum(sizes) + gap * s * (len(label) - 1); xx = (w - total) // 2
         for i, c in enumerate(label):

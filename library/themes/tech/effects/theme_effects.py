@@ -112,10 +112,10 @@ def strip_split(img, p, a, frame, seed, props=None):
     """The frame splits into 2-3 vertical strips of the clip at different crops and zooms (one mirrored, one in
     black and white), with staggered top/bottom edges on charcoal. Strips slide in from alternate ends on the
     beat at the start and slide out at the end. Options: n (3), gap (frame px at 1080 wide, 8), stagger (share
-    of height the edges step, .05), zooms ([1.0, 1.7, 1.25]), grades (['none', 'mono', 'warm']), out (true:
+    of height the edges step, .05), zooms ([1.0, 1.7, 1.25]), grades (['none', 'mono']), out (true:
     leave at the end), face ([.5, .4])."""
     H, W = img.shape[:2]; sc = W / 1080; n = int(_c(_p(props, 'n', 3), 2, 4)); gap = float(_p(props, 'gap', 8)) * sc
-    stag = float(_p(props, 'stagger', .05)) * H; zooms = _p(props, 'zooms', [1.0, 1.7, 1.25, 1.45]); grades = _p(props, 'grades', ['none', 'mono', 'warm', 'cool'])
+    stag = float(_p(props, 'stagger', .05)) * H; zooms = _p(props, 'zooms', [1.0, 1.7, 1.25, 1.45]); grades = _p(props, 'grades', ['none', 'mono', 'none', 'mono'])
     fu, fv = _p(props, 'face', [.5, .4]); T = _secs(props); t = p * T; out = bool(_p(props, 'out', True))
     sw = (W - gap * (n - 1)) / n; canvas = np.full_like(img, _u8(CHAR))
     for i in range(n):
@@ -134,9 +134,9 @@ def strip_split(img, p, a, frame, seed, props=None):
 def mosaic(img, p, a, frame, seed, props=None):
     """A 2x2 grid of different crops of the clip (wide, close on the face, mirrored, black and white) on
     charcoal; the cells wipe in one by one from their outer edges on the beat and wipe out at the end.
-    Options: gap (10), zooms ([1.0, 2.0, 1.3, 1.6]), grades (['none', 'warm', 'mono', 'cool']), out (true), face."""
+    Options: gap (10), zooms ([1.0, 2.0, 1.3, 1.6]), grades (['none', 'mono']), out (true), face."""
     H, W = img.shape[:2]; sc = W / 1080; gap = float(_p(props, 'gap', 10)) * sc
-    zooms = _p(props, 'zooms', [1.0, 2.0, 1.3, 1.6]); grades = _p(props, 'grades', ['none', 'warm', 'mono', 'cool'])
+    zooms = _p(props, 'zooms', [1.0, 2.0, 1.3, 1.6]); grades = _p(props, 'grades', ['none', 'none', 'mono', 'mono'])
     fu, fv = _p(props, 'face', [.5, .4]); T = _secs(props); t = p * T; out = bool(_p(props, 'out', True))
     cw, ch = int((W - gap) / 2), int((H - gap) / 2); canvas = np.full_like(img, _u8(CHAR)); rank = [0, 3, 1, 2]
     for i in range(4):

@@ -265,7 +265,7 @@
    "name": "B-roll split",
    "group": "Reel effects",
    "piece": "overlays/fx-broll-split",
-   "description": "A rounded b-roll window drops over the top half with a sticker chip and glowing divider; the speaker stays in the bottom half. Props: image, sticker, tag.",
+   "description": "A rounded b-roll window drops over the top half (your picture, or the sample presenter) with a sticker chip and glowing divider; the speaker stays in the bottom half. Props: image, sticker, tag.",
    "over": true
   },
   {
@@ -417,7 +417,7 @@
    "name": "Agent parade",
    "group": "Accents",
    "piece": "overlays/agent-parade",
-   "description": "A full-frame card for behind the person (\"behind\": \"person\", best with \"exit\": \"slice\"): a psychedelic purple field of wavy rings pulsing out from behind the head, a parade of little orange agents marching down the frame in columns with depth, and the theme's big white words building over the top. Props: titles [{lines, at, until, times}], y, size, count, speed, agent, palette, cy, seed.",
+   "description": "A full-frame card for behind the person (\"behind\": \"person\", best with \"exit\": \"slice\"): accent-shade rings pulse out from behind the head, a parade of little blue agents marches down the frame, and big white words build or slam over it. Props: titles [{lines, at, until, times}], y, size, count, speed, agent, palette, cy, seed.",
    "over": true
   },
   {
@@ -483,14 +483,6 @@
    "piece": "overlays/cycle",
    "over": true,
    "description": "Full-frame cutaway (use \"cutaway\": true). A loop: step cards round a ring joined by drawn lines that close the loop, a centre word states what it is. Props: word, kicker, center, steps (3-5), labels, field."
-  },
-  {
-   "id": "panel-strips",
-   "name": "Panel strips (deprecated)",
-   "group": "Data",
-   "piece": "overlays/panel-strips",
-   "over": true,
-   "description": "DEPRECATED: adds no meaning to a beat; kept only so older projects (th4-default, th4-modern) still validate. Do not use in new storyboards; build a beat-specific visual instead (funnel, process-flow, cycle, event-line, layers, node-map)."
   },
   {
    "id": "sketch-funnel",

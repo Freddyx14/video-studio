@@ -1,4 +1,4 @@
-import {stage3, picture, word3, STEP, span, snap, punch, hash} from './_scene.js';
+import {stage3, picture, sampleShots, word3, STEP, span, snap, punch, hash} from './_scene.js';
 
 // A fashion lookbook wall: five tall picture strips in a row with staggered heights. On the beat they
 // flip about their vertical axes one at a time in a scattered order, each turning to a new studio-
@@ -7,7 +7,8 @@ import {stage3, picture, word3, STEP, span, snap, punch, hash} from './_scene.js
 export const meta = {duration: 8};
 export const defaults = {clear: false, word: 'LOOKBOOK', tones: ['ember', 'steel', 'bone', 'teal', 'rose'], backs: ['sand', 'cobalt', 'rose', 'olive', 'steel'], images: []};
 
-export function mount(el, props = defaults) {
+export async function mount(el, props = defaults) {
+  await sampleShots();      // the stills its pictures fall back to
   const s = stage3(el, props, {fov: 32}), {T, scene, camera} = s, N = 5, W = 1.05, G = .07, tones = props.tones ?? defaults.tones, backs = props.backs ?? defaults.backs;
   const strips = Array.from({length: N}, (_, i) => {
     const h = 3.3 - (i % 2 ? .25 : 0), g = new T.Group();

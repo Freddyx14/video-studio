@@ -1,4 +1,4 @@
-import {stage3, picture, C, STEP, span, snap, punch, io, hash} from './_scene.js';
+import {stage3, picture, sampleShots, C, STEP, span, snap, punch, io, hash} from './_scene.js';
 
 // A slab of floating picture cards seen three-quarter on: a dozen thin portrait cards stacked tight
 // like a deck. On the beat the deck fans open in depth, card by card, and turns a notch; at the end it
@@ -7,7 +7,8 @@ import {stage3, picture, C, STEP, span, snap, punch, io, hash} from './_scene.js
 export const meta = {duration: 8};
 export const defaults = {clear: false, count: 12, tones: ['ember', 'steel', 'bone', 'teal', 'rose', 'sand', 'cobalt', 'olive']};
 
-export function mount(el, props = defaults) {
+export async function mount(el, props = defaults) {
+  await sampleShots();      // the stills its pictures fall back to
   const s = stage3(el, props, {fov: 30}), {T, scene, camera} = s, N = Math.max(3, Math.min(24, props.count ?? 12)), tones = props.tones ?? defaults.tones;
   const deck = new T.Group(); scene.add(deck);
   const cards = Array.from({length: N}, (_, i) => {

@@ -3,7 +3,7 @@ import {C, F, stage, unit, label, mono, measure, up, span, snap, glide, hash, co
 // A wall of the speaker's reel headlines piles up above and below the speaker's head, glass chips dropping in row by row; then the total pops in front
 // as one big number card. Props: headlines (array of strings), value, label, seed.
 export const meta = {duration: 4, live: true};
-export const defaults = {headlines: ['ONE IDEA, ONE VIDEO', 'HOOK FIRST', 'CUT THE DEAD AIR', "SHOW, DON'T TELL", 'KEEP IT SHORT', 'ONE POINT PER BEAT', 'END WITH A NEXT STEP', 'MAKE IT READABLE', 'SMALL STEPS', 'POST AND LEARN'], value: '100K', label: 'TOTAL VIEWS', seed: 3};
+export const defaults = {headlines: ['ONE IDEA, ONE VIDEO', 'HOOK FIRST', 'CUT THE DEAD AIR', 'SHOW, DON’T TELL', 'KEEP IT SHORT', 'ONE POINT PER BEAT', 'END WITH A NEXT STEP', 'MAKE IT READABLE', 'SMALL STEPS', 'POST AND LEARN'], value: '100K', label: 'TOTAL VIEWS', seed: 3};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {mode: 'overlay'}), {W} = st, p = {...defaults, ...props}, H = p.headlines, size = 24, o = {font: F.sans, weight: 700, track: .04}, ch = 62, gap = 12, maxW = 960;

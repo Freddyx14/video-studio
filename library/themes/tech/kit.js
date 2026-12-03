@@ -228,9 +228,10 @@ export function unit(st, parent, {x = 0, y = 0, w = 400, h = 200, r = RADIUS.car
 }
 
 /** An image holder: draws `image` (a url) cropped to a rounded rect inside `parent` (put it inside a unit so it moves with its card), with a
- *  hairline edge and a soft dark wash so type on top stays readable. Without an image it draws nothing (no empty boxes) and returns null. */
-export function photo(st, parent, {x = 0, y = 0, w = 400, h = 300, r = RADIUS.panel, image = null, wash = .28} = {}) {
-  if (!image) return null;
+ *  hairline edge and a soft dark wash so type on top stays readable. Without an image it shows sample still number `sample` (the piece awaits sampleShots() in its mount first); with neither it draws nothing and returns null. */
+export function photo(st, parent, {x = 0, y = 0, w = 400, h = 300, r = RADIUS.panel, image = null, wash = .28, sample = null} = {}) {
+  if (!image && sample === null) return null;
+  image = image || PRESENTER[Math.abs(Math.round(sample)) % PRESENTER.length];
   const g = (parent.root ?? parent).append('g'), cid = st.uid('ph');
   st.defs.append('clipPath').attr('id', cid).append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', r);
   g.append('image').attr('href', image).attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('preserveAspectRatio', 'xMidYMid slice').attr('clip-path', `url(#${cid})`);
@@ -459,4 +460,46 @@ export function corners(st, parent, labels = [], {size = null, inset = 64, color
     if (!n) return; const a = glide(span(t, at + i * STEP * .5, .5)), b = out == null ? 0 : glide(span(t, out + i * STEP * .25, .4));
     n.attr('opacity', .8 * a * (1 - b)).attr('transform', `translate(0 ${((1 - a) * 12 + b * 8).toFixed(1)})`);
   });
+}
+
+// ---------------------------------------------------------------- title cards: layout board and presenter
+/** The sample presenter: six stills of the clip the dashboard already plays (library/_shared/sample/clip.mp4). */
+export const PRESENTER = [
+  '/library/_shared/sample/presenter-1.jpg',
+  '/library/_shared/sample/presenter-2.jpg',
+  '/library/_shared/sample/presenter-3.jpg',
+  '/library/_shared/sample/presenter-4.jpg',
+  '/library/_shared/sample/presenter-5.jpg',
+  '/library/_shared/sample/presenter-6.jpg'];
+/** The sample stills, decoded once, on first use. A piece that shows one through photo() or a 3D picture() awaits
+ *  sampleShots() in its mount, so its picture is never blank on the first frame; a piece without a picture never waits. */
+export let SHOTS = [];
+let shotsReady = null;
+export const sampleShots = () => shotsReady ??= Promise.all(PRESENTER.map(async src => { const i = new Image(); i.src = src; await i.decode().catch(() => {}); return i; })).then(list => { SHOTS = list; });
+
+/** A group laid out in 1080x1920 frame pixels (inside SAFE, centred on y 845); on a shorter stage it scales to fit. */
+export function board(st) {
+  const gg = st.root.append('g');
+  if (st.H < 1900) { const s = Math.min(1, st.H / 1340); gg.attr('transform', `translate(${(st.W / 2) * (1 - s)} ${st.H / 2 - 845 * s}) scale(${s})`); }
+  return gg;
+}
+
+/** A rounded picture of a person: `image` when given, else the sample presenter (`sample`: which still) with the face placed
+ *  `focus` of the way down the still and enlarged `close` times. Put it inside a unit so it moves with its card.
+ *  zoom(z): slow push on the face. Await it: the picture is cut to the frame and loaded before the first frame. */
+export async function portrait(st, parent, {x, y, w, h, r = RADIUS.panel, image = null, sample = 0, focus = .5, close = 1, shade = 0}) {
+  const still = new Image(); still.src = image || PRESENTER[sample % PRESENTER.length]; await still.decode().catch(() => {});
+  const c = document.createElement('canvas'), cw = c.width = Math.round(w), ch = c.height = Math.round(h), nw = still.naturalWidth || cw, nh = still.naturalHeight || ch;
+  const s = Math.max(cw / nw, ch / nh) * close, dw = nw * s, dh = nh * s, fy = image ? .5 : focus;
+  const dy = Math.min(0, Math.max(ch - dh, ch * .5 - fy * dh));
+  if (still.naturalWidth) c.getContext('2d').drawImage(still, (cw - dw) / 2, dy, dw, dh);
+  const gg = (parent.root ?? parent).append('g'), cid = st.uid('pt');
+  st.defs.append('clipPath').attr('id', cid).append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', r);
+  const clip = gg.append('g').attr('clip-path', `url(#${cid})`), pic = clip.append('image').attr('x', x).attr('y', y).attr('width', w).attr('height', h);
+  const url = c.toDataURL('image/jpeg', .92), ready = new Image(); ready.src = url; await ready.decode().catch(() => {});
+  pic.attr('href', url);
+  if (shade) clip.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('fill', C.ink).attr('opacity', shade);
+  gg.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', r).attr('fill', 'none').attr('stroke', C.white).attr('stroke-opacity', .16).attr('stroke-width', 2);
+  const cx = x + w / 2, cy = y + h / 2;
+  return {g: gg, zoom(z) { pic.attr('transform', `translate(${cx} ${cy}) scale(${z.toFixed(4)}) translate(${-cx} ${-cy})`); }};
 }

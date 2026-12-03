@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   const cells = items.map((d, i) => {
     const x = 60 + (i % 2) * (cw + gap), y = top + Math.floor(i / 2) * (ch + gap), v = String(d.value ?? '');
     const u = unit(st, root, {x, y, w: cw, h: ch, r: 44, from: [0, 28]});
-    photo(st, u.g, {x, y, w: cw, h: ch, r: 44, image: (props.images ?? [])[i] ?? null, wash: .5});
+    photo(st, u.g, {x, y, w: cw, h: ch, r: 44, image: (props.images ?? [])[i] ?? null, wash: (props.images ?? [])[i] ? .5 : .7});
     mono(u.g, x + cw - 32, y + 50, String(i + 1).padStart(2, '0'), {size: 17, anchor: 'end', color: C.dim});
     const size = Math.min(120, fit(v, cw * .74, 120)), num = heavy(u.g, x + 40, y + ch - 76, '', size);
     label(u.g, x + 42, y + ch - 36, up(d.label), {size: 17, track: .26, color: C.dim});

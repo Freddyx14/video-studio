@@ -4,6 +4,7 @@
  "summary": "Small accents in the tech style, generated from code in lottie/generate.mjs: heavy white strokes with round caps and joins with a soft glow, picture strips filled with the kit's studio-light tones, ghost-then-solid arrivals, expo-out landings with a small overshoot on the 0.2 s beat. Charcoal ground; no glow, no round caps.",
  "usage": "{\"piece\": \"lottie/underline-swipe\"}. Files: library/themes/tech/lottie/animations/ (regenerate with node library/themes/tech/lottie/generate.mjs).",
  "groups": [
+  "Scenes",
   "Strokes",
   "Marks",
   "Data",
@@ -93,6 +94,27 @@
    "group": "Loops",
    "piece": "lottie/beat-square",
    "description": "A rounded white square springing on every beat with a ghost outline expanding off it. Loops."
+  },
+  {
+   "id": "phone-notifications",
+   "name": "Phone Filling With Notifications",
+   "group": "Scenes",
+   "piece": "lottie/phone-notifications",
+   "description": "A phone springs in and notification cards stack up inside it, then a badge pops on its corner. Big enough to be the main visual."
+  },
+  {
+   "id": "growth-stack",
+   "name": "Blocks Stack Into A Chart",
+   "group": "Scenes",
+   "piece": "lottie/growth-stack",
+   "description": "Blocks drop and stack into four rising columns, then a glowing line climbs over them. Big enough to be the main visual."
+  },
+  {
+   "id": "calendar-fill",
+   "name": "Calendar Filling Up",
+   "group": "Scenes",
+   "piece": "lottie/calendar-fill",
+   "description": "A calendar card springs in and its days fill one by one, ending on a tick. Big enough to be the main visual."
   }
  ]
 }

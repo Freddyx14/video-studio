@@ -9,7 +9,7 @@ export const defaults = {title: 'In thirty days', unit: 'Channel total', value: 
 export function mount(el, props = defaults) {
   const c = card(el, props), {root, T, st} = c, value = String(props.value ?? '');
   const box = {x: 60, y: 250, w: 880, h: 630}, u = unit(st, root, {...box, r: 52, from: [0, 30]});
-  photo(st, u.g, {...box, r: 52, image: (props.images ?? [])[0] ?? null, wash: .5});
+  photo(st, u.g, {...box, r: 52, image: (props.images ?? [])[0] ?? null, wash: (props.images ?? [])[0] ? .5 : .72});
   const m = value.match(/-?[\d,]*\.?\d+/), unitTxt = m ? (value.slice(0, m.index) + value.slice(m.index + m[0].length)).trim() : '';
   const num0 = m ? m[0] : value, size = fit(num0, unitTxt ? 600 : 760, 280), cy = box.y + box.h / 2 + size * .2;
   const numX = unitTxt ? 500 - Math.min(110, unitTxt.length * 30) : 500;

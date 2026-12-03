@@ -11,7 +11,7 @@ export function mount(el, props = defaults) {
   const L = {x: 80, y: 250, w: 410, h: 500}, R = {x: 510, y: 290, w: 410, h: 500};
   const side = (d, box, i) => {
     const u = unit(st, root, {...box, r: 48, from: [i ? 90 : -90, 0]});
-    photo(st, u.g, {...box, r: 48, image: d.image ?? null, wash: .5});
+    photo(st, u.g, {...box, r: 48, image: d.image ?? null, wash: d.image ? .5 : .66});
     const vs = Math.min(150, fit(figure(d.value), box.w * .78, 150)), cx = box.x + box.w / 2, cy = box.y + box.h / 2 + vs * .3;
     const val = heavy(u.g, cx, cy, '', vs, {anchor: 'middle'});
     label(u.g, cx, cy - vs * .78 - 34, up(d.label), {size: 22, anchor: 'middle', track: .3});

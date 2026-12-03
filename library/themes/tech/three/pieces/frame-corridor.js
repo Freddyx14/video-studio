@@ -1,4 +1,4 @@
-import {stage3, picture, frame, C, span, snap, hash} from './_scene.js';
+import {stage3, picture, sampleShots, frame, C, span, snap, hash} from './_scene.js';
 
 // A slow dolly down a gallery corridor of vertical frames: thin white portrait frames stand across
 // the path one after another, and tall studio-light pictures hang on both walls, facing in, fading
@@ -8,7 +8,8 @@ export const meta = {duration: 8};
 export const defaults = {clear: false, speed: 1, tones: ['ember', 'steel', 'bone', 'teal', 'rose', 'sand', 'cobalt', 'olive']};
 const GAP = 2.4, N = 10;
 
-export function mount(el, props = defaults) {
+export async function mount(el, props = defaults) {
+  await sampleShots();      // the stills its pictures fall back to
   const s = stage3(el, props, {fov: 50}), {T, scene, camera} = s, tones = props.tones ?? defaults.tones, speed = (props.speed ?? 1) * GAP * 2 / meta.duration;
   if (!s.clear) scene.fog = new T.Fog(new T.Color(C.bg), 6, 24);
   const rows = Array.from({length: N}, (_, i) => {

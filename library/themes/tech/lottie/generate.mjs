@@ -132,6 +132,48 @@ const animations = {
     layer('square', [group([rect([90, 90]), fill(P.white)])], {s: [0, 1, 2, 3].flatMap(k => [[k * B, S(118)], [k * B + 4, S(100), 'hold']]).concat([[24, S(118)]])}),
     layer('echo', [group([rect([90, 90]), stroke(P.white, 4, 30)])], {s: [0, 1, 2, 3].flatMap(k => [[k * B, S(100), 'lin'], [k * B + 5.9, S(190), 'hold']]).concat([[24, S(100)]]), o: [0, 1, 2, 3].flatMap(k => [[k * B, 100, 'lin'], [k * B + 5.9, 0, 'hold']]).concat([[24, 100]])}),
   ], true),
+  // ---- scenes big enough to be the main visual
+  'phone-notifications': doc('Phone filling with notifications', 90, () => {
+    const card = (i) => { const y = 112 + i * 56, f = 10 + i * B * 1.6;
+      return layer('note ' + i, [
+        group([ellipse([22, 22], [-62, 0]), fill(i === 3 ? P.white : P.accent)]),
+        group([rect([78, 8], [4, -8], 4), fill(P.white)]),
+        group([rect([56, 7], [-7, 9], 3.5), fill(P.dim)]),
+        group([rect([168, 46], [0, 0], 16), fill(i === 3 ? P.accent : T.rule)]),
+      ], {p: [[0, [200, y + 40, 0]], [f, [200, y + 40, 0]], [f + B * 1.5, [200, y, 0]]], o: [[0, 0, 'hold'], [f, 40, 'hold'], [f + 3, 100]], s: [[f, S(88)], [f + B, S(104)], [f + B * 1.6, S(100)]]}); };
+    return [
+      layer('badge', [group([ellipse([30, 30]), fill(P.white)]), group([ellipse([54, 54]), fill(P.accent)])], {p: [296, 66, 0], s: [[0, S(0)], [48, S(0)], [54, S(122)], [60, S(100)]]}),
+      layer('speaker', [group([rect([58, 12], [0, 0], 6), fill(P.bg)])], {p: [200, 62, 0]}),
+      ...[0, 1, 2, 3].map(card),
+      layer('screen', [group([rect([188, 324], [0, 0], 30), fill(P.graphite)])], {p: [200, 200, 0], s: [[0, S(84)], [B * 1.5, S(102)], [B * 2.2, S(100)]]}),
+      layer('rim', [group([rect([202, 338], [0, 0], 36), stroke(P.accent, 4)]), group([rect([202, 338], [0, 0], 36), stroke(P.accent, 18, 18)])], {p: [200, 200, 0], s: [[0, S(84)], [B * 1.5, S(102)], [B * 2.2, S(100)]]}),
+    ];
+  }),
+  'growth-stack': doc('Blocks stacking into a rising chart', 90, () => {
+    const out = [];
+    [1, 2, 3, 5].forEach((n, c) => { for (let r = 0; r < n; r++) { const x = 83 + c * 78, y = 318 - r * 46, f = 4 + c * B * 1.7 + r * 3;
+      out.push(layer('block ' + c + ' ' + r, [group([rect([62, 38], [0, 0], 12), fill(c === 3 ? P.accent : T.rule)])],
+        {p: [[0, [x, y - 130, 0]], [f, [x, y - 130, 0], 'in'], [f + B, [x, y, 0]]], o: [[0, 0, 'hold'], [f, 100]], s: [[f + B, [114, 82, 100]], [f + B + 4, S(100)]]})); } });
+    const line = [[83, 262], [161, 216], [239, 170], [317, 78]].map(([x, y]) => [x - 200, y - 200]);
+    return [
+      layer('tip', [group([ellipse([22, 22]), fill(P.white)])], {p: [317, 78, 0], s: [[0, S(0)], [62, S(0)], [68, S(140)], [74, S(100)]]}),
+      layer('line', [group([path(line), trim(0, [[40, 0], [64, 100]]), stroke(P.white, 8)]), group([path(line), trim(0, [[40, 0], [64, 100]]), stroke(P.accent, 22, 24)])]),
+      layer('floor', [group([path([[-160, 0], [160, 0]]), trim(0, [[0, 0], [B * 2, 100]]), stroke(P.white, 5, 60)])], {p: [200, 346, 0]}),
+      ...out,
+    ];
+  }),
+  'calendar-fill': doc('Calendar filling up', 96, () => {
+    const days = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const i = r * 5 + c, x = 92 + c * 54, y = 162 + r * 52, f = 12 + i * 3;
+      days.push(layer('mark ' + i, [group([rect([40, 40], [0, 0], 12), fill(i === 19 ? P.white : P.accent)])], {p: [x, y, 0], o: [[0, 0, 'hold'], [f, 100]], s: [[f, S(40)], [f + 4, S(116)], [f + 8, S(100)]]}));
+      days.push(layer('day ' + i, [group([rect([40, 40], [0, 0], 12), fill(T.rule)])], {p: [x, y, 0]})); }
+    return [
+      layer('tick', [group([path([[-10, 1], [-3, 9], [12, -8]]), trim(0, [[74, 0], [84, 100]]), stroke(P.accent, 7)])], {p: [308, 318, 0]}),
+      ...days,
+      layer('title', [group([rect([128, 16], [0, 0], 8), fill(P.white)])], {p: [136, 98, 0], o: ghost(4)}),
+      layer('card', [group([rect([310, 306], [0, 0], 36), fill(P.graphite)]), group([rect([310, 306], [0, 0], 36), stroke(P.accent, 18, 14)])], {p: [200, 212, 0], s: [[0, S(86)], [B * 1.5, S(102)], [B * 2.2, S(100)]]}),
+    ];
+  }),
 };
 
 const dir = new URL('./animations/', import.meta.url);
