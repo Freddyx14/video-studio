@@ -159,7 +159,7 @@ function injectCss() { if (!document.getElementById('mn-kit')) { const s = docum
  * The canvas every piece draws on: the host gets the dark or light field, and a 1080x1920 root scaled to fit it.
  * Returns {root, M, mode}. `clear`: no field (to float over something else).
  */
-export function scene(el, {mode = 'dark', clear = false, width = W, height = H, ambient: ambientOn = true} = {}) {
+export function scene(el, {mode = 'dark', clear = false, width = W, height = H, ambient: ambientOn = true, field = ''} = {}) {
   injectCss();
   mode = MODES[mode] ? mode : 'dark';
   // fieldInk / fieldDim: text drawn straight on the background (not on a card). Same as ink / dim unless the mode's
@@ -167,7 +167,8 @@ export function scene(el, {mode = 'dark', clear = false, width = W, height = H, 
   const M = {fieldInk: MODES[mode].ink, fieldDim: MODES[mode].dim, ...MODES[mode]};
   if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
   el.style.overflow = 'hidden';
-  el.style.background = clear ? 'transparent' : `${M.field}, ${M.bg}`;
+  // `field`: a CSS background a storyboard may set for one scene (a colour or gradients), in place of the mode's own
+  el.style.background = clear ? 'transparent' : field || `${M.field}, ${M.bg}`;
   const root = h(el, `mn mn-${mode}`, {width, height});
   for (const [k, v] of Object.entries({'--card': M.card, '--raised': M.raised, '--line': M.line, '--ink': M.ink, '--text': M.text, '--dim': M.dim, '--skeleton': M.skeleton, '--shadow': M.shadow, '--green': M.green, '--red': M.red, '--blue': M.blue})) root.style.setProperty(k, v);
   root.style.color = M.ink;

@@ -10,7 +10,7 @@ export const defaults = {
 };
 
 export function mount(el, props = defaults) {
-  const p = {...defaults, ...props}, {root, M} = scene(el, {mode: p.mode});
+  const p = {...defaults, ...props}, {root, M} = scene(el, {mode: p.mode, field: p.field});
   const W = p.width, H = p.height, x = HERO.x - W / 2, y = p.y ?? HERO.y - H / 2 - 60;
   const win = h(root, 'a mn-card', {left: x, top: y, width: W, height: H + 64, overflow: 'hidden', padding: 0});
   const bar = h(win, 'a', {left: 0, top: 0, right: 0, height: 64, display: 'flex', alignItems: 'center', gap: 12, padding: '0 26px', borderBottom: `1.5px solid ${M.line}`, background: M.raised});

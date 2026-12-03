@@ -2,7 +2,7 @@
  "id": "scenes",
  "title": "Scenes",
  "summary": "Full-frame hero scenes for shot storyboards: one product-UI object centred under the top caption line, dark or light canvas, timed by props (seconds from the shot start) so beats land on the spoken words.",
- "usage": "Use as a shot's full-frame background: {\"background\": {\"piece\": \"scenes/score-ring\", \"props\": {\"mode\": \"light\", \"value\": 4.3, \"fillAt\": 0.4}}}. Every time prop (…At, at) is seconds from the start of the shot; a generator script can fill them from voice/voice.json word timings.",
+ "usage": "Use as a shot's full-frame background: {\"background\": {\"piece\": \"scenes/score-ring\", \"props\": {\"mode\": \"light\", \"value\": 4.3, \"fillAt\": 0.4}}}. Every time prop (…At, at) is seconds from the start of the shot; a generator script can fill them from voice/voice.json word timings. Every scene also takes \"field\": a CSS background (a colour or gradients) for that one scene, in place of the mode's own.",
  "groups": [
   "Canvas",
   "Heroes",
