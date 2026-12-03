@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The whole pipeline in one command: check the storyboard, narrate it, combine the video, check the result (npm run qa).
-//   node pipeline/make.mjs <project> [--scale 1] [--section <id|start-end>] [--no-cache] [--jobs 4]
+//   node pipeline/make.mjs <project> [--scale 1] [--section <id|start-end>] [--no-cache] [--jobs 4] [--qa-warn]
 // The final video needs the user's approval of the storyboard first (npm run sketch, then npm run approve); a
 // --section preview does not. It always produces a video. A shot nobody has reviewed yet shows its first candidate that is
 // not rejected, and is listed at the end so it can be reviewed and the video remade.
@@ -51,7 +51,11 @@ try {
     : '\nDone. Every shot uses a reviewed, usable piece.');
   if (!rest.section) {
     console.log('\n— Quality check');
-    const failed = await qa([project]) !== 0; if (globalThis.__makeState) globalThis.__makeState.qa = failed ? 'FAIL' : 'PASS';
-    if (failed) { console.log(`\nThe quality check FAILED. Apply each fix above to the storyboard and run: npm run make ${project}`); process.exitCode = 1; }
+    const failed = await qa([project]) === 1; if (globalThis.__makeState) globalThis.__makeState.qa = failed ? 'FAIL' : 'PASS';
+    if (failed) {
+      console.log(`\nThe quality check FAILED. Apply each fix above to the storyboard and run: npm run make ${project}`);
+      if (process.argv.includes('--qa-warn')) console.warn('The rendered video is available at out/cut.mp4. Continuing with a warning.');
+      else process.exitCode = 1;
+    }
   }
 } catch (error) { console.error(error.message); process.exitCode = 1; }

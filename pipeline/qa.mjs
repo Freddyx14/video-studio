@@ -9,7 +9,14 @@ import {fileURLToPath} from 'node:url';
 import {root, effectsPython} from './tools.mjs';
 import {inspect} from './inspect.mjs';
 
-const check = args => spawnSync(effectsPython(), [join(root, 'pipeline/qa.py'), ...args], {stdio: 'inherit'}).status ?? 1;
+function check(args) {
+  const result = spawnSync(effectsPython(), [join(root, 'pipeline/qa.py'), '--distinct-findings-exit', ...args], {stdio: 'inherit'});
+  if (result.error) throw Error(`Could not start the quality check: ${result.error.message}`);
+  if (result.signal) throw Error(`The quality check was interrupted by ${result.signal}.`);
+  if (result.status === 0) return 0;
+  if (result.status === 3) return 1; // qa.py reserves 3 for findings after the report is written
+  throw Object.assign(Error(`The quality check did not complete (exit ${result.status}).`), {exitCode: result.status ?? 1});
+}
 /** Checks the finished video; first records what is on screen in every frame (out/layout.json) if the video is newer than that record. Returns 0 = PASS, 1 = FAIL. */
 export async function qa(args) {
   const project = args.find(a => !a.startsWith('--')), out = join(root, 'projects', project ?? '', 'out'), video = join(out, 'cut.mp4'), log = join(out, 'layout.json');
@@ -23,5 +30,5 @@ export async function qa(args) {
 export async function preview(project) { console.log('\n— Quality check (preview)'); await inspect(project); return check([project, '--preview']); }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try { const args = process.argv.slice(2); process.exitCode = args.includes('--preview') ? await preview(args.find(a => !a.startsWith('--'))) : await qa(args); } catch (error) { console.error(error.message); process.exitCode = 1; }
+  try { const args = process.argv.slice(2); process.exitCode = args.includes('--preview') ? await preview(args.find(a => !a.startsWith('--'))) : await qa(args); } catch (error) { console.error(error.message); process.exitCode = error.exitCode ?? 1; }
 }

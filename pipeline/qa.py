@@ -453,8 +453,10 @@ def main():
     cli = argparse.ArgumentParser(description='Quality checks for a finished video')
     cli.add_argument('target', help='a project name (projects/<name>/out/cut.mp4) or a video file')
     cli.add_argument('--json', action='store_true'); cli.add_argument('--no-sheet', action='store_true')
+    cli.add_argument('--distinct-findings-exit', action='store_true', help=argparse.SUPPRESS)
     cli.add_argument('--preview', action='store_true', help='check out/layout-preview.json (written by npm run qa <name> --preview) instead of a finished video')
     args = cli.parse_args()
+    findings_exit = 3 if args.distinct_findings_exit else 1
     folder = os.path.join(ROOT, 'projects', args.target, 'out') if not args.target.endswith('.mp4') else os.path.dirname(os.path.abspath(args.target))
     issues = []
     if args.preview:            # before the make: placement, captions against the words, text size, contrast where the caption has its own box or outline
@@ -462,7 +464,7 @@ def main():
         if not os.path.isfile(lp): sys.exit(f'No preview yet. Run: npm run qa {args.target} --preview')
         lay = json.load(open(lp)); lay['captions_on_graphics'] = captions_on_graphics(folder); info = {'preview': True, 'duration': round(lay['frames'][-1]['t'], 2) if lay['frames'] else 0}
         check_layout(lay, issues, info); check_sync(lay, issues, info); check_readability(lay, issues)
-        report(issues, info, os.path.join(folder, 'qa-preview.json'), args.json, f"preview of {args.target}, {info['duration']} s (audio, picture and words heard are checked on the finished video)")
+        report(issues, info, os.path.join(folder, 'qa-preview.json'), args.json, f"preview of {args.target}, {info['duration']} s (audio, picture and words heard are checked on the finished video)", findings_exit=findings_exit)
         return
     video = args.target if args.target.endswith('.mp4') else os.path.join(folder, 'cut.mp4')
     if not os.path.isfile(video): sys.exit(f'No video at {video}. Make it first: npm run make {args.target}')
@@ -476,10 +478,10 @@ def main():
     else: issues.append(dict(check='layout', level=WARN, msg='no layout.json for this video, so captions and placement were not checked',
                              fix='make the video with npm run make (it writes out/layout.json); otherwise look at the sheet yourself'))
     sheet_path = None if args.no_sheet else sheet(video, p, lay, issues, os.path.join(folder, 'qa.png'))
-    report(issues, info, os.path.join(folder, 'qa.json'), args.json, f"{info['size']}, {info['fps']} fps, {info['duration']} s" + (f", {info['lufs']:.1f} LUFS" if 'lufs' in info else ''), sheet_path)
+    report(issues, info, os.path.join(folder, 'qa.json'), args.json, f"{info['size']}, {info['fps']} fps, {info['duration']} s" + (f", {info['lufs']:.1f} LUFS" if 'lufs' in info else ''), sheet_path, findings_exit=findings_exit)
 
 
-def report(issues, info, path, as_json, headline, sheet_path=None):
+def report(issues, info, path, as_json, headline, sheet_path=None, *, findings_exit=1):
     status = FAIL if any(i['level'] == FAIL for i in issues) else 'PASS'
     rep = dict(status=status, **info, issues=issues, **({'sheet': sheet_path} if sheet_path else {}))
     json.dump(rep, open(path, 'w'), indent=1)
@@ -488,7 +490,7 @@ def report(issues, info, path, as_json, headline, sheet_path=None):
         print(f'{status}: {headline}')
         for i in sorted(issues, key=lambda i: i['level'] != FAIL): print(f"  {i['level']} {i['check']}: {i['msg']}\n       fix: {i['fix']}")
         if sheet_path: print('Sheet (look at it):', sheet_path)
-    sys.exit(1 if status == FAIL else 0)
+    sys.exit(findings_exit if status == FAIL else 0)
 
 
 if __name__ == '__main__':

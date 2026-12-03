@@ -72,6 +72,10 @@ keeps a fingerprint of the approved storyboard in `projects/<name>/approval.json
 `-- --section <id>` makes one section for a quick look (see Sections, fast re-makes and section previews). Without the browser, `npm run stills <name>`
 writes one image per shot showing every candidate, then runs the preview quality check, and `npm run mark` records the decisions.
 
+A completed quality check with failing findings normally makes the run exit with code 1. Pass
+`--qa-warn` after the npm `--` separator to exit successfully in that case. The check still prints its fixes
+and records `FAIL` in `out/make-status.json`. A quality check that cannot start or complete still fails the run.
+
 **The storyboard page: notes and approval before the video.** `http://localhost:4600/pipeline/storyboard/?project=<name>`
 (`npm run dashboard` starts the server; the dashboard links "Storyboards"). The step between "make a video" and the
 video itself: the real picture plays live from the storyboard with the narration, next to one card per scene (its
