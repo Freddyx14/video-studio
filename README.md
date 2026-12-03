@@ -239,6 +239,6 @@ Created on your computer, never committed:
 
 ## License
 
-The code is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`); see [LICENSE](LICENSE).
+The code is licensed under the MIT License (`MIT`); see [LICENSE](LICENSE).
 Fonts, models and other third-party files keep their own licences. The licence covers the code, not the videos you make
 with it, and it gives no rights in media you bring yourself.

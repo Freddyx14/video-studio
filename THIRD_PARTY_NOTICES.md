@@ -1,6 +1,6 @@
 # Third-party notices
 
-The project's own code is licensed under AGPL-3.0-only (see `LICENSE`). The files below come from other projects and
+The project's own code is licensed under the MIT License (see `LICENSE`). The files below come from other projects and
 keep their own licences. Each licence text sits beside the file it covers.
 
 | What | Where | Licence file |

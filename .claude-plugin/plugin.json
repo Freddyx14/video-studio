@@ -8,7 +8,7 @@
   },
   "homepage": "https://www.blotato.com/contentskills",
   "repository": "https://github.com/blotato/contentskills",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "keywords": [
     "video",
     "video-editing",
