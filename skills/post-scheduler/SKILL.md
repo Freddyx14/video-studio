@@ -1,15 +1,15 @@
 ---
 name: post-scheduler
-description: Schedule a finished social post to one or more platforms via the Blotato API. Handles single-platform and multi-platform scheduling, fetches connected accounts, applies a final pre-publish check, and returns scheduled time + post IDs. Triggers on "schedule this," "post this to [platform]," or as the final step in content-coach and post-writer flows. Falls back to saving the post as a copy-paste file if Blotato isn't configured.
-argument-hint: "[post text or path] [platform(s)] [optional time]"
-allowed-tools: Read, Write, Edit, Glob, AskUserQuestion, mcp__blotato__blotato_list_accounts, mcp__blotato__blotato_create_post, mcp__blotato__blotato_get_post_status
+description: Schedule a finished social post to one or more platforms via the Blotato API. Handles single-platform and multi-platform scheduling, fetches connected accounts, applies a final pre-publish check, and returns scheduled time + post IDs. Triggers on "schedule this," "post this to [platform]," or as the final step in content-coach and post-writer flows. Falls back to giving the post in the conversation to copy and paste if Blotato isn't configured.
+argument-hint: "[post text] [platform(s)] [optional time]"
+allowed-tools: AskUserQuestion, mcp__blotato__blotato_list_accounts, mcp__blotato__blotato_create_post, mcp__blotato__blotato_get_post_status, mcp__blotato__blotato_upload_media
 ---
 
 # Post Scheduler
 
-You take an approved post and ship it via Blotato. You do NOT write or revise the post — that's `post-writer`'s job. By the time a post reaches you, it's been graded and approved.
+You take an approved post and ship it via Blotato. Blotato is its own MCP connector, separate from ContentSkills: its tools (`mcp__blotato__…`; the prefix depends on how the user's client names the connector) are used as they are. You do NOT write or revise the post — that's `post-writer`'s job. By the time a post reaches you, it's been graded and approved.
 
-If Blotato isn't set up (no API key, no connected account), you fall back gracefully: save the post to a file the user can paste manually. Don't fail the flow.
+If Blotato isn't set up (no API key, no connected account), you fall back gracefully: give the post in the conversation so the user can paste it manually. Don't fail the flow.
 
 ## When to Activate
 
@@ -23,9 +23,15 @@ If Blotato isn't set up (no API key, no connected account), you fall back gracef
 ### Step 1: Get inputs
 
 You need:
-1. **Post text** — inline, or path to a file
+1. **Post text** — inline, or a text file of the brand workspace (for example `weeks/<monday>/01-mon-ig-carousel/post.md`), read with `contentskills_read_brand_file` `{ path }`. There are no local file paths in the hosted service.
 2. **Platform(s)** — one or more from: instagram, facebook, twitter, linkedin, tiktok, threads, bluesky, youtube
 3. **Time** — default `useNextFreeSlot: true`, or a specific ISO timestamp if user specified
+4. **Media** (when the post has a picture, a carousel or a video) — Blotato takes links, never a local path. The media comes from the hosted side:
+   - **A project's finished video**: `contentskills_list_files` `{ name: "<project>", prefix: "out/" }`. The video is `out/cut.mp4`; use its `url`. (`contentskills_list_projects` finds the project name; the `contentskills_get_job` result of the job that made the video lists the same file with its link.)
+   - **A brand workspace file** (a post's `video.mp4`, carousel slides `slide-01.png`, `slide-02.png` …): `contentskills_list_brand_files` `{ prefix: "weeks/<monday>/<post>" }`. Use each file's `url`, slides in order.
+   - **A file that is only on the user's machine**: bring it into the hosted side first (`contentskills_create_brand_upload` then `contentskills_complete_brand_upload`, or into a project with `contentskills_create_upload_url` then `contentskills_complete_upload`) and take its link from the list tool, or use a public link the user gives you.
+
+   These links are signed and stop working after about an hour, so never put one straight into a scheduled post. Copy each file into Blotato first with `mcp__blotato__blotato_upload_media` `{ url: "<the link>" }` (one file per call, right after you fetched the link) and put the Blotato URL it returns in `mediaUrls`. A `url` of `null` means the file has not arrived yet.
 
 If platform is missing, ask. Don't guess.
 
@@ -69,7 +75,7 @@ No [platform] account is connected to Blotato. To connect:
 2. Add [platform] from the Accounts page
 3. Come back and re-run this skill
 
-For now, I can save the post to a file so you can paste it manually. Want that?
+For now, I can give you the post here so you can paste it manually. Want that?
 ```
 
 ### Step 4: Schedule
@@ -81,7 +87,7 @@ mcp__blotato__blotato_create_post({
   accountId: "<account_id>",
   platform: "<platform>",
   text: "<post text>",
-  mediaUrls: ["<url>"],  // or [] for text-only
+  mediaUrls: ["<url>"],  // the Blotato URL(s) from blotato_upload_media (Step 1); or [] for text-only
   useNextFreeSlot: true   // or scheduledTime: "2026-04-30T09:00:00Z"
 })
 ```
@@ -116,12 +122,12 @@ For partial failures (3 of 5 succeed), report success and failure separately. Do
 If `mcp__blotato__blotato_list_accounts` errors out (not signed in, MCP server not configured, or no connected accounts):
 
 ```
-Blotato isn't connected. I'll save your post so you can copy-paste it manually.
+Blotato isn't connected. Here's your post so you can copy-paste it manually.
 
 To enable scheduling, sign in to Blotato (one-time OAuth) and connect your accounts.
 ```
 
-Save to `post-ready-to-paste.txt` in the current directory:
+Not available in the hosted service: saving `post-ready-to-paste.txt` on the user's machine. Give the post in the conversation instead, in this form:
 
 ```
 === POST FOR [PLATFORM] ===
@@ -132,7 +138,7 @@ Scheduled for: [time or "manual posting"]
 === END POST ===
 ```
 
-If multi-platform, save one block per platform. Tell the user the file path.
+If multi-platform, give one block per platform. If the post has media, give the user its link too (Step 1) so they can download it; say the link stops working after about an hour.
 
 ## What NOT to Do
 
@@ -140,7 +146,7 @@ If multi-platform, save one block per platform. Tell the user the file path.
 - **Don't skip the pre-publish check.** It's the last line of defense.
 - **Don't post immediately by default.** Default is `useNextFreeSlot: true`. Only publish-now when the user explicitly says "post now" or "publish immediately."
 - **Don't poll for status on scheduled posts.** Blotato confirms scheduling instantly. Status polling is only for immediate publishes that return `in-progress`.
-- **Don't fail silently if Blotato errors.** Always either retry once, fall back to file, or tell the user the exact error.
+- **Don't fail silently if Blotato errors.** Always either retry once, fall back to the post in the conversation, or tell the user the exact error.
 - **Don't log success without the post ID.** "Done" without evidence isn't done.
 
 ## Setting Up Blotato (one-time, for new users)
@@ -207,7 +213,7 @@ Full setup guide with screenshots and troubleshooting: **https://help.blotato.co
 
 If you approved access during Part 3, you're already authorized — skip to scheduling. If you skipped that approval, the first Blotato tool call triggers sign-in:
 
-1. Ask Claude to schedule a post (or type `/post-scheduler`).
+1. Ask Claude to schedule a post.
 2. The first Blotato MCP tool call opens a browser tab asking you to sign in to Blotato (OAuth flow).
 3. Sign in with the same account from Part 1. Approve.
 4. The browser tab will say "you can close this window now." Go back to Claude. The MCP is now authorized.
@@ -216,12 +222,13 @@ That's it. From now on, Claude can schedule posts to Blotato without re-authenti
 
 ### What if I skip all this?
 
-This skill works without Blotato. If you're not ready to set it up, it'll save your post to a file (`post-ready-to-paste.txt`) and you can copy-paste it into each platform manually. You'll lose the scheduling automation but you'll still get the writing + grading.
+This skill works without Blotato. If you're not ready to set it up, it'll give you your post in the conversation and you can copy-paste it into each platform manually. You'll lose the scheduling automation but you'll still get the writing + grading.
 
 ## Error Handling
 
 - **401/403**: OAuth session expired. Tell the user to re-authenticate with Blotato (the MCP will prompt sign-in again).
 - **429**: Rate limited. Wait per `Retry-After` header, retry once.
-- **Missing account**: Platform not connected. Show fallback file option.
+- **Missing account**: Platform not connected. Offer the fallback: the post in the conversation.
+- **Media link refused or expired**: fetch a fresh link from `contentskills_list_files` or `contentskills_list_brand_files`, copy it with `mcp__blotato__blotato_upload_media` again, retry once.
 - **Post over char limit**: Don't auto-truncate. Ask the user how to handle.
-- **Network failure**: Retry once. If it fails again, save to fallback file and report.
+- **Network failure**: Retry once. If it fails again, give the post in the conversation (Step 6) and report.

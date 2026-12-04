@@ -1,0 +1,1007 @@
+/* The look: clean and quiet, in the manner of chatgpt.com, carrying the open-source
+   dashboard's "Soft Studio" identity (contentskills/dashboard/theme-studio.css):
+   white pages, a pale sidebar, hairlines instead of heavy shadows, near-black
+   text and one solid dark primary button. The warm sunset gradient is kept for
+   the brand mark and for progress, the two places it means something. */
+@font-face {
+  font-family: 'Dash Text';
+  src: url('/fonts/Inter-Variable.ttf');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Dash Head';
+  src: url('/fonts/InterTight-Variable.ttf');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Dash Mono';
+  src: url('/fonts/JetBrainsMono-Variable.ttf');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --cs-page: #ffffff;
+  --cs-side: #f9f9f8;
+  --cs-surface: #ffffff;
+  --cs-panel-2: #f4f4f2;
+  --cs-hover: #ececea;
+  --cs-media: #f0eeea;
+  /* The dark stage a video or a live piece sits on, the text on it, and a quiet chip on a panel. */
+  --cs-stage: #16181d;
+  --cs-on-stage: #bbbbbb;
+  --cs-chip: #d9d6cf;
+  --cs-line: #e8e7e3;
+  --cs-ink: #0d0d0d;
+  --cs-muted: #6b6b70;
+  --cs-accent: #f0445e;
+  /* The accent, dark enough to read as text on white. */
+  --cs-accent-text: #c8324b;
+  --cs-yellow: #b45309;
+  --cs-pink: #be185d;
+  --cs-danger: #d92650;
+  --cs-blue: #4338ca;
+  --cs-green: #15803d;
+  --cs-grad: linear-gradient(120deg, #ff5f6d 0%, #ff8a5c 55%, #ffc371 100%);
+  --cs-shadow: 0 1px 2px rgba(13, 13, 13, 0.04);
+  --cs-shadow-lift: 0 4px 16px rgba(13, 13, 13, 0.08);
+  --cs-radius: 16px;
+}
+
+body {
+  background: var(--cs-page);
+  color: var(--cs-ink);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #ffd3c4;
+}
+:focus-visible {
+  outline: 2px solid var(--cs-ink);
+  outline-offset: 2px;
+}
+
+/* Headings: big, tight, friendly. */
+h1,
+h2,
+h3,
+h4,
+.mantine-Title-root {
+  font-family: 'Dash Head', 'Dash Text', system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+h1.mantine-Title-root {
+  font-size: 30px;
+  line-height: 1.15;
+}
+@media (max-width: 48em) {
+  h1.mantine-Title-root {
+    font-size: 24px;
+  }
+}
+
+/* Cards: a hairline, and a lift only when they can be opened. */
+.mantine-Card-root,
+.mantine-Paper-root {
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-line) !important;
+  border-radius: var(--cs-radius);
+  box-shadow: none;
+  transition:
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+a.mantine-Card-root:hover,
+a.mantine-Card-root:focus-visible,
+button.mantine-Card-root:hover {
+  border-color: #d6d5d0 !important;
+  box-shadow: var(--cs-shadow-lift);
+}
+
+/* The main button: solid and dark. One per screen. */
+.mantine-Button-root {
+  border-radius: 999px;
+  font-weight: 650;
+}
+.mantine-Button-root[data-variant='filled']:not([data-danger]) {
+  background: var(--cs-ink);
+  border: 0;
+  color: #fff;
+  font-weight: 600;
+}
+.mantine-Button-root[data-variant='filled']:not([data-danger]):hover:not(:disabled, [data-disabled]) {
+  background: #2f2f2f;
+}
+.mantine-Button-root[data-variant='filled']:disabled,
+.mantine-Button-root[data-variant='filled'][data-disabled] {
+  background: var(--cs-panel-2);
+  color: #a8a8ae;
+}
+.mantine-Button-root[data-variant='default'] {
+  background: var(--cs-panel-2);
+  border: 0;
+  color: var(--cs-ink);
+}
+.mantine-Button-root[data-variant='default']:hover:not(:disabled, [data-disabled]) {
+  background: var(--cs-hover);
+}
+/* A toggle or filter that is on: a ring, not the main button's solid black. */
+.mantine-Button-root[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--cs-ink);
+}
+
+/* Fields: soft pills, no outline until focused. */
+.mantine-Input-input {
+  background: #fff;
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+}
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within {
+  border-color: var(--cs-ink);
+}
+.mantine-InputWrapper-label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Tabs as the dashboard's chips: grey pills, the chosen one black. */
+.mantine-Tabs-list {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mantine-Tabs-list::before {
+  display: none;
+}
+.mantine-Tabs-tab {
+  border: 0;
+  border-radius: 999px;
+  background: var(--cs-panel-2);
+  color: var(--cs-ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+}
+.mantine-Tabs-tab:hover {
+  background: var(--cs-hover);
+}
+.mantine-Tabs-tab[data-active] {
+  background: var(--cs-ink);
+  color: #fff;
+}
+.mantine-Tabs-tab[data-active] .mantine-Text-root {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.mantine-Code-root {
+  background: var(--cs-panel-2);
+  color: var(--cs-ink);
+  border: 0;
+  border-radius: 8px;
+}
+.mantine-Modal-content {
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(24, 24, 27, 0.25);
+}
+.mantine-Modal-title {
+  font-family: 'Dash Head', 'Dash Text', system-ui, sans-serif;
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Sidebar, as the dashboard's ---- */
+.cs-brand {
+  display: block;
+  font: 650 18px/1.1 'Dash Head', 'Dash Text', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--cs-ink);
+  text-decoration: none;
+}
+.cs-brand span {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 11px 'Dash Text', system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--cs-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cs-side-h {
+  margin: 0 0 6px;
+  font: 700 12px/1 'Dash Text', system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cs-muted);
+}
+.cs-nav a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--cs-ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.cs-nav a:hover,
+.cs-nav a[data-active] {
+  background: var(--cs-hover);
+}
+.cs-vid {
+  position: relative;
+  display: block;
+  margin: 0 -10px;
+  padding: 8px 28px 8px 10px;
+  border-radius: 10px;
+  color: var(--cs-ink);
+  text-decoration: none;
+}
+.cs-vid:hover,
+.cs-vid[data-active] {
+  background: var(--cs-hover);
+}
+.cs-vid::after {
+  content: '→';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cs-accent);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cs-vid:hover::after {
+  opacity: 1;
+}
+.cs-vid b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.cs-vid small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--cs-muted);
+}
+.cs-vid small i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cs-muted);
+  opacity: 0.6;
+}
+.cs-vid[data-state='ask'] small {
+  color: var(--cs-pink);
+}
+.cs-vid[data-state='ask'] small i {
+  background: var(--cs-pink);
+  opacity: 1;
+}
+.cs-vid[data-state='done'] small {
+  color: var(--cs-green);
+}
+.cs-vid[data-state='done'] small i {
+  background: var(--cs-green);
+  opacity: 1;
+}
+
+/* Small labelled pills, as on the storyboard page. */
+.cs-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.cs-pill[data-tone='ok'] {
+  background: #dcfce7;
+  color: #15803d;
+}
+.cs-pill[data-tone='todo'] {
+  background: #fce7f3;
+  color: #be185d;
+}
+.cs-pill[data-tone='wait'] {
+  background: #ffede6;
+  color: #c2410c;
+}
+.cs-pill[data-tone='run'] {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+.cs-pill[data-tone='fail'] {
+  background: color-mix(in srgb, var(--cs-danger) 12%, transparent);
+  color: var(--cs-danger);
+}
+.cs-pill[data-tone='plain'] {
+  background: var(--cs-panel-2);
+  color: var(--cs-ink);
+}
+.cs-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cs-yellow);
+}
+.cs-reply {
+  background: #fff4ef;
+  border: 1px solid #ffd6c9;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+/* ---- The storyboard and review pages, after the open-source ones ---- */
+.cs-phone {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: var(--cs-stage);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(13, 13, 13, 0.18);
+}
+.cs-phone img,
+.cs-phone video,
+.cs-phone iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+.cs-scene {
+  display: flex;
+  flex-direction: row !important;
+  gap: 16px;
+  align-items: stretch;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.cs-scene[data-current] {
+  border-color: var(--cs-ink) !important;
+}
+.cs-scene-pic {
+  position: relative;
+  flex: none;
+  width: 112px;
+  aspect-ratio: 9 / 16;
+  background: repeating-linear-gradient(135deg, var(--cs-panel-2) 0 12px, var(--cs-media) 12px 24px);
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.cs-scene-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-scene-pic b {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cs-ink) 78%, transparent);
+  color: var(--cs-page);
+  font-size: 11px;
+  text-align: center;
+}
+.cs-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 24px -40px -40px;
+  padding: 14px 40px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--cs-line);
+}
+@media (max-width: 48em) {
+  .cs-bar {
+    margin: 16px -16px -16px;
+    padding: 12px 16px;
+  }
+}
+.cs-timeline {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cs-panel-2);
+}
+.cs-timeline button {
+  position: relative;
+  min-width: 0;
+  border: 0;
+  padding: 6px 8px;
+  background: #2a2a2e;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.cs-timeline button[data-current] {
+  background: var(--cs-ink);
+  box-shadow: inset 0 -3px 0 var(--cs-accent);
+}
+.cs-timeline button span {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd7a8;
+  white-space: nowrap;
+}
+.cs-timeline button b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--cs-accent);
+  pointer-events: none;
+}
+.cs-kicker {
+  font: 700 12px/1 'Dash Text', system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cs-accent-text);
+}
+.cs-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--cs-panel-2);
+  overflow: hidden;
+}
+.cs-progress i {
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--cs-grad);
+  animation: cs-slide 1.4s ease-in-out infinite;
+}
+@keyframes cs-slide {
+  0% {
+    margin-left: -40%;
+  }
+  100% {
+    margin-left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-progress i {
+    animation: none;
+    width: 100%;
+  }
+}
+
+.cs-zoom {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.cs-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 3px;
+}
+.cs-row > b {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: none;
+  width: 76px;
+  padding-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cs-muted);
+  background: var(--cs-page);
+}
+.cs-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.cs-ruler {
+  position: relative;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--cs-panel-2);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+.cs-ruler:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 1px;
+}
+.cs-ruler em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 4px;
+  border-left: 1px solid var(--cs-line);
+  font: 500 10px/24px 'Dash Text', system-ui, sans-serif;
+  color: var(--cs-muted);
+  pointer-events: none;
+}
+.cs-ruler i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--cs-accent) 30%, transparent);
+  border-left: 2px solid var(--cs-accent);
+  border-right: 2px solid var(--cs-accent);
+  pointer-events: none;
+}
+.cs-marks {
+  position: relative;
+  height: 20px;
+}
+.cs-marks button {
+  position: absolute;
+  top: 2px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cs-accent);
+  cursor: pointer;
+}
+.cs-marks button[data-done] {
+  background: var(--cs-green);
+  opacity: 0.55;
+}
+.cs-timeline button u {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--cs-accent);
+  color: var(--cs-page);
+  font: 700 10px/16px system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+.cs-lane {
+  position: relative;
+  border-radius: 6px;
+  background: var(--cs-panel-2);
+  overflow: hidden;
+}
+.cs-lane button {
+  position: absolute;
+  height: 20px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cs-chip);
+  color: var(--cs-ink);
+  font-size: 11px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.cs-lane button:hover {
+  background: var(--cs-ink);
+  color: var(--cs-page);
+  z-index: 1;
+}
+.cs-specimen {
+  font-size: 34px;
+  line-height: 1.1;
+  min-height: 78px;
+  overflow-wrap: anywhere;
+}
+
+/* The picture column beside the scenes: it follows the page on a wide screen and sits above the list on a phone. */
+@media (min-width: 48em) {
+  .cs-sticky-sm {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* The scenes as a strip under the storyboard's live preview: numbered, as long as they last, with the playhead. */
+.cs-strip {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cs-strip button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: var(--cs-panel-2);
+  color: var(--cs-muted);
+  font: 600 10px/28px system-ui, sans-serif;
+  cursor: pointer;
+  overflow: hidden;
+}
+.cs-strip button[data-current] {
+  background: var(--cs-ink);
+  color: var(--cs-page);
+}
+.cs-strip i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--cs-accent);
+  pointer-events: none;
+}
+
+/* A video the agent is working on, and one whose last change failed, in the sidebar's list. */
+.cs-vid small {
+  display: flex;
+}
+.cs-vid small time {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--cs-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cs-vid[data-state='working'] small {
+  color: var(--cs-blue);
+}
+.cs-vid[data-state='working'] small i {
+  background: var(--cs-blue);
+  animation: cs-pulse 1.2s ease-in-out infinite;
+}
+.cs-vid[data-state='failed'] small {
+  color: var(--cs-danger);
+}
+.cs-vid[data-state='failed'] small i {
+  background: var(--cs-danger);
+}
+@keyframes cs-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-vid[data-state='working'] small i {
+    animation: none;
+  }
+}
+
+/* A stretch marked to be cut, on the ruler: hatched red, as on the open-source timeline. */
+.cs-ruler s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cs-danger) 55%, transparent) 0 5px, color-mix(in srgb, var(--cs-danger) 20%, transparent) 5px 10px);
+  pointer-events: none;
+}
+/* A section's still behind its name, and what is happening to it. */
+.cs-timeline button img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.cs-timeline button span,
+.cs-timeline button b,
+.cs-timeline button u {
+  position: relative;
+}
+.cs-timeline button u {
+  position: absolute;
+}
+.cs-timeline button[data-state='working'] {
+  box-shadow: inset 0 0 0 2px var(--cs-blue);
+}
+.cs-timeline button[data-state='failed'] {
+  box-shadow: inset 0 0 0 2px var(--cs-danger);
+}
+
+/* On a scene's picture: its clip while the pointer is on it, and a badge saying where it stands. */
+.cs-scene-pic video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-scene-pic em {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 1;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  font-style: normal;
+  text-align: center;
+  color: var(--cs-page);
+  background: var(--cs-green);
+}
+.cs-scene-pic em[data-tone='ask'] {
+  background: var(--cs-pink);
+}
+.cs-scene-pic em[data-tone='new'] {
+  background: var(--cs-blue);
+}
+/* "Your video at a glance": a row of small frames that scrolls sideways. */
+.cs-glance {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.cs-glance button {
+  flex: none;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.cs-glance img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--cs-media);
+}
+.cs-glance span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--cs-muted);
+  text-align: center;
+}
+
+/* The Brand Studio: the week's posts beside the one being looked at and its copy. */
+.cs-board {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(260px, 420px) minmax(240px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 75em) {
+  .cs-board {
+    grid-template-columns: 1fr;
+  }
+}
+.cs-post {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.cs-post:hover {
+  background: var(--cs-hover);
+}
+.cs-post[data-current] {
+  border-color: var(--cs-ink);
+}
+.cs-post b {
+  font-size: 13px;
+}
+.cs-post small {
+  font-size: 12px;
+  color: var(--cs-accent-text);
+  font-weight: 600;
+}
+.cs-post > span {
+  font-size: 13px;
+  color: var(--cs-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cs-slides {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--cs-media);
+}
+.cs-slides:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 2px;
+}
+.cs-slides img {
+  display: block;
+  width: 100%;
+}
+.cs-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cs-line);
+  cursor: pointer;
+}
+.cs-dot[data-current] {
+  width: 22px;
+  border-radius: 5px;
+  background: var(--cs-ink);
+}
+.cs-clip {
+  width: min(100%, 300px);
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  background: var(--cs-stage);
+}
+/* A theme's picture at the top of its card. */
+.cs-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: var(--cs-media);
+}
+
+/* The picture at the top of a library card: a whole phone frame, since that is what the previews are. */
+.cs-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: var(--cs-media);
+}
+
+/* A video's preview on its card in My videos: the phone frame it will be watched in. */
+.cs-preview {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: var(--cs-media);
+  display: grid;
+  place-items: center;
+}
+.cs-preview video,
+.cs-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-preview span {
+  font-size: 12px;
+  color: var(--cs-muted);
+}
+
+/* The step the video is at, among the four on the storyboard page. */
+.cs-pill[data-current] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cs-ink);
+  color: var(--cs-ink);
+}
+/* The name of a video under its title, when two share a title. */
+.cs-vid em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--cs-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The storyboard's phone must fit above the bar that stays at the bottom, with its controls. */
+@media (min-width: 48em) {
+  .cs-sticky-sm .cs-phone {
+    width: min(100%, calc((100dvh - 390px) * 9 / 16));
+    align-self: center;
+  }
+}
+
+/* A file in a list: its picture, or a mark for what kind it is. */
+.cs-file-thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--cs-panel-2);
+  display: grid;
+  place-items: center;
+  color: var(--cs-muted);
+  font-size: 14px;
+}
+
+/* On a narrow screen the video is as big as a phone, not as wide as the page: the notes and scenes stay within reach. */
+@media (max-width: 48em) {
+  .cs-phone {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+}
+
+/* The focus ring of a button that fills its track is drawn inside it, where the track's edge cannot clip it. */
+.cs-timeline button:focus-visible,
+.cs-strip button:focus-visible,
+.cs-lane button:focus-visible,
+.cs-scene button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A second row of tabs inside a tab: plain words with a line under the chosen one, so it reads as a level below. */
+.cs-subtabs {
+  gap: 4px;
+  border-bottom: 1px solid var(--cs-line);
+  padding-bottom: 0;
+}
+.cs-subtabs .mantine-Tabs-tab,
+.cs-subtabs .mantine-Tabs-tab:hover {
+  background: transparent;
+  border-radius: 0;
+  color: var(--cs-muted);
+  padding: 8px 10px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+}
+.cs-subtabs .mantine-Tabs-tab:hover {
+  color: var(--cs-ink);
+}
+.cs-subtabs .mantine-Tabs-tab[data-active] {
+  background: transparent;
+  color: var(--cs-ink);
+  border-bottom-color: var(--cs-ink);
+}
+
+/* On a phone the top bar already carries the name: the menu does not repeat it. */
+@media (max-width: 48em) {
+  .mantine-AppShell-navbar .cs-brand {
+    display: none;
+  }
+}

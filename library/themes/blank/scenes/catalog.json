@@ -1,0 +1,8 @@
+{
+ "id": "scenes",
+ "title": "Scenes",
+ "summary": "Empty on purpose. A theme made from scratch adds its own full-frame scenes here.",
+ "usage": "As a shot's full-frame background: {\"background\": {\"piece\": \"scenes/<your-piece>\", \"props\": {…}}}. Every time prop is seconds from the start of the shot.",
+ "groups": [],
+ "items": []
+}

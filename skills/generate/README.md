@@ -4,9 +4,11 @@ A Claude skill that makes faceless video content cheaply: draft a still on a che
 
 ## Install
 
-1. Drop the `generate/` folder into `.claude/skills/` in your Claude Code workspace.
-2. Copy `.env.example` to `.env` and paste your kie.ai key (from kie.ai/api-key). fal.ai and WaveSpeed keys are optional fallbacks. Optionally set `GENERATIONS_DIR`; it defaults to `~/faceless/generations`.
-3. Start Claude Code and type `/generate` or "make me a POV clip."
+This skill runs on your own computer, with your own kie.ai key and at your own cost. The hosted ContentSkills service does not run it; it only takes the finished picture or clip as an upload.
+
+1. Your agent fetches the skill's files with `contentskills_get_skill_file` and saves them into one working folder on your computer (for example `~/faceless/generate/`), keeping `models/` and `presets/` as subfolders and the three scripts executable.
+2. In that folder, copy `.env.example` to `.env` and paste your kie.ai key (from kie.ai/api-key). fal.ai and WaveSpeed keys are optional fallbacks. Optionally set `GENERATIONS_DIR`; it defaults to `~/faceless/generations`.
+3. Ask your agent for `/generate` or "make me a POV clip."
 
 ## How it works
 

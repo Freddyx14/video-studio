@@ -1,8 +1,8 @@
 # Blotato MCP Workflows & Tool Reference
 
-This reference maps every Blotato-powered step in `personal-brand-os` to the hosted Blotato MCP tools (`https://mcp.blotato.com/mcp`).
+This reference maps every Blotato-powered step in `personal-brand-os` to the hosted Blotato MCP tools (`https://mcp.blotato.com/mcp`). Scheduling, Comment-to-DM and analytics stay with the Blotato connector; ContentSkills keeps the week's files (read and written with the `contentskills_*` brand workspace tools) and does not post anything.
 
-> **Beginner Rule:** Keep tool names (`blotato_*`) behind the scenes. Always report results to the user in plain, friendly language — never dump raw JSON or expose API keys.
+> **Beginner Rule:** Keep tool names (`blotato_*`, `contentskills_*`) behind the scenes. Always report results to the user in plain, friendly language — never dump raw JSON or expose API keys.
 
 ---
 
@@ -11,7 +11,7 @@ This reference maps every Blotato-powered step in `personal-brand-os` to the hos
 Before any Blotato step, check whether Blotato MCP tools are available (start with `blotato_get_user` or `blotato_list_accounts`).
 
 ### If Blotato MCP IS NOT connected
-Never show a scary error or stack trace, and **never ask the user to paste an API key into chat**. Deliver the local work first (`calendar.md`, `post.md`, rendered slides/video), then guide them through the one-time connection matching their agent (full step-by-step instructions also live in `skills/post-scheduler/SKILL.md`):
+Never show a scary error or stack trace, and **never ask the user to paste an API key into chat**. Deliver the work first (`calendar.md`, `post.md`, rendered slides/video, all visible in the Brand Studio), then guide them through the one-time connection matching their agent (full step-by-step instructions also live in the `post-scheduler` skill: `contentskills_get_skill {id: "post-scheduler"}`):
 
 - **Claude.ai / Claude Desktop / Claude Cowork (OAuth):** Customize → Connectors → `+` → Add custom connector → `https://mcp.blotato.com/mcp` → Connect.
 - **Claude Code (Terminal):** `claude mcp add --transport http Blotato https://mcp.blotato.com/mcp`, then `/mcp` → `Blotato > Authenticate`.
@@ -34,14 +34,14 @@ Display a clean 3-line summary: Connection (`Connected ✓`), Connected Accounts
 ### Pull past winners (when account has history)
 1. Call `blotato_list_accounts` to see which platforms are connected.
 2. Call `blotato_list_top_posts` (last 30 days) to identify which formats and topics performed best.
-3. If zero posts exist yet (Day-0 account), skip quietly and build from `brand-brief.md`.
+3. If zero posts exist yet (Day-0 account), skip quietly and build from the brand brief (`contentskills_get_brand_brief`).
 
 ### Repurpose a URL or mine a topic (`blotato_create_source`)
 When the user pastes a link or asks to research a topic:
 1. Call `blotato_create_source` with the matching `sourceType`:
    - `youtube`, `tiktok`, `twitter`, `article`, `pdf`, `audio`, `text`, or `perplexity-query` (for live trend/news research).
 2. If the response returns a pending source `id`, poll `blotato_get_source_status` until `completed`.
-3. Extract the 3–5 sharpest facts, quotes, or contrarian angles and translate them through `brand-brief.md` before drafting.
+3. Extract the 3–5 sharpest facts, quotes, or contrarian angles and translate them through the brand brief before drafting.
 
 ---
 
@@ -55,17 +55,18 @@ When the user pastes a link or asks to research a topic:
 4. Call `blotato_list_design_templates` to find a matching template and inspect its exact `templateId` and required inputs.
 5. Call `blotato_create_design` with the validated `templateId`, `inputs` / `prompt`, and `render: true`.
 6. Poll `blotato_get_design_status` (every ~15 seconds) until `status` is `done`.
-7. Extract the returned `imageUrls` or `mediaUrl`, save them onto that day's `**Media:**` line in `weeks/YYYY-MM-DD/<day-folder>/post.md`, and share clickable links for review.
+7. Extract the returned `imageUrls` or `mediaUrl`, save them onto that day's `**Media:**` line in `weeks/YYYY-MM-DD/<day-folder>/post.md` (`contentskills_write_brand_file`), and share clickable links for review. To show them on the Weekly board as well, upload each image into the post folder as `slide-01.png` … (`contentskills_create_brand_upload`, PUT the bytes, `contentskills_complete_brand_upload`).
 
 ---
 
-## 4. Uploading Local Carousels (PNGs) & Videos (MP4s) Before Scheduling
+## 4. Handing Carousels (PNGs) & Videos (MP4s) to Blotato Before Scheduling
 
-When scheduling assets built locally in each post folder (`weeks/YYYY-MM-DD/<day-folder>/slide-01.png` … `slide-NN.png` or `weeks/YYYY-MM-DD/<day-folder>/video.mp4`):
-1. For each local image or video file in order (`slide-01.png` → `slide-NN.png`, or `video.mp4`), call `blotato_create_presigned_upload_url` to obtain a signed upload URL and hosted public media URL.
-2. Upload the local file bytes to the signed upload URL.
-3. Preserve exact slide ordering in `mediaUrls` (`[slide1Url, slide2Url, ...]`) when calling `blotato_create_post`.
-4. After scheduling succeeds, update `**Status:** Scheduled ✓` in that day's `post.md` and `weeks/YYYY-MM-DD/calendar.md` (the live Brand Studio refreshes automatically).
+The slides and videos of a post are kept by the ContentSkills service, in the post folder of the brand workspace (`weeks/YYYY-MM-DD/<day-folder>/slide-01.png` … `slide-NN.png` or `weeks/YYYY-MM-DD/<day-folder>/video.mp4`). Nothing is on the user's machine:
+1. Call `contentskills_list_brand_files {prefix: "weeks/YYYY-MM-DD/<day-folder>"}`. Each file comes with a `url` that reads it for one hour.
+2. That link expires long before a scheduled post is published, so never pass it to `blotato_create_post`. For each image or video in order (`slide-01.png` → `slide-NN.png`, or `video.mp4`), call `blotato_upload_media {url}` (one file per call): Blotato copies the file and returns its own hosted media URL.
+3. If Blotato cannot reach the link (a self-hosted ContentSkills on `localhost`), fetch the bytes yourself, call `blotato_create_presigned_upload_url {filename}` and PUT them to the `presignedUrl`; use the `publicUrl` it returned.
+4. Preserve exact slide ordering in `mediaUrls` (`[slide1Url, slide2Url, ...]`) when calling `blotato_create_post`.
+5. After scheduling succeeds, update `**Status:** Scheduled ✓` in that day's `post.md` and `weeks/YYYY-MM-DD/calendar.md` with `contentskills_write_brand_file` (the Brand Studio shows it on Refresh).
 
 ---
 
@@ -110,4 +111,4 @@ When the user asks **`How did I do`** or **`Weekly review`**:
    - **Top 2–3 Winners** (metric + *why* it worked: hook pattern, format, pillar)
    - **Bottom 2–3 Posts** (what underperformed + what to drop)
    - **Next Week Adjustments** (exact ratio/topic changes)
-4. Save to `weeks/YYYY-MM-DD/review.md` AND append a short dated summary to `## What's Working` in `brand-brief.md`.
+4. Save to `weeks/YYYY-MM-DD/review.md` (`contentskills_write_brand_file`) AND append a short dated summary to `## What's Working` in the brand brief (`contentskills_get_brand_brief`, add the summary, then `contentskills_save_brand_brief` with the whole brief).

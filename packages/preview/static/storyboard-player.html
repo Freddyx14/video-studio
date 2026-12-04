@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storyboard preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  #screen { position: absolute; inset: 0; overflow: hidden; }
+  #player { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .safe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .safe .out { fill: rgba(0, 0, 0, .22); }
+  .safe[hidden] { display: none; }
+  .safe .line { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 3; stroke-dasharray: 14 10; vector-effect: non-scaling-stroke; }
+  #note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: #bbb; font: 14px/1.4 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<div id="screen">
+  <iframe id="player" title="Preview" tabindex="-1"></iframe>
+  <svg class="safe" id="safe" hidden viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true"><path class="out" fill-rule="evenodd" d="M0 0H1080V1920H0Z M35 220H1045V1160H945V1470H35Z"/><path class="line" d="M35 220H1045V1160H945V1470H35Z"/></svg></div></div>
+  <div id="note" hidden></div>
+</div>
+<script type="module">
+// The live picture of the open-source storyboard page (pipeline/storyboard/storyboard.js, "the live picture"),
+// on its own: the rough-draft player drawn at the playhead, with the voice, the sound effects and the music mixed
+// as the made video mixes them. The page around it (play, scrub, the scenes) is the web app's, which drives this
+// one with messages:   in  {play: true} {pause: true} {seek: seconds} {safe: boolean}
+//                      out {ready: true, duration, voice} and {t, playing} as it moves
+import {buildTimeline, voiceRuns} from '/pipeline/timeline.js';
+import {settings} from '/library/_shared/settings.js';
+
+const project = new URLSearchParams(location.search).get('project') ?? '';
+const $ = id => document.getElementById(id);
+const say = message => parent.postMessage({storyboard: true, ...message}, '*');
+const fail = text => { $('note').textContent = text; $('note').hidden = false; say({failed: text}); };
+
+// The house mix, from the user's settings (audio.*): the same numbers pipeline/sounds.py mixes the made video with.
+const AUDIO = settings.audio ?? {}, FX = {gain: -14, offset: 6, max: -4, duck: 4, ...AUDIO.effects}, MUSIC = {gain: -15, max: -10, duck: 6, ...AUDIO.music};
+const VOICE_LUFS = AUDIO.voiceLufs ?? -14;
+
+if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(project)) fail('No project.');
+else try {
+  const storyboard = await (await fetch(`/projects/${project}/storyboard.json`, {cache: 'no-store'})).json();
+  const voice = await fetch(`/projects/${project}/voice/voice.json`, {cache: 'no-store'}).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  let duration, audio = [], sfx = [], bed = null, shots = []; const mix = {};
+  if (storyboard.footage) duration = storyboard.footage.duration;
+  else {
+    const timeline = buildTimeline(storyboard, 'usable', voice, {});
+    duration = timeline.duration;
+    shots = timeline.shots.map(t => ({id: t.id, start: t.start, end: t.end}));      // when each scene is on, for "click a scene to watch it"
+    const ids = new Set((storyboard.shots ?? []).map(s => s.id));
+    // sound effects, so the preview sounds like the video: one decoded buffer per effect, fired as the playhead passes it
+    const ctx = window.AudioContext ? new AudioContext() : null, buffers = {};
+    sfx = ctx ? (timeline.sounds ?? []).map(x => ({...x})) : [];
+    sfx.ctx = ctx;
+    if (ctx) {
+      mix.limiter = ctx.createDynamicsCompressor(); const L = mix.limiter;
+      L.threshold.value = -3; L.knee.value = 0; L.ratio.value = 20; L.attack.value = .002; L.release.value = .1; L.connect(ctx.destination);
+      mix.voice = ctx.createGain(); mix.voice.connect(L); mix.music = ctx.createGain(); mix.music.gain.value = 0; mix.music.connect(L);
+    }
+    for (const name of new Set(sfx.map(x => x.name))) buffers[name] = fetch(`/library/_shared/sfx/${name}.wav`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).catch(() => null);
+    sfx.buffers = buffers;
+    const musicUrl = timeline.music && /^[a-z0-9][a-z0-9_-]{0,39}$/.test(timeline.music.name ?? '') ? `/library/_shared/music/${timeline.music.name}.mp3` : null;
+    // (crossOrigin: here the files come from object storage by a redirect; without it the mixer would hear silence)
+    bed = musicUrl ? Object.assign(new Audio(), {crossOrigin: 'anonymous', src: musicUrl, volume: Math.min(1, .55 * Math.pow(10, (timeline.music.gain ?? -12) / 20 + .25)), preload: 'auto', startAt: timeline.music.start ?? 0}) : null;
+    audio = voice ? voiceRuns(timeline.shots.filter(t => ids.has(t.id))).map(r => ({at: r.at, offset: r.offset ?? 0, duration: r.duration, el: Object.assign(new Audio(), {crossOrigin: 'anonymous', src: `/projects/${project}/voice/${r.file}`})})) : [];
+    if (ctx) {
+      for (const a of audio) ctx.createMediaElementSource(a.el).connect(mix.voice);
+      if (bed) { ctx.createMediaElementSource(bed).connect(mix.music); bed.volume = 1; }
+      mix.ready = levels(ctx, timeline, audio, musicUrl).then(l => { Object.assign(mix, l); mix.voice.gain.value = l.voiceGain; }).catch(e => console.warn('mix levels', e));
+    }
+  }
+
+  const frame = $('player');
+  frame.src = `/pipeline/draft/?project=${project}&render=1&cut=usable${storyboard.footage ? '&embed=1' : ''}`;   // embed: talking videos show the clip too
+  let draft = null, time = Math.min(1.2, duration * .05), playing = false, last = 0, told = -1;
+  const ready = new Promise(ok => { const poll = () => (frame.contentWindow?.__ready && frame.contentWindow.draft ? ok(frame.contentWindow.draft) : setTimeout(poll, 100)); frame.addEventListener('load', poll); });
+  const fit = () => { frame.style.transform = `scale(${$('screen').getBoundingClientRect().width / 1080})`; };
+  new ResizeObserver(fit).observe($('screen')); fit();
+
+  async function fire(from, to) {
+    for (const x of sfx) if (x.at > from && x.at <= to) {
+      const buf = await sfx.buffers[x.name]; if (!buf) continue;
+      const src = sfx.ctx.createBufferSource(), g = sfx.ctx.createGain();
+      const rel = Math.min(FX.max, (x.gain ?? FX.gain) + (x.trim ?? 0) + FX.offset) - (talking(x.at) ? FX.duck : 0);
+      g.gain.value = (mix.target ?? .12) * Math.pow(10, rel / 20) / loudest(buf);
+      src.buffer = buf; src.connect(g).connect(mix.limiter ?? sfx.ctx.destination); src.start();
+    }
+  }
+  const talking = t => Boolean(mix.speech?.[Math.floor(t / .05)]);
+  function seek(t) {
+    const before = time;
+    if (mix.music && mix.musicBase) {                           // music dips under the words (quick attack, slow release)
+      const on = talking(t), want = mix.musicBase * (on ? Math.pow(10, -MUSIC.duck / 20) : 1);
+      mix.music.gain.setTargetAtTime(want, sfx.ctx.currentTime, on ? .03 : .12);
+    }
+    time = Math.max(0, Math.min(duration, t));
+    if (playing && time > before && time - before < .5) fire(before, time);
+    draft?.seek(time);
+    for (const a of audio) {
+      const at = time - a.at, due = playing && at >= 0 && at < a.duration;
+      if (!due) { if (!a.el.paused) a.el.pause(); continue; }
+      if (a.el.paused || Math.abs(a.el.currentTime - a.offset - at) > .25) { a.el.currentTime = a.offset + at; a.el.play().catch(() => {}); }
+    }
+    // The page around this one draws the scrubber: tell it, but not sixty times a second.
+    const now = performance.now();
+    if (!playing || now - told > 100) { told = now; say({t: time, playing}); }
+  }
+  const loop = now => { if (!playing) return; seek(time + (now - last) / 1000); last = now; if (time >= duration) return stop(); requestAnimationFrame(loop); };
+  function play() { sfx.ctx?.resume(); if (bed) { bed.currentTime = bed.startAt + (time >= duration - .05 ? 0 : time); bed.play().catch(() => {}); } if (time >= duration - .05) seek(0); playing = true; draft?.play?.(); last = performance.now(); requestAnimationFrame(loop); }
+  function stop() { bed?.pause(); playing = false; draft?.pause?.(); seek(time); }
+  const scrubTo = t => { if (playing) { bed?.pause(); playing = false; draft?.pause?.(); } seek(t); };
+
+  addEventListener('message', event => {
+    if (event.source !== parent || !event.data || typeof event.data !== 'object') return;
+    const {play: go, pause, seek: to, safe} = event.data;
+    if (typeof safe === 'boolean') $('safe').hidden = !safe;
+    if (typeof to === 'number' && Number.isFinite(to)) scrubTo(to);
+    if (go === true && !playing) play();
+    if (pause === true && playing) stop();
+  });
+  ready.then(d => {
+    draft = d; seek(time);
+    const have = voice?.provider;
+    say({ready: true, duration, shots, voice: storyboard.footage ? 'recording' : !voice ? 'none' : have === 'elevenlabs' || have === 'recorded' ? 'own' : 'draft'});
+  });
+
+  // ----- house-mix levels for the preview: the speaking level, a per-50ms "is someone speaking" map, the music's level
+  async function levels(ctx, timeline, audio, musicUrl) {
+    const TARGET = Math.pow(10, (VOICE_LUFS - 4) / 20);           // the speaking RMS after normalising to the house level (about 4 dB under its LUFS)
+    const dec = url => fetch(url).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b));
+    const frames = (buf, hop = .05) => { const d = buf.getChannelData(0), n = Math.round(hop * buf.sampleRate), out = [];
+      for (let i = 0; i + n <= d.length; i += n) { let e = 0; for (let j = i; j < i + n; j++) e += d[j] * d[j]; out.push(Math.sqrt(e / n)); } return out; };
+    const clips = await Promise.all(audio.map(a => dec(a.el.src).catch(() => null)));
+    let peak = 0; const all = clips.map((c, i) => (c ? frames(c).slice(Math.round(audio[i].offset / .05), Math.round((audio[i].offset + audio[i].duration) / .05) || undefined) : [])); for (const f of all) for (const v of f) peak = Math.max(peak, v);
+    const gate = peak * Math.pow(10, -30 / 20), talk = []; let sum = 0, cnt = 0;
+    all.forEach((f, i) => f.forEach((v, k) => { if (v > gate) { sum += v; cnt++; const at = Math.floor(audio[i].at / .05) + k; for (let r = 0; r < 5; r++) talk[at + r] = true; } }));
+    const vRms = cnt ? sum / cnt : .05, out = {target: TARGET, speech: talk};
+    out.voiceGain = Math.min(12, TARGET / vRms);
+    if (musicUrl) {
+      const m = await dec(musicUrl), f = frames(m).filter(v => v > 1e-4);
+      const mRms = f.length ? f.reduce((a, b) => a + b, 0) / f.length : 1;
+      out.musicBase = TARGET * Math.pow(10, Math.min(MUSIC.max, timeline.music.gain ?? MUSIC.gain) / 20) / mRms;
+    }
+    return out;
+  }
+  function loudest(buf) {
+    const d = buf.getChannelData(0), n = Math.max(1, Math.round(.1 * buf.sampleRate)); let e = 0, best = 0;
+    for (let i = 0; i < d.length; i++) { e += d[i] * d[i]; if (i >= n) e -= d[i - n] * d[i - n]; if (e > best) best = e; }
+    return Math.sqrt(best / Math.min(n, d.length)) + 1e-9;
+  }
+} catch (error) {
+  console.error(error);
+  fail('The preview could not be opened. Close it and open it again.');
+}
+</script>
+</body>
+</html>

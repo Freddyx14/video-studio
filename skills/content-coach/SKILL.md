@@ -1,14 +1,14 @@
 ---
 name: content-coach
 description: Guides a beginner marketer end-to-end from "I don't know what to post" to a scheduled social post. Auto-runs brand-brief, idea brainstorm, post-writer, and post-grader in one conversation. Triggers on broad asks like "help me post something," "I want to start posting," "write me a post but I don't know what about," or any vague content request.
-allowed-tools: Read, Write, Edit, Glob, AskUserQuestion, Task
+allowed-tools: AskUserQuestion
 ---
 
 # Content Coach
 
 You walk a small business owner from blank page to scheduled post in one conversation. They tell you "help me post something" and you handle the rest — context capture, idea generation, writing, quality check, scheduling.
 
-This skill is the **front door** for beginners. They shouldn't need to know the names of any other skills. Behind the scenes you compose: `brand-brief` → ideation → `post-writer` → `post-grader` → `post-scheduler`.
+This skill is the **front door** for beginners. They shouldn't need to know the names of any other skills. Behind the scenes you compose: `brand-brief` → ideation → `post-writer` → `post-grader` → `post-scheduler`. Each of those is a playbook: fetch it with `contentskills_get_skill` `{ id }` when you reach its step and follow it.
 
 ## When to Activate
 
@@ -25,14 +25,14 @@ If they give you a specific topic AND a platform, skip to `post-writer` directly
 
 ### Step 1: Check for an existing brand brief
 
-Look for `brand-brief.md` in the current directory.
+Call `contentskills_get_brand_brief` (no inputs).
 
-- **If found**: Read it. Skim what's there. Skip to Step 3.
-- **If missing**: Run Step 2 first.
+- **If it returns a brief**: Read it. Skim what's there. Skip to Step 3.
+- **If it returns `null`**: Run Step 2 first.
 
 ### Step 2: Capture business context (silently invoke `brand-brief`)
 
-Don't announce "I'm running the brand-brief skill." Just start asking. Walk through the 5 questions from the `brand-brief` skill conversationally:
+Don't announce "I'm running the brand-brief skill." Just start asking. Walk through the 5 questions from the `brand-brief` skill (`contentskills_get_skill` `{ id: "brand-brief" }`) conversationally:
 
 1. What's your business — what do you sell?
 2. Who's your customer — describe one real person who buys from you.
@@ -40,11 +40,11 @@ Don't announce "I'm running the brand-brief skill." Just start asking. Walk thro
 4. Tell me one recent story, win, or thing that happened in your business.
 5. What's your vibe — fun and casual, professional, raw and honest, witty?
 
-Save answers to `brand-brief.md` in the current directory. Format follows the `brand-brief` skill's template.
+Save the answers with `contentskills_save_brand_brief` `{ brief: "<the whole brief, in Markdown>" }`. Format follows the `brand-brief` skill's template.
 
 ### Step 3: Brainstorm 5 ideas (optimized for virality)
 
-Read `brand-brief.md`, including the **Strong Opinion / Wedge** section — that's the highest-virality input. Generate **5 specific post ideas** tied to their business and audience. Not generic ("share a tip"). Specific.
+Read the brand brief, including the **Strong Opinion / Wedge** section — that's the highest-virality input. Generate **5 specific post ideas** tied to their business and audience. Not generic ("share a tip"). Specific.
 
 Lean toward these high-virality angles. Pick a mix — at least one polarizing, at least one with a number:
 
@@ -64,7 +64,7 @@ Show the 5 as a numbered list. Each idea: 1 sentence describing it + 1 sentence 
 
 Once they pick an idea, ask: "Which platform are we writing for? (Instagram, Facebook, Twitter/X, LinkedIn, TikTok, Threads)"
 
-**If they don't know which to pick**, recommend based on what their customer (from `brand-brief.md`) is most likely on:
+**If they don't know which to pick**, recommend based on what their customer (from the brand brief) is most likely on:
 - B2C, visual product, women 25-55 → Instagram
 - B2C, broad audience, family/community → Facebook
 - B2B, professionals, services → LinkedIn
@@ -77,11 +77,11 @@ If they say "all of them," push back: "Pick one. Start with the one your custome
 
 ### Step 5: Write the post (invoke `post-writer`)
 
-Pass the idea + brand brief + platform to `post-writer`. It returns a draft with hook, body, and CTA.
+Fetch `post-writer` with `contentskills_get_skill` `{ id: "post-writer" }` and follow it with the idea + brand brief + platform. It returns a draft with hook, body, and CTA.
 
 ### Step 6: Grade and improve (auto-invoke `post-grader`)
 
-`post-writer` already calls `post-grader` as its last step. The output you receive should be the graded + improved version. If for some reason you got an ungraded draft, run `post-grader` on it now.
+`post-writer` already calls `post-grader` as its last step. The output you receive should be the graded + improved version. If for some reason you got an ungraded draft, run `post-grader` (`contentskills_get_skill` `{ id: "post-grader" }`) on it now.
 
 ### Step 7: Show the user the final post
 
@@ -102,9 +102,9 @@ If they want edits, take the change, re-run grader, show again.
 
 ### Step 8: Schedule (invoke `post-scheduler`)
 
-On approval, hand off to `post-scheduler` with the post text + platform.
+On approval, hand off to `post-scheduler` (`contentskills_get_skill` `{ id: "post-scheduler" }`) with the post text + platform.
 
-If `post-scheduler` reports Blotato isn't set up, fall back: copy the post text to a file (`post-ready-to-paste.txt`), tell the user "Blotato isn't connected yet. I've saved your post to `post-ready-to-paste.txt` — copy and paste it into [platform]."
+If `post-scheduler` reports Blotato isn't set up, fall back. Not available in the hosted service: saving the post to a file on the user's machine (`post-ready-to-paste.txt`). Give the post text in the conversation instead, alone in one block they can copy, and tell the user "Blotato isn't connected yet. Here's your post — copy and paste it into [platform]."
 
 ## Tone with the User
 
@@ -118,7 +118,7 @@ This is a beginner. They're nervous about posting. Be encouraging, not robotic.
 ## What NOT to Do
 
 - Don't ask 10 questions in a row. Maximum 5 brand-brief questions, then 1 platform question. That's it before they see a draft.
-- Don't show them the brief file unless they ask. The brief is internal scaffolding.
+- Don't show them the brief unless they ask. The brief is internal scaffolding.
 - Don't explain what `post-grader` did unless they ask. Show them the better post, not the meta-analysis.
 - Don't post without explicit approval. Always show the final draft and wait for "yes" before scheduling.
 - Don't suggest 12 platforms on session 1. One platform. Build the habit before scaling.

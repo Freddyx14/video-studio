@@ -1,0 +1,28 @@
+{
+  "name": "@contentskills/preview",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@contentskills/db": "*",
+    "@contentskills/engine": "*",
+    "@contentskills/shared": "*",
+    "@contentskills/storage": "*",
+    "fastify": "^5.12.8",
+    "kysely": "^0.29.9"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.2.0",
+    "tsup": "^9.0.0"
+  },
+  "exports": {
+    "./server": "./src/server.ts"
+  }
+}

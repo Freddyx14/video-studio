@@ -1,0 +1,13 @@
+{
+  "name": "@contentskills/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": { "@contentskills/library": "*" }
+}

@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { builtinCatalog, indexCatalog, resolveCustomTheme, validateCustomTheme, type CustomTheme } from '../src';
+
+const catalog = indexCatalog(builtinCatalog);
+const theme = (changes: Partial<CustomTheme> = {}): CustomTheme => ({
+  slug: 'my-brand',
+  title: 'My brand',
+  summary: null,
+  extends: 'glass',
+  manifest: {},
+  ...changes,
+});
+
+describe('built-in catalog', () => {
+  it('carries every theme of the library, each look with pieces to use, and the empty starter', () => {
+    const themes = catalog.all().filter((collection) => collection.kind === 'theme');
+    expect(themes).toHaveLength(18);
+    // Blank is the empty theme a from-scratch theme starts as: no scenes of its own, by design.
+    expect(catalog.get('blank')?.categories.find((category) => category.id === 'scenes')?.items).toHaveLength(0);
+    for (const collection of themes.filter((theme) => theme.slug !== 'blank')) {
+      const items = collection.categories.flatMap((category) => category.items);
+      expect(items.length, collection.slug).toBeGreaterThan(30);
+      expect(collection.manifest.colors, collection.slug).toBeTruthy();
+    }
+    expect(catalog.get('shared')?.categories.find((c) => c.id === 'sfx')?.items).toHaveLength(29);
+    expect(catalog.get('ui/claude')?.kind).toBe('kit');
+    // Only some themes read their palette from theme.json; the catalog says which.
+    expect(themes.filter((collection) => collection.recolorable).map((collection) => collection.slug).sort()).toEqual(['blank', 'collage', 'editorial', 'psychedelic', 'tech']);
+  });
+
+  it('has no two items with the same id in one category', () => {
+    for (const collection of catalog.all()) {
+      for (const category of collection.categories) {
+        const ids = category.items.map((item) => item.id);
+        expect(new Set(ids).size, `${collection.slug}/${category.id}`).toBe(ids.length);
+      }
+    }
+  });
+});
+
+describe('custom themes', () => {
+  it('accepts a palette laid over a built-in theme', () => {
+    const issues = validateCustomTheme(
+      theme({ manifest: { colors: { azure: '#FF0066' }, look: { accent: '#FF0066', headWeight: 700, head: 'Sora' }, pieceFonts: ['700 20px Sora'] } }),
+      catalog,
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it('refuses a built-in id, an unknown parent, a kit as parent and bad values', () => {
+    expect(validateCustomTheme(theme({ slug: 'glass' }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ slug: 'Bad Slug' }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ extends: 'nope' }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ extends: 'ui/claude' }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ manifest: { colors: { accent: 'red' } } }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ manifest: { look: { headWeight: 750 } } }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ manifest: { look: { nonsense: 1 } } }), catalog)).toHaveLength(1);
+    expect(validateCustomTheme(theme({ manifest: { script: 'x' } }), catalog)).toHaveLength(1);
+  });
+
+  it('resolves to the parent with only the given settings changed', () => {
+    const base = catalog.get('glass')!;
+    const resolved = resolveCustomTheme(theme({ manifest: { colors: { azure: '#FF0066' }, look: { accent: '#FF0066' } } }), base);
+    expect(resolved.slug).toBe('my-brand');
+    expect(resolved.extends).toBe('glass');
+    expect(resolved.categories).toBe(base.categories);
+
+    // Its own font and piece join the parent's, and are found by the name a storyboard uses.
+    const withItems = resolveCustomTheme(
+      theme({ items: [{ kind: 'piece', category: 'overlays', id: 'my-card', name: 'My card', description: null, meta: {} }, { kind: 'font', category: 'fonts', id: 'sora', name: 'Sora', description: null, meta: { family: 'Sora' } }] }),
+      base,
+    );
+    const overlays = withItems.categories.find((category) => category.id === 'overlays')!;
+    expect(overlays.items[0]).toMatchObject({ id: 'my-card', ref: 'overlays/my-card', group: 'Yours' });
+    expect(overlays.items).toHaveLength(base.categories.find((category) => category.id === 'overlays')!.items.length + 1);
+    expect(withItems.categories.find((category) => category.id === 'fonts')!.items[0]).toMatchObject({ id: 'sora', extra: { family: 'Sora' } });
+    expect(base.categories.find((category) => category.id === 'overlays')!.items.some((item) => item.id === 'my-card')).toBe(false);
+    expect(resolved.manifest.colors).toEqual({ ...base.manifest.colors, azure: '#FF0066' });
+    expect(resolved.manifest.look).toEqual({ ...base.manifest.look, accent: '#FF0066' });
+    expect(resolved.manifest.frame).toEqual(base.manifest.frame);
+    // The built-in is not changed by resolving a child of it.
+    expect(base.manifest.colors?.azure).toBe('#3D7BFF');
+  });
+});

@@ -27,3 +27,13 @@ Every sound effect in `library/_shared/sfx/` is synthesized by this project's ow
 The videos in `gallery/` and `examples/` show the project's author, who chose to include them. They are examples, not
 stock footage: the code licence does not give a right to reuse a person's likeness or voice. Product names and looks
 shown in the UI kits (`library/ui/`) belong to their owners and are used to depict those products.
+
+## The service
+
+| What | Where | Licence |
+| --- | --- | --- |
+| The npm packages named in the `package.json` files | Installed by `npm install` into `node_modules/` (git-ignored) | Each under its own licence, in its folder |
+| `packages/worker-render/seccomp/docker-default.json` | Docker's default seccomp profile (moby/moby) | Apache-2.0 |
+
+A user's own uploads (footage, pictures, music, fonts) and private themes are theirs: they must have the right to use
+what they add.

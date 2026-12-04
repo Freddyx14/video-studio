@@ -1,8 +1,8 @@
 ---
 name: post-grader
 description: Grade a social media post for VIRALITY. Scores hook strength (50% — most critical), curiosity, emotional charge, share-worthiness, voice match, polarity, and platform fit. Returns a score out of 10, a scorecard, and the top 3 fixes ranked by impact. Auto-invoked by post-writer; usable standalone when a user pastes their own draft and asks "is this good?" or "grade this post."
-argument-hint: "[post text or path] [platform]"
-allowed-tools: Read, Glob, AskUserQuestion
+argument-hint: "[post text] [platform]"
+allowed-tools: AskUserQuestion
 ---
 
 # Post Grader
@@ -24,13 +24,13 @@ If the user just pastes a post with no instruction, default to grading it.
 
 ### Step 1: Get the post
 
-The post comes as text inline, or as a file path. If you're invoked by `post-writer`, you'll get the draft directly. If standalone, ask the user for:
+The post comes as text inline. There are no local file paths in the hosted service; if the post is a file of the brand workspace (for example `weeks/<monday>/01-mon-ig-carousel/post.md`), read it with `contentskills_read_brand_file` `{ path }`. If you're invoked by `post-writer`, you'll get the draft directly. If standalone, ask the user for:
 1. The post text
 2. The target platform
 
 ### Step 2: Read brand brief if available
 
-Check for `brand-brief.md` in the current directory. If found, read it — you'll grade voice match against the user's defined voice. If missing, skip the voice-match dimension and note it in the output.
+Call `contentskills_get_brand_brief` (no inputs). If it returns a brief, read it — you'll grade voice match against the user's defined voice. If it returns `null`, skip the voice-match dimension and note it in the output.
 
 ### Step 3: Grade across 7 dimensions
 
@@ -42,7 +42,7 @@ Score each on 1-10. Be specific about the issue when scoring under 8. **Hook is 
 | **Curiosity & specificity (0-10)** | Real numbers, real names, real moments — or generic statements ("many customers," "great results")? Does the post create a question/tension and then resolve it? Will the reader want to keep going past the first paragraph? |
 | **Emotional charge (0-10)** | Does the post provoke a strong feeling — surprise, anger, vindication, recognition, pride, indignation, relief? Posts without emotion don't travel. If you finish reading and feel nothing, score low. |
 | **Share-worthiness (0-10)** | Would a reader actually tag a friend, screenshot it, save it, or forward it? What's the specific reason they'd share — does it make THEM look smart, validate something they believe, or solve a recurring problem? "Informative" is not share-worthy. "I needed to hear this today" is. |
-| **Voice match (0-10)** | Does it sound like the user's voice as defined in `brand-brief.md`? Does it have a specific point of view, or could it have been written by any AI for any business? Generic voice = generic content = no virality. If no brief exists, skip and note. |
+| **Voice match (0-10)** | Does it sound like the user's voice as defined in the brand brief? Does it have a specific point of view, or could it have been written by any AI for any business? Generic voice = generic content = no virality. If no brief exists, skip and note. |
 | **Polarity / takeable position (0-10)** | Does the post say something arguable? A reader should be able to nod hard OR push back. "Most marketing is wrong for sub-$10k businesses" is polarizing. "Marketing is important" is not. Polarizing posts drive comments → algorithm boost. |
 | **Platform fit (0-10)** | Length appropriate? Hook within first 125 chars for Instagram? Under 280 for Twitter? Hashtag count right? Format matches platform conventions? Algorithm-fit: does the post invite the metric this platform rewards (LinkedIn = comments, IG = saves, FB = shares, TikTok = completion)? |
 
@@ -134,6 +134,8 @@ Rank the 3 changes that would raise the score most. For each:
 ```
 
 ### Step 8: Offer to apply fixes
+
+The scorecard is returned in the conversation; nothing is written to a file.
 
 If the user invoked you standalone, ask: "Want me to apply these fixes? Or just take the scorecard and revise yourself?"
 

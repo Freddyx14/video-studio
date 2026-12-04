@@ -1,0 +1,26 @@
+{
+  "name": "@contentskills/local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@contentskills/api": "*",
+    "@contentskills/db": "*",
+    "@contentskills/mcp-server": "*",
+    "@contentskills/preview": "*",
+    "@contentskills/queue": "*",
+    "@contentskills/shared": "*",
+    "@contentskills/storage": "*",
+    "@contentskills/worker-render": "*",
+    "fastify": "^5.12.8",
+    "pino": "^10"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

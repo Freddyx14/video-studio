@@ -1,22 +1,18 @@
 # Video Editing, Styles & Animation Bridge (ContentSkills)
 
-Use this reference whenever the user triggers **Mode 4** — browsing `Open my video styles`, dragging a raw clip into chat (or dropping it into `raw-videos/`), asking to generate a video from a script in `post.md`, cloning a reference reel from `references/`, or saving a finished video into a weekly post folder.
+Use this reference whenever the user triggers **Mode 4** — browsing `Open my video styles`, sending a raw clip in chat (or one already in `raw-videos/`), asking to generate a video from a script in `post.md`, cloning a reference reel, or saving a finished video into a weekly post folder.
 
 ---
 
 ## 1. Locate ContentSkills Video Pipeline
 
-Check these locations quietly (never print messy shell errors to the user):
-1. Current workspace: `./skills/make-video/SKILL.md` (and `./.tools/`)
-2. Standard home install (when running as a plugin in an external brand folder): `~/contentskills/skills/make-video/SKILL.md` (and `~/contentskills/.tools/`)
+Nothing to locate and nothing to install: the video pipeline runs on this service, behind the same tools as the brand workspace. Its playbooks are `contentskills_get_skill {id: "make-video"}` and `contentskills_get_skill {id: "video-rules"}`; read both before the first video. There is no one-time setup download and no "Path B".
 
-- **Installed & ready:** Both `skills/make-video/SKILL.md` AND `.tools/` exist → go straight to **Path A**.
-- **Repo present without `.tools/`:** Note that one-time `npm run setup` (~1.5 GB) hasn't finished yet and ask if they want to run it now.
-- **Not installed yet (external folder only):** Go to **Path B**.
+A video is a **project** (`contentskills_create_project`), separate from the brand workspace. Files do not move between the two by themselves: a clip in `raw-videos/` has to be uploaded into the project, and a finished video is copied into the post folder with `contentskills_copy_to_brand` (Step A4).
 
 ---
 
-## 2. ContentSkills' Built-In Video Themes (All Listed in the Studio's `Video Styles` Tab)
+## 2. ContentSkills' Built-In Video Themes (All Listed in the Studio's `Video styles` Tab)
 
 | Theme | Look & Vibe | Best Carousel Pairing |
 | :--- | :--- | :--- |
@@ -35,56 +31,57 @@ Check these locations quietly (never print messy shell errors to the user):
 | `grunge` | Raw textured paper grain, torn-edge accents, contrarian hot takes | `bold-creator` |
 | `psychedelic` | UV blacklight poster look, neon cyan rimmed type, magenta glow | `dark-neon` / `bold-creator` |
 
+The themes the service really has are those `contentskills_list_themes` returns; the Video styles tab lists exactly those, each with a **See it in the library** link to its page (`/library/<theme>`).
+
 ---
 
-## 3. Path A — ContentSkills Video Engine Is Ready
+## 3. Path A — The Video Engine
 
 ### Step A1: Sync THIS Brand's Identity & Active Video Style Safely
-Before opening or writing any video storyboard:
-1. Read `brand-brief.md`, `style/active.json`, and `style/videos/<active-video>/style.json` (if present).
-2. Fill in **`me.name`**, **`me.handle`** and **`me.keyword`** in `settings/user.json` only where they are empty. A value the user already set there stays (as do the `audio`, `captions`, and `style` keys); ask before replacing one.
-3. Merge `colors`, `fonts`, `captions`, and `pace` from the active video style into `style/profile.json` (**preserving** existing learnt `prefs[]`!). A profile that was not written by Brand OS is first copied to `style/profile.before-brand-os.json`.
-*(Clicking **Set as Default** in the Brand Studio's **Video Styles** tab performs this safe merge automatically.)*
+Before writing any video storyboard:
+1. Read the brand brief (`contentskills_get_brand_brief`), `style/active.json`, and `style/videos/<active-video>/style.json` (if present).
+2. **`me.name`**, **`me.handle`** and **`me.keyword`** of the user's settings are filled only where they are empty. A value the user already set stays (as do the `audio`, `captions`, and `voice` keys); ask before replacing one.
+3. `colors`, `fonts`, `captions`, and `pace` of the active video style are merged into the user's style profile (**preserving** existing learnt `prefs[]`!).
+
+*Clicking **Set as default** in the Brand Studio's **Video styles** tab performs this safe merge automatically*, and is the normal way: ask the user to click it, or, when they chose the style in chat, call `contentskills_set_default_style {kind: "video", id: "<slug>"}`, which does the same. `settings/user.json` and `style/profile.json` are not files here; never write them into the workspace.
+
+If you set the default yourself by writing `style/active.json`, the Studio marks the style as default but the editor's profile has not changed. Call `contentskills_set_default_style` instead; only if that is not possible, do the merge by hand: `contentskills_get_settings` (returns `settings` and `style`), then `contentskills_save_style {style}` with the whole profile (the existing one, with `theme` = the style's base theme, and its `colors`, `fonts`, `captions`, `pace` replaced; `prefs` kept as they are), and `contentskills_update_settings {own}` only to fill an empty `me.name`, `me.handle` or `me.keyword` (send every setting they should keep). A storyboard uses the profile with `"style": "profile"`.
+
+Not available in the hosted service: the backup copy `style/profile.before-brand-os.json`. Before replacing a profile that Brand OS did not write, show the user what it holds and ask.
 
 ### Step A2: Visual Video Editor & Effects Gallery
-- Users can jump straight into the ContentSkills video dashboard (`npm run link` / usually `http://localhost:4600/dashboard/`) anytime from the **Video Styles** tab in Brand Studio (`http://localhost:4610/#videos`).
-- When they pick or save a style, record it in `style/active.json` (`"video": "<slug>"`) and save any custom rules in `style/videos/<slug>/` (`style.json` + `instructions.md`).
+- Users can jump from the **Video styles** tab into the theme's page of the Library (**See it in the library** / **See its pieces and effects**), and open any video they are making from **My videos** in the web app.
+- When they pick or save a style, record it in `style/active.json` (`"video": "<slug>"`) and save any custom rules in `style/videos/<slug>/` (`style.json` + `instructions.md`). The tab's **Change the style** button sends `Customize my <slug> video style instructions: …`.
 
-### Step A3: Pick the Exact Video Workflow (`skills/make-video/SKILL.md`)
-Read `skills/make-video/SKILL.md` and run the matching path:
+### Step A3: Pick the Exact Video Workflow (the `make-video` skill)
+Read `contentskills_get_skill {id: "make-video"}` and run the matching path:
 
-1. **Talking-Head Clip Edit (dragged into chat or in `raw-videos/<clip>.mp4`):**
-   - If the user dragged or attached a video file directly into chat, silently copy it into `raw-videos/` first so the workspace stays organized without asking them to move files manually.
-   - Use ContentSkills' **Footage edit** workflow (`npm run cut` → `npm run footage` → `plan.json` → `storyboard.json`): cut dead air, transcribe locally, apply the active video style + synced `style/profile.json` captions/colors, add relevant motion graphics/3D/charts/SFX.
+1. **Talking-Head Clip Edit (attached in chat or in `raw-videos/<clip>.mp4`):** (the Studio's **Edit a clip in this style** button sends `Edit my raw clip using my <slug> video style`)
+   - If the user attached a video file in chat, quietly upload it into `raw-videos/` first (`contentskills_create_brand_upload`) so the workspace stays organized without asking them to move files.
+   - Create the project and put the clip in it: `contentskills_create_upload_url {name, path: "raw/take.mp4", contentType: "video/mp4"}`, PUT the bytes (a clip already in `raw-videos/` is fetched from its link in `contentskills_list_brand_files {prefix: "raw-videos"}`), `contentskills_complete_upload`.
+   - Use ContentSkills' **Footage edit** workflow (`contentskills_start_job` kind `"cut"` with `raw`, then kind `"footage"`, each followed with `contentskills_get_job`; then the plan and the storyboard with `contentskills_save_storyboard`): cut dead air, transcribe, apply the active video style + the synced style profile's captions/colors, add relevant motion graphics/3D/charts/SFX.
 2. **Script-to-Video / Faceless Short (`Make Tuesday's video`):**
-   - Pull the spoken script from `weeks/YYYY-MM-DD/<day-folder>/post.md`.
-   - Use ContentSkills' **Shot storyboard** workflow (`"shots": [...]`) with local free voiceover + active video theme + synced brand colors.
-3. **Reference Reel Cloning (`references/<ref>.mp4` or URL):**
-   - Run `npm run style -- from <ref-video>`, save the extracted `style.json` + plain-English `instructions.md` into `style/videos/<slug>/`, and set `"video": "<slug>"` in `style/active.json` so it appears inside the **Video Styles** tab.
+   - Pull the spoken script from `weeks/YYYY-MM-DD/<day-folder>/post.md` (`contentskills_read_brand_file`).
+   - Use ContentSkills' **Shot storyboard** workflow (`"shots": [...]`) with the free voiceover (`contentskills_start_job` kind `"voice"`) + active video theme + synced brand colors.
+3. **Reference Reel Cloning (a reel attached in chat or in `references/<ref>.mp4`):** (the Studio's **Add a style from a reference reel** button sends `Clone the video style from my reference reel and save it as a video style`)
+   - Upload the reel into a project as `assets/reel.mp4` (`contentskills_create_upload_url`, PUT, `contentskills_complete_upload`) and run `contentskills_start_job {name, kind: "style", reel: "assets/reel.mp4"}`, then `contentskills_get_job` until it finishes. Read the `style.json` and the sheet among its outputs, fill in fonts and captions by looking at the sheet, save the `style.json` + plain-English `instructions.md` into `style/videos/<slug>/` with `contentskills_write_brand_file`, and set `"video": "<slug>"` in `style/active.json` so it appears inside the **Video styles** tab. Then Step A1 (ask the user to click **Set as default**).
+   - From a reel's web address: `contentskills_start_job {name, kind: "style", url: "<public link>"}` in place of the upload and `reel`; the service downloads it. Not available in the hosted service: a link that needs a login (Instagram often does; no browser login is used). When the job fails on the link, ask the user for the file.
 
-### Step A4: Visual Storyboard Gate → 1-Step Chat Approval OR Browser Render → Save Into the Post Folder
-- Always get the real URL from `npm run link <project>` (usually `http://localhost:4600/pipeline/storyboard/?project=<name>`), stop at the storyboard, AND give the user this crisp plain-English choice:
-  > **Your storyboard is open!**
+### Step A4: Visual Storyboard Gate → The User Approves in the Web App → Save Into the Post Folder
+- The save tools (`contentskills_create_project`, `contentskills_save_storyboard`) return the project page link as `reviewUrl`. Stop at the storyboard, AND give the user this crisp plain-English choice:
+  > **Your storyboard is ready:** `<reviewUrl>`
   > 1. Want to tweak a scene? Leave a note on that scene (or tell me in chat).
-  > 2. Like it? Just reply **"Approved — render and save it to `<Day>`'s post"** right here in chat *(renders in ~1 min and drops the finished video straight onto your Weekly Board)* — **or** click **Approve → Make my video** in the browser and come back and say **"Save my finished video to `<Day>`'s post."**
-- **Path 1 (Chat approval — 1 step):** Run `npm run approve <name>` → `npm run make <name>` (following `skills/quality-check/SKILL.md` until PASS), then copy `projects/<name>/out/cut.mp4` into `weeks/YYYY-MM-DD/<day-folder>/video.mp4`.
-- **Path 2 (Browser-rendered save):** If `projects/<name>/out/final.mp4` or `out/cut.mp4` already exists, do **not** re-render — copy it straight into `weeks/YYYY-MM-DD/<day-folder>/video.mp4`.
-- Update that day's `post.md` (`**Status:** Video Ready ✓`, `**Video:** [video.mp4](./video.mp4)`) and `weeks/YYYY-MM-DD/calendar.md`.
-- Open the live Brand Studio so they can play the video right inside their Weekly Board:
-  ```bash
-  node skills/personal-brand-os/scripts/open-viewer.mjs --root . --tab week
-  ```
-- Prompt the user: *"Your edited video is live on your Weekly Board (`http://localhost:4610/`). Ready to schedule it with Blotato? Say **Schedule it**."*
+  > 2. Like it? Click **Approve and make the video** on that page, then come back and say **"Save my finished video to `<Day>`'s post."**
+- **Chat approval does not exist here.** Not available in the hosted service: approving for the user. Only the user approves, on the project page; "Approved — render and save it" typed in chat approves nothing. Send the link again and wait.
+- Notes the user left are read with `contentskills_list_notes {name}` and answered with `contentskills_update_note` when they come back.
+- **On "Save my finished video":** look with `contentskills_list_files {name, prefix: "out/"}`. If `out/cut.mp4` already exists, do **not** re-render. If the storyboard is approved (`contentskills_get_project`) and no video exists, start `contentskills_start_job {name, kind: "make"}` and follow `contentskills_get_job` (and the `quality-check` skill) until it passes.
+- Copy the video into `weeks/YYYY-MM-DD/<day-folder>/video.mp4`: `contentskills_copy_to_brand {project: "<name>", file: "out/cut.mp4", to: "weeks/YYYY-MM-DD/<day-folder>/video.mp4"}`. The service copies it; nothing is downloaded.
+- Update that day's `post.md` (`**Status:** Video Ready ✓`) and `weeks/YYYY-MM-DD/calendar.md`.
+- Give the user the Studio so they can play the video right inside their Weekly Board: `contentskills_open_brand_studio {tab: "week"}`.
+- Prompt the user: *"Your edited video is live on your Weekly Board (`<the Studio link>`). Ready to schedule it with Blotato? Say **Schedule it**."*
 
 ---
 
-## 4. Path B — ContentSkills Not Set Up Yet (External Plugin Folder Only)
+## 4. Path B — ContentSkills Not Set Up Yet
 
-Never crash or hide the one-time setup time. Tell the user clearly:
-
-> **Ready to edit your video with ContentSkills' 13 themes & 100+ graphic effects?**
-> Local video editing uses Blotato's free open-source video studio (**`blotato/contentskills`**) — it runs locally on your computer with zero rendering credits.
->
-> First-time setup is a **one-time ~1.5 GB download** (takes ~5–10 minutes once, then fast forever).
->
-> Want me to set it up now? Reply **yes** (or type `setup https://github.com/blotato/contentskills`).
+Does not apply to the hosted service: the video engine is always there, with no download and no setup. Never offer `npm run setup` or a repository to clone.

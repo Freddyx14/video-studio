@@ -1,29 +1,29 @@
 ---
 name: brand-brief
-description: Capture or update a small business owner's brand brief — what they sell, who buys, the action they want readers to take, recent stories, and voice. Saves to brand-brief.md so other content skills can reference it. Triggers on "set up my brand," "update my business info," "save my brand voice," or when other skills need brand context and the file is missing.
-allowed-tools: Read, Write, Edit, Glob, AskUserQuestion
+description: Capture or update a small business owner's brand brief — what they sell, who buys, the action they want readers to take, recent stories, and voice. Saves it to the service with contentskills_save_brand_brief so other content skills can read it. Triggers on "set up my brand," "update my business info," "save my brand voice," or when other skills need brand context and no brief is saved yet.
+allowed-tools: AskUserQuestion
 ---
 
 # Brand Brief
 
-You capture a small business owner's context once, save it to a file, and let every other content skill reference it. Without this, AI output is generic. With it, every post is specific to their business, audience, and voice.
+You capture a small business owner's context once, save it to the service, and let every other content skill reference it. There is no `brand-brief.md` file here: the brief is read with `contentskills_get_brand_brief` and saved with `contentskills_save_brand_brief`. Without this, AI output is generic. With it, every post is specific to their business, audience, and voice.
 
 This skill is the **foundation**. It runs once on day one and gets updated maybe quarterly.
 
 ## When to Activate
 
 - User says "set up my brand," "save my business info," "update my brand brief," "I want my posts to sound like my business."
-- Another skill (like `content-coach` or `post-writer`) needs context but `brand-brief.md` doesn't exist yet.
+- Another skill (like `content-coach` or `post-writer`) needs context but `contentskills_get_brand_brief` returns `null`.
 - User wants to refresh an outdated brief.
 
 ## Workflow
 
 ### Step 1: Check for existing brief
 
-Look for `brand-brief.md` in the current directory.
+Call `contentskills_get_brand_brief` (no inputs).
 
-- **If exists**: Read it. Ask "Want to update what's there, or start fresh?"
-- **If new**: Skip to Step 2.
+- **If it returns a brief**: Read it. Ask "Want to update what's there, or start fresh?"
+- **If it returns `null`**: Skip to Step 2.
 
 ### Step 2: Ask 6 questions, one at a time
 
@@ -61,15 +61,15 @@ Options: warm and personal, witty and dry, raw and honest, professional and clea
 
 Or have them describe it in 5 words.
 
-### Step 3: Write the brief to a file
+### Step 3: Save the brief
 
-Save to `brand-brief.md` in the current directory:
+Save with `contentskills_save_brand_brief` `{ brief: "<the whole brief, in Markdown>" }`. It replaces the brief saved before, so when updating send the whole brief, not only the part that changed. The limit is 20,000 characters. The brief:
 
 ```markdown
 # Brand Brief
 
 > Captured: [today's date]
-> Update this file as the business evolves.
+> Update this brief as the business evolves.
 
 ## Business
 [What they sell, in plain words]
@@ -102,9 +102,11 @@ Save to `brand-brief.md` in the current directory:
 
 ### Step 4: Confirm
 
-Show them the file. Ask: "This is what I saved. Anything to fix or add?"
+Show them the brief in the conversation. Ask: "This is what I saved. Anything to fix or add?"
 
-If they're happy, you're done. Any future skill can now read this file.
+If they have a fix, change the brief and save the whole of it again with `contentskills_save_brand_brief`.
+
+If they're happy, you're done. Any future skill can now read it with `contentskills_get_brand_brief`.
 
 ## What NOT to Do
 
@@ -114,9 +116,9 @@ If they're happy, you're done. Any future skill can now read this file.
 - Don't treat this as a one-time fixed document. Tell them: "Update this whenever your business changes — new product, new audience, new vibe."
 - Don't ask about social platforms here. That's for the post itself.
 
-## Why This File Matters
+## Why This Brief Matters
 
-Every other skill in this set reads `brand-brief.md` first. Without it:
+Every other skill in this set (each fetched with `contentskills_get_skill`) calls `contentskills_get_brand_brief` first. Without it:
 - `post-writer` produces generic posts that could be for any business
 - `content-coach` ideates without context, suggesting irrelevant topics
 - `post-grader` can't check if the voice matches because there's no defined voice

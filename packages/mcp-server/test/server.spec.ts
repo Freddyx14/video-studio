@@ -1,0 +1,92 @@
+import { createTokenVerifier } from '@contentskills/shared';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import type { FastifyInstance } from 'fastify';
+import { SignJWT } from 'jose';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildMcpHttpServer } from '../src/server';
+import { tools } from '../src/tools';
+
+const AUTH_URL = 'http://auth.test';
+const SECRET = 'test-secret-that-is-at-least-32-bytes-long';
+const USER_ID = '7b0b6a7e-5d1c-4a0e-9a53-0d6c3a1f2b10';
+
+const sign = () =>
+  new SignJWT({ email: 'a@example.com' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuer(`${AUTH_URL}/auth/v1`)
+    .setAudience('authenticated')
+    .setSubject(USER_ID)
+    .setExpirationTime('5m')
+    .sign(new TextEncoder().encode(SECRET));
+
+let app: FastifyInstance;
+let url: string;
+/** What the fake API saw, to prove the user's token is forwarded. */
+const apiCalls: { url: string; authorization: string | null }[] = [];
+
+beforeAll(async () => {
+  const fakeApi: typeof fetch = async (input, init) => {
+    apiCalls.push({
+      url: String(input),
+      authorization: new Headers(init?.headers).get('authorization'),
+    });
+    return Response.json({ id: USER_ID, email: 'a@example.com', displayName: null, createdAt: '2026-01-01T00:00:00.000Z' });
+  };
+  app = buildMcpHttpServer({
+    verifier: createTokenVerifier({ authUrl: AUTH_URL, jwtSecret: SECRET }),
+    tools,
+    apiUrl: 'http://api.test',
+    publicUrl: 'http://mcp.test',
+    webUrl: 'http://web.test',
+    authorizationServer: `${AUTH_URL}/auth/v1`,
+    fetch: fakeApi,
+    logLevel: 'silent',
+  });
+  url = `${await app.listen({ port: 0, host: '127.0.0.1' })}/mcp`;
+});
+
+afterAll(() => app.close());
+
+describe('MCP server', () => {
+  it('sends unauthenticated clients to the auth project', async () => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+    expect(response.status).toBe(401);
+    expect(response.headers.get('www-authenticate')).toContain(
+      'resource_metadata="http://mcp.test/.well-known/oauth-protected-resource/mcp"',
+    );
+
+    const metadata = await (await fetch(url.replace('/mcp', '/.well-known/oauth-protected-resource'))).json();
+    expect(metadata).toMatchObject({
+      resource: 'http://mcp.test/mcp',
+      authorization_servers: ['http://auth.test/auth/v1'],
+    });
+  });
+
+  it('lets a real MCP client list and call tools as the signed-in user', async () => {
+    const token = await sign();
+    const client = new Client({ name: 'test', version: '0' });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(url), {
+        requestInit: { headers: { authorization: `Bearer ${token}` } },
+      }),
+    );
+
+    const listed = await client.listTools();
+    expect(listed.tools.map((tool) => tool.name)).toContain('contentskills_whoami');
+
+    const result = await client.callTool({ name: 'contentskills_whoami', arguments: {} });
+    expect(result.isError).toBeFalsy();
+    const [first] = result.content as { type: string; text: string }[];
+    expect(JSON.parse(first!.text)).toMatchObject({ id: USER_ID, email: 'a@example.com' });
+    expect(apiCalls.at(-1)).toEqual({ url: 'http://api.test/v1/me', authorization: `Bearer ${token}` });
+
+    const invalid = await client.callTool({ name: 'contentskills_whoami', arguments: { extra: 1 } });
+    expect(invalid.isError).toBe(true);
+    await client.close();
+  });
+});

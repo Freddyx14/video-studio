@@ -1,0 +1,9 @@
+{
+  "name": "@contentskills/api-schema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run --passWithNoTests" },
+  "dependencies": { "typebox": "^1.4.7" }
+}

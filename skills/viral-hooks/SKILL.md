@@ -2,7 +2,7 @@
 name: viral-hooks
 description: A curated library of 100 proven viral hook frameworks across 13 categories (Receipts, Contrarian, Negative Frame, Stolen Lessons, Curiosity Gap, and more). Picks the strongest hook pattern for a given topic and platform, fills it in, generates 3 variations, and runs the first-3-words test. Triggers on "give me a hook for X," "write hook options," "my intro is boring," or any request for an opening line. Auto-invoked by post-writer and repurpose to open every draft with a tested hook instead of a generic AI intro.
 argument-hint: "[topic] [platform]"
-allowed-tools: Read, Write, Edit, Glob, AskUserQuestion
+allowed-tools: AskUserQuestion
 ---
 
 # Viral Hooks
@@ -17,7 +17,7 @@ You hold a library of 100 proven hook frameworks. When asked for a hook, or when
 - "Write hook options for my [platform] post"
 - "My opening line is weak — fix it"
 - "What should the first line of this video be?"
-- Any time [post-writer](post-writer.md) or [repurpose](repurpose.md) needs to open a post, thread, or video script.
+- Any time `post-writer` or `repurpose` (both fetched with `contentskills_get_skill`) needs to open a post, thread, or video script.
 
 ## Workflow
 
@@ -26,7 +26,7 @@ You hold a library of 100 proven hook frameworks. When asked for a hook, or when
 You need two things before picking a hook:
 
 1. **The topic** — what the post is about.
-2. **The angle** — is there a strong opinion, a specific number, a customer story, a mistake people make, or a result the creator earned? This decides the category. If you have a `brand-brief.md` in the working folder, read the **Strong Opinion / Wedge** section — that fuels the highest-virality categories (Contrarian, Negative Frame).
+2. **The angle** — is there a strong opinion, a specific number, a customer story, a mistake people make, or a result the creator earned? This decides the category. Call `contentskills_get_brand_brief` (no inputs); if it returns a brief, read the **Strong Opinion / Wedge** section — that fuels the highest-virality categories (Contrarian, Negative Frame).
 
 If the topic is missing, ask. Do not invent a topic.
 
@@ -67,7 +67,7 @@ Cut filler from the front. The strongest word goes first.
 
 ### Step 5: Return the best one
 
-Return the strongest variation, name the category, and offer the other 2 as alternates. If you were called by another skill, hand back all 3 so it can choose.
+Return the strongest variation in the conversation, name the category, and offer the other 2 as alternates. If you were called by another skill, hand back all 3 so it can choose.
 
 ## The 100 Hook Library
 
@@ -91,7 +91,7 @@ Earned credibility plus a specific number plus an open loop. The reader wants to
 
 ### 2. Contrarian / Myth-Buster — highest ceiling, polarizing
 
-Forces the reader to pick a side. Polarity drives comments, and comments drive reach. Pull the wedge from `brand-brief.md`.
+Forces the reader to pick a side. Polarity drives comments, and comments drive reach. Pull the wedge from the brand brief.
 
 10. Most people think [common belief]. Here's why they're wrong.
 11. [Common practice] is dead. Stop doing it for [outcome].

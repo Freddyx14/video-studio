@@ -1,0 +1,465 @@
+'use client';
+
+import type { LibraryItem } from '@contentskills/api-schema';
+import { Anchor, Button, Card, Code, CopyButton, Group, Modal, SimpleGrid, Skeleton, Spoiler, Stack, Tabs, Text, TextInput, Title, Slider } from '@mantine/core';
+import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { LoadError } from '@/components/query-state';
+import { Swatches } from '@/components/swatches';
+import { api, unwrap } from '@/lib/api';
+import { env } from '@/lib/env';
+import { itemsQuery, libraryKeys, previewLinkQuery, themeHref, themeQuery } from '@/lib/queries/library';
+import { ThemeFormModal } from '../theme-form';
+import { CaptionCard, ClipCard, kindOf, PictureCard, PieceCard, PreviewStart, SoundCard, useLivePage, VoiceCard } from './cards';
+import { ThemeFiles } from './theme-files';
+
+function Preview({ url, name }: { url: string; name: string }) {
+  const path = url.split('?')[0]!.toLowerCase();
+  if (/\.(mp4|webm|mov)$/.test(path)) {
+    return (
+      // Starts muted, as everything on the dashboard does: unmute with the player's own controls.
+      <video src={url} muted loop autoPlay controls playsInline aria-label={`${name} preview`} style={{ width: '100%', aspectRatio: '9 / 16', objectFit: 'cover', background: 'var(--cs-stage)', borderRadius: 8 }} />
+    );
+  }
+  if (/\.(wav|mp3|ogg|m4a)$/.test(path)) {
+    return <audio src={url} controls preload="none" aria-label={`${name} preview`} style={{ width: '100%' }} />;
+  }
+  if (/\.(jpe?g|png|webp|gif)$/.test(path)) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={url} alt={name} loading="lazy" style={{ width: '100%', borderRadius: 8 }} />;
+  }
+  return null;
+}
+
+/**
+ * A piece drawn live by the open-source stage page on the preview origin, with the dashboard's own controls:
+ * play or pause, and a slider to look at any moment (the stage page takes {seek} and {play} messages).
+ */
+function LivePiece({ theme, item }: { theme: string; item: LibraryItem }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const page = useLivePage();
+  const [playing, setPlaying] = useState(true);
+  const [at, setAt] = useState(0);
+  const [length, setLength] = useState(1);
+  const live = useRef(true);
+  live.current = playing;
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || event.origin !== new URL(env.previewUrl).origin) return;
+      const data = event.data as { ready?: boolean; duration?: number; t?: number } | null;
+      if (data?.ready && typeof data.duration === 'number' && data.duration > 0) setLength(data.duration);
+      if (typeof data?.t === 'number' && live.current) setAt(data.t);
+    };
+    globalThis.addEventListener('message', onMessage);
+  return () => globalThis.removeEventListener('message', onMessage);
+  }, []);
+  if (!env.previewUrl || !item.ref) return null;
+  const over = item.extra?.over === true;
+  const tell = (message: { play: true } | { seek: number }) => frame.current?.contentWindow?.postMessage(message, new URL(env.previewUrl).origin);
+  return (
+    <Stack gap="xs">
+      <div style={{ position: 'relative', width: '100%', aspectRatio: over || item.extra?.tall === true ? '9 / 16' : '1', background: over ? 'var(--cs-stage)' : 'var(--cs-media)', borderRadius: 12, overflow: 'hidden' }}>
+        {over && <video src={`${env.previewUrl}/library/_shared/sample/clip.mp4`} muted loop autoPlay playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+        <iframe
+          ref={frame}
+          src={page(`/library/_shared/stage.html?theme=${encodeURIComponent(theme)}&piece=${encodeURIComponent(item.ref)}${over ? '&clear=1' : ''}`)}
+          title={`${item.name} preview`}
+          tabIndex={-1}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, pointerEvents: 'none' }}
+        />
+      </div>
+      <Group gap="xs" wrap="nowrap">
+        <Button
+          size="compact-sm"
+          variant="default"
+          w={64}
+          onClick={() => {
+            tell(playing ? { seek: at } : { play: true });
+            setPlaying(!playing);
+          }}
+        >
+          {playing ? 'Pause' : 'Play'}
+        </Button>
+        <Slider
+          aria-label="Look at a moment"
+          style={{ flex: 1 }}
+          size="sm"
+          min={0}
+          max={length}
+          step={0.01}
+          value={Math.min(at, length)}
+          label={null}
+          onChange={(value) => {
+            setPlaying(false);
+            setAt(value);
+            tell({ seek: value });
+          }}
+        />
+        <Text className="cs-count" size="xs" w={44} ta="right">
+          {at.toFixed(2)}s
+        </Text>
+      </Group>
+    </Stack>
+  );
+}
+
+/** What to write in a storyboard to use an item: the same snippets the open-source dashboard copies. */
+function snippetOf(category: string, item: LibraryItem): string {
+  if (category === 'effects') return `{"effect": {"name": "${item.id}", "amount": 0.4, "where": "in"}}`;
+  if (category === 'transitions') return `{"transition": {"name": "${item.id}", "seconds": 0.5}}`;
+  if (category === 'moments' || category === 'signature') return `{"name": "${item.id}", "at": 0, "seconds": 3, "where": "all", "amount": 1, "props": {}}`;
+  if (category === 'captions') return `{"captions": "${item.id}"}`;
+  if (category === 'sfx') return `{"name": "${item.id}", "at": 0}`;
+  return item.ref ? `{"piece": "${item.ref}"}` : `"${item.id}"`;
+}
+
+/** Loads a font file under its own family name, so a specimen can be set in it. */
+function useFont(family: string | null, url: string | null) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!family || !url || typeof FontFace === 'undefined') return;
+    let live = true;
+    const face = new FontFace(`cs-specimen-${family}`, `url(${JSON.stringify(url)})`, { weight: '100 900' });
+    void face
+      .load()
+      .then((loaded) => {
+        document.fonts.add(loaded);
+        if (live) setReady(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [family, url]);
+  return ready;
+}
+
+/** A font card, as on the open-source dashboard: the sample text set in the font itself. */
+function FontCard({ item, sample }: { item: LibraryItem; sample: string }) {
+  const family = typeof item.extra?.family === 'string' ? item.extra.family : item.name;
+  const weights = Array.isArray(item.extra?.weights) ? (item.extra.weights as number[]) : [400];
+  const ready = useFont(family, item.previewUrl);
+  return (
+    <Card>
+      <Stack gap="xs">
+        <div className="cs-specimen" style={{ fontFamily: ready ? `"cs-specimen-${family}"` : 'inherit', fontWeight: weights.at(-1), opacity: ready || !item.previewUrl ? 1 : 0.35 }}>
+          {sample || family}
+        </div>
+        <Group justify="space-between" wrap="nowrap">
+          <Text fw={600}>{family}</Text>
+          {item.group && (
+            <span className="cs-pill" data-tone="plain">
+              {item.group}
+            </span>
+          )}
+        </Group>
+        <div style={{ fontFamily: ready ? `"cs-specimen-${family}"` : 'inherit', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {weights.length > 1 &&
+            [weights[0]!, Math.round((weights[0]! + weights.at(-1)!) / 200) * 100, weights.at(-1)!].map((weight) => (
+              <span key={weight} style={{ fontWeight: weight, marginRight: 14, fontSize: 15 }}>
+                Weight {weight}
+              </span>
+            ))}
+          <div style={{ fontWeight: weights[0], fontSize: 13, color: 'var(--cs-muted)' }}>AaBbCcDdEeFfGg 0123456789 ?!&amp;$%</div>
+        </div>
+        <Text size="xs" c="dimmed">
+          {weights.length > 1 ? `Weights ${weights[0]}–${weights.at(-1)}` : `Weight ${weights[0]}`}
+          {typeof item.extra?.license === 'string' ? ` · ${item.extra.license}` : ''}
+        </Text>
+        {item.description && (
+          <Text size="sm" c="dimmed" lineClamp={3}>
+            {item.description}
+          </Text>
+        )}
+      </Stack>
+    </Card>
+  );
+}
+
+/**
+ * Shared pieces have no look of their own: every theme wears them. On the shared page they are drawn in the
+ * pipeline's default theme (DEFAULT_THEME in the open-source timeline.js), as the stage page does when given none.
+ */
+const SHARED_PREVIEW_THEME = 'editorial';
+
+/** How many items of a category match the filter: the number on its tab while something is typed. */
+function MatchCount({ slug, category, search, total }: { slug: string; category: string; search: string; total: number }) {
+  const items = useQuery({ ...itemsQuery(slug, category, search), enabled: search !== '' });
+  // When the count cannot be had, the total is truer than a "…" that never ends.
+  const count = search === '' || items.isError ? total : items.data?.items.length;
+  return (
+    <Text size="xs" c="dimmed" fw={search !== '' && count ? 700 : undefined}>
+      {count ?? '…'}
+    </Text>
+  );
+}
+
+function Items({ slug, previewTheme, category, search }: { slug: string; previewTheme: string; category: string; search: string }) {
+  const page = useLivePage();
+  const [group, setGroup] = useState<string | null>(null);
+  const [open, setOpen] = useState<LibraryItem | null>(null);
+  const [sample, setSample] = useState('The quick brown fox');
+  const items = useQuery(itemsQuery(slug, category, search));
+  const groups = [...new Set((items.data?.items ?? []).map((item) => item.group).filter((name): name is string => Boolean(name)))];
+  const shown = (items.data?.items ?? []).filter((item) => !group || item.group === group);
+
+  return (
+    <Stack>
+      {items.data?.category.summary && (
+        <Text size="sm" c="dimmed" maw={900}>
+          {items.data.category.summary}
+        </Text>
+      )}
+      {items.data?.category.usage && (
+        <Spoiler maxHeight={0} showLabel="▸ How to use these" hideLabel="Hide">
+          <Code block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+            {items.data.category.usage}
+          </Code>
+        </Spoiler>
+      )}
+      {category === 'fonts' && <TextInput label="Sample text" maw={480} maxLength={80} value={sample} onChange={(event) => setSample(event.currentTarget.value)} />}
+      <Group gap="xs">
+        {groups.length > 1 &&
+          ['All', ...groups].map((name) => {
+            const on = name === 'All' ? group === null : group === name;
+            return (
+              <Button key={name} size="compact-sm" variant="default" onClick={() => setGroup(name === 'All' ? null : name)} aria-pressed={on}>
+                {name}
+              </Button>
+            );
+          })}
+      </Group>
+      {items.isPending ? (
+        <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}>
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} h={140} />
+          ))}
+        </SimpleGrid>
+      ) : items.isError ? (
+        <LoadError title="Could not load these items" error={items.error} onRetry={() => items.refetch()} />
+      ) : shown.length === 0 ? (
+        <Text c="dimmed" size="sm">
+          {search ? `Nothing here matches "${search}".` : 'Nothing in this category yet.'}
+        </Text>
+      ) : (
+        <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}>
+          {shown.map((item) => {
+            const open = () => setOpen(item);
+            switch (kindOf(category, item)) {
+              case 'font':
+                return <FontCard key={item.id} item={item} sample={sample} />;
+              case 'caption':
+                return <CaptionCard key={item.id} theme={previewTheme} item={item} onOpen={open} />;
+              case 'voice':
+                return <VoiceCard key={item.id} item={item} />;
+              case 'sound':
+                return <SoundCard key={item.id} item={item} />;
+              case 'picture':
+                return <PictureCard key={item.id} item={item} />;
+              case 'clip':
+                return <ClipCard key={item.id} item={item} onOpen={open} />;
+              case 'piece':
+                return <PieceCard key={item.id} theme={previewTheme} item={item} onOpen={open} />;
+            }
+          })}
+        </SimpleGrid>
+      )}
+
+      <Modal opened={open !== null} onClose={() => setOpen(null)} title={open?.name} size="lg">
+        {open && (
+          <Group align="flex-start" gap="lg" wrap="nowrap" style={{ flexWrap: 'wrap' }}>
+            {category === 'captions' && env.previewUrl ? (
+              <div style={{ width: 240, flex: 'none', aspectRatio: '9 / 16', position: 'relative', borderRadius: 12, overflow: 'hidden', background: 'var(--cs-stage)' }}>
+                <iframe
+                  src={page(`/embed/caption.html?theme=${encodeURIComponent(previewTheme)}&style=${encodeURIComponent(open.id)}`)}
+                  title={`${open.name} caption style`}
+                  allow="autoplay"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                />
+              </div>
+            ) : (
+              (open.ref || open.previewUrl) && (
+                <div style={{ width: 240, flex: 'none' }}>{open.previewUrl ? <Preview url={open.previewUrl} name={open.name} /> : <LivePiece theme={previewTheme} item={open} />}</div>
+              )
+            )}
+            <Stack gap="sm" style={{ flex: 1, minWidth: 220 }}>
+              {open.group && (
+                <span className="cs-pill" data-tone="plain" style={{ alignSelf: 'flex-start' }}>
+                  {open.group}
+                </span>
+              )}
+              {open.description && <Text size="sm">{open.description}</Text>}
+              <Text size="sm">Your agent picks pieces for you. To have this one used, name it in a note, or give your agent the line below.</Text>
+              <div>
+                <Text size="xs" c="dimmed" mb={4}>
+                  For your agent
+                </Text>
+                <Group gap="xs">
+                  <Code style={{ overflowWrap: 'anywhere' }}>{snippetOf(category, open)}</Code>
+                  <CopyButton value={snippetOf(category, open)}>
+                    {({ copied, copy }) => (
+                      <Button size="compact-sm" variant="default" onClick={copy}>
+                        {copied ? 'Copied' : 'Copy'}
+                      </Button>
+                    )}
+                  </CopyButton>
+                </Group>
+              </div>
+            </Stack>
+          </Group>
+        )}
+      </Modal>
+    </Stack>
+  );
+}
+
+export function ThemeView({ slug }: { slug: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const theme = useQuery(themeQuery(slug));
+  // Only a theme of the user's own needs it: built-in themes are public on the preview service.
+  const link = useQuery({ ...previewLinkQuery, enabled: theme.data?.source === 'custom' });
+  const asked = useSearchParams().get('category');
+  const [editing, edit] = useDisclosure(false);
+  const [confirming, confirm] = useDisclosure(false);
+
+  const [search, setSearch] = useState('');
+  const [debounced] = useDebouncedValue(search.trim(), 250);
+  const remove = useMutation({
+    mutationFn: () => unwrap(api.library.deleteTheme({ params: { slug } })),
+    onSuccess: async () => {
+      notifications.show({ message: 'Theme deleted.' });
+      router.replace('/library');
+      queryClient.removeQueries({ queryKey: libraryKeys.theme(slug) });
+      await queryClient.invalidateQueries({ queryKey: libraryKeys.themes });
+    },
+    onError: (error) => notifications.show({ color: 'red', message: error.message }),
+  });
+
+  if (theme.isPending) return <Skeleton h={240} />;
+  if (theme.isError) {
+    return (
+      <Stack align="flex-start">
+        <LoadError title="Could not load this theme" error={theme.error} onRetry={() => theme.refetch()} />
+        <Anchor component={Link} href="/library" size="sm">
+          Back to the library
+        </Anchor>
+      </Stack>
+    );
+  }
+
+  const data = theme.data;
+  const category = data.categories.find((candidate) => candidate.id === asked)?.id ?? data.categories[0]?.id;
+  const custom = data.source === 'custom';
+
+  return (
+    <Stack gap="lg">
+      <Anchor component={Link} href="/library" size="sm">
+        ← Library
+      </Anchor>
+      <Group justify="space-between" align="flex-start">
+        <Stack gap="xs" maw={900} style={{ flex: 1, minWidth: 0 }}>
+          <Group gap="sm">
+            <Title order={1}>{data.title}</Title>
+            <Code>{data.slug}</Code>
+            {custom && (
+              <span className="cs-pill" data-tone="todo">
+                Yours
+              </span>
+            )}
+            {data.extends && (
+              <Text size="sm" c="dimmed">
+                based on{' '}
+                <Anchor component={Link} href={themeHref(data.extends)}>
+                  {data.extends}
+                </Anchor>
+              </Text>
+            )}
+          </Group>
+          <Swatches colors={data.manifest.colors ?? {}} size={24} max={24} />
+          {data.summary && (
+            <Spoiler maxHeight={66} showLabel="Show more" hideLabel="Show less">
+              <Text c="dimmed">{data.summary}</Text>
+            </Spoiler>
+          )}
+          <Group gap="xs">
+            <Text size="sm">To use it, tell your agent: “use the {data.title} theme”</Text>
+            <CopyButton value={`use the ${data.title} theme`}>
+              {({ copied, copy }) => (
+                <Button size="compact-xs" variant="default" onClick={copy}>
+                  {copied ? 'Copied' : 'Copy'}
+                </Button>
+              )}
+            </CopyButton>
+          </Group>
+        </Stack>
+        {custom && (
+          <Group gap="xs">
+            <Button variant="default" onClick={edit.open}>
+              Edit
+            </Button>
+            <Button variant="default" c="red" onClick={confirm.open}>
+              Delete
+            </Button>
+          </Group>
+        )}
+      </Group>
+
+      {custom && <ThemeFiles slug={slug} />}
+
+      {category ? (
+        <>
+        {/* One filter for the whole theme, as on the open-source dashboard: every tab shows how many of its items match. */}
+        <TextInput placeholder="Filter everything in this theme…" aria-label="Filter every category" maw={360} mb="sm" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
+        <Tabs
+          value={category}
+          onChange={(value) => value && router.replace(`${themeHref(slug)}?category=${encodeURIComponent(value)}`, { scroll: false })}
+          keepMounted={false}
+        >
+          <Tabs.List mb="md">
+            {data.categories.map((entry) => (
+              <Tabs.Tab key={entry.id} value={entry.id} rightSection={<MatchCount slug={slug} category={entry.id} search={debounced} total={entry.count} />}>
+                {entry.title}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+          {data.categories.map((entry) => (
+            <Tabs.Panel key={entry.id} value={entry.id}>
+              {custom && link.isPending ? (
+                <Skeleton h={220} radius="md" />
+              ) : (
+                // A theme of your own is drawn as itself (its colours, fonts and pieces) once the preview service knows
+                // who is looking; if that link cannot be had, as its parent, which at least shows the shared pieces.
+                <PreviewStart.Provider value={custom ? (link.data?.url ?? null) : null}>
+                  <Items slug={slug} previewTheme={custom ? (link.data ? slug : (data.extends ?? slug)) : slug === 'shared' ? SHARED_PREVIEW_THEME : slug} category={entry.id} search={debounced} />
+                </PreviewStart.Provider>
+              )}
+            </Tabs.Panel>
+          ))}
+        </Tabs>
+        </>
+      ) : (
+        <Text c="dimmed">This theme has no items.</Text>
+      )}
+
+      {custom && <ThemeFormModal opened={editing} onClose={edit.close} editing={data} />}
+      <Modal opened={confirming} onClose={confirm.close} title={`Delete ${data.title}?`}>
+        <Stack>
+          <Text size="sm">Storyboards that use this theme will stop rendering until they name another one. This cannot be undone.</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={confirm.close}>
+              Keep it
+            </Button>
+            <Button color="red" data-danger loading={remove.isPending} onClick={() => remove.mutate()}>
+              Delete theme
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Stack>
+  );
+}

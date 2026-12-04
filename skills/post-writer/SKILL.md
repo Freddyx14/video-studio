@@ -1,8 +1,8 @@
 ---
 name: post-writer
-description: Write a complete social media post (hook + body + CTA) from a topic or idea, sized for the target platform. Reads brand-brief.md for voice and audience context, applies proven hook patterns, and auto-runs post-grader as a final quality pass before returning the post. Triggers on "write me a post about X," "draft a [platform] post," or any specific writing request with a topic.
+description: Write a complete social media post (hook + body + CTA) from a topic or idea, sized for the target platform. Reads the brand brief (contentskills_get_brand_brief) for voice and audience context, applies proven hook patterns, and auto-runs post-grader as a final quality pass before returning the post. Triggers on "write me a post about X," "draft a [platform] post," or any specific writing request with a topic.
 argument-hint: "[topic or idea] [platform]"
-allowed-tools: Read, Write, Edit, Glob, AskUserQuestion
+allowed-tools: AskUserQuestion
 ---
 
 # Post Writer
@@ -21,13 +21,13 @@ If the topic is missing, ask. If the platform is missing, ask. Don't fill in def
 
 ### Step 1: Load context
 
-1. Look for `brand-brief.md` in the current directory. **If missing, automatically invoke the `brand-brief` skill to capture it now.** Don't tell the user to "run brand-brief first" — just walk them through the brief, save it, then continue.
+1. Call `contentskills_get_brand_brief` (no inputs). **If it returns `null`, automatically invoke the `brand-brief` skill (`contentskills_get_skill` `{ id: "brand-brief" }`) to capture it now.** Don't tell the user to "run brand-brief first" — just walk them through the brief, save it with `contentskills_save_brand_brief`, then continue.
 2. Read the brief once it exists. Pay special attention to the **Strong Opinion / Wedge** section — that's the viral fuel for contrarian-take and "most people think X" hooks.
 3. Confirm the topic and platform with the user if either is unclear.
 
 ### Step 2: Pick a hook pattern
 
-**The hook is 50% of the post-grader score. If the hook is weak, the post can't recover.** Pick a pattern that fits the topic AND the user's wedge from `brand-brief.md`.
+**The hook is 50% of the post-grader score. If the hook is weak, the post can't recover.** Pick a pattern that fits the topic AND the user's wedge from the brand brief.
 
 Choose ONE of these proven patterns. These are public templates from top short-form creators.
 
@@ -75,7 +75,7 @@ Choose ONE of these proven patterns. These are public templates from top short-f
 > Or: "[Audience] keeps telling me [X]. They're missing the point."
 > Example: "Most candle makers think scent is the product. The product is calm."
 > Example: "Every coach tells you to find your niche. Find your enemy first."
-> Why it works: forces the reader to pick a side. Polarity drives comments. Pull the wedge from `brand-brief.md`.
+> Why it works: forces the reader to pick a side. Polarity drives comments. Pull the wedge from the brand brief.
 
 **11. The Stolen Lesson Hook (high-virality, tactical)**
 > "I copied [specific thing]. Here's what happened."
@@ -123,7 +123,7 @@ Body rules (apply ALL):
 
 ### Step 4: Add the CTA
 
-One CTA per post. Not three. Pull from `brand-brief.md` (the "Primary CTA" field), but adapt to **what the platform's algorithm rewards** (see Step 4.5 below).
+One CTA per post. Not three. Pull from the brand brief (the "Primary CTA" field), but adapt to **what the platform's algorithm rewards** (see Step 4.5 below).
 
 **Share-driving CTAs (strongest — they trigger the metric algorithms reward most):**
 - "Tag someone who needs to hear this." (drives shares + tags)
@@ -177,7 +177,7 @@ Run this checklist before passing to grader:
 
 ### Step 6: Auto-invoke post-grader
 
-Run the `post-grader` skill on your draft. Get the score and fix recommendations. Apply them. Re-grade if needed. **Do not return a post scoring below 8/10.** Loop until it scores 8+.
+Run the `post-grader` skill (`contentskills_get_skill` `{ id: "post-grader" }`) on your draft. Get the score and fix recommendations. Apply them. Re-grade if needed. **Do not return a post scoring below 8/10.** Loop until it scores 8+.
 
 ### Step 7: Return the final post
 
@@ -193,7 +193,9 @@ Run the `post-grader` skill on your draft. Get the score and fix recommendations
 **Why this works**: [1 sentence on what makes it strong]
 ```
 
-If the user is in a `content-coach` flow, hand off to scheduling. If they invoked you directly, ask if they want to schedule via `post-scheduler` or just take the text.
+The post is returned in the conversation; nothing is written to a file.
+
+If the user is in a `content-coach` flow, hand off to scheduling. If they invoked you directly, ask if they want to schedule via `post-scheduler` (`contentskills_get_skill` `{ id: "post-scheduler" }`) or just take the text.
 
 ## Platform Constraints (essentials)
 

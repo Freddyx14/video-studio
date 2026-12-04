@@ -1,0 +1,23 @@
+{
+  "name": "@contentskills/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./local": "./src/local.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "@electric-sql/pglite": "^0.6.1",
+    "kysely-pglite-dialect": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

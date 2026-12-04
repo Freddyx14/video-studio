@@ -1,0 +1,95 @@
+import { Queue, Worker, type ConnectionOptions, type Processor } from 'bullmq';
+
+/**
+ * Queue names. Each has its own worker package, so heavy render machines and
+ * light ones can be scaled apart. The names are shared with the Python worker.
+ */
+export const RENDER_QUEUE = 'render';
+
+/** The queue only carries the id; the `jobs` table holds everything else. */
+export interface JobMessage {
+  jobId: string;
+}
+
+/** How the API hands work to the workers. */
+export interface JobQueue {
+  enqueue(queue: string, message: JobMessage): Promise<void>;
+  close(): Promise<void>;
+}
+
+export function connectionFrom(redisUrl: string): ConnectionOptions {
+  const url = new URL(redisUrl);
+  return {
+    host: url.hostname,
+    port: Number(url.port || 6379),
+    username: url.username || undefined,
+    password: url.password ? decodeURIComponent(url.password) : undefined,
+    db: url.pathname.length > 1 ? Number(url.pathname.slice(1)) : undefined,
+    tls: url.protocol === 'rediss:' ? {} : undefined,
+    // BullMQ blocks on Redis while it waits for work, so commands must not time out.
+    maxRetriesPerRequest: null,
+  };
+}
+
+export function createJobQueue(redisUrl: string): JobQueue {
+  const connection = connectionFrom(redisUrl);
+  const queues = new Map<string, Queue<JobMessage>>();
+  const queueFor = (name: string) => {
+    let queue = queues.get(name);
+    if (!queue) queues.set(name, (queue = new Queue<JobMessage>(name, { connection })));
+    return queue;
+  };
+  return {
+    async enqueue(name, message) {
+      // The database row is the record, so finished queue entries are not kept.
+      // Not retried: a render that failed halfway is reported, not silently run again.
+      await queueFor(name).add(name, message, { jobId: message.jobId, attempts: 1, removeOnComplete: true, removeOnFail: true });
+    },
+    async close() {
+      await Promise.all([...queues.values()].map((queue) => queue.close()));
+    },
+  };
+}
+
+/**
+ * A queue inside one process, for running the whole service on one machine: each message is handed to `run`,
+ * one at a time, in the order it came. Nothing survives a restart; the `jobs` table is the record, and a job
+ * left queued is picked up by the next one of its project or reported by the API as stopped.
+ */
+export function createLocalQueue(run: (message: JobMessage) => Promise<void>, onError: (error: unknown) => void = () => {}): JobQueue {
+  let chain: Promise<void> = Promise.resolve();
+  return {
+    async enqueue(_queue, message) {
+      chain = chain.then(() => run(message)).catch(onError);
+    },
+    async close() {
+      await chain;
+    },
+  };
+}
+
+/** A queue for tests: remembers what was enqueued and lets the test run it. */
+export function createMemoryQueue(): JobQueue & { messages: { queue: string; message: JobMessage }[] } {
+  const messages: { queue: string; message: JobMessage }[] = [];
+  return {
+    messages,
+    async enqueue(queue, message) {
+      messages.push({ queue, message });
+    },
+    async close() {},
+  };
+}
+
+export function createJobWorker(
+  redisUrl: string,
+  queue: string,
+  processor: Processor<JobMessage>,
+  options: { concurrency?: number; lockDurationMs?: number } = {},
+): Worker<JobMessage> {
+  return new Worker<JobMessage>(queue, processor, {
+    connection: connectionFrom(redisUrl),
+    concurrency: options.concurrency ?? 1,
+    // A render keeps the event loop free (it runs in child processes), but be generous.
+    lockDuration: options.lockDurationMs ?? 120_000,
+  });
+}
