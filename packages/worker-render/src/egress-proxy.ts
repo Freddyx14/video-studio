@@ -10,8 +10,11 @@ import { connect, isIP, type AddressInfo } from 'node:net';
  * metadata service, not another service's port.
  *
  * It resolves the host itself and connects to the address it checked, so a name
- * that answers differently the second time cannot slip past. Loopback never
- * reaches a proxy at all, so the pipeline's own local page server is unaffected.
+ * that answers differently the second time cannot slip past. The browser is
+ * told (chrome-wrapper.sh) to send it everything but this machine's own
+ * addresses: the pipeline's local page server is reached direct, and a
+ * link-local address, which a browser would otherwise also send direct, comes
+ * here and is refused.
  */
 export interface EgressProxy {
   url: string;

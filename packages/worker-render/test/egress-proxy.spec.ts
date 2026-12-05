@@ -1,5 +1,10 @@
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request, type Server } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startEgressProxy, type EgressProxy } from '../src/egress-proxy';
 
@@ -71,5 +76,39 @@ describe('the renderer’s way out to the network', () => {
   it('refuses other ports, such as a database or a cache', async () => {
     expect((await viaProxy('http://public.test:6379/')).status).toBe(403);
     expect(await tunnel('public.test:5432')).toBe('HTTP/1.1 403 Forbidden');
+  });
+});
+
+// The proxy only filters what the browser sends it. Chrome sends loopback and link-local addresses (cloud metadata)
+// direct unless told otherwise, so what the wrapper tells it is part of the filter.
+describe.skipIf(process.platform === 'win32')('the browser the worker image runs', () => {
+  const wrapper = fileURLToPath(new URL('../chrome-wrapper.sh', import.meta.url));
+  /** The arguments the wrapper hands to Chrome, one per line, with a stand-in for Chrome that prints them. */
+  const argumentsWith = (env: Record<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'chrome-wrapper-'));
+    const fake = join(dir, 'chrome');
+    writeFileSync(fake, '#!/bin/sh\nprintf \'%s\\n\' "$@"\n');
+    chmodSync(fake, 0o755);
+    // Run where a file could match "[::1]" as a pattern: the flag must still arrive whole.
+    writeFileSync(join(dir, '1'), '');
+    const result = spawnSync('/bin/sh', [wrapper, '--headless', 'about:blank'], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', CHROME_BIN: fake, ...env } });
+    rmSync(dir, { recursive: true, force: true });
+    expect(result.status).toBe(0);
+    return result.stdout.trim().split('\n');
+  };
+
+  it('sends everything through the proxy but this machine’s own addresses, so a link-local address is filtered too', () => {
+    const args = argumentsWith({ CONTENTSKILLS_EGRESS_PROXY: 'http://127.0.0.1:8899', CHROME_SANDBOX: '1' });
+    expect(args).toContain('--proxy-server=http://127.0.0.1:8899');
+    // "<-loopback>" drops Chrome's built-in exceptions (loopback and 169.254.0.0/16); the names after it keep only loopback direct.
+    expect(args).toContain('--proxy-bypass-list=<-loopback>;127.0.0.1;localhost;[::1]');
+    expect(args).not.toContain('--no-sandbox');
+    expect(args.slice(-2)).toEqual(['--headless', 'about:blank']);
+  });
+
+  it('names no proxy when the worker has none, and drops the sandbox only when told it cannot have one', () => {
+    const args = argumentsWith({});
+    expect(args.some((arg) => arg.startsWith('--proxy'))).toBe(false);
+    expect(args).toContain('--no-sandbox');
   });
 });
