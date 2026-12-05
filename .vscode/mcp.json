@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "contentskills": {
+      "type": "http",
+      "url": "http://localhost:4100/mcp"
+    }
+  }
+}
