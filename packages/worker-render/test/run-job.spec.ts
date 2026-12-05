@@ -354,6 +354,40 @@ describe('a render job', () => {
     expect(readFileSync(join(pipelineDir, 'library/themes/glass/transitions/theme_transitions.py'), 'utf8')).not.toContain('glob');
   });
 
+  it('leaves out the theme’s own files that would run inside the pipeline itself, unless this worker allows them', async () => {
+    const theme = await db.selectFrom('themes').select('id').where('slug', '=', 'my-brand').executeTakeFirstOrThrow();
+    // Rows as a service that allowed them would have stored them.
+    const add = async (kind: 'captions' | 'effects', itemId: string, fileName: string, body: string) => {
+      const key = `users/${USER}/themes/${theme.id}/${kind}/${fileName}`;
+      storage.put(key, body);
+      await db.insertInto('theme_files').values({ theme_id: theme.id, owner_id: USER, kind, category: kind, item_id: itemId, name: kind, meta: JSON.stringify({ items: [] }), file_name: fileName, storage_key: key, status: 'ready' }).execute();
+    };
+    await add('captions', 'styles', 'styles.js', 'export const styles = [{id: "mine"}]; // the user’s');
+    await add('effects', 'theme_effects', 'theme_effects.py', 'EFFECTS = {}  # the user’s');
+    mkdirSync(join(pipelineDir, 'library/themes/glass/captions'), { recursive: true });
+    writeFileSync(join(pipelineDir, 'library/themes/glass/captions/styles.js'), 'export const styles = [{id: "box"}]; // the parent’s');
+    await db.updateTable('projects').set({ storyboard: JSON.stringify({ title: 'Hi', theme: 'my-brand', shots: [] }) }).where('id', '=', projectId).execute();
+
+    let seen: { captions: string | null; effects: string | null } = { captions: null, effects: null };
+    behaviour = () => {
+      const read = (path: string) => (existsSync(join(pipelineDir, 'library/themes/my-brand', path)) ? readFileSync(join(pipelineDir, 'library/themes/my-brand', path), 'utf8') : null);
+      seen = { captions: read('captions/styles.js'), effects: read('effects/theme_effects.py') };
+      return 0;
+    };
+
+    // The pipeline imports captions/styles.js and runs theme_effects.py in its own process: it is given the parent's.
+    await runJob(deps(), await queueJob('stills'));
+    expect(seen.captions).toContain('the parent’s');
+    expect(seen.effects).toBeNull();
+
+    // On a person's own computer, or where every job runs alone, they are the theme's.
+    await runJob({ ...deps(), allowThemePython: true }, await queueJob('stills'));
+    expect(seen.captions).toContain('the user’s');
+    expect(seen.effects).toContain('the user’s');
+
+    await db.deleteFrom('theme_files').where('theme_id', '=', theme.id).where('kind', 'in', ['captions', 'effects']).execute();
+  });
+
   it('runs the storyboard the job was started on, not one saved afterwards', async () => {
     await db.updateTable('projects').set({ storyboard: JSON.stringify({ title: 'Checked', theme: 'glass', shots: [] }), revision: 40 }).where('id', '=', projectId).execute();
     behaviour = () => 0;

@@ -248,7 +248,10 @@ JavaScript module, up to 300 KB. Saving again replaces it; until one is saved th
   description, css, …}]`. A storyboard picks a style by its id: `"captions": "<id>"`. It replaces the
   parent's list as a whole, so keep the entries the user's storyboards name. The kit and the caption
   styles are files of the theme, not catalog items: `contentskills_list_library_items` goes on listing
-  the parent's caption styles.
+  the parent's caption styles. Unlike the kit, this file is also read on the machine that makes the
+  video (to learn which phrase is on screen), not only in the browser: it is taken when ContentSkills
+  runs on the user's own computer, and a shared service refuses it with the reason, as it does the
+  theme's Python. There, use one of the parent's caption styles.
 - Then draw a scene that uses it (`stills` or `frames`) and look.
 
 ### Lottie animations

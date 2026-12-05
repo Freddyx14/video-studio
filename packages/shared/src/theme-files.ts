@@ -12,8 +12,12 @@ export interface OwnThemeFile {
 }
 export type CustomThemeFileKind = 'font' | 'piece' | 'shader' | 'kit' | 'captions' | 'lottie' | 'art' | 'effects' | 'transitions';
 
-/** The kinds that are Python: they run inside the pipeline's own process, not in the browser's sandbox or on the GPU. */
-export const PYTHON_THEME_KINDS: readonly CustomThemeFileKind[] = ['effects', 'transitions'];
+/**
+ * The kinds that run inside the pipeline's own process, not in the browser's sandbox or on the GPU: the Python
+ * (effects, transitions), and the caption styles, which the pipeline imports itself to learn which phrase is on
+ * screen (pipeline/cache.mjs). Kept and written out only where that is allowed (ALLOW_THEME_PYTHON).
+ */
+export const IN_PROCESS_THEME_KINDS: readonly CustomThemeFileKind[] = ['effects', 'transitions', 'captions'];
 
 /** Where the renderer looks for a custom theme's own file, inside the theme's folder. */
 export function themeFilePath(file: Pick<OwnThemeFile, 'kind' | 'category' | 'item_id' | 'file_name'>, shaderDir = 'custom'): string {

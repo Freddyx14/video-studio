@@ -144,7 +144,8 @@ describe('what else a theme of your own can hold', () => {
   const save = (body: Parameters<Harness['api']['library']['saveThemeCode']>[0]['body']) => h.api.library.saveThemeCode({ params, body });
   const lottie = JSON.stringify({ v: '5.7.0', fr: 30, ip: 0, op: 60, w: 1080, h: 1080, layers: [] });
   beforeAll(async () => {
-    h = await startHarness({ allowCustomCode: true });
+    // As on a person's own computer: caption styles are among the files that run inside the pipeline itself.
+    h = await startHarness({ allowCustomCode: true, allowThemePython: true });
     h.as(await sign(USER_A));
     await h.api.library.createTheme({ body: { slug: 'my-brand', extends: 'minimal', title: 'Mine' } });
   });
@@ -196,6 +197,22 @@ describe('what else a theme of your own can hold', () => {
   it('is refused for someone else’s theme', async () => {
     h.as(await sign(USER_B));
     expect((await save({ kind: 'lottie', itemId: 'rocket', name: 'Rocket', code: lottie })).status).toBe(404);
+  });
+});
+
+describe('a theme’s own caption styles', () => {
+  it('are refused where the service does not run each job in isolation, with the reason, while a kit is still taken', async () => {
+    const h = await startHarness({ allowCustomCode: true });
+    h.as(await sign(USER_A));
+    await h.api.library.createTheme({ body: { slug: 'my-brand', extends: 'minimal', title: 'Mine' } });
+    const refused = await h.api.library.saveThemeCode({ params, body: { kind: 'captions', itemId: 'styles', name: 'Captions', code: 'export const styles = [{id: "mine", name: "Mine", font: "Inter", css: ""}];' } });
+    expect(refused.status).toBe(422);
+    expect(!refused.ok && refused.error.message).toMatch(/your own computer/);
+    expect(!refused.ok && refused.error.message).toMatch(/one of the theme’s caption styles/);
+    expect(h.storage.keys().some((key) => key.endsWith('/captions/styles.js'))).toBe(false);
+    // The kit runs only in the browser that draws the pieces.
+    expect(await h.api.library.saveThemeCode({ params, body: { kind: 'kit', itemId: 'kit', name: 'Kit', code: 'export const C = {ink: "#111"};' } })).toMatchObject({ ok: true });
+    await h.close();
   });
 });
 

@@ -134,6 +134,10 @@ export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; all
       if (isPython && deps.allowPython !== true) {
         return { t: 'invalid', message: 'Python effects and transitions in your own theme are switched off on this service, because they run on the machine that makes the video. They work when ContentSkills runs on your own computer; here, use a shader transition (GLSL) or a piece.' };
       }
+      // So do a theme's caption styles: the pipeline imports the file itself, to learn which phrase is on screen.
+      if (input.kind === 'captions' && deps.allowPython !== true) {
+        return { t: 'invalid', message: 'Caption styles of your own are switched off on this service, because the file runs on the machine that makes the video, not only in the browser. They work when ContentSkills runs on your own computer; here, use one of the theme’s caption styles ("captions": "<id>", see contentskills_list_library_items), or build your theme on one whose captions suit it.' };
+      }
       if (input.kind === 'effects' && !(input.items ?? []).length) return { t: 'invalid', message: 'List every effect the file defines in "items": [{"id": "ink_wash", "name": "Ink wash", "description": "…"}], with the ids used as keys of EFFECTS.' };
       if (isPython) {
         // A first look only: the name must at least be written in the file, as a key of the dictionary that defines it.

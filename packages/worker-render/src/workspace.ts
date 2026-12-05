@@ -5,7 +5,7 @@ import { cp, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:
 import { existsSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { SPEC_FILE, TRIAL_SCRIPT } from './commands';
-import { PYTHON_THEME_KINDS, THEME_FILE_LIMITS, themeFileEntries, themeFilePath } from '@contentskills/shared';
+import { IN_PROCESS_THEME_KINDS, THEME_FILE_LIMITS, themeFileEntries, themeFilePath } from '@contentskills/shared';
 
 /**
  * A project's scratch folder inside the pipeline checkout. Object storage is
@@ -203,9 +203,10 @@ export async function writeThemeFolder(
     const ownFiles = await deps.db.selectFrom('theme_files').selectAll().where('theme_id', '=', row.id).where('status', '=', 'ready').execute();
     for (const file of ownFiles) {
       // The size was checked when the upload was confirmed; check again what is really in storage.
-      // The theme's Python (effects, transitions) runs inside the pipeline's own process. The API refuses to store it
-      // where that is not allowed; a worker that does not allow it never writes it out either.
-      if (PYTHON_THEME_KINDS.includes(file.kind) && deps.allowThemePython !== true) continue;
+      // The theme's Python (effects, transitions) and its caption styles run inside the pipeline's own process. The
+      // API refuses to store them where that is not allowed; a worker that does not allow it never writes them out
+      // either, so the parent's file, copied above, is the one the pipeline reads.
+      if (IN_PROCESS_THEME_KINDS.includes(file.kind) && deps.allowThemePython !== true) continue;
       const size = await deps.storage.size(file.storage_key);
       if (size === null || size > THEME_FILE_LIMITS[file.kind]) continue;
       const categoryDir = join(dir, file.category);

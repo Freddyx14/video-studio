@@ -187,10 +187,12 @@ message that says what the limit is.
   anything throws. Whatever it made before failing is still stored.
 - **The workers run other people's code** (pieces are JavaScript, transitions are GLSL, `clip` opens web pages).
   Treat the worker as hostile territory: no route to private networks, nothing secret on its disk.
-- **A private theme's Python is different in kind.** Pieces run in Chrome's sandbox and shaders on the GPU; a theme's
-  `theme_effects.py` and `theme_transitions.py` run inside the pipeline's own process. They are accepted and written
-  out only with `ALLOW_THEME_PYTHON=true` (API and worker): always on a person's own computer (`npm start`), and on
-  a hosted service only once every job runs in a container of its own.
+- **A private theme's Python and caption styles are different in kind.** Pieces run in Chrome's sandbox and shaders
+  on the GPU; a theme's `theme_effects.py` and `theme_transitions.py` run inside the pipeline's own process, and so
+  does its `captions/styles.js`, which the pipeline imports itself (`pipeline/cache.mjs`). They are accepted and
+  written out only with `ALLOW_THEME_PYTHON=true` (API and worker): always on a person's own computer (`npm start`),
+  and on a hosted service only once every job runs in a container of its own. A new kind of theme file that Node or
+  Python reads goes in `IN_PROCESS_THEME_KINDS` (`shared/src/theme-files.ts`).
 
 ## Rules for tests
 

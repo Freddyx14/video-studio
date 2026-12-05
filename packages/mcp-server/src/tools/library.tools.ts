@@ -289,7 +289,8 @@ const saveThemeKit = defineTool({
   title: 'Give a custom theme its own kit or caption styles',
   description:
     'Replaces, in one of the user’s own themes, either its kit ("kit": the theme’s kit.js, which its pieces import as "../../kit.js": colours, type and drawing helpers) or its caption styles ("captions": captions/styles.js, which must `export const styles = [{id, name, font, description, css, …}]`). ' +
-    'The parent theme’s file is used until one is saved. Write the whole file: the parent’s own pieces import the kit too, so keep every name they use (read the playbook building-a-theme first). A storyboard picks a caption style by its id: "captions": "<id>".',
+    'The parent theme’s file is used until one is saved. Write the whole file: the parent’s own pieces import the kit too, so keep every name they use (read the playbook building-a-theme first). A storyboard picks a caption style by its id: "captions": "<id>". ' +
+    'The caption styles file is also read on the machine that makes the video, not only in the browser, so "captions" works when ContentSkills runs on the user’s own computer; a shared service refuses it and says so (use one of the parent theme’s caption styles there). A kit works everywhere custom code does.',
   input: Type.Object(
     { slug, kind: Type.Union([Type.Literal('kit'), Type.Literal('captions')]), code: Type.String({ description: 'The whole JavaScript module (up to 300 KB).' }) },
     { additionalProperties: false },

@@ -761,7 +761,8 @@ A custom theme may also hold a kit and caption styles of its own (`contentskills
 Lottie animations (`contentskills_save_lottie`, named `lottie/<itemId>`) and painted art (`contentskills_add_theme_file
 {kind: "art"}`, served at `art/<fileName>` in the theme).
 Not available in the hosted service: a theme built from nothing, or changes to a built-in theme; a custom theme
-holds no Python (effects, mesh transitions, transition palettes).
+holds no Python (effects, mesh transitions, transition palettes) and no caption styles of its own (it uses its
+parent's). Both run on the machine that makes the video, so they work when ContentSkills runs on the user's own computer.
 
 **UI kits** (themes named `ui/<name>`) draw a real app's screens rather than a style, and any video can use them on top
 of its base theme. `ui/claude` is the Claude mobile app (Code tab, dark): its drawing kit has the colours, Inter
