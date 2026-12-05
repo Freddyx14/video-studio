@@ -23,12 +23,10 @@ if (!project) {
   const projects = await (await fetch('/api/projects')).json();
   $('title').textContent = 'Rough drafts';
   $('note').textContent = projects.length ? 'Pick a project to play its storyboard.' : 'No projects yet. Create projects/<name>/storyboard.json.';
-  $('review').href = '/pipeline/review/';
   for (const id of ['play', 'scrub', 'time', 'cuts']) $(id).hidden = true;
   $('shots').replaceWith(el('div', {className: 'projects'}, ...projects.map(p => el('a', {href: `?project=${p.name}`}, p.title || p.name, el('span', {}, p.error ? `Cannot read: ${p.error}` : p.footage ? `Footage, ${p.duration.toFixed(1)}s, ${p.graphics} graphics · projects/${p.name}/` : `${p.usable} of ${p.shots} shots have a usable piece · projects/${p.name}/`)))));
 } else {
   if (renderMode) document.body.classList.add('render');
-  $('review').href = `/pipeline/review/?project=${project}`;
   const storyboard = await (await fetch(`/projects/${project}/storyboard.json`, {cache: 'no-store'})).json();
   if (storyboard.footage) await (await import('./footage.js')).run({project, storyboard, renderMode, embed});   // recorded clip + graphics
   else {

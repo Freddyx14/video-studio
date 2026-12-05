@@ -272,10 +272,6 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
     if (path.endsWith('/')) path += 'index.html';
     const file = staticFile(path);
     if (!file) return notFound(reply);
-    if (path === '/pipeline/draft/index.html' && existsSync(file)) {
-      // The player links to the local dashboard and review page, which do not exist here.
-      return reply.type(TYPES['.html']!).send(readFileSync(file, 'utf8').replace('</head>', '<style>.back{display:none}</style></head>'));
-    }
     if (existsSync(file)) return send(reply, file);
 
     const theme = /^\/library\/themes\/([a-z0-9][a-z0-9-]{1,39})\/(.+)$/.exec(path);
