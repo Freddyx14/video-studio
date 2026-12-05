@@ -1,9 +1,9 @@
 # Gallery
 
-Finished example videos, shown on the dashboard's **Gallery** page (`npm run dashboard`, then http://localhost:4600/dashboard/gallery.html).
+Finished example videos, shown on the web app's **Gallery** page (http://localhost:3000/gallery once ContentSkills is running).
 `index.json` lists what is shown; add a section or an item there to show more.
 
-Only finished, approved work goes here. Drafts and test renders stay in `projects/<name>/out/`.
+Only finished, approved work goes here. Drafts and test renders stay with their own project.
 
 | Folder | What it is |
 |---|---|
