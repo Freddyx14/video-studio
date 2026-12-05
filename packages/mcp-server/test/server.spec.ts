@@ -89,4 +89,66 @@ describe('MCP server', () => {
     expect(invalid.isError).toBe(true);
     await client.close();
   });
+
+  it('answers whatever name a hosted service is reached by', async () => {
+    const response = await app.inject({ method: 'GET', url: '/health', headers: { host: 'mcp.example.com' } });
+    expect(response.statusCode).toBe(200);
+  });
+});
+
+describe('MCP server on a person’s own computer', () => {
+  let local: FastifyInstance;
+  let localUrl: string;
+  let localToken: string;
+  const seen: (string | null)[] = [];
+  const whoami = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'contentskills_whoami', arguments: {} } });
+  const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
+
+  beforeAll(async () => {
+    localToken = await sign();
+    local = buildMcpHttpServer({
+      verifier: createTokenVerifier({ authUrl: AUTH_URL, jwtSecret: SECRET }),
+      tools,
+      apiUrl: 'http://api.test',
+      publicUrl: 'http://localhost:4100',
+      webUrl: 'http://localhost:3000',
+      authorizationServer: 'http://localhost:4000',
+      localToken,
+      fetch: async (_input, init) => {
+        seen.push(new Headers(init?.headers).get('authorization'));
+        return Response.json({ id: USER_ID, email: 'a@example.com', displayName: null, createdAt: '2026-01-01T00:00:00.000Z' });
+      },
+      logLevel: 'silent',
+    });
+    localUrl = `${await local.listen({ port: 0, host: '127.0.0.1' })}/mcp`;
+  });
+
+  afterAll(() => local.close());
+
+  it('needs no key from an agent on this computer, and acts as this install’s agent', async () => {
+    const response = await fetch(localUrl, { method: 'POST', headers, body: whoami });
+    expect(response.status).toBe(200);
+    expect(JSON.stringify(await response.json())).toContain(USER_ID);
+    expect(seen.at(-1)).toBe(`Bearer ${localToken}`);
+
+    // A page served from this computer (an MCP inspector, say) may call it too.
+    const fromHere = await fetch(localUrl, { method: 'POST', headers: { ...headers, origin: 'http://localhost:6274' }, body: whoami });
+    expect(fromHere.status).toBe(200);
+  });
+
+  it('refuses a request sent through another name, or by a page from elsewhere, and does nothing for it', async () => {
+    const before = seen.length;
+    for (const host of ['evil.example', 'evil.example:4100', 'localhost.evil.example:4100']) {
+      const response = await local.inject({ method: 'POST', url: '/mcp', headers: { ...headers, host }, payload: whoami });
+      expect(response.statusCode, host).toBe(403);
+      expect(response.json().error.message).toContain('http://localhost:4100/mcp');
+    }
+    for (const origin of ['https://evil.example', 'null']) {
+      const response = await fetch(localUrl, { method: 'POST', headers: { ...headers, origin }, body: whoami });
+      expect(response.status, origin).toBe(403);
+    }
+    // Not even the page that says where to sign in.
+    expect((await local.inject({ method: 'GET', url: '/health', headers: { host: 'evil.example' } })).statusCode).toBe(403);
+    expect(seen.length).toBe(before);
+  });
 });

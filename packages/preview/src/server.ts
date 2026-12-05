@@ -1,6 +1,6 @@
 import { json, type Db } from '@contentskills/db';
 import { mergedSettings } from '@contentskills/engine';
-import { themeFileEntry, themeFilePath, verifyToken } from '@contentskills/shared';
+import { isLocalHost, themeFileEntry, themeFilePath, verifyToken } from '@contentskills/shared';
 import type { ObjectStorage } from '@contentskills/storage';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -33,6 +33,8 @@ export interface PreviewOptions {
    * from another address taints the canvas, so a 3D piece could not use it.
    */
   localFile?: (storageKey: string) => string;
+  /** Set on a person's own computer: answer only a request that names this computer, never one sent through another name. */
+  localOnly?: boolean;
   logLevel?: string;
   isDev?: boolean;
 }
@@ -76,6 +78,13 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
   });
   // The player posts JSON without a content type.
   app.addContentTypeParser('*', { parseAs: 'string' }, (_request, body, done) => done(null, body));
+
+  if (options.localOnly) {
+    app.addHook('onRequest', async (request, reply) => {
+      if (isLocalHost(request.headers.host)) return;
+      return reply.status(403).type('text/plain').send('This ContentSkills runs on one computer and only answers at its own address there (localhost).');
+    });
+  }
 
   app.addHook('onSend', async (_request, reply) => {
     // 'self': the storyboard preview page here frames the draft player, also here.

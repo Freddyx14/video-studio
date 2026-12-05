@@ -62,6 +62,25 @@ afterAll(async () => {
   rmSync(pipelineDir, { recursive: true, force: true });
 });
 
+describe('the preview on a person’s own computer', () => {
+  it('answers a request that names this computer and refuses one sent through another name', async () => {
+    const local = buildPreviewServer({ db, storage: createMemoryStorage(), pipelineDir, secret: SECRET, webOrigins: ['http://localhost:3000'], localOnly: true, logLevel: 'silent' });
+    await local.ready();
+    const ask = (host: string) => local.inject({ method: 'GET', url: '/pipeline/draft/index.html', headers: { host } });
+    expect((await ask('localhost:4200')).statusCode).toBe(200);
+    expect((await ask('127.0.0.1:4200')).statusCode).toBe(200);
+    for (const host of ['evil.example', 'evil.example:4200', 'localhost.evil.example:4200']) {
+      const refused = await ask(host);
+      expect(refused.statusCode, host).toBe(403);
+      expect(refused.body).not.toContain('Rough draft');
+    }
+    await local.close();
+
+    // A hosted preview answers at whatever name it is given.
+    expect((await get('/pipeline/draft/index.html', { host: 'preview.example.com' })).statusCode).toBe(200);
+  });
+});
+
 describe('the preview origin', () => {
   it('serves the player and the library to anyone, and nothing else from the checkout', async () => {
     expect((await get('/pipeline/draft/?project=video')).body).toContain('Rough draft');

@@ -1,5 +1,5 @@
 import { ApiSpec, createApiClient } from '@contentskills/api-schema';
-import { bearerToken, type TokenVerifier } from '@contentskills/shared';
+import { bearerToken, isLocalHost, isLocalOrigin, type TokenVerifier } from '@contentskills/shared';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { createMcpServer } from './mcp';
@@ -38,6 +38,20 @@ export function buildMcpHttpServer(options: McpHttpOptions): FastifyInstance {
     },
     trustProxy: true,
   });
+
+  // On a person's own computer a request needs no token, so where it comes from is the only check there is: it
+  // must name this computer, and if a web page sent it, that page must be served from this computer too.
+  if (options.localToken) {
+    app.addHook('onRequest', async (request, reply) => {
+      if (isLocalHost(request.headers.host) && isLocalOrigin(request.headers.origin)) return;
+      request.log.warn({ host: request.headers.host, origin: request.headers.origin }, 'refused a request that is not from this computer');
+      return reply.status(403).send({
+        jsonrpc: '2.0',
+        error: { code: -32003, message: `This ContentSkills runs on one computer and only answers at ${options.publicUrl}/mcp, from that computer.` },
+        id: null,
+      });
+    });
+  }
 
   // Tells MCP clients where to send the user to sign in (RFC 9728).
   const metadata = {

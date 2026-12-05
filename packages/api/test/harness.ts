@@ -48,7 +48,7 @@ export interface Harness {
   close(): Promise<void>;
 }
 
-export async function startHarness(options: { allowCustomCode?: boolean; allowThemePython?: boolean } = {}): Promise<Harness> {
+export async function startHarness(options: { allowCustomCode?: boolean; allowThemePython?: boolean; localOnly?: boolean } = {}): Promise<Harness> {
   let token: string | null = null;
   const { db, pg } = await startTestDatabase();
   const storage = createMemoryStorage();
@@ -66,7 +66,7 @@ export async function startHarness(options: { allowCustomCode?: boolean; allowTh
       // No network in tests: only this made-up public site counts as public.
       isPublicUrl: async (url) => url.startsWith('https://news.example/'),
     }),
-    { webOrigins: ['http://localhost:3000'], logLevel: 'silent', preview: { url: 'http://preview.test', secret: PREVIEW_SECRET } },
+    { webOrigins: ['http://localhost:3000'], logLevel: 'silent', preview: { url: 'http://preview.test', secret: PREVIEW_SECRET }, localOnly: options.localOnly },
   );
   const baseUrl = await app.listen({ port: 0, host: '127.0.0.1' });
   return {

@@ -125,7 +125,7 @@ const api = await buildServer(
     allowThemePython: true,
     secretsKey: identity.secretsKey,
   }),
-  { webOrigins: [url('web')], logLevel: log.level, isDev: true, preview: { url: url('preview'), secret: identity.previewSecret }, trustProxy: false },
+  { webOrigins: [url('web')], logLevel: log.level, isDev: true, preview: { url: url('preview'), secret: identity.previewSecret }, trustProxy: false, localOnly: true },
 );
 const TYPES: Record<string, string> = {
   '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.m4v': 'video/mp4', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4',
@@ -214,7 +214,7 @@ await api.register(async (files) => {
 });
 
 // --- The preview service and the agent server
-const preview = buildPreviewServer({ db, storage, pipelineDir, secret: identity.previewSecret, webOrigins: [url('web')], localFile: (key) => storage.fileOf(key), logLevel: log.level, isDev: true });
+const preview = buildPreviewServer({ db, storage, pipelineDir, secret: identity.previewSecret, webOrigins: [url('web')], localFile: (key) => storage.fileOf(key), localOnly: true, logLevel: log.level, isDev: true });
 const mcp = buildMcpHttpServer({
   verifier,
   tools,
@@ -253,6 +253,8 @@ const web = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['next', pro
     NEXT_PUBLIC_API_URL: url('api'),
     NEXT_PUBLIC_PREVIEW_URL: url('preview'),
     MCP_URL: url('mcp'),
+    // Where a request that names another host is sent (next.config.ts): the pages are this computer's only.
+    WEB_URL: url('web'),
     NEXT_PUBLIC_LOCAL_TOKEN: identity.userToken,
   },
 });

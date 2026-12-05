@@ -61,4 +61,39 @@ describe('API', () => {
     const document = (await app.inject({ method: 'GET', url: '/openapi.json' })).json();
     expect(Object.keys(document.paths)).toEqual(expect.arrayContaining(['/health', '/v1/me', '/v1/library/themes/{slug}']));
   });
+
+  it('answers whatever name a hosted service is reached by', async () => {
+    const response = await app.inject({ method: 'GET', url: '/health', headers: { host: 'api.example.com' } });
+    expect(response.statusCode).toBe(200);
+  });
+});
+
+describe('API on a person’s own computer', () => {
+  let local: Harness;
+
+  beforeAll(async () => {
+    local = await startHarness({ localOnly: true });
+  });
+
+  afterAll(() => local.close());
+
+  it('answers a request that names this computer', async () => {
+    // The real client, over HTTP, to 127.0.0.1.
+    local.as(null);
+    expect(await local.api.system.health()).toMatchObject({ ok: true, data: { status: 'ok' } });
+    expect((await local.app.inject({ method: 'GET', url: '/health', headers: { host: 'localhost:4000' } })).statusCode).toBe(200);
+  });
+
+  it('refuses one sent through any other name, before anything else looks at it', async () => {
+    const token = await sign(USER_ID, { email: 'a@example.com' });
+    for (const host of ['evil.example', 'evil.example:4000', 'localhost.evil.example', '127.0.0.1.evil.example:4000']) {
+      const health = await local.app.inject({ method: 'GET', url: '/health', headers: { host } });
+      expect(health.statusCode, host).toBe(403);
+      expect(health.json()).toMatchObject({ code: 'not_local' });
+      // A good token does not help: the page that sent it is not this computer's.
+      const me = await local.app.inject({ method: 'GET', url: '/v1/me', headers: { host, authorization: `Bearer ${token}` } });
+      expect(me.statusCode, host).toBe(403);
+    }
+    expect(await local.db.selectFrom('users').select('id').execute()).toEqual([]);
+  });
 });

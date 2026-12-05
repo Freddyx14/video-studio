@@ -1,5 +1,5 @@
 import type { ErrorResponse } from '@contentskills/api-schema';
-import type { TokenVerifier } from '@contentskills/shared';
+import { isLocalHost, type TokenVerifier } from '@contentskills/shared';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -62,6 +62,8 @@ export interface ServerOptions {
   isDev?: boolean;
   /** True only behind a proxy that sets X-Forwarded-For itself; otherwise callers could choose their own address. */
   trustProxy?: boolean;
+  /** Set on a person's own computer: answer only a request that names this computer, never one sent through another name. */
+  localOnly?: boolean;
 }
 
 export async function buildServer(deps: ServerDeps, options: ServerOptions): Promise<FastifyInstance> {
@@ -107,6 +109,14 @@ export async function buildServer(deps: ServerDeps, options: ServerOptions): Pro
     };
     return reply.status(404).send(body);
   });
+
+  if (options.localOnly) {
+    app.addHook('onRequest', async (request) => {
+      if (isLocalHost(request.headers.host)) return;
+      request.log.warn({ host: request.headers.host }, 'refused a request that does not name this computer');
+      throw new ClientError(403, 'not_local', 'This ContentSkills runs on one computer and only answers at its own address there (localhost).');
+    });
+  }
 
   await app.register(helmet);
   await app.register(cors, {
