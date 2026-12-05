@@ -114,6 +114,10 @@ try {
   wav.write('RIFF', 0); wav.writeUInt32LE(36 + samples * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
   wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(samples * 2, 40);
   for (let i = 0; i < samples; i++) wav.writeInt16LE(Math.round(6000 * (Math.sin((2 * Math.PI * 220 * i) / rate) + Math.sin((2 * Math.PI * 330 * i) / rate))), 44 + i * 2);
+  // On this computer's own install the person is the same one every time: take away the bed an earlier run left.
+  for (const old of (await api('GET', '/v1/music', { token: session })).data?.beds ?? []) {
+    if (old.slug === 'smoke-bed') await api('DELETE', `/v1/music/${old.id}`, { token: session });
+  }
   const bed = await tool(key, 'contentskills_add_music', { slug: 'smoke-bed', name: 'Smoke bed', fileName: 'hum.wav', seconds: 12, beatAt: 0 });
   expect((await fetch(bed.upload.url, { method: 'PUT', headers: bed.upload.headers, body: wav })).ok, 'the track goes to storage');
   expect((await tool(key, 'contentskills_complete_music', { id: bed.id })).status === 'ready', 'and the agent can name it in a storyboard');
@@ -176,6 +180,7 @@ try {
   step = 'Cleaning up';
   console.log(step);
   expect((await api('DELETE', `/v1/projects/${PROJECT}`, { token: session })).status === 200, 'the test project is deleted');
+  expect((await api('DELETE', `/v1/music/${bed.id}`, { token: session })).status === 200, 'and its music bed');
   if (created) await api('DELETE', `/v1/api-keys/${created.data.record.id}`, { token: session });
   console.log('\nEverything works.');
 } catch (error) {
