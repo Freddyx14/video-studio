@@ -58,8 +58,14 @@ As a Claude Code plugin: `/plugin marketplace add blotato/contentskills`, then
 | [FFmpeg](https://ffmpeg.org) | any recent | Cutting, combining and checking videos |
 | [uv](https://docs.astral.sh/uv/) | any recent | The Python environments for the local voice and transcription |
 
-Setup checks for all three and says exactly how to install what is missing. No Docker. To install them yourself, see
+Setup checks for all three and says exactly how to install what is missing. To install them yourself, see
 [Windows, macOS and Linux](docs/GUIDE.md#windows-macos-and-linux) in the guide.
+
+> [!TIP]
+> **That is all you need. You do not set up Supabase, Redis or Docker, and you do not create any account or key.**
+> On your own computer the database, the file storage and the job queue are built in: your videos and settings are
+> kept in the `.data/` folder here. Supabase and Redis are only for hosting ContentSkills for other people: see
+> [Host it or make it your own](#host-it-or-make-it-your-own).
 
 > [!NOTE]
 > Until setup has run, the videos in `gallery/` and `examples/` are small Git LFS placeholder files and will not play.
@@ -200,11 +206,44 @@ agent ("make me a theme from minimal with my colours and the Sora font").
 
 Browse it all playing live on the **Library** page of the web app. The **Gallery** page shows finished videos.
 
-## Running it for other people
+## Host it or make it your own
 
-The same code runs as a hosted service with accounts, a Postgres database, object storage, a job queue and render
-workers in containers. See [CONTRIBUTING.md](CONTRIBUTING.md) for that setup (`npm run setup -- --stack`), how the code
-is organised, the rules it follows and how to test it. Agents working on the code read [AGENTS.md](AGENTS.md).
+For developers. Nobody needs this section to make videos.
+
+The same code runs two ways:
+
+| | On your own computer | As a service for other people |
+| --- | --- | --- |
+| Started with | `npm start` | `npm run dev` on your computer; your own hosting in production |
+| Who uses it | One person, no sign-in | Many people, each with an account |
+| Database, files and sign-in | Built in, kept in `.data/` | [Supabase](https://supabase.com): Postgres, storage and accounts |
+| Job queue | Built in | Redis |
+| Making the video | In the same process | Render workers in containers |
+| You install | Node, FFmpeg, uv | The same, plus Docker and the Supabase CLI |
+
+**Try the service on your computer.** With Docker running and the [Supabase CLI](https://supabase.com/docs/guides/cli)
+installed:
+
+```text
+npm run setup -- --stack
+npm run dev
+```
+
+You do not create a Supabase project or fill in any keys for this. Setup starts a Supabase of your own in Docker and
+writes the `.env` file itself; `npm run dev` starts Redis. Then open `http://localhost:3000` and create an account.
+
+**Put it in production.** You bring a Supabase project, a Redis, and somewhere to run four small Node services (the
+web app, the API, the server agents connect to and the live preview) and the render workers, which come as a Docker
+image. [docs/DEPLOYING.md](docs/DEPLOYING.md) is the step-by-step: the database, sign-in for people and for their
+agents, every setting, the worker's sandbox, and how to check it all works.
+
+**Ship it under your own name.** The code is MIT-licensed. The web app's name, colours and fonts, what agents are told
+the product is, the themes every user gets and the playbooks are a few files each:
+[the same guide lists them](docs/DEPLOYING.md#making-it-your-own). Billing, plans and an admin screen are not built
+in.
+
+How the code is organised, the rules it follows and how to test it are in [CONTRIBUTING.md](CONTRIBUTING.md). Agents
+working on the code read [AGENTS.md](AGENTS.md).
 
 ## License
 

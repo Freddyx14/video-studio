@@ -52,8 +52,8 @@ which. Never delete `.data/` or `.pipeline/` to "start clean" without asking: th
 playbooks (`contentskills_list_skills`): read `make-video` and `video-rules` there before the first video. The same
 playbooks are in `skills/` in this folder, and the storyboard reference in `docs/REFERENCE.md`.
 
-Running it as a hosted service for many people (accounts, Supabase, Redis, workers in containers) is Part 2 and
-`CONTRIBUTING.md`: `npm run setup -- --stack`, then `npm run dev`.
+Running it as a hosted service for many people (accounts, Supabase, Redis, workers in containers) is Part 2,
+`CONTRIBUTING.md` and `docs/DEPLOYING.md`: `npm run setup -- --stack`, then `npm run dev`.
 
 ---
 

@@ -77,8 +77,8 @@ npm run dev                 # Supabase and Redis if they are down, then API :400
 
 What setup does, if you would rather do it by hand: `supabase start`; copy
 `env.example` to `.env` and fill in the keys `supabase status` prints, plus a
-`PREVIEW_SECRET` and a `SECRETS_KEY`; put a copy of the open-source repo at
-`.pipeline/` and run its `pipeline/setup.mjs`; `npm run library:upload`.
+`PREVIEW_SECRET` and a `SECRETS_KEY`; `npm run pipeline:sync`, then
+`node pipeline/setup.mjs` inside `.pipeline/`; `npm run library:upload`.
 
 ```sh
 npm run typecheck
@@ -88,6 +88,9 @@ npm run smoke               # with `npm start` or `npm run dev` running: the who
 ```
 
 ## Deploying the render worker
+
+Putting the whole service in production (Supabase, Redis, the four Node services, every setting) and shipping it under
+your own name are in [docs/DEPLOYING.md](docs/DEPLOYING.md). This is the worker's part.
 
 ```sh
 docker buildx build -f packages/worker-render/Dockerfile -t contentskills-worker-render .
