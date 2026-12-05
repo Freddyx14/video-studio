@@ -1,6 +1,6 @@
 // Next only inlines NEXT_PUBLIC_ variables that are read by their full name.
 function required(name: string, value: string | undefined): string {
-  if (!value) throw new Error(`Missing environment variable ${name}. See .env.example.`);
+  if (!value) throw new Error(`Missing environment variable ${name}. See env.example.`);
   return value;
 }
 

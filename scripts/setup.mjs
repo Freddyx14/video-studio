@@ -63,7 +63,10 @@ try {
 
     say('Writing .env');
     const envFile = join(root, '.env');
-    const lines = readFileSync(existsSync(envFile) ? envFile : join(root, '.env.example'), 'utf8').split('\n');
+    // The template is env.example (no leading dot, so tools that refuse to open .env files can still read it).
+    const template = join(root, 'env.example');
+    const existed = existsSync(envFile);
+    const lines = readFileSync(existed ? envFile : template, 'utf8').split('\n');
     // Values that are filled in when empty. Anything the person has set is left alone.
     const fill = {
       SUPABASE_AUTH_URL: status.API_URL,
@@ -84,13 +87,14 @@ try {
       seen.add(match[1]);
       return match[2] === '' && fill[match[1]] ? `${match[1]}=${fill[match[1]]}` : line;
     });
-    // Settings added to .env.example after this .env was first written.
-    for (const line of readFileSync(join(root, '.env.example'), 'utf8').split('\n')) {
+    // Settings added to env.example after this .env was first written.
+    for (const line of readFileSync(template, 'utf8').split('\n')) {
       const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
       if (match && !seen.has(match[1])) next.push(`${match[1]}=${match[2] === '' && fill[match[1]] ? fill[match[1]] : match[2]}`);
     }
-    writeFileSync(envFile, next.join('\n'));
-    console.log(existsSync(envFile) ? '.env is up to date.' : 'Wrote .env.');
+    // It holds this deployment's secrets: for this user only.
+    writeFileSync(envFile, next.join('\n'), { mode: 0o600 });
+    console.log(existed ? '.env is up to date.' : 'Wrote .env.');
   }
 
   // The pipeline, the library and the templates are this repository's own folders. They are run from a copy

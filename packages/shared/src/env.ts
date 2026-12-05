@@ -25,7 +25,7 @@ export function readEnv<const S extends EnvShape>(
   }
   if (missing.length > 0) {
     throw new Error(
-      `Missing environment variable${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}. See .env.example.`,
+      `Missing environment variable${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}. See env.example.`,
     );
   }
   return out as { [K in keyof S]: EnvValue<S[K]> };

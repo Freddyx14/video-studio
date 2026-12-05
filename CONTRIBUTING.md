@@ -76,7 +76,7 @@ npm run dev                 # Supabase and Redis if they are down, then API :400
 ```
 
 What setup does, if you would rather do it by hand: `supabase start`; copy
-`.env.example` to `.env` and fill in the keys `supabase status` prints, plus a
+`env.example` to `.env` and fill in the keys `supabase status` prints, plus a
 `PREVIEW_SECRET` and a `SECRETS_KEY`; put a copy of the open-source repo at
 `.pipeline/` and run its `pipeline/setup.mjs`; `npm run library:upload`.
 
