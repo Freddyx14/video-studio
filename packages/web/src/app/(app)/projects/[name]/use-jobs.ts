@@ -22,7 +22,7 @@ export function useJobs(name: string) {
   const list = jobs.data ?? [];
   const active = list.find(isActive) ?? null;
   const latest = (kind: JobKind): Job | null => list.find((job) => job.kind === kind && !isActive(job)) ?? null;
-  return { list, active, latest, start, busy: Boolean(active) || start.isPending };
+  return { list, active, latest, start, busy: Boolean(active) || start.isPending, loaded: jobs.isSuccess };
 }
 
 const WORDS: Record<JobKind, string> = {

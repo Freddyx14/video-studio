@@ -97,18 +97,21 @@ export function StoryboardPlayer({ project, fallback, onTime, ref }: { project: 
     return () => globalThis.removeEventListener('keydown', onKey);
   }, []);
 
-  // No preview service, or it could not sign the browser in: the still pictures are what there is.
-  if (link.isError || !env.previewUrl) {
-    const unavailable = !env.previewUrl || (link.error instanceof ApiError && link.error.code === 'preview_unavailable');
+  // No preview service, it could not sign the browser in, the live picture did not load, or there is nothing to play
+  // yet (no option of any scene is chosen): the still pictures are what there is.
+  const nothingToPlay = ready !== null && ready.duration <= 0;
+  if (link.isError || !env.previewUrl || failed || nothingToPlay) {
+    const unavailable = !failed && (nothingToPlay || !env.previewUrl || (link.error instanceof ApiError && link.error.code === 'preview_unavailable'));
     return (
       <Stack gap="xs">
         {fallback}
         {!unavailable && (
           <Group gap="xs">
             <Text size="xs" c="red">
-              The live preview could not be opened.
+              {failed ?? 'The live preview could not be opened.'}
             </Text>
-            <Anchor component="button" type="button" size="xs" onClick={() => void link.refetch()}>
+            {/* Clearing the failure draws the live picture again, from the start. */}
+            <Anchor component="button" type="button" size="xs" onClick={() => (failed ? setFailed(null) : void link.refetch())}>
               Try again
             </Anchor>
           </Group>
@@ -133,65 +136,57 @@ export function StoryboardPlayer({ project, fallback, onTime, ref }: { project: 
           />
         )}
       </div>
-      {failed ? (
-        <Text size="xs" c="red">
-          {failed}
-        </Text>
-      ) : (
-        <>
-          <Group gap="xs" wrap="nowrap">
-            <Button size="compact-sm" variant="default" w={86} disabled={!ready} onClick={toggle}>
-              {playing ? '❚❚ Pause' : '▶ Play'}
-            </Button>
-            <Slider aria-label="Move through the video" style={{ flex: 1 }} size="sm" min={0} max={Math.max(0.1, duration)} step={0.05} value={Math.min(time, duration)} label={null} disabled={!ready} onChange={(value) => tell({ seek: value })} />
-          </Group>
-          {ready && project.sections.length > 1 && (
-            <div className="cs-strip" role="group" aria-label="The scenes, in order">
-              {project.sections.map((section, index) => (
-                <button
-                  key={section.id}
-                  type="button"
-                  style={{ flex: `${Math.max(0.01, section.end - section.start)} 0 0` }}
-                  data-current={section.id === current?.id || undefined}
-                  title={`Scene ${index + 1}: ${section.title}`}
-                  onClick={() => tell({ seek: section.start, play: true })}
-                >
-                  {index + 1}
-                </button>
-              ))}
-              <i style={{ left: `${duration ? Math.min(100, (time / duration) * 100) : 0}%` }} />
-            </div>
-          )}
-          <Group justify="space-between" gap="xs">
-            <Text className="cs-count" size="xs">
-              {secs(time)} / {secs(duration)} s
-            </Text>
-            {ready && (
-              <Text size="xs" c="dimmed">
-                {VOICE[ready.voice]}
-              </Text>
-            )}
-          </Group>
-          <Group gap="xs">
-            <Text size="xs" c="dimmed" visibleFrom="sm">
-              Space plays · ← → step · click a scene to watch it
-            </Text>
-            <Anchor
-              component="button"
+      <Group gap="xs" wrap="nowrap">
+        <Button size="compact-sm" variant="default" w={86} disabled={!ready} onClick={toggle}>
+          {playing ? '❚❚ Pause' : '▶ Play'}
+        </Button>
+        <Slider aria-label="Move through the video" style={{ flex: 1 }} size="sm" min={0} max={Math.max(0.1, duration)} step={0.05} value={Math.min(time, duration)} label={null} disabled={!ready} onChange={(value) => tell({ seek: value })} />
+      </Group>
+      {ready && project.sections.length > 1 && (
+        <div className="cs-strip" role="group" aria-label="The scenes, in order">
+          {project.sections.map((section, index) => (
+            <button
+              key={section.id}
               type="button"
-              size="xs"
-              aria-pressed={safe}
-              onClick={() => {
-                tell({ safe: !safe });
-                globalThis.localStorage?.setItem(SAFE_KEY, safe ? '' : '1');
-                setSafe(!safe);
-              }}
+              style={{ flex: `${Math.max(0.01, section.end - section.start)} 0 0` }}
+              data-current={section.id === current?.id || undefined}
+              title={`Scene ${index + 1}: ${section.title}`}
+              onClick={() => tell({ seek: section.start, play: true })}
             >
-              {safe ? 'Hide app overlays' : 'Show where apps cover the video'}
-            </Anchor>
-          </Group>
-        </>
+              {index + 1}
+            </button>
+          ))}
+          <i style={{ left: `${duration ? Math.min(100, (time / duration) * 100) : 0}%` }} />
+        </div>
       )}
+      <Group justify="space-between" gap="xs">
+        <Text className="cs-count" size="xs">
+          {secs(time)} / {secs(duration)} s
+        </Text>
+        {ready && (
+          <Text size="xs" c="dimmed">
+            {VOICE[ready.voice]}
+          </Text>
+        )}
+      </Group>
+      <Group gap="xs">
+        <Text size="xs" c="dimmed" visibleFrom="sm">
+          Space plays · ← → step · click a scene to watch it
+        </Text>
+        <Anchor
+          component="button"
+          type="button"
+          size="xs"
+          aria-pressed={safe}
+          onClick={() => {
+            tell({ safe: !safe });
+            globalThis.localStorage?.setItem(SAFE_KEY, safe ? '' : '1');
+            setSafe(!safe);
+          }}
+        >
+          {safe ? 'Hide app overlays' : 'Show where apps cover the video'}
+        </Anchor>
+      </Group>
     </Stack>
   );
 }

@@ -193,7 +193,14 @@ await api.register(async (files) => {
     const file = storage.fileOf(key);
     if (!existsSync(file) || !statSync(file).isFile()) return reply.status(404).send({ message: 'Not found' });
     const { size } = statSync(file);
-    reply.header('accept-ranges', 'bytes').header('cache-control', 'private, max-age=3600').header('cross-origin-resource-policy', 'cross-origin').type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
+    // The link is signed, so the signature is what lets a reader in: any page may read the file it names, as with hosted
+    // object storage. The storyboard's live picture (on the preview's own address) reads the voice and the words this way.
+    reply
+      .header('accept-ranges', 'bytes')
+      .header('cache-control', 'private, max-age=3600')
+      .header('cross-origin-resource-policy', 'cross-origin')
+      .header('access-control-allow-origin', '*')
+      .type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
     // A video is read in parts by the browser: answer the part it asks for.
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
     if (range && (range[1] || range[2])) {
@@ -207,7 +214,7 @@ await api.register(async (files) => {
 });
 
 // --- The preview service and the agent server
-const preview = buildPreviewServer({ db, storage, pipelineDir, secret: identity.previewSecret, webOrigins: [url('web')], logLevel: log.level, isDev: true });
+const preview = buildPreviewServer({ db, storage, pipelineDir, secret: identity.previewSecret, webOrigins: [url('web')], localFile: (key) => storage.fileOf(key), logLevel: log.level, isDev: true });
 const mcp = buildMcpHttpServer({
   verifier,
   tools,

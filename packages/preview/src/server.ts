@@ -27,6 +27,12 @@ export interface PreviewOptions {
   secret: string;
   /** Origins allowed to show the preview in a frame: the web app. */
   webOrigins: string[];
+  /**
+   * Where a stored file is on this disk, when storage is a folder here (a person's own computer). A project's files
+   * are then answered from this address, not by a link to storage: pieces draw pictures onto canvases, and a picture
+   * from another address taints the canvas, so a 3D piece could not use it.
+   */
+  localFile?: (storageKey: string) => string;
   logLevel?: string;
   isDev?: boolean;
 }
@@ -107,6 +113,21 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
       // The open-source library and gallery are public files; the web app reads their indexes.
       .header('access-control-allow-origin', '*')
       .send(createReadStream(file));
+  }
+
+  /** One of the viewer's own files, from this disk: never kept by the browser, and in parts when a video asks for a part. */
+  function sendOwn(request: FastifyRequest, reply: FastifyReply, file: string) {
+    if (!existsSync(file) || !statSync(file).isFile()) return notFound(reply);
+    const { size } = statSync(file);
+    reply.type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream').header('cache-control', 'no-store').header('accept-ranges', 'bytes');
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end) return reply.status(416).header('content-range', `bytes */${size}`).send();
+      return reply.status(206).header('content-range', `bytes ${start}-${end}/${size}`).header('content-length', end - start + 1).send(createReadStream(file, { start, end }));
+    }
+    return reply.header('content-length', size).send(createReadStream(file));
   }
 
   // --- Signing in to one project ------------------------------------------------
@@ -225,6 +246,7 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
     }
     const file = await db.selectFrom('files').select('storage_key').where('project_id', '=', session.projectId).where('path', '=', path).where('status', '=', 'ready').executeTakeFirst();
     if (!file) return notFound(reply);
+    if (options.localFile) return sendOwn(request, reply, options.localFile(file.storage_key));
     return reply.header('cache-control', 'no-store').redirect(await storage.createDownloadUrl(file.storage_key, 3600));
   });
 

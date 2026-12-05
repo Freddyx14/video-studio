@@ -26,7 +26,13 @@ interface Scene {
   /** Where it falls in the video, when that is known. */
   start: number;
   end: number;
+  /** For a video from a script: how many options the scene's picture holds side by side, and which one is chosen. */
+  options?: number;
+  pick?: number;
 }
+
+/** A scene's picture shows every option side by side: where to hold it so the chosen one is what shows. */
+const chosenOption = (scene: Scene | undefined) => (scene?.options && scene.options > 1 ? { objectPosition: `${((scene.pick ?? 0) / (scene.options - 1)) * 100}% 50%` } : undefined);
 
 /** The scenes a person reviews: each shot of a faceless video, or each section of a talking-head one. */
 function scenesOf(project: Project): Scene[] {
@@ -36,12 +42,13 @@ function scenesOf(project: Project): Scene[] {
     return (Array.isArray(storyboard.shots) ? storyboard.shots : []).map((entry: unknown, index: number) => {
       const shot: Loose = entry && typeof entry === 'object' ? (entry as Loose) : {};
       const candidates: unknown[] = Array.isArray(shot.candidates) ? shot.candidates : [];
-      const picked = candidates[typeof shot.pick === 'number' ? shot.pick : 0];
+      const pick = typeof shot.pick === 'number' && shot.pick >= 0 && shot.pick < candidates.length ? shot.pick : 0;
+      const picked = candidates[pick];
       const candidate: Loose = picked && typeof picked === 'object' ? (picked as Loose) : {};
       const pieces = [candidate.background, candidate.visual, ...[candidate.overlay].flat()].map((slot: Loose | undefined) => slot?.piece).filter((piece): piece is string => typeof piece === 'string');
       const id = String(shot.id ?? index + 1);
       const section = project.sections.find((entry) => entry.shots?.includes(id));
-      return { id, line: String(shot.narration ?? ''), pieces, start: section?.start ?? 0, end: section?.end ?? 1 };
+      return { id, line: String(shot.narration ?? ''), pieces, start: section?.start ?? 0, end: section?.end ?? 1, options: candidates.length, pick };
     });
   }
   const words = project.lanes.find((lane) => lane.id === 'words')?.items ?? [];
@@ -200,6 +207,20 @@ export function StoryboardMode({ project }: { project: Project }) {
   const made = project.madeAt !== null;
   const selected = scenes[current];
   const picture = selected ? stillOf(selected.id) : null;
+
+  // The pictures are part of the storyboard: a valid one that has none yet draws them without being asked, once for
+  // a version of it. The button below draws them again after a change.
+  const drawKind = project.kind === 'shots' ? 'stills' : 'frames';
+  const undrawn = valid && scenes.length > 0 && stills.isSuccess && !scenes.some((scene) => stillOf(scene.id));
+  // Tried already for this version and it left no pictures: asking again would only stop the same way.
+  const triedAt = jobs.latest(drawKind)?.revision ?? null;
+  const asked = useRef<number | null>(null);
+  const { mutate: startJob } = jobs.start;
+  useEffect(() => {
+    if (!undrawn || !jobs.loaded || jobs.busy || triedAt === project.revision || asked.current === project.revision) return;
+    asked.current = project.revision;
+    startJob(drawKind === 'stills' ? { kind: 'stills' } : { kind: 'frames', mode: 'scenes' });
+  }, [undrawn, jobs.loaded, jobs.busy, triedAt, project.revision, drawKind, startJob]);
   // Where this video is on its way: Story → Pictures → Preview → Your video.
   const done = [scenes.length > 0 && valid, Boolean(stills.data?.length), project.approval.approved || made, made];
   const step = done.indexOf(false);
@@ -267,7 +288,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                 <div className="cs-phone">
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture} alt={`Scene ${current + 1}`} />
+                    <img src={picture} alt={`Scene ${current + 1}`} style={chosenOption(selected)} />
                   ) : (
                     <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                       <Text c="var(--cs-on-stage)" size="sm" ta="center">
@@ -287,7 +308,7 @@ export function StoryboardMode({ project }: { project: Project }) {
             <div className="cs-phone">
               {picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={picture} alt={`Scene ${current + 1}`} />
+                <img src={picture} alt={`Scene ${current + 1}`} style={chosenOption(selected)} />
               ) : (
                 <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                   <Text c="var(--cs-on-stage)" size="sm" ta="center">
@@ -352,7 +373,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                     )}
                     <b>{index + 1}</b>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {still && <img src={still} alt="" loading="lazy" />}
+                    {still && <img src={still} alt="" loading="lazy" style={chosenOption(scene)} />}
                   </button>
                   <Stack gap={8} py="md" pr="md" style={{ flex: 1, minWidth: 0 }} justify="center">
                     {scene.title && <div className="cs-kicker">{scene.title}</div>}

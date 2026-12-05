@@ -75,7 +75,8 @@ else try {
   const frame = $('player');
   frame.src = `/pipeline/draft/?project=${project}&render=1&cut=usable${storyboard.footage ? '&embed=1' : ''}`;   // embed: talking videos show the clip too
   let draft = null, time = Math.min(1.2, duration * .05), playing = false, last = 0, told = -1;
-  const ready = new Promise(ok => { const poll = () => (frame.contentWindow?.__ready && frame.contentWindow.draft ? ok(frame.contentWindow.draft) : setTimeout(poll, 100)); frame.addEventListener('load', poll); });
+  // A picture that never becomes ready (a file it needs could not be read) is said so, not left as a blank frame.
+  const ready = new Promise((ok, no) => { let began = 0; const poll = () => (frame.contentWindow?.__ready && frame.contentWindow.draft ? ok(frame.contentWindow.draft) : performance.now() - began > 45000 ? no(Error('the picture did not become ready')) : setTimeout(poll, 100)); frame.addEventListener('load', () => { began = performance.now(); poll(); }); });
   const fit = () => { frame.style.transform = `scale(${$('screen').getBoundingClientRect().width / 1080})`; };
   new ResizeObserver(fit).observe($('screen')); fit();
 
@@ -124,7 +125,7 @@ else try {
     draft = d; seek(time);
     const have = voice?.provider;
     say({ready: true, duration, shots, voice: storyboard.footage ? 'recording' : !voice ? 'none' : have === 'elevenlabs' || have === 'recorded' ? 'own' : 'draft'});
-  });
+  }).catch(error => { console.error(error); fail('The live picture could not be loaded. Reload the page to try again.'); });
 
   // ----- house-mix levels for the preview: the speaking level, a per-50ms "is someone speaking" map, the music's level
   async function levels(ctx, timeline, audio, musicUrl) {

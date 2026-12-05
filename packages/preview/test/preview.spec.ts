@@ -119,6 +119,31 @@ describe('the preview origin', () => {
     expect((await get('/projects/video/storyboard.json', { cookie: forged })).statusCode).toBe(404);
   });
 
+  it('answers a project’s files from its own address when they are on this disk, so a piece can draw them', async () => {
+    const stored = join(pipelineDir, 'stored-voice.json');
+    writeFileSync(stored, '0123456789');
+    const local = buildPreviewServer({ db, storage: createMemoryStorage(), pipelineDir, secret: SECRET, webOrigins: ['http://localhost:3000'], localFile: () => stored, logLevel: 'silent' });
+    await local.ready();
+    try {
+      const whole = await local.inject({ method: 'GET', url: '/projects/video/voice/voice.json', headers: signedIn() });
+      expect(whole.statusCode).toBe(200);
+      expect(whole.headers.location).toBeUndefined();
+      expect(whole.body).toBe('0123456789');
+      expect(whole.headers['cache-control']).toBe('no-store');
+      // A video is read in parts.
+      const part = await local.inject({ method: 'GET', url: '/projects/video/voice/voice.json', headers: { ...signedIn(), range: 'bytes=2-5' } });
+      expect(part.statusCode).toBe(206);
+      expect(part.body).toBe('2345');
+      expect(part.headers['content-range']).toBe('bytes 2-5/10');
+      expect((await local.inject({ method: 'GET', url: '/projects/video/voice/voice.json', headers: { ...signedIn(), range: 'bytes=50-' } })).statusCode).toBe(416);
+      // Still only for the browser that holds the project's cookie, and only files the project has.
+      expect((await local.inject({ method: 'GET', url: '/projects/video/voice/voice.json' })).statusCode).toBe(403);
+      expect((await local.inject({ method: 'GET', url: '/projects/video/nope.json', headers: signedIn() })).statusCode).toBe(404);
+    } finally {
+      await local.close();
+    }
+  });
+
   it('serves the viewer’s own theme as its parent with their settings and fonts laid over', async () => {
     expect((await get('/library/themes/my-brand/theme.json', signedIn())).json()).toEqual({ id: 'my-brand', title: 'Mine', colors: { ink: '#00ff00', paper: '#eeeeee' }, look: { accent: '#ff0000' } });
     expect((await get('/library/themes/my-brand/overlays/pieces/card.js', signedIn())).body).toBe('export const from = "fashion";');
