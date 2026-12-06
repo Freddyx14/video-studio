@@ -19,6 +19,7 @@ import {rmSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {root, readStoryboard} from './check.mjs';
 import {combineFootage} from './combine.mjs';
 import {preview} from './qa.mjs';
+import {clockedSync} from './timing.mjs';
 import {DEFAULT_FORMAT} from './timeline.js';
 
 const args = process.argv.slice(2), flag = (name, fallback) => args.includes(name) ? Number(args[args.indexOf(name) + 1]) : fallback;
@@ -57,11 +58,11 @@ try {
   if (scenes) {                       // the storyboard page's scene pictures, 378 px wide like the shot stills
     const dir = join(root, 'projects', project, 'out', 'review'); mkdirSync(dir, {recursive: true});
     for (const f of readdirSync(dir)) if (f.endsWith('.jpg')) rmSync(join(dir, f));
-    const board = scenes.map((s, i) => {
+    const board = clockedSync('making the small scene pictures', () => scenes.map((s, i) => {
       const f = Math.max(0, Math.min(total - 1, Math.round(s.t * fps))), file = `${String(i + 1).padStart(2, '0')}-${s.id}.jpg`;
       small(join(output, String(f).padStart(5, '0') + '.jpg'), 378, 3, join(dir, file), f / fps);
       return {id: s.id, t: +(f / fps).toFixed(2), file};
-    });
+    }));
     writeFileSync(join(dir, 'board.json'), JSON.stringify({made: Date.now(), duration: storyboard.footage.duration, frames: board}));
     console.log(`Scene pictures: projects/${project}/out/review/ (${scenes.length})`);
   }

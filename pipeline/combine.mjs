@@ -27,6 +27,7 @@ import {openDraft} from './browser.mjs';
 import {cacheDir, effectStamps, fileStamp, fingerprint, footageFrameKeys, frameStore, passStamp, prune, readStyle, sha, shotFrameKeys} from './cache.mjs';
 import {requireApproval} from './approve.mjs';
 import {lockProject} from './lock.mjs';
+import {clocked, clockedSync} from './timing.mjs';
 import {readManifest, writeManifest, remember, withRangeFrom} from './segments.mjs';
 
 const run = (command, argv, what) => { if (spawnSync(command, argv, {stdio: 'inherit'}).status !== 0) throw Error(what + ' failed.'); };
@@ -119,9 +120,9 @@ export async function combineFootage(project, storyboard, scale, {only = null, s
   if (storyboard.captions && storyboard.captionPlacement !== 'fixed') {
     // a patch runs beside other patches: the caption map is shared scratch, so it is made under the project's render lock
     const release = patch ? await lockProject(project) : null;
-    try { await mapOccupancy(project, timeline, outDir); } finally { release?.(); }
+    try { await clocked('mapping where graphics sit, for the captions', () => mapOccupancy(project, timeline, outDir)); } finally { release?.(); }
   }      // where captions must not go; part of the frame keys
-  const {keys, under, person} = await footageFrameKeys(project, storyboard, timeline, {scale, frames, words: timeline.words, edl, browser: browserBinary()});
+  const {keys, under, person} = await clocked('working out which frames changed', () => footageFrameKeys(project, storyboard, timeline, {scale, frames, words: timeline.words, edl, browser: browserBinary()}));
   mkdirSync(outDir, {recursive: true});
 
   const round = n => Math.round(n * 1000) / 1000;
@@ -148,8 +149,8 @@ export async function combineFootage(project, storyboard, scale, {only = null, s
   const planFile = extra => { const file = join(outDir, `.composite-${process.pid}-${extra.n ?? 0}.json`); writeFileSync(file, JSON.stringify({...plan, ...extra})); return file; };
 
   if (only) {            // stills for review (pipeline/frames.mjs): the composited picture of single frames, before transitions
-    const counts = await draw(only), stills = join(outDir, 'frames'), file = planFile({...layersFor(only), only}); mkdirSync(stills, {recursive: true});
-    try { run(effectsPython(), [join(root, 'pipeline/composite.py'), file, stills], 'Compositing'); } finally { rmSync(file, {force: true}); }
+    const counts = await clocked(`drawing the graphics of ${only.length} frame(s)`, () => draw(only)), stills = join(outDir, 'frames'), file = planFile({...layersFor(only), only}); mkdirSync(stills, {recursive: true});
+    try { clockedSync('putting the graphics on the footage', () => run(effectsPython(), [join(root, 'pipeline/composite.py'), file, stills], 'Compositing')); } finally { rmSync(file, {force: true}); }
     return {output: stills, frames: only, ...counts};
   }
 

@@ -87,6 +87,9 @@ npm run build
 npm run smoke               # with `npm start` or `npm run dev` running: the whole product end to end (-- --stack to force the hosted way)
 ```
 
+**Seeing where a job's time goes.** Start with `JOB_TIMINGS=true` (`JOB_TIMINGS=true npm start`, or in `.env` for the
+worker) and each job's log ends with how long it waited in line and how long every step took. It is off by default.
+
 ## Deploying the render worker
 
 Putting the whole service in production (Supabase, Redis, the four Node services, every setting) and shipping it under

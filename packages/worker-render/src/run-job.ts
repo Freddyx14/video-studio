@@ -33,10 +33,21 @@ export interface JobDeps {
    * jobs run in several lines (one computer, a line for long jobs and one for short ones), it joins the line it belongs to.
    */
   handOff?: (jobId: string) => Promise<void>;
+  /** End each job's log with how long every step took (JOB_TIMINGS=true). Off unless asked for: it is for whoever is making the pipeline faster. */
+  timings?: boolean;
   log: { info: (details: object, message: string) => void; error: (details: object, message: string) => void };
 }
 
 const LOG_TAIL = 8000;
+
+/** One step of a job and when it began. */
+export type Lap = { name: string; at: number };
+const seconds = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)} s`.padStart(8);
+/** The last lines of a job's log when timings are on: the wait in line, each step in order, and the whole. */
+export function timingsReport(laps: Lap[], end: number, waitedMs: number): string {
+  const rows = laps.map((lap, index) => `${seconds((laps[index + 1]?.at ?? end) - lap.at)}  ${lap.name}`);
+  return ['', '— Timings', `${seconds(waitedMs)}  waited in line`, ...rows, `${seconds(end - (laps[0]?.at ?? end))}  in all`, ''].join('\n');
+}
 /** The pipeline's own log lines carry paths on this machine; show them relative to the project. */
 const tidy = (text: string, pipelineDir: string, project: string) =>
   text.split(`${pipelineDir}/projects/${project}/`).join('').split(`${pipelineDir}/`).join('');
@@ -116,6 +127,10 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
   let output = '';
   let flushed = '';
   let step = 'Getting the project ready';
+  const laps: Lap[] = [{ name: step, at: Date.now() }];
+  const lap = (name: string) => {
+    if (laps[laps.length - 1]?.name !== name) laps.push({ name, at: Date.now() });
+  };
   const flush = async () => {
     const tail = tidy(output, deps.pipelineDir, project.name).slice(-LOG_TAIL);
     if (tail === flushed) return;
@@ -140,6 +155,8 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
       trialScript: job.kind === 'trial' && Array.isArray(job.input.script) ? (job.input.script as unknown[]).filter((line): line is string => typeof line === 'string').map((line) => line.replace(/[\r\n]+/g, ' ')) : undefined,
     });
     const env = { ...workspace.env };
+    // With timings on, the pipeline's own scripts also say how long their parts took (pipeline/timing.mjs).
+    if (deps.timings) env.CONTENTSKILLS_TIMINGS = '1';
     const voiceOf = (holder: unknown) => (holder as { voice?: { provider?: unknown } } | null)?.voice?.provider;
     if (deps.secretsKey && (voiceOf(project.storyboard) ?? voiceOf(owner?.settings)) === 'elevenlabs') {
       const stored = await db.selectFrom('user_secrets').select('sealed').where('user_id', '=', row.owner_id).where('name', '=', 'elevenlabs').executeTakeFirst();
@@ -160,6 +177,7 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
     if (job.kind === 'example' && (job.input.example === 'faceless-ai-voice' || job.input.example === 'talking-head')) {
       const source = join(deps.pipelineDir, 'examples', job.input.example);
       step = 'Copying the example';
+      lap(step);
       await cp(source, workspace.dir, { recursive: true, filter: (file) => !/(^|[\\/])(thumbnails|out|\.cache|build-storyboard\.(mjs|py)|script\.md)$/.test(file.slice(source.length)) });
       const storyboardFile = join(workspace.dir, 'storyboard.json');
       await writeFile(storyboardFile, (await readFile(storyboardFile, 'utf8')).split(`projects/${job.input.example}/`).join(`projects/${project.name}/`));
@@ -168,6 +186,7 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
     let exitCode = 0;
     for (const command of commandsFor(job.kind, { project: project.name, input: job.input, theme: typeof project.storyboard.theme === 'string' ? project.storyboard.theme : null })) {
       step = command.label;
+      lap(step);
       await flush();
       exitCode = await deps.runCommand(command, {
         pipelineDir: deps.pipelineDir,
@@ -178,11 +197,13 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
           // The pipeline announces each stage on a line of its own: "— Narrate".
           const stage = /(?:^|\n)— ([^\n]{1,80})\n[^—]*$/.exec(output.slice(-2000));
           if (stage) step = stage[1]!;
+          lap(step);
         },
       });
       if (exitCode !== 0) break;
     }
     clearInterval(ticker);
+    lap('Saving what was made');
     // The theme trial reports a theme it cannot write for as "skipped" and still exits cleanly: nothing was made, so say so.
     if (job.kind === 'trial' && exitCode === 0 && /\bskipped:/.test(output)) exitCode = 1;
 
@@ -204,6 +225,7 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
     // Whatever was made is kept even when the job fails: a video that failed its
     // quality check is still worth looking at.
     const files = await collectOutputs(deps, project, workspace);
+    if (deps.timings) output += timingsReport(laps, Date.now(), (laps[0]?.at ?? 0) - new Date(job.created_at).getTime());
     const log = tidy(output, deps.pipelineDir, project.name).slice(-LOG_TAIL);
 
     await syncReview(deps, project.id, workspace);

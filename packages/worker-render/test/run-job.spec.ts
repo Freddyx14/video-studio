@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PipelineCommand } from '../src/commands';
 import { pipelineEnv, type RunCommand } from '../src/run-command';
 import { commandsFor } from '../src/commands';
-import { runJob, type JobDeps } from '../src/run-job';
+import { runJob, timingsReport, type JobDeps } from '../src/run-job';
 
 const USER = '7b0b6a7e-5d1c-4a0e-9a53-0d6c3a1f2b10';
 let db: Db;
@@ -119,6 +119,21 @@ describe('a render job', () => {
     const files = await db.selectFrom('files').select(['path', 'role']).where('project_id', '=', projectId).orderBy('path').execute();
     expect(files).toEqual([{ path: 'assets/photo.jpg', role: 'upload' }, { path: 'out/review/01-hook.jpg', role: 'output' }]);
     expect(storage.keys().some((key) => key.includes('.cache') || key.includes('.make.lock') || key.endsWith('storyboard.json'))).toBe(false);
+  });
+
+  it('ends the log with how long each step took, only where that is asked for', async () => {
+    behaviour = () => 0;
+    const plain = await queueJob('stills');
+    await runJob(deps(), plain);
+    expect((await jobRow(plain)).log).not.toContain('— Timings');
+
+    const timed = await queueJob('stills');
+    await runJob({ ...deps(), timings: true }, timed);
+    const lines = (await jobRow(timed)).log!.split('— Timings\n')[1]!.trimEnd().split('\n').map((line) => line.trim().replace(/^[\d.]+ s {2}/, ''));
+    // The wait, the worker's own steps and the stage the pipeline announced ("— Combine"), in order.
+    expect(lines).toEqual(['waited in line', 'Getting the project ready', expect.any(String), 'Combine', 'Saving what was made', 'in all']);
+
+    expect(timingsReport([{ name: 'Narrate', at: 1000 }, { name: 'Combine', at: 3500 }], 9500, 250)).toBe('\n— Timings\n   0.3 s  waited in line\n   2.5 s  Narrate\n   6.0 s  Combine\n   8.5 s  in all\n');
   });
 
   it('draws the user’s own theme: the parent’s pieces with their colours, gone again afterwards', async () => {

@@ -117,6 +117,8 @@ const jobDeps = {
   secretsKey: identity.secretsKey,
   commandTimeoutMs: Number(process.env.JOB_TIMEOUT_MINUTES ?? 45) * 60_000,
   allowThemePython: true,
+  // JOB_TIMINGS=true npm start: each job's log ends with how long every step took.
+  timings: process.env.JOB_TIMINGS === 'true',
   builtinThemes: await builtinThemesOf(pipelineDir),
   musicCatalog: existsSync(musicCatalog) ? readFileSync(musicCatalog, 'utf8') : undefined,
   // The next waiting job of a project joins the line it belongs to: a video to make never lands in the short line.

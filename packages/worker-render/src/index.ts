@@ -26,6 +26,8 @@ const env = readEnv({
   WORKER_CACHE_DIR: { required: false, default: '../../.pipeline/.worker-cache' },
   // Python in a user's own theme runs inside the pipeline's process: only when every job has a container of its own.
   ALLOW_THEME_PYTHON: { required: false, default: 'false' },
+  // End each job's log with how long every step took. For whoever is making the pipeline faster.
+  JOB_TIMINGS: { required: false, default: 'false' },
   LOG_LEVEL: { required: false, default: 'info' },
   NODE_ENV: { required: false, default: 'development' },
 });
@@ -52,6 +54,7 @@ const deps = {
   secretsKey: env.SECRETS_KEY,
   commandTimeoutMs: Number(env.JOB_TIMEOUT_MINUTES) * 60_000,
   allowThemePython: env.ALLOW_THEME_PYTHON === 'true',
+  timings: env.JOB_TIMINGS === 'true',
   builtinThemes: await builtinThemesOf(pipelineDir),
   musicCatalog: existsSync(resolve(pipelineDir, 'library/_shared/music/catalog.json')) ? readFileSync(resolve(pipelineDir, 'library/_shared/music/catalog.json'), 'utf8') : undefined,
   log,
