@@ -32,9 +32,10 @@ then check `approval` with `contentskills_get_project` and start `contentskills_
 Also stop for things that cost money or publish something, or when the brief is truly ambiguous.
 
 **Storyboard rounds must be fast (the user's rule).** At the storyboard stage do not render the video: no
-`"kind": "preview"` section, no `"kind": "qa"` with `"preview": true`, no `"kind": "frames"` with `"mode": "scenes"`,
+`"kind": "preview"` section, no `"kind": "qa"` with `"preview": true`,
 no frame sheets for every beat. Edit the storyboard, save it (the save runs the check and returns `problems`), run
-`"kind": "sketch"` if needed, send the link. One still only for a face-placement question. Python picture effects
+`"kind": "frames"` with `"mode": "scenes"` (one frame per scene with its graphics, no quality check, seconds: the grid of
+frames at the top of the project page), `"kind": "sketch"` if needed, send the link. One still only for a face-placement question. Python picture effects
 (cut-outs, poster, fly-through, 3D behind the speaker, grades) are rendered by `make`, after approval.
 
 ## 1. Pick the workflow
@@ -338,7 +339,7 @@ What each local command is here. A `kind` is `contentskills_start_job` `{"name",
 | `npm run cut <name> <raw video> [-- --list \| --drop … --keep …]` | kind `cut` with `"raw": "raw/<file>"`, and `"list": true`, `"drop"`, `"keep"` (also `"gap"`, `"padEnd"`, `"padIn"`, `"padOut"`, `"tight"`, `"lufs"`, `"relevel"`): tighten a raw take; writes `edit/` |
 | `npm run transcribe <video> <words.json>` | kind `transcribe` with `"file"` (for example `"raw/take.mp4"` or `"footage.mp4"`): word timings only, in the `log` and an output file; `"replaceWords": true` makes them the project's words. Read and correct the project's words with `contentskills_get_words` / `contentskills_save_words` |
 | `npm run footage <name> <video> [words.json] [--theme <theme>]` | kind `footage` (after a `cut`; or `"uncut": true` with `"video"`): start a footage project |
-| `npm run frames <name> <seconds…> [-- --sheet --from --to --fps --scale]` | kind `frames` with `"mode"`: `"moments"` + `"seconds"`, `"run"` + `"from"`, `"to"`, `"fps"`, `"scenes"` (one per section) or `"strip"` (the whole video at a glance): stills of the finished picture |
+| `npm run frames <name> <seconds…> [-- --sheet --from --to --fps --scale]` | kind `frames` with `"mode"`: `"moments"` + `"seconds"`, `"run"` + `"from"`, `"to"`, `"fps"`, `"scenes"` (the storyboard's frames: one per section, no quality check) or `"strip"` (the whole video at a glance): stills of the finished picture |
 | `npm run approve <name> [-- --status \| --revoke]` | Not available, by design: only the user approves, on the project page. Status: `approval` from `contentskills_get_project`. Revoking: the user's "Withdraw approval" on that page |
 | `npm run make <name> [-- --scale 1] [--section <id\|a-b>] [--no-cache] [--jobs 4]` | kind `make` (needs approval; full size by default, `"scale": 0.5` for a draft, `"noCache": true`, `"qaWarn": true` only when the user accepts the findings); one section is kind `preview` with `"section"` (needs no approval). `--jobs` is not available: the service decides |
 | `npm run review [<name>] [-- --done <id> "<reply>" \| --progress <id> \| --reply <id> "…" \| --reopen <id> \| --add <section\|a-b> "<note>" \| --all \| --json]` | `contentskills_list_notes` `{"name", "status"}` (leave `status` out for all of them), `contentskills_update_note` `{"name", "id", "status": "done" \| "in-progress" \| "open", "reply"}`, `contentskills_add_note` `{"name", "note", "start", "end", "kind", "section"}` |

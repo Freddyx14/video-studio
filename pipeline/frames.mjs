@@ -5,11 +5,14 @@
 //   node pipeline/frames.mjs <project> --from 3 --to 6 --fps 6          a run of frames
 //   node pipeline/frames.mjs <project> --strip [seconds]   the whole video at a glance for the storyboard page: one small frame
 //                                                    every few seconds (out/review/strip/, about 20 frames; no quality check)
-//   node pipeline/frames.mjs <project> --scenes      one picture per section, at the moment its edit shows best, for the
-//                                                    storyboard page (out/review/NN-<id>.jpg), with effects drawn as in the final video
+//   node pipeline/frames.mjs <project> --scenes      the storyboard's frames: one picture per section, in order, at the moment its
+//                                                    edit shows best, with its graphics and effects drawn in (out/review/NN-<id>.jpg
+//                                                    and board.json, which says when each one is). One frame a section and no quality
+//                                                    check, so a storyboard round takes seconds: the storyboard is a plan, not the edit
 // Graphics come from the frame cache where nothing changed (pipeline/cache.mjs), and what is drawn here is kept for the next make.
 // Writes projects/<project>/out/frames/<frame number>.jpg; --sheet also joins them into sheet.jpg, labelled with their times.
-// Then runs the preview quality check over the whole clip (npm run qa <project> --preview); --no-check skips it.
+// Then runs the preview quality check over the whole clip (npm run qa <project> --preview); --no-check skips it, and
+// --scenes and --strip on their own never run it (the full check belongs to the make).
 import {spawnSync} from 'node:child_process';
 import {join} from 'node:path';
 import {rmSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs';
@@ -28,8 +31,9 @@ try {
   let scenes = null;
   if (args.includes('--scenes')) {
     const {sectionsOf} = await import('./sections.js');
-    scenes = sectionsOf(storyboard, {}).map(s => ({...s, t: sceneMoment(storyboard, s), across: [0, 1, 2, 3].map(k => s.start + (s.end - s.start) * (k + .5) / 4)}));
-    times.push(...scenes.flatMap(s => [s.t, ...s.across]));
+    scenes = sectionsOf(storyboard, {}).map(s => ({...s, t: sceneMoment(storyboard, s)}));
+    scenes.alone = !times.length;
+    times.push(...scenes.map(s => s.t));
   }
   let strip = null;
   if (args.includes('--strip')) {       // even steps over the whole clip; the first frame a little in, where the hook is on screen
@@ -47,14 +51,12 @@ try {
   if (scenes) {                       // the storyboard page's scene pictures, 378 px wide like the shot stills
     const dir = join(root, 'projects', project, 'out', 'review'); mkdirSync(dir, {recursive: true});
     for (const f of readdirSync(dir)) if (f.endsWith('.jpg')) rmSync(join(dir, f));
-    scenes.forEach((s, i) => {
-      const f = Math.max(0, Math.min(total - 1, Math.round(s.t * fps)));
-      spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', join(output, String(f).padStart(5, '0') + '.jpg'), '-vf', 'scale=378:-2', '-q:v', '3', join(dir, `${String(i + 1).padStart(2, '0')}-${s.id}.jpg`)], {stdio: 'inherit'});
-      // the scene over time: four moments side by side (before, during, after), for the card's frame strip
-      const fs = s.across.map(t => Math.max(0, Math.min(total - 1, Math.round(t * fps))));
-      spawnSync('ffmpeg', ['-v', 'error', '-y', ...fs.flatMap(n => ['-i', join(output, String(n).padStart(5, '0') + '.jpg')]),
-        '-filter_complex', fs.map((_, k) => `[${k}:v]scale=180:-2[f${k}]`).join(';') + ';' + fs.map((_, k) => `[f${k}]`).join('') + 'hstack=inputs=4', '-q:v', '4', join(dir, `${String(i + 1).padStart(2, '0')}-${s.id}-strip.jpg`)], {stdio: 'inherit'});
+    const board = scenes.map((s, i) => {
+      const f = Math.max(0, Math.min(total - 1, Math.round(s.t * fps))), file = `${String(i + 1).padStart(2, '0')}-${s.id}.jpg`;
+      spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', join(output, String(f).padStart(5, '0') + '.jpg'), '-vf', 'scale=378:-2', '-q:v', '3', join(dir, file)], {stdio: 'inherit'});
+      return {id: s.id, t: +(f / fps).toFixed(2), file};
     });
+    writeFileSync(join(dir, 'board.json'), JSON.stringify({made: Date.now(), duration: storyboard.footage.duration, frames: board}));
     console.log(`Scene pictures: projects/${project}/out/review/ (${scenes.length})`);
   }
   if (strip) {                        // the storyboard page's "whole video" strip: small frames plus when each one is
@@ -77,7 +79,7 @@ try {
     console.log(`Sheet: projects/${project}/out/frames/sheet.jpg (${rows} row(s) of ${cols})`);
   }
   // Catch caption and text problems over the whole clip now, not after the full make (--no-check skips it).
-  if (!args.includes('--no-check') && !strip?.alone && await preview(project) !== 0) { console.log('Fix the FAILs above in the storyboard before making the video.'); process.exitCode = 1; }
+  if (!args.includes('--no-check') && !strip?.alone && !scenes?.alone && await preview(project) !== 0) { console.log('Fix the FAILs above in the storyboard before making the video.'); process.exitCode = 1; }
 } catch (error) { console.error(error.message); process.exitCode = 1; }
 
 // The moment a section's edit shows best: inside the effect or graphic that covers most of it, at its strongest point

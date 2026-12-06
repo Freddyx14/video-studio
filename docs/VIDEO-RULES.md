@@ -124,13 +124,13 @@ The user approves every storyboard before the final video is made. Work on your 
 change in seconds. At the storyboard stage do not render the video. That means:
 - no section previews (job kind `preview`);
 - no full-clip preview quality check (job kind `qa` with `"preview": true`);
-- no job kind `frames` with `"mode": "scenes"`;
 - no frame sheets for every beat.
 
-The one exception is the strip: `contentskills_start_job {name, kind: "frames", mode: "strip", noCheck: true}` draws one
-small frame every few seconds (about 20, no quality check) and the project page shows them as "Your video at a glance".
-Run it for a talking video before sending the page, and again after a change, unless the storyboard has picture effects
-that take minutes to draw.
+What you do run is the storyboard's own frames: `contentskills_start_job {name, kind: "frames", mode: "scenes"}` draws
+one frame per scene with its graphics in place (no quality check; seconds, not minutes), and the project page shows them
+at the top as the storyboard: a grid of frames in order, each with its line and what the edit adds. Run it for a talking
+video before sending the page, and again after a change. The strip (`mode: "strip"`: one small frame every few seconds,
+"Your video at a glance" further down the page) is optional.
 
 Effects that change the picture itself are rendered in Python (cut-outs, gta6_poster, reel_flythrough,
 text_behind_slice, 3D behind the person, grades). They cost minutes, and they belong to the `make` job, after the user

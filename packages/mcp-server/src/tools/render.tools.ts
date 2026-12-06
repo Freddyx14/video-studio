@@ -131,7 +131,7 @@ const startJob = defineTool({
       list: Type.Optional(Type.Boolean({ description: 'For "cut": true only prints the numbered transcript with what would be removed (read it in "log"), without cutting. Do this first, then cut with "drop" and "keep".' })),
       drop: Type.Optional(Type.String({ description: 'For "cut": word numbers from the listed transcript to remove as well, for example "12-15,40".' })),
       keep: Type.Optional(Type.String({ description: 'For "cut": word numbers to keep although they would be removed.' })),
-      mode: Type.Optional(Type.Union([Type.Literal('scenes'), Type.Literal('strip'), Type.Literal('moments'), Type.Literal('run')], { description: 'For "frames": "run" draws a run of frames between "from" and "to"; "scenes" (one picture per section), "strip" (the whole video at a glance) or "moments" (with "seconds").' })),
+      mode: Type.Optional(Type.Union([Type.Literal('scenes'), Type.Literal('strip'), Type.Literal('moments'), Type.Literal('run')], { description: 'For "frames": "run" draws a run of frames between "from" and "to"; "scenes" (the storyboard’s frames: one picture per section with its graphics, quick, no quality check; the project page shows them as a grid), "strip" (the whole video at a glance) or "moments" (with "seconds").' })),
       seconds: Type.Optional(Type.Array(Type.Number(), { description: 'For "frames" with mode "moments": the times to look at.' })),
       section: Type.Optional(Type.String({ description: 'For "patch" and "preview": the section id, or a range in seconds such as "18.2-20.4".' })),
       label: Type.Optional(Type.String({ description: 'For "patch": what changed, in a few words.' })),

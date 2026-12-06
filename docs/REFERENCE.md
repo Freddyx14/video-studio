@@ -363,8 +363,8 @@ written to `out/sound-report.json` (voice loudness, mix loudness, true peak). Th
 **Looking before rendering everything.** Job kind `frames` with `"mode": "moments", "seconds": [1.0, 8.3, 12.5]` writes the finished picture at
 those moments (clip, look, effects, layouts, graphics, captions; not transitions or sound) to `out/frames/`, as one
 labelled contact sheet (up to 12 moments). `"mode": "run"` with `"from": 3, "to": 6, "fps": 6` draws a run of frames
-(at most 20 seconds); `"mode": "scenes"` (the default) draws one picture per section and `"mode": "strip"` the whole
-video at a glance. `"scale": 0.5` draws at half size and `"noCheck": true` skips the preview quality check afterwards.
+(at most 20 seconds); `"mode": "scenes"` (the default) draws the storyboard's frames, one picture per section with no quality check
+afterwards (the grid at the top of the project page), and `"mode": "strip"` the whole video at a glance. `"scale": 0.5` draws at half size and `"noCheck": true` skips the preview quality check afterwards.
 It is for footage projects (a shot storyboard uses `stills`), takes seconds, not minutes,
 and uses the same frame cache as `make` (see Sections, fast re-makes and section previews).
 
