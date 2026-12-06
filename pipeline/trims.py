@@ -19,7 +19,7 @@ def mover(ranges):
 
 def move_storyboard(sb, move):
     span = lambda x: {**x, 'start': move(x['start']), 'end': move(x['end'])}
-    for k in ('overlays', 'captionTrack', 'zooms'):
+    for k in ('overlays', 'captionTrack', 'zooms', 'voiceGains'):
         if k in sb: sb[k] = [y for y in map(span, sb[k]) if y['end'] - y['start'] > .05]
     for k in ('layouts', 'transitions', 'sounds'):
         if k in sb: sb[k] = [{**x, 'at': move(x['at'])} for x in sb[k]]
