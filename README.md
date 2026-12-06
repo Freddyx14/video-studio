@@ -25,7 +25,8 @@ agent connects to. It runs on your own computer; nothing is uploaded anywhere.
 
 ## Install
 
-It works with any AI agent: Claude Code, ChatGPT Codex, Cursor, Gemini CLI, GitHub Copilot and more.
+Officially supported: Claude Code, ChatGPT desktop, ChatGPT Codex, Cursor, Gemini CLI and GitHub Copilot. It works with
+any other AI agent too.
 
 To install it, just tell your AI agent:
 
