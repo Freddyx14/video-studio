@@ -10,6 +10,8 @@ node-compile-cache/
 *.log
 .ses
 .playwright-mcp/
+# A browser's profile folder, left by a tool that took screenshots here: it holds cookies
+/shot-*/
 
 # Running the service: this install's own data (the user's videos, the database, its tokens), the pipeline's run
 # folder (a copy of library/, pipeline/ and templates/ that jobs write into), and what a build or a type check leaves
