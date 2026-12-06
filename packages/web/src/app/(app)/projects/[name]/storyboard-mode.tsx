@@ -1,6 +1,6 @@
 'use client';
 
-import type { Project } from '@contentskills/api-schema';
+import type { Job, Project } from '@contentskills/api-schema';
 import { ActionIcon, Alert, Anchor, Button, Card, Group, List, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -221,19 +221,29 @@ export function StoryboardMode({ project }: { project: Project }) {
   const selected = scenes[current];
   const picture = selected ? stillOf(selected.id) : null;
 
-  // The pictures are part of the storyboard: a valid one that has none yet draws them without being asked, once for
-  // a version of it. The button below draws them again after a change.
+  // The pictures are part of the storyboard: a valid one draws them without being asked, once for each version of it,
+  // when it has none yet or when the ones it has were drawn from an older version (the agent saved a change).
   const drawKind = project.kind === 'shots' ? 'stills' : 'frames';
   const undrawn = valid && scenes.length > 0 && stills.isSuccess && !scenes.some((scene) => stillOf(scene.id));
-  // Tried already for this version and it left no pictures: asking again would only stop the same way.
-  const triedAt = jobs.latest(drawKind)?.revision ?? null;
+  // The scene pictures are the files out/review/NN-<scene>.jpg; a frames job of chosen moments writes others.
+  const drewScenes = (job: Job) => job.status === 'succeeded' && job.outputs.some((file) => /^out\/review\/\d+-[^/]+\.jpg$/.test(file.path));
+  const drawnAt = jobs.list.find((job) => job.kind === drawKind && drewScenes(job))?.revision ?? null;
+  const outdated = valid && scenes.length > 0 && stills.isSuccess && !undrawn && drawnAt !== null && drawnAt < project.revision;
+  // Tried already for this version: it drew them, or it failed (asking again would only stop the same way). A failed
+  // frames job of chosen moments does not count: it still leaves its frames in out/frames/, and draws no scenes.
+  const tried = jobs.list.some(
+    (job) =>
+      job.kind === drawKind &&
+      job.revision === project.revision &&
+      (drewScenes(job) || (job.status === 'failed' && !job.outputs.some((file) => file.path.startsWith('out/frames/')))),
+  );
   const asked = useRef<number | null>(null);
   const { mutate: startJob } = jobs.start;
   useEffect(() => {
-    if (!undrawn || !jobs.loaded || jobs.busy || triedAt === project.revision || asked.current === project.revision) return;
+    if (!(undrawn || outdated) || !jobs.loaded || jobs.busy || tried || asked.current === project.revision) return;
     asked.current = project.revision;
     startJob(drawKind === 'stills' ? { kind: 'stills' } : { kind: 'frames', mode: 'scenes' });
-  }, [undrawn, jobs.loaded, jobs.busy, triedAt, project.revision, drawKind, startJob]);
+  }, [undrawn, outdated, jobs.loaded, jobs.busy, tried, project.revision, drawKind, startJob]);
   // Where this video is on its way: Story → Pictures → Preview → Your video.
   const done = [scenes.length > 0 && valid, Boolean(stills.data?.length), project.approval.approved || made, made];
   const step = done.indexOf(false);
@@ -299,7 +309,11 @@ export function StoryboardMode({ project }: { project: Project }) {
                       ? jobs.active
                         ? 'Drawing one frame per scene…'
                         : 'One frame per scene, in order, with the graphics planned for it. Not drawn yet.'
-                      : 'One frame per scene, in order, with the graphics planned for it. Nothing is edited until you approve.'}
+                      : outdated
+                        ? jobs.active
+                          ? 'The storyboard has changed since these were drawn. Drawing them again…'
+                          : 'The storyboard has changed since these were drawn. Press “Draw again” to refresh them.'
+                        : 'One frame per scene, in order, with the graphics planned for it. Nothing is edited until you approve.'}
                 </Text>
               </div>
               {stills.isError ? (
