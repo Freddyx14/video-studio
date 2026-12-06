@@ -92,12 +92,13 @@ const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0'
   '--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
 const close = async () => { chrome.kill(); await new Promise(r => chrome.exitCode === null ? chrome.once('exit', r) : r()); try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch {} };
 try {
+  let late;      // cleared once Chrome answers, so the timer does not keep the script alive after a short capture
   const wsUrl = await new Promise((ok, bad) => {
     let log = '';
     chrome.stderr.on('data', chunk => { log += chunk; const m = /DevTools listening on (ws:\/\/\S+)/.exec(log); if (m) ok(m[1]); });
     chrome.on('exit', () => bad(Error('Chrome exited before it was ready.')));
-    setTimeout(() => bad(Error('Chrome did not start within 20s')), 20000);
-  });
+    late = setTimeout(() => bad(Error('Chrome did not start within 20s')), 20000);
+  }).finally(() => clearTimeout(late));
   const socket = new WebSocket(wsUrl), pending = new Map(); let nextId = 0;
   await new Promise((ok, bad) => { socket.onopen = ok; socket.onerror = () => bad(Error('Could not connect to Chrome')); });
   socket.onmessage = event => { const message = JSON.parse(event.data), waiter = pending.get(message.id); if (!waiter) return; pending.delete(message.id); message.error ? waiter.bad(Error(message.error.message)) : waiter.ok(message.result); };

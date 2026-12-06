@@ -25,12 +25,13 @@ export async function openDraft(project, {width, height, scale = 1, cut = 'all',
     }
   };
   try {
+    let late;      // cleared once Chrome answers: a timer left running keeps the whole script alive for its 20 s after the work is done
     const wsUrl = await new Promise((ok, bad) => {
       let log = '';
       chrome.stderr.on('data', chunk => { log += chunk; const m = /DevTools listening on (ws:\/\/\S+)/.exec(log); if (m) ok(m[1]); });
       chrome.on('exit', () => bad(Error('Chrome exited before it was ready:\n' + log)));
-      setTimeout(() => bad(Error('Chrome did not start within 20s')), 20000);
-    });
+      late = setTimeout(() => bad(Error('Chrome did not start within 20s')), 20000);
+    }).finally(() => clearTimeout(late));
     const socket = new WebSocket(wsUrl), pending = new Map();
     let nextId = 0;
     await new Promise((ok, bad) => { socket.onopen = ok; socket.onerror = () => bad(Error('Could not connect to Chrome')); });
