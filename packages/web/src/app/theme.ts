@@ -20,7 +20,8 @@ export const theme = createTheme({
   fontFamily: '"Dash Text", system-ui, -apple-system, "Segoe UI", sans-serif',
   fontFamilyMonospace: '"Dash Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
   headings: { fontFamily: '"Dash Head", "Dash Text", system-ui, sans-serif', fontWeight: '800' },
-  radius: { xs: '6px', sm: '8px', md: '12px', lg: '16px', xl: '999px' },
+  // Squared-off corners: only status pills and what is asked for by name (xl) stay fully round.
+  radius: { xs: '4px', sm: '6px', md: '8px', lg: '10px', xl: '999px' },
   defaultRadius: 'md',
   components: {
     // A notice that something went well is not an alarm: only errors (which pass red) get a colour.

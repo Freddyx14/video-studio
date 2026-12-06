@@ -1,7 +1,7 @@
 'use client';
 
 import type { Mark, Project } from '@contentskills/api-schema';
-import { ActionIcon, Anchor, Button, Card, Group, NumberInput, SegmentedControl, Select, Skeleton, Stack, Text, Textarea } from '@mantine/core';
+import { ActionIcon, Anchor, Button, Card, Group, NumberInput, SegmentedControl, Select, Skeleton, Stack, Text, Textarea, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { handToAgent, noteRequest } from './agent-request';
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +33,7 @@ const STATUS: Record<Mark['status'], { label: string; color: string }> = {
 };
 
 /** The screenshots attached to a note, read through the project's files. */
-function Shots({ project, paths }: { project: string; paths: string[] }) {
+export function Shots({ project, paths, height = 72 }: { project: string; paths: string[]; height?: number }) {
   const files = useQuery({
     queryKey: ['projects', 'one', project, 'review-shots'],
     queryFn: async () => (await unwrap(api.files.list({ params: { name: project }, query: { prefix: 'review-shots/' } }))).files,
@@ -46,7 +46,7 @@ function Shots({ project, paths }: { project: string; paths: string[] }) {
       {shown.map((file) => (
         <a key={file.id} href={file.url!} target="_blank" rel="noreferrer">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={file.url!} alt="Screenshot attached to this note" style={{ height: 72, borderRadius: 8, border: '1px solid var(--cs-line)', display: 'block' }} />
+          <img src={file.url!} alt="Screenshot attached to this note" style={{ height, borderRadius: 8, border: '1px solid var(--cs-line)', display: 'block' }} />
         </a>
       ))}
     </Group>
@@ -80,23 +80,26 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
     onError: fail,
   });
   const status = STATUS[mark.status];
+  // A note is two short lines: when and what to do with it, then what it says. Everything else shows only when there is something to show.
   return (
-    <Card>
-      <Stack gap={6}>
-        <Group justify="space-between" wrap="nowrap" align="flex-start">
-          <Group gap="xs">
+    <Card p="xs" px="sm">
+      <Stack gap={4}>
+        <Group justify="space-between" wrap="nowrap" gap={6}>
+          <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
             {onJump && mark.stage === 'video' ? (
-              <Anchor component="button" type="button" size="sm" fw={600} c="var(--cs-ink)" underline="hover" title="Show this moment in the video" onClick={() => onJump(mark.start)}>
-                Jump to {clock(mark.start)} – {clock(mark.end)}
+              <Anchor component="button" type="button" size="xs" fw={600} className="cs-count" underline="hover" title="Show this moment in the video" onClick={() => onJump(mark.start)} style={{ whiteSpace: 'nowrap' }}>
+                {clock(mark.start)} – {clock(mark.end)}
               </Anchor>
             ) : (
-              <Text size="sm" fw={600}>
+              <Text size="xs" fw={600} className="cs-count" style={{ whiteSpace: 'nowrap' }}>
                 {mark.stage === 'storyboard' ? `Scene ${mark.section || '—'}` : `${clock(mark.start)} – ${clock(mark.end)}`}
               </Text>
             )}
-            <span className="cs-pill" data-tone={mark.status === 'done' ? 'ok' : mark.status === 'open' ? 'todo' : 'wait'}>
-              {status.label}
-            </span>
+            {mark.status !== 'open' && (
+              <span className="cs-pill" data-tone={mark.status === 'done' ? 'ok' : 'wait'}>
+                {status.label}
+              </span>
+            )}
             {mark.kind !== 'change' && (
               <span className="cs-pill" data-tone="plain">
                 {KIND_LABEL[mark.kind]}
@@ -104,7 +107,7 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
             )}
             {/* The name the agent knows the note by, for when the user refers to it in chat. */}
             <Text size="xs" c="dimmed" title="Your agent knows this note by this name">
-              note {mark.id}
+              {mark.id}
             </Text>
           </Group>
           {confirming ? (
@@ -117,13 +120,46 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
               </Button>
             </Group>
           ) : (
-            <ActionIcon variant="subtle" color="gray" aria-label={`Remove note ${mark.id}`} onClick={() => setConfirming(true)}>
-              ×
-            </ActionIcon>
+            <Group gap={0} wrap="nowrap">
+              {mark.status === 'done' ? (
+                <Tooltip label="Not right yet: reopen">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Reopen note ${mark.id}`} loading={setStatus.isPending} onClick={() => setStatus.mutate('open')}>
+                    ↺
+                  </ActionIcon>
+                </Tooltip>
+              ) : (
+                <Tooltip label="Mark as done">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Mark note ${mark.id} as done`} loading={setStatus.isPending} onClick={() => setStatus.mutate('done')}>
+                    ✓
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {mark.status !== 'done' && mark.stage === 'video' && mark.kind !== 'keep' && (
+                <Tooltip label="Fix now: copies a request for your agent to change only this part">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Fix note ${mark.id} now`} onClick={() => void handToAgent(noteRequest(project, mark, footage ?? false), 'Fix now')}>
+                    ⧉
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {editing === null && mark.status !== 'done' && (
+                <Tooltip label="Edit the note">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Edit note ${mark.id}`} onClick={() => setEditing(mark.note)}>
+                    ✎
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              <Tooltip label="Remove the note">
+                <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Remove note ${mark.id}`} onClick={() => setConfirming(true)}>
+                  ×
+                </ActionIcon>
+              </Tooltip>
+            </Group>
           )}
         </Group>
         {editing === null ? (
-          <Text style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>{mark.note}</Text>
+          <Text size="sm" lh={1.35} style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
+            {mark.note}
+          </Text>
         ) : (
           <Group align="flex-end" gap="xs">
             <Textarea aria-label={`Note ${mark.id}`} autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
@@ -141,27 +177,6 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
             {mark.reply}
           </Text>
         )}
-        <Group gap="xs">
-          {mark.status === 'done' ? (
-            <Button size="compact-xs" variant="default" loading={setStatus.isPending} onClick={() => setStatus.mutate('open')}>
-              Not right yet: reopen
-            </Button>
-          ) : (
-            <Button size="compact-xs" variant="default" loading={setStatus.isPending} onClick={() => setStatus.mutate('done')}>
-              Mark as done
-            </Button>
-          )}
-          {mark.status !== 'done' && mark.stage === 'video' && mark.kind !== 'keep' && (
-            <Button size="compact-xs" variant="default" rightSection={<span aria-hidden>⧉</span>} title="Ask your agent to change only this part of the video." onClick={() => void handToAgent(noteRequest(project, mark, footage ?? false), 'Fix now')}>
-              Fix now
-            </Button>
-          )}
-          {editing === null && mark.status !== 'done' && (
-            <Button size="compact-xs" variant="default" onClick={() => setEditing(mark.note)}>
-              Edit
-            </Button>
-          )}
-        </Group>
       </Stack>
     </Card>
   );

@@ -2,14 +2,15 @@
 
 import { when } from '@/lib/clock';
 import type { Project } from '@contentskills/api-schema';
-import { Anchor, Button, Code, Group, Menu, Modal, ScrollArea, Skeleton, Stack, Tabs, Text, TextInput, Title } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
+import { ActionIcon, Anchor, Button, Code, Group, Menu, Modal, ScrollArea, Skeleton, Stack, Tabs, Text, TextInput, Title, Tooltip } from '@mantine/core';
+import { useDisclosure, useLocalStorage } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ApprovalBadge } from '@/components/approval-badge';
+import { SidebarIcon } from '@/components/shell';
 import { LoadError } from '@/components/query-state';
 import { api, unwrap } from '@/lib/api';
 import { themeHref } from '@/lib/queries/library';
@@ -18,6 +19,7 @@ import { Notes } from './notes';
 import { Renders } from './renders';
 import { ProjectFiles } from './project-files';
 import { ReviewMode } from './review-mode';
+import { useReviewFocus } from '@/lib/review-focus';
 import { StoryboardMode } from './storyboard-mode';
 
 function History({ name, revision }: { name: string; revision: number }) {
@@ -123,6 +125,9 @@ export function ProjectView({ name }: { name: string }) {
   const project = useQuery(projectQuery(name));
   const [confirming, confirm] = useDisclosure(false);
   const [chosen, setChosen] = useState<View | null>(null);
+  const focus = useReviewFocus();
+  // The same remembered choice the layout reads: while the sidebar is away, the button that brings it back is in this page's header row.
+  const [sidebarHidden, setSidebarHidden] = useLocalStorage({ key: 'cs-sidebar-hidden-review', defaultValue: true });
 
   const remove = useMutation({
     mutationFn: () => unwrap(api.projects.delete({ params: { name } })),
@@ -175,14 +180,9 @@ export function ProjectView({ name }: { name: string }) {
   const view: View = chosen ?? (made ? 'review' : 'storyboard');
   const valid = data.check.problems.length === 0;
 
-  return (
-    <Stack gap="lg">
-      <Group justify="space-between" align="flex-start" wrap="nowrap">
-        <Stack gap={6} style={{ minWidth: 0, flex: 1 }}>
-          <Title order={1} style={{ overflowWrap: 'anywhere' }}>
-            {data.title ?? data.name}
-          </Title>
-          <Group gap="xs">
+  // What the video is: beside the title, except in the review editor, where the header is one slim row.
+  const meta = (
+          <Group gap="xs" wrap="nowrap">
             {data.finishedAt ? (
               <span className="cs-pill" data-tone="ok">
                 Finished
@@ -203,7 +203,8 @@ export function ProjectView({ name }: { name: string }) {
               </Text>
             )}
           </Group>
-        </Stack>
+  );
+  const menu = (
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
             <Button variant="default" aria-label="More">
@@ -211,13 +212,25 @@ export function ProjectView({ name }: { name: string }) {
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
+            {/* What the review editor offers for the whole video, kept out of its slim header. */}
+            {focus?.download && (
+              <Menu.Item component="a" href={focus.download.url} download={focus.download.name}>
+                Download the video
+              </Menu.Item>
+            )}
+            {focus?.sheet && (
+              <Menu.Item component="a" href={focus.sheet} target="_blank" rel="noreferrer">
+                Quality check picture
+              </Menu.Item>
+            )}
+            {(focus?.download || focus?.sheet) && <Menu.Divider />}
             <Menu.Item
               onClick={() => {
                 setNewName(name);
                 setNaming('rename');
               }}
             >
-              Change its short name
+              Edit title
             </Menu.Item>
             <Menu.Item
               onClick={() => {
@@ -227,24 +240,74 @@ export function ProjectView({ name }: { name: string }) {
             >
               Make a copy
             </Menu.Item>
-            <Menu.Item onClick={() => change.mutate({ archived: !project.data.archivedAt })}>{project.data.archivedAt ? 'Bring back from the archive' : 'Archive'}</Menu.Item>
+            {/* Putting a video away is offered on its Storyboard and Details views, not in the review editor's menu. One already put away can be brought back from anywhere. */}
+            {project.data.archivedAt ? (
+              <Menu.Item onClick={() => change.mutate({ archived: false })}>Bring back from the archive</Menu.Item>
+            ) : (
+              view !== 'review' && <Menu.Item onClick={() => change.mutate({ archived: true })}>Archive</Menu.Item>
+            )}
             <Menu.Divider />
             <Menu.Item c="red" onClick={confirm.open}>
               Delete this video
             </Menu.Item>
           </Menu.Dropdown>
         </Menu>
-      </Group>
-
+  );
+  const tabs = (
       <Tabs value={view} onChange={(value) => value && setChosen(value as View)} keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="storyboard">Storyboard</Tabs.Tab>
           <Tabs.Tab value="review" disabled={!made} title={made ? undefined : 'Available once the video is made'}>
-            Review the video
+            Review
           </Tabs.Tab>
           <Tabs.Tab value="details">Details</Tabs.Tab>
         </Tabs.List>
       </Tabs>
+  );
+  const reviewing = view === 'review';
+
+  return (
+    <Stack gap={reviewing ? 'sm' : 'md'}>
+      {reviewing ? (
+        // The review editor: one slim row, so the video gets the height.
+        <Group gap="sm" wrap="nowrap" className="cs-slim-head">
+          {sidebarHidden && (
+            <Tooltip label="Show the sidebar">
+              <ActionIcon variant="subtle" color="gray" visibleFrom="sm" aria-label="Show the sidebar" onClick={() => setSidebarHidden(false)} style={{ marginLeft: -6 }}>
+                <SidebarIcon />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          <Anchor component={Link} href="/" size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+            ← My videos
+          </Anchor>
+          <Title order={1} fz={18} title={data.title ?? data.name} style={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {data.title ?? data.name}
+          </Title>
+          {tabs}
+          <div id="cs-project-actions" style={{ marginLeft: 'auto' }} />
+          {menu}
+        </Group>
+      ) : (
+        <>
+          <Group justify="space-between" align="flex-start" wrap="nowrap">
+            {/* The title and what the video is share a line, so the page under them starts sooner. */}
+            <Group gap="sm" align="center" style={{ minWidth: 0, flex: 1, rowGap: 4 }}>
+              <Title order={1} style={{ overflowWrap: 'anywhere' }}>
+                {data.title ?? data.name}
+              </Title>
+              {meta}
+            </Group>
+            {menu}
+          </Group>
+
+          {/* The tabs and the open tab's own actions share a row: a tab draws its buttons into #cs-project-actions. */}
+          <Group justify="space-between" gap="sm" style={{ rowGap: 8 }}>
+            {tabs}
+            <div id="cs-project-actions" />
+          </Group>
+        </>
+      )}
 
       {view === 'storyboard' && <StoryboardMode project={data} />}
       {view === 'review' && <ReviewMode project={data} />}

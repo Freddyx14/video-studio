@@ -75,7 +75,7 @@ function Outputs({ job }: { job: Job }) {
     <Stack gap="sm">
       {video?.url && (
         <Group align="flex-start" gap="lg">
-          <video src={video.url} controls playsInline preload="metadata" aria-label="The finished video" style={{ width: 'min(320px, 100%)', aspectRatio: '9 / 16', background: 'var(--cs-media)', borderRadius: 14, border: '1px solid var(--cs-line)' }} />
+          <video src={video.url} controls playsInline preload="metadata" aria-label="The finished video" style={{ width: 'min(320px, 100%)', aspectRatio: '9 / 16', background: 'var(--cs-media)', borderRadius: 10, border: '1px solid var(--cs-line)' }} />
           <Stack gap="xs">
             <Anchor href={video.url} download="video.mp4">
               Download the video

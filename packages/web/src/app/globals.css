@@ -37,6 +37,10 @@
   --cs-ink: #0d0d0d;
   --cs-muted: #6b6b70;
   --cs-accent: #f0445e;
+  /* The editor's coral: what is chosen (outline, playhead, focus ring), its deep shade for a button with white text, its faint wash. */
+  --cs-coral: #f26b5b;
+  --cs-coral-deep: #bc4538;
+  --cs-coral-soft: #fff3f0;
   /* The accent, dark enough to read as text on white. */
   --cs-accent-text: #c8324b;
   --cs-yellow: #b45309;
@@ -47,7 +51,7 @@
   --cs-grad: linear-gradient(120deg, #ff5f6d 0%, #ff8a5c 55%, #ffc371 100%);
   --cs-shadow: 0 1px 2px rgba(13, 13, 13, 0.04);
   --cs-shadow-lift: 0 4px 16px rgba(13, 13, 13, 0.08);
-  --cs-radius: 16px;
+  --cs-radius: 8px;
 }
 
 body {
@@ -106,7 +110,7 @@ button.mantine-Card-root:hover {
 
 /* The main button: solid and dark. One per screen. */
 .mantine-Button-root {
-  border-radius: 999px;
+  border-radius: 8px;
   font-weight: 650;
 }
 .mantine-Button-root[data-variant='filled']:not([data-danger]) {
@@ -140,7 +144,7 @@ button.mantine-Card-root:hover {
 .mantine-Input-input {
   background: #fff;
   border: 1px solid var(--cs-line);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .mantine-Input-input:focus,
 .mantine-Input-input:focus-within {
@@ -161,7 +165,7 @@ button.mantine-Card-root:hover {
 }
 .mantine-Tabs-tab {
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--cs-panel-2);
   color: var(--cs-ink);
   font-size: 13px;
@@ -186,7 +190,7 @@ button.mantine-Card-root:hover {
   border-radius: 8px;
 }
 .mantine-Modal-content {
-  border-radius: 18px;
+  border-radius: 10px;
   box-shadow: 0 30px 80px rgba(24, 24, 27, 0.25);
 }
 .mantine-Modal-title {
@@ -226,8 +230,10 @@ button.mantine-Card-root:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  /* Pulled out by its own padding, so the icons line up with the brand above and the list below. */
+  margin: 0 -10px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--cs-ink);
   text-decoration: none;
   font-size: 14px;
@@ -237,12 +243,15 @@ button.mantine-Card-root:hover {
 .cs-nav a[data-active] {
   background: var(--cs-hover);
 }
+/* In the sidebar's list everything but a video row is inset to the text edge; the rows fill the width. */
+.cs-side-list > :not(.mantine-Stack-root) {
+  margin-inline: 10px;
+}
 .cs-vid {
   position: relative;
   display: block;
-  margin: 0 -10px;
   padding: 8px 28px 8px 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--cs-ink);
   text-decoration: none;
 }
@@ -308,7 +317,7 @@ button.mantine-Card-root:hover {
 .cs-pill {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
@@ -345,7 +354,7 @@ button.mantine-Card-root:hover {
 .cs-reply {
   background: #fff4ef;
   border: 1px solid #ffd6c9;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 8px 12px;
 }
 
@@ -355,9 +364,9 @@ button.mantine-Card-root:hover {
   width: 100%;
   aspect-ratio: 9 / 16;
   background: var(--cs-stage);
-  border-radius: 28px;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(13, 13, 13, 0.18);
+  box-shadow: 0 6px 20px rgba(13, 13, 13, 0.12);
 }
 .cs-phone img,
 .cs-phone video,
@@ -404,7 +413,7 @@ button.mantine-Card-root:hover {
   z-index: 1;
   min-width: 22px;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--cs-ink) 78%, transparent);
   color: var(--cs-page);
   font-size: 11px;
@@ -414,8 +423,8 @@ button.mantine-Card-root:hover {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  margin: 24px -40px -40px;
-  padding: 14px 40px;
+  margin: 24px -24px -24px;
+  padding: 14px 24px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--cs-line);
@@ -431,7 +440,7 @@ button.mantine-Card-root:hover {
   display: flex;
   gap: 2px;
   height: 56px;
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--cs-panel-2);
 }
@@ -533,6 +542,10 @@ button.mantine-Card-root:hover {
   font-weight: 600;
   color: var(--cs-muted);
   background: var(--cs-page);
+}
+/* Without named rows the timeline runs the full width. */
+.cs-zoom[data-plain] .cs-row > b {
+  display: none;
 }
 .cs-row > div {
   flex: 1;
@@ -769,6 +782,144 @@ button.mantine-Card-root:hover {
 .cs-scene-pic em[data-tone='new'] {
   background: var(--cs-blue);
 }
+/* The storyboard itself: a grid of frames in order, each with its line and what the edit adds to it. */
+.cs-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 14px 12px;
+}
+.cs-frames > button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.cs-frames-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, var(--cs-panel-2) 0 12px, var(--cs-media) 12px 24px);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.cs-frames > button[data-current] .cs-frames-pic,
+.cs-frames > button:focus-visible .cs-frames-pic {
+  outline-color: var(--cs-ink);
+}
+.cs-frames > button:focus-visible {
+  outline: none;
+}
+.cs-frames-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-frames-pic b,
+.cs-frames-pic i {
+  position: absolute;
+  top: 6px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  font: 600 12px/1.3 system-ui, sans-serif;
+  font-style: normal;
+  color: var(--cs-page);
+  background: var(--cs-ink);
+}
+.cs-frames-pic b {
+  left: 6px;
+}
+.cs-frames-pic i {
+  right: 6px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cs-frames-line {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cs-frames-edit {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--cs-muted);
+  overflow-wrap: anywhere;
+}
+/* The review page's to-do list: a column beside the note box, as tall as the video at most, scrolling inside itself. */
+.cs-notes-side {
+  flex: 1 1 280px;
+  min-width: 260px;
+  max-width: 440px;
+}
+/* A note keeps its full height in the list: the list scrolls, the notes are never squeezed. */
+.cs-notes-list > * {
+  flex-shrink: 0;
+}
+/* The review page fits one screen: the video is as tall as the window allows, so the timeline under it stays in view. */
+.cs-review-stage {
+  flex: none;
+  width: 100%;
+}
+@media (min-width: 48em) {
+  .cs-review {
+    --cs-review-h: clamp(392px, calc(100dvh - 344px), 533px);
+  }
+  .cs-review-stage {
+    width: calc(var(--cs-review-h) * 9 / 16);
+  }
+  /* The note card and the to-do list are exactly as tall as the video with its controls, so the three end on one line above the timeline. */
+  .cs-review {
+    --cs-review-col: calc(var(--cs-review-h) + 42px);
+  }
+  .cs-review .cs-review-panel {
+    min-height: var(--cs-review-col);
+  }
+  .cs-review .cs-notes-side {
+    display: flex;
+    flex-direction: column;
+    height: var(--cs-review-col);
+  }
+  .cs-review .cs-notes-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: 28px;
+    /* The list fades out where it scrolls on, instead of ending in half a note. */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
+}
+.cs-notes-list {
+  max-height: min(600px, 70dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for a note's focus ring, taken back outside so the notes line up with the heading above. */
+  margin: 0 -2px;
+  padding: 2px;
+}
+@media (max-width: 48em) {
+  .cs-notes-side {
+    max-width: none;
+  }
+  .cs-notes-list {
+    max-height: 360px;
+  }
+}
 /* "Your video at a glance": a row of small frames that scrolls sideways. */
 .cs-glance {
   display: flex;
@@ -819,7 +970,7 @@ button.mantine-Card-root:hover {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--cs-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--cs-surface);
   color: var(--cs-ink);
   text-align: left;
@@ -850,7 +1001,7 @@ button.mantine-Card-root:hover {
 .cs-slides {
   position: relative;
   width: 100%;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--cs-media);
 }
@@ -879,7 +1030,7 @@ button.mantine-Card-root:hover {
 .cs-clip {
   width: min(100%, 300px);
   aspect-ratio: 9 / 16;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--cs-stage);
 }
 /* A theme's picture at the top of its card. */
@@ -1002,6 +1153,462 @@ button.mantine-Card-root:hover {
 /* On a phone the top bar already carries the name: the menu does not repeat it. */
 @media (max-width: 48em) {
   .mantine-AppShell-navbar .cs-brand {
+    display: none;
+  }
+}
+
+/* The review editor: the video, what to say about the chosen shot, and every instruction with its state, side by side.
+   Thin dividers, no cards: the three columns end on one line and the shot strip spans the page under them. */
+.cs-slim-head {
+  /* The page's top padding is for pages with a heading of their own; this row sits close to the top edge. */
+  margin-top: -12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--cs-line);
+}
+.cs-edit {
+  display: grid;
+  gap: 20px;
+}
+.cs-edit-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 320px);
+  margin-inline: auto;
+}
+.cs-edit-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cs-edits {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+@media (min-width: 62em) {
+  .cs-edit {
+    /* As tall as the window allows, leaving the header above and the shot strip below in view. */
+    --cs-edit-h: clamp(380px, calc(100dvh - 256px), 780px);
+    /* The player keeps its controls inside its own column; the edit list takes a little over a third. */
+    grid-template-columns: auto minmax(280px, 1fr) minmax(300px, 38%);
+    gap: 0;
+    height: var(--cs-edit-h);
+  }
+  .cs-edit-stage {
+    width: max(300px, calc((var(--cs-edit-h) - 52px) * 9 / 16));
+    margin: 0 20px 0 0;
+  }
+  .cs-edit-stage .cs-phone {
+    width: calc((var(--cs-edit-h) - 52px) * 9 / 16);
+    margin-inline: auto;
+  }
+  /* The prompt does not stretch into a banner on a wide screen. */
+  .cs-edit-composer > * {
+    max-width: 560px;
+  }
+  .cs-edit-composer {
+    padding: 0 20px;
+    border-left: 1px solid var(--cs-line);
+    overflow-y: auto;
+  }
+  .cs-edits {
+    padding-left: 20px;
+    border-left: 1px solid var(--cs-line);
+  }
+}
+.cs-edit-controls .cs-count {
+  font-variant-numeric: tabular-nums;
+}
+.cs-edits-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cs-line);
+}
+.cs-edits-working {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--cs-ink) 62%, transparent);
+}
+.cs-edits-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 62em) {
+  .cs-edits-list {
+    max-height: 420px;
+  }
+}
+.cs-edits-group {
+  padding: 8px 0 6px 10px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--cs-line);
+}
+/* The chosen shot's instructions are marked; the rest of the list stays where it is. */
+.cs-edits-group[data-current] {
+  border-bottom-color: transparent;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cs-coral) 7%, transparent);
+}
+.cs-edits-group {
+  position: relative;
+}
+/* The mark of the chosen shot: a short rounded bar set in from the row's corners. */
+.cs-edits-group[data-current]::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--cs-coral);
+}
+.cs-edits-shot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: none;
+  color: var(--cs-ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+button.cs-edits-shot {
+  cursor: pointer;
+}
+.cs-edits-shot b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cs-edits-shot time {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-muted);
+  white-space: nowrap;
+}
+.cs-edits-shot .cs-pill {
+  font-size: 12px;
+}
+.cs-edit-row {
+  padding: 2px 8px 4px 0;
+}
+.cs-edit-row + .cs-edit-row {
+  border-top: 1px solid var(--cs-line);
+  padding-top: 6px;
+}
+.cs-spin {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: cs-spin 0.8s linear infinite;
+}
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-spin {
+    animation: none;
+  }
+}
+.cs-pin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-pin img {
+  display: block;
+  height: 56px;
+  border: 1px solid var(--cs-line);
+  border-radius: 6px;
+}
+.cs-more {
+  padding-top: 8px;
+  border-top: 1px solid var(--cs-line);
+}
+.cs-more summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--cs-ink) 62%, transparent);
+  cursor: pointer;
+}
+.cs-more[open] summary {
+  margin-bottom: 8px;
+}
+/* The chosen shot has the strongest outline on the strip, whatever else is happening to it. */
+.cs-timeline button[data-current] {
+  box-shadow: inset 0 0 0 3px var(--cs-coral);
+}
+/* Coral is for the shot being edited and the way to start an edit; the counts on the other shots stay grey. */
+.cs-review .cs-timeline button u {
+  background: rgba(255, 255, 255, 0.82);
+  color: #3a3a3f;
+}
+.cs-review .cs-playhead {
+  background: var(--cs-coral);
+}
+.cs-edit-composer .mantine-Input-input:focus {
+  border-color: var(--cs-coral);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cs-coral) 30%, transparent);
+  outline: 0;
+}
+.mantine-Button-root.cs-go[data-variant='filled']:not(:disabled, [data-disabled]) {
+  background: var(--cs-coral);
+}
+.mantine-Button-root.cs-go[data-variant='filled']:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--cs-coral) 90%, #000);
+}
+.cs-timeline button[data-current] img {
+  opacity: 0.6;
+}
+
+/* The review editor's buttons come in three sizes, so a label never fills its button: the main actions, the ones around
+   the work, and the one in each edit row. */
+.mantine-Button-root.cs-b1.cs-b1 {
+  height: 40px;
+  padding-inline: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mantine-Button-root.cs-b2.cs-b2 {
+  height: 36px;
+  padding-inline: 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.mantine-Button-root.cs-b3.cs-b3 {
+  height: 30px;
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+/* In the editor's slim header the tabs are quiet: the open one has a soft grey fill, so the prompt is what draws the eye. */
+.cs-slim-head .mantine-Tabs-tab.mantine-Tabs-tab {
+  min-height: 36px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--cs-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.cs-slim-head .mantine-Tabs-tab.mantine-Tabs-tab[data-active] {
+  background: var(--cs-panel-2);
+  color: var(--cs-ink);
+}
+.cs-slim-head .mantine-Tabs-tab.mantine-Tabs-tab:hover:not([data-active], :disabled) {
+  background: var(--cs-hover);
+}
+/* A state that is not a button: a dot and quiet words. */
+.cs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cs-muted);
+  white-space: nowrap;
+}
+.cs-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b4b4ba;
+}
+
+/* The keys that press a button, shown on it. */
+.cs-keys {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  font: 500 12px/16px system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+/* The shot strip takes whatever height is left under the editor, down to near the bottom edge of the window:
+   no band of empty page below it, and bigger thumbnails on a tall screen. */
+@media (min-width: 62em) {
+  .cs-review {
+    margin-bottom: -24px;
+  }
+  .cs-review .cs-timeline {
+    height: clamp(80px, calc(100dvh - 256px - 780px + 80px), 248px);
+  }
+}
+
+/* A quieter editor. Two solid buttons say what to do next ("Finish video", "Fix now"); every other button is words
+   alone until the pointer is on it. */
+.mantine-Button-root.cs-ghost[data-variant='default'] {
+  background: transparent;
+}
+.mantine-Button-root.cs-ghost[data-variant='default']:hover:not(:disabled, [data-disabled]) {
+  background: var(--cs-hover);
+}
+.mantine-Button-root.cs-ghost[data-variant='default']:disabled,
+.mantine-Button-root.cs-ghost[data-variant='default'][data-disabled] {
+  background: transparent;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* What can be done with an instruction shows when the pointer is on its shot, when the shot is the chosen one, or when
+   the keyboard is in it. A state other than "to do" always shows. Without a pointer that hovers, everything shows. */
+@media (hover: hover) {
+  .cs-edit-actions:not([data-keep]) {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .cs-edits-group:hover .cs-edit-actions,
+  .cs-edits-group[data-current] .cs-edit-actions,
+  .cs-edits-group:focus-within .cs-edit-actions {
+    opacity: 1;
+  }
+}
+/* The shot strip: each shot is its own rounded picture with a small gap, bright, with only a shade along the bottom
+   behind its name. */
+.cs-review .cs-timeline {
+  gap: 3px;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+.cs-review .cs-timeline button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 6px;
+  background: #2a2a2e;
+}
+.cs-review .cs-timeline button img {
+  opacity: 1;
+}
+.cs-review .cs-timeline button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+.cs-review .cs-timeline button b,
+.cs-review .cs-timeline button span {
+  z-index: 1;
+}
+.cs-review .cs-timeline button u {
+  z-index: 1;
+}
+/* The chosen shot on the strip, as in the edit list: a light coral wash and a rounded coral edge. */
+.cs-review .cs-timeline button[data-current] {
+  background: #2a2a2e;
+  box-shadow: 0 0 0 2px var(--cs-page), 0 0 0 4px var(--cs-coral);
+  z-index: 1;
+}
+.cs-review .cs-timeline button[data-current] img {
+  opacity: 1;
+}
+/* One thin line through the ruler and the shots, with a small handle at the top. */
+.cs-review .cs-playhead {
+  width: 1.5px;
+  z-index: 2;
+}
+.cs-review .cs-timeline .cs-playhead {
+  top: -4px;
+}
+.cs-review .cs-ruler .cs-playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cs-coral);
+  transform: translateX(-50%);
+}
+/* The player's controls: no boxes, the time in plain even figures. Colour is kept for what is chosen and for the main action. */
+.cs-edit-controls .cs-count {
+  color: var(--cs-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cs-edit-controls .mantine-Input-input {
+  border-color: transparent;
+  background: transparent;
+}
+.cs-edit-controls .mantine-Input-input:hover {
+  background: var(--cs-hover);
+}
+.cs-scrub {
+  margin: 0 2px;
+}
+.cs-edit-controls {
+  flex-wrap: nowrap;
+}
+.cs-edits-shot time,
+.cs-edit-row .cs-count {
+  color: var(--cs-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The review editor uses the full width of the window but keeps the page's gutter: the player, the "Shots" heading and
+   the strip all start on the same line, and the strip stops a little above the bottom edge. */
+@media (min-width: 62em) {
+  /* The player column is exactly as wide as the picture, so the line and the controls under it share its two edges. */
+  .cs-edit-stage {
+    width: max(264px, calc((var(--cs-edit-h) - 52px) * 9 / 16));
+    margin-right: 20px;
+  }
+  .cs-edit-stage .cs-phone {
+    width: 100%;
+    margin-inline: 0;
+  }
+  .cs-edit-controls {
+    margin-inline: 0;
+  }
+  /* The slider keeps 3px each side for its handle; taken back, its line runs the picture's full width. */
+  .cs-edit-stage .cs-scrub {
+    margin-inline: -3px;
+  }
+  .cs-review .cs-zoom {
+    padding-bottom: 0;
+  }
+  .cs-review .cs-timeline {
+    height: clamp(71px, calc(100dvh - 256px - 780px + 71px), 239px);
+  }
+}
+/* A shot's name sits on a small dark pill, so it reads over any picture and beside the playhead. */
+.cs-review .cs-timeline button b {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  vertical-align: bottom;
+}
+.cs-speed {
+  flex: none;
+  min-width: 30px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-ink);
+}
+/* On a short window the picture is narrow: the frame-by-frame buttons give way (the arrow keys still step), so the row ends where the picture does. */
+@media (min-width: 62em) and (max-height: 860px) {
+  .cs-edit-controls .cs-step {
     display: none;
   }
 }

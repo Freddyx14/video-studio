@@ -1,26 +1,26 @@
 'use client';
 
 import type { Mark, Project } from '@contentskills/api-schema';
-import { ActionIcon, Anchor, Button, Card, Group, Modal, SegmentedControl, Select, Skeleton, Slider, Stack, Text, Textarea } from '@mantine/core';
+import { ActionIcon, Button, Card, Group, Modal, Portal, Select, Skeleton, Slider, Stack, Text, Textarea, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { allNotesRequest, handToAgent, noteRequest } from './agent-request';
+import { handToAgent, noteRequest } from './agent-request';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, unwrap } from '@/lib/api';
 import { clock } from '@/lib/clock';
 import { projectKeys } from '@/lib/queries/projects';
-import { marksQuery, NoteCard } from './notes';
+import { setReviewFocus } from '@/lib/review-focus';
+import { Edits, shotName } from './edits';
+import { marksQuery } from './notes';
 import { jobWords, useJobs } from './use-jobs';
 
-const KINDS: { value: Mark['kind']; label: string }[] = [
-  { value: 'change', label: 'Change' },
-  { value: 'cut', label: 'Remove this part' },
-  { value: 'keep', label: 'Keep this' },
-  { value: 'question', label: 'Question' },
-];
+/** What is being written about one shot and not yet sent: kept per shot, so switching shots loses nothing. */
+type Draft = { note: string; range: { start: number; end: number } | null; pin: { blob: Blob; preview: string; at: number } | null; pinOff: boolean };
+const EMPTY: Draft = { note: '', range: null, pin: null, pinOff: false };
 
 const ROWS_KEY = 'cs-review-rows';
+const SPEEDS = ['1', '1.5', '2', '0.5'];
 const TICK_STEPS = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
 const overlaps = (item: { start: number; end: number }, span: { start: number; end: number }) => item.start < span.end - 0.01 && item.end > span.start + 0.01;
 
@@ -48,19 +48,31 @@ function Row({ label, children }: { label?: string; children: ReactNode }) {
   );
 }
 
+/** A small line icon, in the colour of the text around it. */
+function Icon({ d }: { d: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
+
 /**
- * The review page for a finished video: watch it, pause on a moment and say what
- * should change there, trim a stretch away, and mark it finished when it is right.
+ * The review editor for a finished video: watch it, choose a shot and say what should change there, run that
+ * instruction now or keep it for later, and follow every instruction's state while the video keeps playing.
  */
 export function ReviewMode({ project }: { project: Project }) {
   const queryClient = useQueryClient();
   const jobs = useJobs(project.name);
   const video = useRef<HTMLVideoElement>(null);
   const [time, setTime] = useState(0);
-  const [note, setNote] = useState('');
-  const [kind, setKind] = useState<Mark['kind']>('change');
-  const [range, setRange] = useState<{ start: number; end: number } | null>(null);
-  const [filter, setFilter] = useState<'todo' | 'all'>('todo');
+  // The chosen shot is state of its own, not where the playhead is: a draft stays on its shot while the video plays on.
+  const [selected, setSelected] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  // After a to-do is saved on purpose, running the saved ones is the likely next step, until the user writes again.
+  const [savedTodo, setSavedTodo] = useState(false);
   // Cuts marked but not yet made: several can be marked across the video and made in one go, as on the open-source page.
   const [cuts, setCuts] = useState<{ start: number; end: number }[]>([]);
   const [confirmingTrim, trimModal] = useDisclosure(false);
@@ -68,14 +80,6 @@ export function ReviewMode({ project }: { project: Project }) {
   /** Which video is on screen: the latest, or an earlier version kept beside it. */
   const [version, setVersion] = useState('latest');
   const [zoom, setZoom] = useState(1);
-  // "Fix now" hands the note being saved to the agent straight away. The ref is what the save reads (it is set in the
-  // same click that submits the form); the state only draws the button.
-  const fixNow = useRef(false);
-  const [fixing, setFixingState] = useState(false);
-  const setFixing = (next: boolean) => {
-    fixNow.current = next;
-    setFixingState(next);
-  };
   const noteBox = useRef<HTMLTextAreaElement>(null);
 
   const marks = useQuery(marksQuery(project.name));
@@ -102,7 +106,6 @@ export function ReviewMode({ project }: { project: Project }) {
     setRowsState(next);
     globalThis.localStorage?.setItem(ROWS_KEY, next ? '1' : '0');
   };
-  const [shots, setShots] = useState<{ path: string; preview: string }[]>([]);
   const drag = useRef<number | null>(null);
   const [speed, setSpeed] = useState('1');
   const [loop, setLoop] = useState(false);
@@ -115,15 +118,84 @@ export function ReviewMode({ project }: { project: Project }) {
 
   useEffect(() => {
     if (video.current) video.current.playbackRate = Number(speed);
-  }, [speed, files.data]);
+  }, [speed, files.data, source?.path]);
 
   const duration = project.duration ?? 0;
-  const section = project.sections.find((candidate) => time >= candidate.start - 0.001 && time < candidate.end) ?? project.sections.at(-1) ?? null;
+  const shotAt = (seconds: number) => project.sections.find((candidate) => seconds >= candidate.start - 0.001 && seconds < candidate.end) ?? project.sections.at(-1) ?? null;
+  const playingShot = shotAt(time);
+  const section = project.sections.find((candidate) => candidate.id === selected) ?? playingShot;
+  const key = section?.id ?? '_';
+  const draft = drafts[key] ?? EMPTY;
+  const note = draft.note;
+  const range = draft.range;
+  const patch = (next: Partial<Draft>, id = key) => setDrafts((current) => ({ ...current, [id]: { ...(current[id] ?? EMPTY), ...next } }));
+  const setRange = (next: { start: number; end: number } | null) => patch({ range: next });
   const span = range ?? (section ? { start: section.start, end: section.end } : { start: 0, end: Math.max(1, duration) });
   const seek = (seconds: number) => {
     if (video.current) video.current.currentTime = seconds;
     setTime(seconds);
   };
+  const selectShot = (entry: Project['sections'][number]) => {
+    setSelected(entry.id);
+    seek(entry.start);
+  };
+  const toggle = () => {
+    if (video.current) void (video.current.paused ? video.current.play() : video.current.pause());
+  };
+  // The chosen shot follows the playhead, unless something is being written: then it stays put until the user moves it.
+  const playingId = playingShot?.id ?? null;
+  useEffect(() => {
+    if (!playingId || playingId === selected) return;
+    if ((drafts[selected ?? '']?.note ?? '').trim() || document.activeElement === noteBox.current) return;
+    setSelected(playingId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playingId]);
+
+  // The frame on screen, as a picture: pinned to a draft when the user starts typing, and sent with the instruction.
+  const grab = async (): Promise<Draft['pin']> => {
+    const element = video.current;
+    if (!element || !element.videoWidth) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(element.videoWidth / 2);
+    canvas.height = Math.round(element.videoHeight / 2);
+    try {
+      canvas.getContext('2d')?.drawImage(element, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+      return blob ? { blob, preview: URL.createObjectURL(blob), at: element.currentTime } : null;
+    } catch {
+      return null;
+    }
+  };
+  const pinFrame = async (id = key) => {
+    const pin = await grab();
+    if (!pin) return;
+    setDrafts((current) => {
+      const old = current[id]?.pin;
+      if (old) URL.revokeObjectURL(old.preview);
+      return { ...current, [id]: { ...(current[id] ?? EMPTY), pin, pinOff: false } };
+    });
+  };
+  const type = (text: string) => {
+    patch({ note: text });
+    if (text.trim()) setSavedTodo(false);
+    if (text.trim() && !draft.note.trim() && !draft.pin && !draft.pinOff) void pinFrame(key);
+  };
+
+  // While the editor is open the page gives it the room, and the page's "more" menu carries what is rarely needed.
+  const downloadName = `${(project.title ?? project.name).replace(/[^\w .-]+/g, '').trim() || project.name}.mp4`;
+  useLayoutEffect(() => {
+    setReviewFocus({ download: source?.url ? { url: source.url, name: downloadName } : null, sheet: sheet?.url ?? null });
+  }, [source?.url, sheet?.url, downloadName]);
+  useLayoutEffect(() => () => setReviewFocus(null), []);
+  // A pinned frame's preview is a link the browser holds open: let every one go when the editor closes.
+  const draftsNow = useRef(drafts);
+  draftsNow.current = drafts;
+  useEffect(
+    () => () => {
+      for (const draft of Object.values(draftsNow.current)) if (draft.pin) URL.revokeObjectURL(draft.pin.preview);
+    },
+    [],
+  );
 
   // The open-source review page's keys: space plays, the arrows step a frame (with shift, a second),
   // up and down move between scenes while the focus is on the timeline (elsewhere they scroll the page), M writes a
@@ -145,15 +217,24 @@ export function ReviewMode({ project }: { project: Project }) {
       const next = project.sections[Math.max(0, Math.min(project.sections.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))];
       if (!next) return;
       event.preventDefault();
-      setRange(null);
-      seek(next.start);
+      selectShot(next);
+      return;
+    }
+    // Space plays and pauses wherever the focus is, as in any editor: after a click on a scene, a note or a button
+    // the focus is on that control, and the video itself would otherwise toggle a second time (its own key). Enter
+    // still presses a focused button. Only a slider, a tab, a menu or a list keeps its own space.
+    if (event.key === ' ') {
+      // A dialog over the editor keeps its own keys.
+      if (target?.closest('[role="dialog"]')) return;
+      if (target?.closest('[role="slider"], [role="tab"], [role="menuitem"], [role="option"], [role="listbox"], [role="combobox"]')) return;
+      // On the video itself the browser's own controls already play and pause on space: doing it here too undoes it.
+      if (target === video.current) return;
+      event.preventDefault();
+      if (!event.repeat) void (video.current.paused ? video.current.play() : video.current.pause());
       return;
     }
     if (target?.closest('button, a, [role="slider"], [role="tab"], [role="menuitem"]')) return;
-    if (event.key === ' ') {
-      event.preventDefault();
-      void (video.current.paused ? video.current.play() : video.current.pause());
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       video.current.pause();
       seek(Math.max(0, at + (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? 1 : 1 / fps)));
@@ -171,21 +252,54 @@ export function ReviewMode({ project }: { project: Project }) {
     return () => globalThis.removeEventListener('keydown', onKey);
   }, []);
 
+  // "Fix now" saves the instruction, marks it as with the agent and copies the request for it alone.
+  // "Add to-do" only saves it. Either way the pinned frame goes with it and the shot's draft is cleared.
   const add = useMutation({
-    mutationFn: () => unwrap(api.marks.add({ params: { name: project.name }, body: { note, kind, stage: 'video', section: section?.id ?? '', start: span.start, end: span.end, shots: shots.map((shot) => shot.path) } })),
-    onSuccess: async (mark) => {
-      setNote('');
-      setRange(null);
-      setShots([]);
-      if (fixNow.current) await handToAgent(noteRequest(project.name, mark, project.kind === 'footage'), 'Fix now');
-      else notifications.show({ message: 'Noted. Your agent will pick it up with your other notes.' });
-      setFixing(false);
+    mutationFn: async ({ kind, fix }: { kind: Mark['kind']; fix: boolean }) => {
+      const id = key;
+      const held = draft;
+      const where = span;
+      const pictures: string[] = [];
+      // Every instruction carries a picture of what was on screen, so the agent sees what the user saw: the frame pinned
+      // while typing, or failing that the frame showing now. Only a frame the user removed on purpose is left out.
+      const frame = held.pin ?? (held.pinOff ? null : await grab());
+      if (frame) {
+        // The picture is a help, not a condition: if it cannot be saved the instruction is still saved.
+        try {
+          const path = `review-shots/${frame.at.toFixed(2)}s-${Date.now()}.jpg`;
+          const { file, upload } = await unwrap(api.files.createUpload({ params: { name: project.name }, body: { path, contentType: 'image/jpeg' } }));
+          const sent = await fetch(upload.url, { method: upload.method, headers: upload.headers, body: frame.blob });
+          if (!sent.ok) throw new Error('upload refused');
+          await unwrap(api.files.completeUpload({ params: { name: project.name, id: file.id } }));
+          pictures.push(path);
+        } catch {
+          notifications.show({ color: 'yellow', message: 'The frame could not be attached, so this instruction was saved without its picture.' });
+        }
+        if (frame !== held.pin) URL.revokeObjectURL(frame.preview);
+      }
+      const text = held.note.trim() || (kind === 'cut' ? 'Remove this part' : '');
+      let mark = await unwrap(api.marks.add({ params: { name: project.name }, body: { note: text, kind, stage: 'video', section: section?.id ?? '', start: where.start, end: where.end, shots: pictures } }));
+      // The instruction is saved by now. If marking it as started fails it stays a to-do, and is not written a second time.
+      if (fix) mark = await unwrap(api.marks.update({ params: { name: project.name, id: mark.id }, body: { status: 'in-progress' } })).catch(() => mark);
+      return { mark, id, fix, sent: held.note };
+    },
+    onSuccess: async ({ mark, id, fix, sent }) => {
+      setDrafts((current) => {
+        const next = { ...current };
+        const draft = next[id];
+        if (draft?.pin) URL.revokeObjectURL(draft.pin.preview);
+        // What was typed while this one was being saved is the start of the next instruction: keep it.
+        const more = draft && draft.note !== sent ? (draft.note.startsWith(sent) ? draft.note.slice(sent.length).trimStart() : draft.note) : '';
+        if (draft && more) next[id] = { ...draft, note: more, pin: null };
+        else delete next[id];
+        return next;
+      });
+      setSavedTodo(!fix);
       await queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey });
+      if (fix) await handToAgent(noteRequest(project.name, mark, project.kind === 'footage'), 'Fix now');
+      else notifications.show({ message: 'Saved as a to-do. Run it when you are ready.' });
     },
-    onError: (error) => {
-      setFixing(false);
-      notifications.show({ color: 'red', message: error.message });
-    },
+    onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
   const setFinal = useMutation({
     mutationFn: (finished: boolean) => unwrap(finished ? api.projects.finish({ params: { name: project.name }, body: earlier ? { file: earlier.path } : {} }) : api.projects.reopen({ params: { name: project.name } })),
@@ -198,38 +312,12 @@ export function ReviewMode({ project }: { project: Project }) {
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
 
-  // A picture of the moment the user means, taken from the video as it plays and kept with the note.
-  const snap = useMutation({
-    mutationFn: async () => {
-      const element = video.current;
-      if (!element || !element.videoWidth) throw new Error('Play the video first.');
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(element.videoWidth / 2);
-      canvas.height = Math.round(element.videoHeight / 2);
-      canvas.getContext('2d')?.drawImage(element, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-      if (!blob) throw new Error('The picture could not be taken.');
-      const path = `review-shots/${time.toFixed(2)}s-${Date.now()}.jpg`;
-      const { file, upload } = await unwrap(api.files.createUpload({ params: { name: project.name }, body: { path, contentType: 'image/jpeg' } }));
-      const sent = await fetch(upload.url, { method: upload.method, headers: upload.headers, body: blob });
-      if (!sent.ok) throw new Error('The picture could not be saved. Try again.');
-      await unwrap(api.files.completeUpload({ params: { name: project.name, id: file.id } }));
-      return { path, preview: URL.createObjectURL(blob) };
-    },
-    onSuccess: (shot) => setShots((current) => [...current, shot].slice(-8)),
-    onError: (error) => notifications.show({ color: 'red', message: error.message }),
-  });
-
   /** Where on the timeline a pointer is, in seconds. */
   const timeAt = (event: React.PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     return Math.max(0, Math.min(duration, ((event.clientX - box.left) / box.width) * duration));
   };
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (note.trim() && span.end > span.start) add.mutate();
-  }
   const markCut = (start: number, end: number) =>
     setCuts((current) => {
       // Cuts that touch become one.
@@ -254,62 +342,64 @@ export function ReviewMode({ project }: { project: Project }) {
 
   const videoMarks = (marks.data ?? []).filter((mark) => mark.stage === 'video');
   const open = videoMarks.filter((mark) => mark.status !== 'done' && mark.kind !== 'keep');
-  // In the order they come in the video, as on the open-source page.
-  const shown = videoMarks.filter((mark) => filter === 'all' || mark.status !== 'done').sort((a, b) => a.start - b.start);
-  // What the selection holds: the words spoken there, and what is on screen.
+  // What the selection holds: the words spoken there.
   const lane = (id: string) => project.lanes.find((entry) => entry.id === id)?.items.filter((item) => overlaps(item, span)) ?? [];
   const said = lane('words').map((item) => item.label).join(' ');
   const onScreen = [...new Set([...lane('graphics'), ...lane('layouts'), ...lane('effects'), ...lane('transitions')].map((item) => item.label))];
+  const shotNumber = section ? project.sections.indexOf(section) + 1 : 0;
   const tick = TICK_STEPS.find((step) => duration / step <= 12 * zoom) ?? 600;
   const pct = (seconds: number) => `${(seconds / duration) * 100}%`;
   const canTrim = project.kind === 'footage' && !project.finishedAt && !jobs.busy && section !== null && !earlier;
 
+  const submit = (kind: Mark['kind'], fix: boolean) => {
+    if (!add.isPending) add.mutate({ kind, fix });
+  };
+  // Full screen brings the browser's own controls with it, and gives them back on the way out.
+  const fullScreen = () => {
+    const element = video.current;
+    if (!element) return;
+    element.controls = true;
+    const leave = () => {
+      if (document.fullscreenElement === element) return;
+      element.controls = false;
+      document.removeEventListener('fullscreenchange', leave);
+    };
+    document.addEventListener('fullscreenchange', leave);
+    void element.requestFullscreen().catch(leave);
+  };
+
   return (
-    <Stack gap="lg">
-      {jobs.active && (
-        <Card>
-          <Stack gap={8}>
-            <Text fw={600}>{jobWords(jobs.active)}</Text>
-            <div className="cs-progress">
-              <i />
-            </div>
-            <Text size="xs" c="dimmed">
-              This can take a few minutes. You can leave this page; it keeps going.
-            </Text>
-          </Stack>
-        </Card>
-      )}
-
-      <Group justify="flex-end">
-        {versions.length > 0 && !project.finishedAt && (
-          <Select
-            aria-label="Which version to watch"
-            size="xs"
-            w={190}
-            allowDeselect={false}
-            value={version}
-            onChange={(value) => value && setVersion(value)}
-            data={[{ value: 'latest', label: 'Watching: latest' }, ...versions.map((file) => ({ value: file.path, label: `Earlier: version ${file.path.match(/\d+/)?.[0]}` }))]}
-          />
-        )}
-        {!project.finishedAt && open.length > 0 && (
-          <Button size="compact-md" variant="default" rightSection={<span aria-hidden>⧉</span>} title="Ask your agent to apply all your open notes and make a new version. The current video is kept." onClick={() => void handToAgent(allNotesRequest(project.name), 'Make a new version')}>
-            Make a new version · {open.length} note{open.length === 1 ? '' : 's'}
+    <Stack gap="md" className="cs-review">
+      {/* What acts on the whole video sits in the page's one slim header; the rest is in its "more" menu. */}
+      <Portal target="#cs-project-actions">
+        <Group justify="flex-end" gap="xs" wrap="nowrap">
+          {versions.length > 0 && !project.finishedAt && (
+            <Select
+              aria-label="Which version to watch"
+              size="xs"
+              w={180}
+              allowDeselect={false}
+              value={version}
+              onChange={(value) => value && setVersion(value)}
+              data={[{ value: 'latest', label: 'Watching: latest' }, ...versions.map((file) => ({ value: file.path, label: `Earlier: version ${file.path.match(/\d+/)?.[0]}` }))]}
+            />
+          )}
+          <Button
+            size="compact-md"
+            className="cs-b1"
+            variant={project.finishedAt ? 'default' : 'filled'}
+            loading={setFinal.isPending}
+            title={project.finishedAt ? undefined : 'Marks this version as the finished one. You can reopen it.'}
+            onClick={() => (project.finishedAt ? setFinal.mutate(false) : open.length > 0 || earlier ? finishModal.open() : setFinal.mutate(true))}
+          >
+            {project.finishedAt ? 'Reopen video' : 'Finish video ✓'}
           </Button>
-        )}
-        <Button
-          size="compact-md"
-          variant={project.finishedAt ? 'default' : 'filled'}
-          loading={setFinal.isPending}
-          title={project.finishedAt ? undefined : 'Marks this version as the finished one. You can reopen it.'}
-          onClick={() => (project.finishedAt ? setFinal.mutate(false) : open.length > 0 || earlier ? finishModal.open() : setFinal.mutate(true))}
-        >
-          {project.finishedAt ? 'Reopen video' : 'Finish video ✓'}
-        </Button>
-      </Group>
+        </Group>
+      </Portal>
 
-      <Group align="flex-start" gap={32} style={{ flexWrap: 'wrap' }}>
-        <Stack gap="sm" w={{ base: '100%', sm: 300 }} style={{ flex: 'none' }}>
+      {/* The video, what to say about the chosen shot, and every instruction with its state: side by side, always in view. */}
+      <div className="cs-edit">
+        <div className="cs-edit-stage">
           <div className="cs-phone">
             {files.isPending ? (
               <Skeleton h="100%" />
@@ -319,11 +409,16 @@ export function ReviewMode({ project }: { project: Project }) {
                 key={source.path}
                 src={source.url}
                 crossOrigin="anonymous"
-                controls
                 playsInline
+                muted={muted}
                 loop={loop && !range}
                 preload="metadata"
                 aria-label="The video"
+                onClick={(event) => {
+                  if (!event.currentTarget.controls) toggle();
+                }}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
                 onTimeUpdate={(event) => {
                   const at = event.currentTarget.currentTime;
                   // With a range marked, Loop plays that range over.
@@ -347,196 +442,254 @@ export function ReviewMode({ project }: { project: Project }) {
               </Stack>
             )}
           </div>
-          <Group gap={6}>
-            <Button size="compact-sm" variant="default" aria-label="Back one frame" title="Back one frame (←)" onClick={() => seek(Math.max(0, time - 1 / fps))}>
-              ◂
+          {/* A thin line under the picture to see and move where the video is. */}
+          <Slider className="cs-scrub" aria-label="Position in the video" size={3} thumbSize={11} color="var(--cs-coral)" label={null} min={0} max={Math.max(0.1, duration)} step={0.01} value={Math.min(time, duration)} onChange={seek} disabled={!source?.url} />
+          {/* One row of playback controls, and no second set drawn over the picture. */}
+          <Group gap={2} className="cs-edit-controls">
+            <ActionIcon size="md" variant="subtle" color="dark" aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} disabled={!source?.url} onClick={toggle}>
+              <Icon d={playing ? 'M8 5v14M16 5v14' : 'M8 5v14l11-7z'} />
+            </ActionIcon>
+            <ActionIcon size="sm" variant="subtle" color="gray" className="cs-step" aria-label="Back one frame" title="Back one frame (←)" onClick={() => seek(Math.max(0, time - 1 / fps))}>
+              <Icon d="M15 6l-6 6 6 6" />
+            </ActionIcon>
+            <ActionIcon size="sm" variant="subtle" color="gray" className="cs-step" aria-label="Forward one frame" title="Forward one frame (→)" onClick={() => seek(time + 1 / fps)}>
+              <Icon d="M9 6l6 6-6 6" />
+            </ActionIcon>
+            <ActionIcon size="sm" variant={loop ? 'light' : 'subtle'} color={loop ? 'dark' : 'gray'} aria-pressed={loop} aria-label={range ? 'Loop the marked range' : 'Loop the video'} title={range ? 'Play the marked range over and over (L)' : 'Play the video over and over (L)'} onClick={() => setLoop(!loop)}>
+              ↻
+            </ActionIcon>
+            {/* One press moves to the next speed, so the control is a single small button. */}
+            <Button size="compact-xs" variant="subtle" color="gray" px={5} className="cs-speed" aria-label={`Playback speed ${speed}×. Press to change it.`} title="Playback speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? '1')}>
+              {speed}×
             </Button>
-            <Button size="compact-sm" variant="default" aria-label="Forward one frame" title="Forward one frame (→)" onClick={() => seek(time + 1 / fps)}>
-              ▸
-            </Button>
-            <Button size="compact-sm" variant="default" aria-pressed={loop} title={range ? 'Play the marked range over and over' : 'Play the video over and over'} onClick={() => setLoop(!loop)}>
-              {range ? 'Loop range' : 'Loop'}
-            </Button>
-            <Select aria-label="Playback speed" size="xs" w={76} allowDeselect={false} value={speed} onChange={(value) => value && setSpeed(value)} data={['0.25', '0.5', '1', '1.5', '2'].map((value) => ({ value, label: `${value}×` }))} />
+            <Text className="cs-count" size="xs" mx="auto" style={{ whiteSpace: 'nowrap' }} title={earlier ? 'An earlier version' : undefined}>
+              {clock(time)} / {clock(duration)}
+            </Text>
+            <ActionIcon size="sm" variant="subtle" color="gray" aria-pressed={muted} aria-label={muted ? 'Turn the sound on' : 'Turn the sound off'} title={muted ? 'Turn the sound on' : 'Turn the sound off'} onClick={() => setMuted(!muted)}>
+              <Icon d={muted ? 'M5 10v4h3l4 4V6l-4 4zM16 9.5l5 5M21 9.5l-5 5' : 'M5 10v4h3l4 4V6l-4 4zM16 9a4 4 0 0 1 0 6'} />
+            </ActionIcon>
+            <ActionIcon size="sm" variant="subtle" color="gray" aria-label="Full screen" title="Full screen" disabled={!source?.url} onClick={fullScreen}>
+              <Icon d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </ActionIcon>
           </Group>
-          <Text className="cs-count" size="xs">
-            {clock(time)} / {clock(duration)}
-            {earlier && ' · an earlier version'}
-          </Text>
-          <Group gap="md">
-            {source?.url && (
-              <Anchor href={source.url} download={`${(project.title ?? project.name).replace(/[^\w .-]+/g, '').trim() || project.name}.mp4`} size="sm">
-                Download
-              </Anchor>
-            )}
-            {sheet?.url && (
-              <Anchor href={sheet.url} target="_blank" rel="noreferrer" size="sm" title="A sheet of frames with what the check found">
-                Quality check picture
-              </Anchor>
-            )}
-          </Group>
-        </Stack>
+        </div>
 
-        <Stack gap="lg" style={{ flex: 1, minWidth: 280 }} maw={720}>
-          <Card>
-            <form onSubmit={submit}>
-              <Stack gap="sm">
-                <Group justify="space-between" align="flex-start">
-                  <div>
-                    <div className="cs-kicker">New note</div>
-                    <Text fw={650} fz={20} mt={4}>
-                      {range ? 'Your range' : (section?.title ?? 'The whole video')}
-                    </Text>
-                    <Text className="cs-count">
-                      {clock(span.start)} – {clock(span.end)}
-                    </Text>
-                  </div>
-                  <Group gap={6}>
-                    <Button size="compact-sm" variant="default" onClick={() => setRange({ start: Math.min(time, span.end - 0.1), end: range?.end ?? span.end })}>
-                      Start here
-                    </Button>
-                    <Button size="compact-sm" variant="default" onClick={() => setRange({ start: range?.start ?? span.start, end: Math.max(time, span.start + 0.1) })}>
-                      End here
-                    </Button>
-                    {range && (
-                      <Button size="compact-sm" variant="subtle" color="gray" onClick={() => setRange(null)}>
-                        Whole scene
-                      </Button>
-                    )}
-                  </Group>
-                </Group>
-                {(said || onScreen.length > 0) && (
-                  <Stack gap={2}>
-                    {said && (
-                      <Text size="sm" c="dimmed" lineClamp={3}>
-                        <b>What was said:</b> {said}
-                      </Text>
-                    )}
-                    {onScreen.length > 0 && (
-                      <Text size="sm" c="dimmed" lineClamp={2}>
-                        <b>On screen:</b> {onScreen.join(' · ')}
-                      </Text>
-                    )}
-                  </Stack>
-                )}
-                <Textarea ref={noteBox} aria-label="What should change?" placeholder="What should change? e.g. make this chart bigger" autosize minRows={2} maxLength={2000} value={note} onChange={(event) => setNote(event.currentTarget.value)}
-                  onKeyDown={(event) => {
-                    // ⌘↵ = Fix now, as in the open-source editor.
-                    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && note.trim() && kind !== 'keep') {
-                      event.preventDefault();
-                      setFixing(true);
-                      event.currentTarget.form?.requestSubmit();
-                    }
-                  }}
-                />
-                {shots.length > 0 && (
-                  <Group gap={8}>
-                    {shots.map((shot) => (
-                      <div key={shot.path} style={{ position: 'relative' }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={shot.preview} alt="Screenshot attached to this note" style={{ height: 64, borderRadius: 8, border: '1px solid var(--cs-line)', display: 'block' }} />
-                        <ActionIcon size="sm" radius="xl" variant="filled" color="dark" aria-label="Remove this screenshot" style={{ position: 'absolute', top: -6, right: -6 }} onClick={() => setShots((current) => current.filter((entry) => entry.path !== shot.path))}>
-                          ×
-                        </ActionIcon>
-                      </div>
-                    ))}
-                  </Group>
-                )}
-                <Group align="flex-end">
-                  <Select label="This note is" data={KINDS} value={kind} onChange={(value) => value && setKind(value as Mark['kind'])} allowDeselect={false} w={170} />
-                  {kind !== 'keep' && (
-                    <Button
-                      type="submit"
-                      variant="default"
-                      rightSection={<span aria-hidden>⧉</span>}
-                      loading={add.isPending && fixing}
-                      disabled={!note.trim()}
-                      title="⌘↵ · Save the note and hand it to your agent now, to change just this part. Keep reviewing meanwhile."
-                      onClick={() => setFixing(true)}
-                    >
-                      Fix now
-                    </Button>
-                  )}
-                  <Button type="submit" variant="default" loading={add.isPending && !fixing} disabled={!note.trim()} onClick={() => setFixing(false)} title="Save the note to the to-do list without changing the video yet.">
-                    Add note
-                  </Button>
-                  <Button variant="default" loading={snap.isPending} disabled={!source?.url || shots.length >= 8} onClick={() => snap.mutate()}>
-                    Add screenshot
-                  </Button>
-                </Group>
-                <Text size="xs" c="dimmed">
-                  Buttons marked ⧉ copy a request: paste it into your agent’s chat.
-                </Text>
-              </Stack>
-            </form>
-          </Card>
-
+        <div className="cs-edit-composer">
           <div>
-            <Group justify="space-between" mb="xs">
-              <div className="cs-kicker">Notes</div>
-              <SegmentedControl
-                size="xs"
-                value={filter}
-                onChange={(value) => setFilter(value as 'todo' | 'all')}
-                data={[
-                  { value: 'todo', label: 'To do' },
-                  { value: 'all', label: 'All' },
-                ]}
-              />
-            </Group>
-            {marks.isPending ? (
-              <Skeleton h={80} />
-            ) : marks.isError ? (
-              <Group gap="sm">
-                <Text size="sm" c="red">
-                  Your notes could not be loaded.
-                </Text>
-                <Button size="compact-sm" variant="default" onClick={() => void marks.refetch()}>
-                  Try again
-                </Button>
-              </Group>
-            ) : shown.length === 0 ? (
-              <Text size="sm" c="dimmed">
-                {filter === 'todo' ? 'Nothing to do. Pause on a moment and type what should change.' : 'No notes yet.'}
-              </Text>
-            ) : (
-              <Stack gap="sm">
-                {shown.map((mark) => (
-                  <NoteCard key={mark.id} project={project.name} mark={mark} footage={project.kind === 'footage'} onJump={seek} />
-                ))}
-              </Stack>
-            )}
+            <Text fw={700} fz={18} lh={1.25}>
+              {section ? `Shot ${shotNumber} · ${shotName(section)}` : 'Whole video'}
+            </Text>
+            {/* When and, if anything is said there, what: the words tell the user which moment this is better than a label would. */}
+            <Text size="xs" c="dimmed" className="cs-count" lineClamp={2} title={said || undefined}>
+              {clock(span.start)} – {clock(span.end)}
+              {range ? ' · part of this shot' : ''}
+              {said ? ` · “${said.trim().replace(/[,;:]$/, '')}”` : ''}
+            </Text>
           </div>
-        </Stack>
-      </Group>
+          <Textarea
+            ref={noteBox}
+            aria-label="What should change in this shot?"
+            placeholder="What should change here? e.g. make this chart bigger"
+            autosize
+            minRows={3}
+            maxRows={8}
+            maxLength={2000}
+            value={note}
+            onChange={(event) => type(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              // ⌘↵ = Fix now.
+              if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && note.trim()) {
+                event.preventDefault();
+                submit('change', true);
+              }
+            }}
+          />
+          {/* The frame that was on screen when the typing began goes with the instruction, so "this" has a picture. */}
+          {draft.pin ? (
+            <div className="cs-pin">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={draft.pin.preview} alt={`The frame at ${clock(draft.pin.at)}, pinned to this edit`} />
+              <div style={{ minWidth: 0 }}>
+                <Text size="xs" c="dimmed">
+                  Frame at {clock(draft.pin.at)} goes with this edit
+                </Text>
+                <Group gap={4} mt={2}>
+                  <Button size="compact-xs" className="cs-ghost" variant="default" title="Pin the frame on screen now instead" onClick={() => void pinFrame()}>
+                    Replace
+                  </Button>
+                  <Button
+                    size="compact-xs"
+                    variant="subtle"
+                    color="gray"
+                    onClick={() => {
+                      if (draft.pin) URL.revokeObjectURL(draft.pin.preview);
+                      patch({ pin: null, pinOff: true });
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </Group>
+              </div>
+            </div>
+          ) : (
+            note.trim() &&
+            source?.url && (
+              <Button size="compact-xs" variant="subtle" color="gray" w="fit-content" onClick={() => void pinFrame()}>
+                + Pin the frame on screen
+              </Button>
+            )
+          )}
+          <Group gap="xs">
+            {/* Empty, the two look the same; once there is something to send, "Fix now" is the main action. */}
+            <Button
+              variant={note.trim() ? 'filled' : 'default'}
+              className="cs-go cs-b1"
+              // Once there is something to send, the button says how to send it without leaving the keyboard.
+              rightSection={note.trim() ? <kbd className="cs-keys">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'}</kbd> : undefined}
+              leftSection={
+                // A little sparkle: this is the button that makes the change happen.
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
+                </svg>
+              }
+              loading={add.isPending && add.variables?.fix === true}
+              disabled={!note.trim() || add.isPending}
+              title="⌘↵ · Starts this one instruction now: saves it and copies the request for your agent. Your other to-dos stay saved."
+              onClick={() => submit('change', true)}
+            >
+              Fix now
+            </Button>
+            <Button className="cs-b1 cs-ghost" variant="default" loading={add.isPending && add.variables?.fix === false && add.variables.kind === 'change'} disabled={!note.trim() || add.isPending} title="Saves the instruction without running it" onClick={() => submit('change', false)}>
+              Add to-do
+            </Button>
+          </Group>
+
+          <details className="cs-more">
+            <summary>Adjust range</summary>
+            <Text size="xs" c="dimmed" mb={6}>
+              Feedback is about the whole shot unless you mark a part: play to a moment and set where it starts or ends.
+            </Text>
+            <Group gap={6}>
+              <Button size="compact-sm" variant="default" onClick={() => setRange({ start: Math.max(0, Math.min(time, span.end - 0.1)), end: range?.end ?? span.end })}>
+                Start at {clock(time)}
+              </Button>
+              <Button size="compact-sm" variant="default" onClick={() => setRange({ start: range?.start ?? span.start, end: Math.max(time, span.start + 0.1) })}>
+                End at {clock(time)}
+              </Button>
+              {range && (
+                <Button size="compact-sm" variant="subtle" color="gray" onClick={() => setRange(null)}>
+                  Whole shot
+                </Button>
+              )}
+            </Group>
+            {/* Asking for a part to go needs no words. */}
+            <Button
+              mt={8}
+              size="compact-sm"
+              variant="subtle"
+              color="red"
+              w="fit-content"
+              leftSection={<Icon d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5" />}
+              loading={add.isPending && add.variables?.kind === 'cut'}
+              disabled={span.end <= span.start || add.isPending}
+              title="Saves a to-do to remove this stretch. Nothing is cut until it is run."
+              onClick={() => submit('cut', false)}
+            >
+              Remove {clock(span.start)} – {clock(span.end)}
+            </Button>
+          </details>
+          {section && (
+            <details className="cs-more">
+              <summary>Transcript and details</summary>
+              <Text size="sm">{section.title}</Text>
+              {said && (
+                <Text size="sm" c="dimmed" mt={4}>
+                  <b>What was said:</b> {said}
+                </Text>
+              )}
+              {onScreen.length > 0 && (
+                <Text size="sm" c="dimmed" mt={4}>
+                  <b>On screen:</b> {onScreen.join(', ')}
+                </Text>
+              )}
+            </details>
+          )}
+        </div>
+
+        <Edits
+          project={project}
+          marks={videoMarks}
+          loading={marks.isPending}
+          failed={marks.isError}
+          onRetry={() => void marks.refetch()}
+          selected={section?.id ?? null}
+          shotState={stateOf}
+          working={jobs.active ? jobWords(jobs.active) : null}
+          emphasis={savedTodo && !note.trim()}
+          onSelect={selectShot}
+          onReview={(mark) => {
+            const home = project.sections.find((entry) => entry.id === mark.section);
+            if (home) setSelected(home.id);
+            seek(mark.start);
+            void video.current?.play();
+          }}
+        />
+      </div>
 
       {project.sections.length > 0 && duration > 0 && (
         <div>
-          <Group justify="space-between" mb="xs">
-            <div className="cs-kicker">Timeline</div>
-            <Group gap={6}>
-              <Text size="xs" c="dimmed">
-                Zoom
+          <Group justify="space-between" mb={6} mt={-6} className="cs-shots-head">
+            <Group gap={8} align="baseline">
+              <Text fw={700}>Shots</Text>
+              <Text size="xs" c="dimmed" className="cs-count">
+                {project.sections.length} · {clock(duration)}
               </Text>
-              <Slider aria-label="Zoom the timeline" w={110} size="sm" min={1} max={8} step={0.5} value={zoom} onChange={setZoom} label={(value) => `${value}×`} />
-              {project.lanes.length > 0 && (
-                <Button size="compact-sm" variant="default" aria-pressed={rows} onClick={() => setRows(!rows)}>
-                  {rows ? 'Hide the detail' : 'Show graphics, captions and sound'}
-                </Button>
-              )}
+            </Group>
+            <Group gap={6}>
+              {/* Trimming a shot to where the video is paused is always one click away; zoom comes with the detail rows. */}
               {project.kind === 'footage' && (
                 <>
-                  <Button size="compact-sm" variant="default" disabled={!canTrim || time - (section?.start ?? 0) < 0.1} onClick={() => section && markCut(section.start, time)}>
-                    ✂ Cut from scene start to here
+                  <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" disabled={!canTrim || !playingShot || time - playingShot.start < 0.1} title="Cut the shot that is playing from its start to where the video is now" onClick={() => playingShot && markCut(playingShot.start, time)}>
+                    ✂ Cut up to here
                   </Button>
-                  <Button size="compact-sm" variant="default" disabled={!canTrim || (section?.end ?? 0) - time < 0.1} onClick={() => section && markCut(time, section.end)}>
-                    ✂ Cut from here to scene end
+                  <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" disabled={!canTrim || !playingShot || playingShot.end - time < 0.1} title="Cut the shot that is playing from where the video is now to its end" onClick={() => playingShot && markCut(time, playingShot.end)}>
+                    ✂ Cut from here
                   </Button>
                 </>
               )}
+              {rows && (
+                <>
+                  <Text size="xs" c="dimmed">
+                    Zoom
+                  </Text>
+                  <Slider aria-label="Zoom the timeline" w={110} size="sm" min={1} max={8} step={0.5} value={zoom} onChange={setZoom} label={(value) => `${value}×`} />
+                </>
+              )}
+              <Tooltip
+                multiline
+                w={300}
+                label={
+                  <>
+                    Space: play or pause · ← →: one frame (Shift: one second)
+                    <br />
+                    ↑ ↓: shots (on the strip) · M: write · L: loop · Esc: whole shot
+                    <br />
+                    Drag on the ruler to mark a part of the video.
+                    <br />“Fix now” and the Run buttons copy a request to paste into your agent’s chat.
+                  </>
+                }
+              >
+                <ActionIcon size="sm" variant="default" aria-label="Keyboard shortcuts" visibleFrom="sm">
+                  ?
+                </ActionIcon>
+              </Tooltip>
+              <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" aria-pressed={rows} title="Show or hide zoom and the graphics, captions and sound under each shot" onClick={() => setRows(!rows)}>
+                {rows ? 'Less detail' : 'More detail'}
+              </Button>
             </Group>
           </Group>
-          <div className="cs-zoom">
+          {/* Row names are only needed once the graphics, captions and sound rows are open. */}
+          <div className="cs-zoom" data-plain={!rows || project.lanes.length === 0 || undefined}>
             <div style={{ width: `${zoom * 100}%` }}>
               <Row>
                 <div
@@ -565,6 +718,7 @@ export function ReviewMode({ project }: { project: Project }) {
                     if (Math.abs(at - drag.current) > 0.15) setRange({ start: Math.min(at, drag.current), end: Math.max(at, drag.current) });
                   }}
                   onPointerUp={() => (drag.current = null)}
+                  onPointerCancel={() => (drag.current = null)}
                 >
                   {Array.from({ length: Math.floor(duration / tick) + 1 }, (_, index) => index * tick).map((at) => (
                     <em key={at} style={{ left: pct(at) }}>
@@ -578,8 +732,8 @@ export function ReviewMode({ project }: { project: Project }) {
                   <div className="cs-playhead" style={{ left: pct(Math.min(duration, time)) }} />
                 </div>
               </Row>
-              {videoMarks.length > 0 && (
-                <Row label="Notes">
+              {rows && videoMarks.length > 0 && (
+                <Row label="Edits">
                   <div className="cs-marks">
                     {videoMarks.map((mark) => (
                       <button
@@ -611,17 +765,16 @@ export function ReviewMode({ project }: { project: Project }) {
                         style={{ flex: `${Math.max(0.01, entry.end - entry.start)} 0 0` }}
                         data-current={entry.id === section?.id || undefined}
                         data-state={state ?? undefined}
-                        onClick={() => {
-                          setRange(null);
-                          seek(entry.start);
-                        }}
+                        title={entry.title}
+                        onClick={() => selectShot(entry)}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {thumb && <img src={thumb} alt="" loading="lazy" />}
-                        {entry.job && <span>{state === 'working' ? 'Rendering…' : state === 'failed' ? 'Failed' : entry.job}</span>}
-                        {!entry.job && state && <span>{state === 'working' ? 'Rendering…' : 'Failed'}</span>}
-                        <b>{entry.title}</b>
-                        {waiting > 0 && <u title={`${waiting} open note${waiting === 1 ? '' : 's'} on this scene`}>{waiting}</u>}
+                        {state && <span>{state === 'working' ? 'Editing…' : 'Failed'}</span>}
+                        <b>
+                          {project.sections.indexOf(entry) + 1} · {shotName(entry)}
+                        </b>
+                        {waiting > 0 && <u title={`${waiting} edit${waiting === 1 ? '' : 's'} waiting on this shot`}>{waiting}</u>}
                       </button>
                     );
                   })}
@@ -665,9 +818,6 @@ export function ReviewMode({ project }: { project: Project }) {
               </Button>
             </Group>
           )}
-          <Text size="xs" c="dimmed" mt={6} visibleFrom="sm">
-            Drag on the ruler to mark a range · Space play · ← → one frame (Shift: one second) · ↑ ↓ scenes (on the timeline) · M note · L loop · Esc clear
-          </Text>
         </div>
       )}
 
@@ -701,7 +851,7 @@ export function ReviewMode({ project }: { project: Project }) {
         <Stack>
           <Text size="sm">
             {earlier ? `You are watching version ${earlier.path.match(/\d+/)?.[0]}, not the latest: this is the one that will be kept as the finished video. ` : ''}
-            {open.length > 0 ? `${open.length} note${open.length === 1 ? ' is' : 's are'} still open and will not be applied. ` : ''}
+            {open.length > 0 ? `${open.length} edit${open.length === 1 ? ' is' : 's are'} still waiting and will not be applied. ` : ''}
             You can reopen it later.
           </Text>
           <Group justify="flex-end">

@@ -23,6 +23,8 @@ interface Scene {
   /** For a talking-head video: the section's name, shown above the words. */
   title?: string;
   pieces: string[];
+  /** For a talking-head video: the effects on the clip that start in it. */
+  effects: string[];
   /** Where it falls in the video, when that is known. */
   start: number;
   end: number;
@@ -48,7 +50,7 @@ function scenesOf(project: Project): Scene[] {
       const pieces = [candidate.background, candidate.visual, ...[candidate.overlay].flat()].map((slot: Loose | undefined) => slot?.piece).filter((piece): piece is string => typeof piece === 'string');
       const id = String(shot.id ?? index + 1);
       const section = project.sections.find((entry) => entry.shots?.includes(id));
-      return { id, line: String(shot.narration ?? ''), pieces, start: section?.start ?? 0, end: section?.end ?? 1, options: candidates.length, pick };
+      return { id, line: String(shot.narration ?? ''), pieces, effects: [], start: section?.start ?? 0, end: section?.end ?? 1, options: candidates.length, pick };
     });
   }
   const words = project.lanes.find((lane) => lane.id === 'words')?.items ?? [];
@@ -65,8 +67,17 @@ function scenesOf(project: Project): Scene[] {
     pieces: (Array.isArray(storyboard.overlays) ? storyboard.overlays : [])
       .filter((overlay: Loose | null) => overlay && typeof overlay.piece === 'string' && overlay.start >= section.start - 0.01 && overlay.start < section.end)
       .map((overlay: Loose) => overlay.piece),
+    effects: (Array.isArray(storyboard.effects) ? storyboard.effects : [])
+      .filter((effect: Loose | null) => effect && typeof effect.name === 'string' && effect.at >= section.start - 0.01 && effect.at < section.end)
+      .map((effect: Loose) => effect.name),
   }));
 }
+
+/** What a scene adds to the picture, in plain words: its graphics, then its effects, each once. */
+const editsOf = (scene: Scene) => [...new Set([...scene.pieces.map((piece) => piece.split('/').pop() ?? piece), ...scene.effects])].map((name) => name.replace(/[-_]/g, ' '));
+
+/** 0:07 for a moment in the video. */
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 /** Copies text for the user to paste into their agent's chat, and says so. */
 async function copyForAgent(text: string) {
@@ -273,6 +284,69 @@ export function StoryboardMode({ project }: { project: Project }) {
         )}
       </Group>
 
+      {scenes.length > 0 && (
+        <Card mb="lg">
+          <Stack gap="sm">
+            <Group justify="space-between" align="flex-start" wrap="wrap">
+              <div>
+                <Text fw={700}>Storyboard</Text>
+                <Text size="sm" c="dimmed">
+                  {stills.isError
+                    ? 'The pictures could not be loaded.'
+                    : undrawn
+                      ? jobs.active
+                        ? 'Drawing one frame per scene…'
+                        : 'One frame per scene, in order, with the graphics planned for it. Not drawn yet.'
+                      : 'One frame per scene, in order, with the graphics planned for it. Nothing is edited until you approve.'}
+                </Text>
+              </div>
+              {stills.isError ? (
+                <Button size="compact-sm" variant="default" onClick={() => void stills.refetch()}>
+                  Try again
+                </Button>
+              ) : (
+                <Button
+                  size="compact-sm"
+                  variant="default"
+                  disabled={!valid || jobs.busy}
+                  loading={jobs.start.isPending && (jobs.start.variables?.kind === 'stills' || (jobs.start.variables?.kind === 'frames' && jobs.start.variables.mode === 'scenes'))}
+                  onClick={() => jobs.start.mutate(project.kind === 'shots' ? { kind: 'stills' } : { kind: 'frames', mode: 'scenes' })}
+                >
+                  {undrawn ? 'Draw the frames' : 'Draw again'}
+                </Button>
+              )}
+            </Group>
+            <div className="cs-frames" aria-label="The storyboard, frame by frame">
+              {scenes.map((scene, index) => {
+                const still = stillOf(scene.id);
+                const edits = editsOf(scene);
+                return (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    data-current={index === current || undefined}
+                    title="Click to see this scene"
+                    onClick={() => {
+                      setCurrent(index);
+                      player.current?.watch(scene.id, scene.start);
+                    }}
+                  >
+                    <span className="cs-frames-pic">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {still && <img src={still} alt={`Frame ${index + 1}`} loading="lazy" style={chosenOption(scene)} />}
+                      <b>{index + 1}</b>
+                      {project.kind === 'footage' && <i>{clock(scene.start)}</i>}
+                    </span>
+                    <span className="cs-frames-line">{scene.line ? `“${scene.line}”` : (scene.title ?? 'No words')}</span>
+                    {edits.length > 0 ? <span className="cs-frames-edit">+ {edits.join(' · ')}</span> : <span className="cs-frames-edit">Just talking</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </Stack>
+        </Card>
+      )}
+
       <Group align="flex-start" gap={32} wrap="nowrap" style={{ flexWrap: 'wrap' }}>
         <Stack gap="sm" w={{ base: '100%', sm: 280 }} className="cs-sticky-sm" style={{ flex: 'none' }}>
           {valid && scenes.length > 0 ? (
@@ -292,7 +366,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                   ) : (
                     <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                       <Text c="var(--cs-on-stage)" size="sm" ta="center">
-                        {stills.isError ? 'The pictures could not be loaded.' : scenes.length === 0 ? 'No scenes yet.' : 'This scene has not been drawn yet. Press “Draw the scenes”.'}
+                        {stills.isError ? 'The pictures could not be loaded.' : scenes.length === 0 ? 'No scenes yet.' : 'This scene has not been drawn yet. Press “Draw the frames”.'}
                       </Text>
                       {stills.isError && (
                         <Button size="compact-sm" variant="default" onClick={() => void stills.refetch()}>
@@ -312,7 +386,7 @@ export function StoryboardMode({ project }: { project: Project }) {
               ) : (
                 <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                   <Text c="var(--cs-on-stage)" size="sm" ta="center">
-                    {stills.isError ? 'The pictures could not be loaded.' : scenes.length === 0 ? 'No scenes yet.' : 'This scene has not been drawn yet. Press “Draw the scenes”.'}
+                    {stills.isError ? 'The pictures could not be loaded.' : scenes.length === 0 ? 'No scenes yet.' : 'This scene has not been drawn yet. Press “Draw the frames”.'}
                   </Text>
                   {stills.isError && (
                     <Button size="compact-sm" variant="default" onClick={() => void stills.refetch()}>
@@ -323,17 +397,6 @@ export function StoryboardMode({ project }: { project: Project }) {
               )}
             </div>
           )}
-          <Group gap="xs">
-            <Button
-              variant="default"
-              size="xs"
-              disabled={!valid || jobs.busy}
-              loading={jobs.start.isPending && (jobs.start.variables?.kind === 'stills' || jobs.start.variables?.kind === 'frames')}
-              onClick={() => jobs.start.mutate(project.kind === 'shots' ? { kind: 'stills' } : { kind: 'frames', mode: 'scenes' })}
-            >
-              {stills.data?.length ? 'Redraw scenes' : 'Draw the scenes'}
-            </Button>
-          </Group>
         </Stack>
 
         <Stack gap="sm" style={{ flex: 1 }} miw="min(320px, 100%)" maw={760}>
