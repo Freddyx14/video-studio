@@ -201,6 +201,13 @@ await api.register(async (files) => {
       .header('cross-origin-resource-policy', 'cross-origin')
       .header('access-control-allow-origin', '*')
       .type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
+    // `download=<name>` on a link saves the file instead of opening it, as hosted object storage does: a page cannot
+    // ask for that itself when the file is on another address.
+    const saveAs = (request.query as { download?: unknown }).download;
+    if (typeof saveAs === 'string' && saveAs) {
+      const plain = saveAs.replace(/[^\w .-]+/g, '').trim().slice(0, 120) || 'download';
+      reply.header('content-disposition', `attachment; filename="${plain}"`);
+    }
     // A video is read in parts by the browser: answer the part it asks for.
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
     if (range && (range[1] || range[2])) {

@@ -11,6 +11,7 @@ import { api, unwrap } from '@/lib/api';
 import { clock } from '@/lib/clock';
 import { projectKeys } from '@/lib/queries/projects';
 import { setReviewFocus } from '@/lib/review-focus';
+import { saveLink } from '@/lib/save-link';
 import { Edits, shotName } from './edits';
 import { marksQuery } from './notes';
 import { jobWords, useJobs } from './use-jobs';
@@ -135,9 +136,9 @@ export function ReviewMode({ project }: { project: Project }) {
     if (video.current) video.current.currentTime = seconds;
     setTime(seconds);
   };
-  const selectShot = (entry: Project['sections'][number]) => {
+  const selectShot = (entry: Project['sections'][number], at = entry.start) => {
     setSelected(entry.id);
-    seek(entry.start);
+    seek(at);
   };
   const toggle = () => {
     if (video.current) void (video.current.paused ? video.current.play() : video.current.pause());
@@ -222,11 +223,12 @@ export function ReviewMode({ project }: { project: Project }) {
     }
     // Space plays and pauses wherever the focus is, as in any editor: after a click on a scene, a note or a button
     // the focus is on that control, and the video itself would otherwise toggle a second time (its own key). Enter
-    // still presses a focused button. Only a slider, a tab, a menu or a list keeps its own space.
+    // still presses a focused button. Only a tab, a menu or a list keeps its own space. The timeline's ruler and the bar
+    // under the video are sliders that do nothing with space, and a click to jump leaves the focus on them: space plays.
     if (event.key === ' ') {
       // A dialog over the editor keeps its own keys.
       if (target?.closest('[role="dialog"]')) return;
-      if (target?.closest('[role="slider"], [role="tab"], [role="menuitem"], [role="option"], [role="listbox"], [role="combobox"]')) return;
+      if (target?.closest('[role="tab"], [role="menuitem"], [role="option"], [role="listbox"], [role="combobox"]')) return;
       // On the video itself the browser's own controls already play and pause on space: doing it here too undoes it.
       if (target === video.current) return;
       event.preventDefault();
@@ -332,7 +334,17 @@ export function ReviewMode({ project }: { project: Project }) {
     });
   const cutSeconds = cuts.reduce((sum, cut) => sum + (cut.end - cut.start), 0);
   // Stills of each section, when the scenes have been drawn: the timeline shows them behind the names.
-  const thumbOf = (index: number, id: string) => files.data?.find((file) => file.path === `out/review/${String(index + 1).padStart(2, '0')}-${id}.jpg`)?.url ?? null;
+  // A talking-head video has one still a section (out/review/02-<section>.jpg). A faceless one has one a shot
+  // (out/review/05-<shot>.jpg), numbered over the whole video, and a section holds several shots: it shows its first.
+  const shotOrder = project.sections.flatMap((entry) => entry.shots ?? []);
+  const thumbOf = (index: number, id: string) => {
+    const first = project.sections[index]?.shots?.[0];
+    const [number, name] = first ? [shotOrder.indexOf(first), first] : [index, id];
+    const exact = `out/review/${String(number + 1).padStart(2, '0')}-${name}.jpg`;
+    // Numbered otherwise (stills drawn before shots were added or moved): the still of that name is still the nearest picture.
+    const found = files.data?.find((file) => file.path === exact) ?? files.data?.find((file) => file.path.replace(/^out\/review\/\d+/, '') === `-${name}.jpg`);
+    return found?.url ?? null;
+  };
   // What is happening to one section: being re-made now, or its last change failed.
   const stateOf = (id: string): 'working' | 'failed' | null => {
     if (jobs.active?.section === id) return 'working';
@@ -394,6 +406,12 @@ export function ReviewMode({ project }: { project: Project }) {
           >
             {project.finishedAt ? 'Reopen video' : 'Finish video ✓'}
           </Button>
+          {/* In plain sight, not in the "more" menu: it is what people come here for. */}
+          {source?.url && (
+            <Button size="compact-md" className="cs-b1 cs-save" component="a" href={saveLink(source.url, downloadName)} download={downloadName}>
+              Download video
+            </Button>
+          )}
         </Group>
       </Portal>
 
@@ -767,7 +785,12 @@ export function ReviewMode({ project }: { project: Project }) {
                         data-current={entry.id === section?.id || undefined}
                         data-state={state ?? undefined}
                         title={entry.title}
-                        onClick={() => selectShot(entry)}
+                        onClick={(event) => {
+                          // A click lands on the moment under the pointer, as on the ruler above; the keyboard (no pointer) goes to the shot's start.
+                          const box = event.currentTarget.getBoundingClientRect();
+                          const across = event.detail === 0 || box.width === 0 ? 0 : Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
+                          selectShot(entry, Math.min(entry.start + across * (entry.end - entry.start), Math.max(entry.start, entry.end - 0.02)));
+                        }}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {thumb && <img src={thumb} alt="" loading="lazy" />}

@@ -213,17 +213,12 @@ export function ProjectView({ name }: { name: string }) {
           </Menu.Target>
           <Menu.Dropdown>
             {/* What the review editor offers for the whole video, kept out of its slim header. */}
-            {focus?.download && (
-              <Menu.Item component="a" href={focus.download.url} download={focus.download.name}>
-                Download the video
-              </Menu.Item>
-            )}
             {focus?.sheet && (
               <Menu.Item component="a" href={focus.sheet} target="_blank" rel="noreferrer">
                 Quality check picture
               </Menu.Item>
             )}
-            {(focus?.download || focus?.sheet) && <Menu.Divider />}
+            {focus?.sheet && <Menu.Divider />}
             <Menu.Item
               onClick={() => {
                 setNewName(name);

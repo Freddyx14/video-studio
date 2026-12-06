@@ -1,6 +1,7 @@
 'use client';
 
 import { when } from '@/lib/clock';
+import { saveLink } from '@/lib/save-link';
 import type { Job, JobKind, Project } from '@contentskills/api-schema';
 import { Alert, Anchor, Badge, Button, Card, Code, Group, Loader, ScrollArea, SimpleGrid, Skeleton, Stack, Text, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -77,7 +78,7 @@ function Outputs({ job }: { job: Job }) {
         <Group align="flex-start" gap="lg">
           <video src={video.url} controls playsInline preload="metadata" aria-label="The finished video" style={{ width: 'min(320px, 100%)', aspectRatio: '9 / 16', background: 'var(--cs-media)', borderRadius: 10, border: '1px solid var(--cs-line)' }} />
           <Stack gap="xs">
-            <Anchor href={video.url} download="video.mp4">
+            <Anchor href={saveLink(video.url, 'video.mp4')} download="video.mp4">
               Download the video
             </Anchor>
             {sheet?.url && (

@@ -1376,6 +1376,14 @@ button.cs-edits-shot {
 .mantine-Button-root.cs-go[data-variant='filled']:hover:not(:disabled, [data-disabled]) {
   background: color-mix(in srgb, var(--cs-coral) 90%, #000);
 }
+/* Taking the finished video away: green, so it is found at a glance beside the header's other button. */
+.mantine-Button-root.cs-save[data-variant='filled']:not(:disabled, [data-disabled]) {
+  background: var(--cs-green);
+  color: #fff;
+}
+.mantine-Button-root.cs-save[data-variant='filled']:hover:not(:disabled, [data-disabled]) {
+  background: color-mix(in srgb, var(--cs-green) 90%, #000);
+}
 .cs-timeline button[data-current] img {
   opacity: 0.6;
 }
