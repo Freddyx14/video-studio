@@ -90,6 +90,10 @@ be two projects: for example one shared sign-in for several products.
   `library` (public: the built-in library's preview clips and sounds). Every table has row level security on with no
   policies, so nothing reaches them through Supabase's public API: only the API, the preview and the workers do, over
   their own database connection.
+- **Upload size.** A hosted Supabase project refuses any file over 50 MB until you raise its own limit, whatever the
+  bucket allows: in the dashboard, Storage → Settings → "Global file size limit", set it to 2 GB to match the `media`
+  bucket (this needs a paid plan; the free plan stops at 50 MB). Until then a longer take cannot be uploaded and a
+  job fails when it saves a cut or a finished video over 50 MB.
 - **Sign-in.** Turn on email sign-up, and set the site URL to your web app's address.
 - **Agents signing in.** Turn on Supabase Auth's OAuth 2.1 server, with dynamic client registration allowed and the
   authorization path `/oauth/consent` (a page of the web app). `[auth.oauth_server]` in `supabase/config.toml` shows
