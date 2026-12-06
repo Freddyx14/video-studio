@@ -21,7 +21,9 @@ export default async function build({spec, resolve, dir, run}) {
     if (gap && i < files.length - 1) c += `,pad=${w + gap}:${h}:0:0:color=black`;
     return c + `[v${i}]`;
   });
-  const graph = [...chains, `${files.map((_, i) => `[v${i}]`).join('')}hstack=inputs=${files.length},format=yuv420p[v]`].join(';');
+  // shortest=1: the picture ends with the shortest video (-shortest below only cuts the sound to the picture), instead of
+  // the longest one with the others frozen on their last frame.
+  const graph = [...chains, `${files.map((_, i) => `[v${i}]`).join('')}hstack=inputs=${files.length}:shortest=1,format=yuv420p[v]`].join(';');
   const out = join(dir, 'out'); mkdirSync(out, {recursive: true});
   const args = ['-v', 'error', '-y', ...files.flatMap(f => ['-i', f]), '-filter_complex', graph, '-map', '[v]'];
   const hasAudio = f => execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', f]).toString().trim() !== '';
