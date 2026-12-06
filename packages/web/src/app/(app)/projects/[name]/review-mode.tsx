@@ -424,7 +424,8 @@ export function ReviewMode({ project }: { project: Project }) {
                   // With a range marked, Loop plays that range over.
                   if (loop && range && (at >= range.end || at < range.start - 0.05)) event.currentTarget.currentTime = range.start;
                   // A stretch marked to be cut is skipped, so the video plays as it will be.
-                  const skipped = cuts.find((cut) => at >= cut.start && at < cut.end - 0.03);
+                  // Cuts are marked on the latest video; an earlier version has its own timing and plays whole.
+                  const skipped = earlier ? undefined : cuts.find((cut) => at >= cut.start && at < cut.end - 0.03);
                   if (skipped && !event.currentTarget.paused) event.currentTarget.currentTime = skipped.end;
                   setTime(at);
                 }}
