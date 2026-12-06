@@ -63,7 +63,9 @@ COST_USD=$(python3 -c "print(f'{$COST_CREDITS/1000*5:.2f}')")
 STILL_URL=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("hosted_url",""))' "$SIDE" 2>/dev/null || true)
 if [ -z "$STILL_URL" ]; then echo "ERROR: no hosted_url in $SIDE"; exit 1; fi
 
-BASENAME="$(basename "${STILL%.png}")"
+BASENAME="$(basename "${STILL%.png}")_video"
+# The clip and its log get their own name: with the still's name, the clip's log (<name>.json) would replace the still's,
+# whose hosted_url is how the still is found again.
 MP4_PATH="${OUT_DIR}/${BASENAME}.mp4"
 
 # --- pre-animate QA: the clip inherits the still's dimensions, so each still must be EXACTLY 1080x1920 ---
