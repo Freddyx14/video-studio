@@ -78,7 +78,10 @@ try {
     const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y',
       '-ss', (from / fps).toFixed(6), '-i', join(dir, storyboard.footage.file),
       '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-',
-      '-filter_complex', '[0:v][1:v]overlay=0:0:format=auto,format=yuv420p[v]',
+      // At another --scale the footage is sized to the graphics first: they are drawn at W x H, and laid over
+      // full-size footage a half-size draft showed them at half size in the top left corner. (Even numbers:
+      // the encoder takes no odd width or height; the overlay drops the graphics' one spare pixel.)
+      '-filter_complex', (scale === 1 ? '[0:v]' : `[0:v]scale=${W - W % 2}:${H - H % 2}[footage];[footage]`) + '[1:v]overlay=0:0:format=auto,format=yuv420p[v]',
       '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-crf', '18', '-r', String(fps), '-frames:v', String(count),
       // -t ends the footage's sound with the picture: -frames:v stops only the picture, and the copied sound
       // ran on to the end of the footage (a 2 s draft of a 27 s clip came out with 27 s of sound).
