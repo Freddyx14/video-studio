@@ -78,20 +78,32 @@ export async function mountPresenter(host, spec, {project, shots, words, duratio
   // with a glow the colours also drift slowly (±25° round the wheel), for a gently psychedelic shimmer
   const hue = Math.max(-180, Math.min(180, Number(spec.hue) || 0));
   const tint = t => { const h = hue + (glow ? Math.sin(t * .7) * 25 : 0); return h ? `hue-rotate(${h.toFixed(1)}deg) saturate(1.7) brightness(1.1) ` : ''; };
-  const shine = (open, t) => glow ? `${tint(t)}drop-shadow(0 0 ${(8 + 8 * open).toFixed(1)}px ${glow[0]}) drop-shadow(0 0 ${(26 + 24 * open).toFixed(1)}px ${glow[0]}) drop-shadow(0 0 ${(60 + 40 * open).toFixed(1)}px ${glow[1]}) drop-shadow(0 0 ${(110 + 40 * open).toFixed(1)}px ${glow[1]})`
+  const soft = c => c.length === 7 ? `${c}38` : c;                                 // a very faint halo (about a fifth strength)
+  const shine = (open, t) => glow ? `${tint(t)}drop-shadow(0 0 ${(8 + 3 * open).toFixed(1)}px ${soft(glow[0])})`
     : `${tint(t)}drop-shadow(0 18px 30px rgba(0,0,0,.45))`;
+  // a character whose arms are a file of their own (body meta "arms") waves them with the voice; they sit behind the body
+  const armsData = bodyData.meta?.arms ? await fetch(`${base}/arms.json`).then(r => r.ok ? r.json() : null) : null;
   const box = host.ownerDocument.createElement('div');
   Object.assign(box.style, {position: 'absolute', left: `${x - wide / 2}px`, top: `${frameH - bottom - tall}px`, width: `${wide}px`, height: `${tall}px`, transformOrigin: '50% 100%', pointerEvents: 'none', filter: shine(0, 0)});
-  const layers = ['body', 'mouth'].map(() => { const d = document.createElement('div'); Object.assign(d.style, {position: 'absolute', inset: '0'}); box.append(d); return d; });
+  const layers = ['arms', 'body', 'mouth'].map(() => { const d = document.createElement('div'); Object.assign(d.style, {position: 'absolute', inset: '0'}); box.append(d); return d; });
   host.append(box);
-  const body = lottie.loadAnimation({container: layers[0], renderer: 'svg', loop: false, autoplay: false, animationData: bodyData});
-  const mouth = lottie.loadAnimation({container: layers[1], renderer: 'svg', loop: false, autoplay: false, animationData: mouthData});
+  // the arms canvas may be wider than the body's, centred on it
+  if (armsData) Object.assign(layers[0].style, {left: `${(bodyData.w - armsData.w) / 2 / bodyData.w * 100}%`, right: 'auto', width: `${armsData.w / bodyData.w * 100}%`});
+  const arms = armsData && lottie.loadAnimation({container: layers[0], renderer: 'svg', loop: false, autoplay: false, animationData: armsData});
+  const body = lottie.loadAnimation({container: layers[1], renderer: 'svg', loop: false, autoplay: false, animationData: bodyData});
+  const mouth = lottie.loadAnimation({container: layers[2], renderer: 'svg', loop: false, autoplay: false, animationData: mouthData});
   const track = await mouthTrack(project, shots, words, duration), env = track.open, bodyFrames = bodyData.op - bodyData.ip, M = mouthData.meta?.mouthFrames ?? 20;
+  // arm phase, in wave cycles: a slow sway (.4 a second) in pauses, a frantic flap (up to 3.6 a second) while talking.
+  // Summed over the voice envelope, smoothed so the flapping does not stutter between syllables: a pure function of t.
+  const phase = new Float32Array(env.length); let talk = 0;
+  for (let k = 1; k < env.length; k++) { talk = Math.max(env[k], talk * .96); phase[k] = phase[k - 1] + (.4 + 3.2 * talk) / RATE; }
+  const armFrames = armsData ? armsData.op - armsData.ip : 1;
   return {
     seek(t) {
       const k = Math.max(0, Math.min(env.length - 1, t * RATE)), i = Math.floor(k), f = k - i;
       const open = env[i] * (1 - f) + (env[Math.min(i + 1, env.length - 1)] ?? 0) * f;
       body.goToAndStop((t * bodyData.fr) % bodyFrames, true);
+      if (arms) arms.goToAndStop(((phase[i] * (1 - f) + phase[Math.min(i + 1, env.length - 1)] * f) % 1) * armFrames, true);
       mouth.goToAndStop((track.round[i] ? M + 1 : 0) + open * M, true);        // wide shape on frames 0..M, round on M+1..2M+1
       const pop = t < .45 ? 1 - Math.pow(1 - t / .45, 3) * (1 - .55) : 1;            // springs up at the start
       // energy: the character also wanders left and right, leans into the move and hops on loud syllables
@@ -101,6 +113,6 @@ export async function mountPresenter(host, spec, {project, shots, words, duratio
       if (glow) box.style.filter = shine(open, t);
       box.style.transform = `translate(${walk.toFixed(2)}px, ${bob.toFixed(2)}px) rotate(${sway.toFixed(2)}deg) scale(${(pop * (1 - .025 * open)).toFixed(4)}, ${(pop * (1 + .045 * open)).toFixed(4)})`;
     },
-    dispose() { body.destroy(); mouth.destroy(); box.remove(); },
+    dispose() { arms?.destroy(); body.destroy(); mouth.destroy(); box.remove(); },
   };
 }

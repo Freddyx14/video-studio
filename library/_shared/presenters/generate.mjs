@@ -63,23 +63,34 @@ const skin = group([
   group([bellyShape(), fill(C.skin)]),
   group([headShape(), bellyShape(), stroke(C.line, OUT * 2)]),
 ]);
-// arms grow from the shoulders, drawn over the body, each ending in a round mitten hand. They are raised, pointing
-// up and out at what is on screen above the presenter, and bob a little (left arm clockwise = outwards, right arm
-// the mirror; 180 would be straight up)
-const arm = (side, swing) => group([
-  group([ellipse([50, 50], [0, 84]), fill(C.skin), stroke(C.line, OUT)]),
-  group([ellipse([34, 74], [0, 34]), fill(C.skin), stroke(C.line, OUT)]),
-], {p: [260 + side * 112, 410], a: [0, 0], r: swing});
-const wave = side => [[0, 138], [30, 156], [60, 134], [90, 152], [LOOP, 138]].map(([t, r]) => [t, -side * r]);
 const body = comp('mushroom-body', LOOP, [
   layer('cap', [cap]),
   layer('face', [eye(214), eye(306), group([ellipse([46, 22], [176, 370]), fill(C.cheek, 75)]), group([ellipse([46, 22], [344, 370]), fill(C.cheek, 75)])]),
-  layer('arms', [arm(-1, wave(-1)), arm(1, wave(1))]),
   layer('skin', [skin]),
   layer('gills', [gills]),
   layer('feet', [group([ellipse([74, 40], [212, 552]), fill(C.foot), stroke(C.line, OUT)]), group([ellipse([74, 40], [308, 552]), fill(C.foot), stroke(C.line, OUT)])]),
   layer('shadow', [group([ellipse([300, 34], [260, 574]), fill('#000000', 30)])]),
-], {loop: true});
+], {loop: true, arms: true});
+
+// ----- arms: one wave cycle over ARM frames, drawn behind the body (arms.json). presenter.js picks the frame from the
+// voice: the arms flap fast while the character talks and sway slowly in the pauses. Each arm is raised and pointing
+// up and out (180 would be straight up): an upper arm from the shoulder, a forearm bending at the elbow and a round
+// mitten hand. Limbs are drawn as fat round-capped strokes, all outlines under all skin, so the joints are seamless.
+// The arms canvas is wider than the body's (PAD each side, centred on it), so a hand flung out wide is not cut off.
+const ARM = 24, UPPER = 120, FORE = 104, LIMB = 32, HAND = 56, PAD = 160;
+const cycle = (lo, hi, shift = 0) => Array.from({length: 5}, (_, k) => [k * ARM / 4, lo + (hi - lo) * (.5 - .5 * Math.cos(2 * Math.PI * (k / 4 + shift)))]);
+const armOf = side => {
+  const shift = side > 0 ? .5 : 0;                                         // the arms alternate: one up while the other is down
+  // upper arm out to the side (90 = level), forearm bent up at the elbow; together they stay clear of the cap
+  const shoulder = cycle(88, 126, shift).map(([t, r]) => [t, -side * r]);
+  const elbow = cycle(22, 62, shift + .12).map(([t, r]) => [t, -side * r]);  // the forearm flaps up, lagging the shoulder
+  const limbs = (color, extra) => group([
+    group([group([line([0, 0], [0, FORE]), stroke(color, LIMB + extra)]), group([ellipse([HAND + extra, HAND + extra], [0, FORE + HAND / 2 - 6]), fill(color)])], {p: [0, UPPER], r: elbow}),
+    group([line([0, 0], [0, UPPER]), stroke(color, LIMB + extra)]),
+  ]);
+  return group([limbs(C.skin, 0), limbs(C.line, 2 * OUT)], {p: [260 + side * 108, 412], r: shoulder});
+};
+const arms = {...comp('mushroom-arms', ARM, [layer('arms', [armOf(-1), armOf(1)], {ks: {p: [PAD, 0, 0]}})], {loop: true}), w: W + 2 * PAD};
 
 // ----- mouth: wide (0..M) and round (M+1..2M+1), centred at (260, 376)
 const M = 20, at = [260, 376];
@@ -99,4 +110,5 @@ const dir = new URL('mushroom/', import.meta.url);
 mkdirSync(dir, {recursive: true});
 writeFileSync(new URL('body.json', dir), JSON.stringify(body));
 writeFileSync(new URL('mouth.json', dir), JSON.stringify(mouth));
-console.log('Wrote library/_shared/presenters/mushroom/{body,mouth}.json');
+writeFileSync(new URL('arms.json', dir), JSON.stringify(arms));
+console.log('Wrote library/_shared/presenters/mushroom/{body,mouth,arms}.json');
