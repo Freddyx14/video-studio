@@ -1,0 +1,21 @@
+{
+  "id": "pointer-bad-good-great",
+  "title": "Pointer: bad, good, great (ranking)",
+  "kind": "storyboard",
+  "summary": "A talking-head ranking: for each question three tiles sit above the speaker's head under BAD, GOOD and GREAT, blurred until the speaker points at each and names it; the question stays on a pill over the chest. One round after another in the same place, then an optional closing ask.",
+  "inputs": {
+    "video": "the recording: the output of `npm run cut`, or an already edited clip with \"uncut\": true",
+    "words": "optional words.json for it ({words: [{text, start, end}]}); transcribed locally without one",
+    "rounds": "[{topic, at | says, tiers: [{name, picture, at | says}, …three, in the order bad, good, great]}] - one per question. A round starts when the last word of its topic is heard (\"For Writing?\" by \"writing\") and a tile comes into focus when the first word of its name is heard; `at` (seconds) or `says` (the word) is only needed when that is not what is said. `picture` is the tile's picture (a logo you may show, square works best); without it the tile shows the name's first letter",
+    "cta": "{at, lines}: where the closing ask starts (found from the words without it) and its lines as white tabs above the head; false for no closing ask",
+    "labels": "three words in place of BAD, GOOD, GREAT",
+    "colors": "three colours in place of red, amber, green",
+    "row": "{y, tile, lift} to move or resize the row (default y 330, tiles 280 wide, the middle column raised by 56). Without it the row is fitted above the hair: raised to the app's top bar and the tiles made smaller before the picture is lowered at all",
+    "headroom": "pixels kept clear between the tiles and the top of the hair (default 10); more leaves room for a pointing finger under each tile",
+    "topicY": "the pill's centre (default: found from the face track, 56 px of air under the chin and above the app's own caption; with a big head the tiles and the pill are made a little smaller to keep that air)",
+    "topicSize": "the pill's type size (default 66, less when there is little room under the chin)",
+    "theme": "the storyboard's theme (default modern); only its sounds are used"
+  },
+  "reference": "reference.jpg: a frame of the reel this template follows. Compare a frame of your video with it before asking for approval (tile size, logo size in the tile, where the head and the pill sit); README.md, \"The reference\", has its measurements",
+  "uses": ["ui/bad-good-great: overlays/tier-row, overlays/topic-pill", "ui/watchlist: overlays/tabs (the closing ask)", "pipeline/footage.mjs"]
+}

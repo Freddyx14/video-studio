@@ -1,0 +1,16 @@
+{
+  "video": "../../projects/my-ranking/edit/clean.mp4",
+  "rounds": [
+    {"topic": "For Writing?", "tiers": [
+      {"name": "Meta", "picture": "assets/meta.png"},
+      {"name": "DeepSeek", "picture": "assets/deepseek.png"},
+      {"name": "Claude", "picture": "assets/claude.png"}
+    ]},
+    {"topic": "For Research?", "tiers": [
+      {"name": "ChatGPT", "picture": "assets/chatgpt.png"},
+      {"name": "NotebookLM", "picture": "assets/notebooklm.png", "says": "notebook"},
+      {"name": "Perplexity", "picture": "assets/perplexity.png"}
+    ]}
+  ],
+  "cta": {"lines": ["Follow and comment \"TOOLS\"", "and I'll DM you"]}
+}

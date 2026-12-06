@@ -1,0 +1,12 @@
+{
+  "id": "overlays",
+  "title": "Bad, good, great",
+  "summary": "A \"bad, good, great\" ranking as see-through overlays for talking-head footage, 1080x1920: three labelled tiles above the head that come into focus one at a time, and the question on a pill over the chest. The face is never covered.",
+  "usage": "Use the pointer-bad-good-great template (templates/pointer-bad-good-great/) rather than placing these by hand. By hand: {\"piece\": \"overlays/tier-row\", \"theme\": \"ui/bad-good-great\", \"start\": 0, \"end\": 3.4, \"props\": {\"items\": [{\"name\": \"Meta\", \"picture\": \"/projects/<name>/assets/tiers/01-1.png\"}, {\"name\": \"DeepSeek\"}, {\"name\": \"Claude\"}], \"reveal\": [0.8, 1.9, 2.7]}} with {\"piece\": \"overlays/topic-pill\", \"theme\": \"ui/bad-good-great\", \"start\": 0, \"end\": 3.4, \"props\": {\"text\": \"For Writing?\"}}.",
+  "groups": ["Row", "Words"],
+  "items": [
+    {"id": "tier-row", "name": "Bad, good, great row", "group": "Row", "piece": "overlays/tier-row", "description": "Three white tiles above the head under red BAD, amber GOOD (raised) and green GREAT. Each starts blurred and comes into focus, with its name, at its own moment: when the speaker points at it and says it. Props: items (three of {name, picture}), reveal (seconds after the start, one per tile), labels, colors, y, tile, lift, blur.", "over": true},
+    {"id": "price-pair", "name": "Paid or free pair", "group": "Row", "piece": "overlays/price-pair", "description": "Two white tiles above the head, each a logo with the tool's name under it: the paid tool under a red PAID, the free one under a green FREE. Each starts blurred and comes into focus when the speaker points at it (\"this costs 20\", \"but this is free\"). The paid logo is then crossed out and its price pops up on a red tag under the tile; the free one gets a green \"$0\" tag. Built by the pointer-paid-free template. Props: items (two of {name, price, picture | pictures}), reveal (seconds after the start, one per tile), strike, labels, colors, y, tile, label, blur.", "over": true},
+    {"id": "topic-pill", "name": "Topic pill", "group": "Words", "piece": "overlays/topic-pill", "description": "The question being answered (\"For Writing?\") as a white pill with dark words on the chest, on screen for the whole round. Props: text, y, size, maxWidth.", "over": true}
+  ]
+}

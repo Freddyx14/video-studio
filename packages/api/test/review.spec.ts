@@ -203,7 +203,7 @@ describe('templates and the editing jobs', () => {
   it('lists the templates with what each takes', async () => {
     const listed = await api.library.listTemplates();
     if (!listed.ok) throw new Error(listed.error.message);
-    expect(listed.data.templates.map((template) => template.id).sort()).toEqual(['chatgpt-visual-codes', 'compare-videos', 'reaction-demo', 'video-effects-showcase', 'watchlist']);
+    expect(listed.data.templates.map((template) => template.id).sort()).toEqual(['chatgpt-visual-codes', 'compare-videos', 'pointer-bad-good-great', 'pointer-paid-free', 'reaction-demo', 'video-effects-showcase', 'watchlist']);
     const watchlist = listed.data.templates.find((template) => template.id === 'watchlist')!;
     expect(watchlist.kind).toBe('storyboard');
     expect(Object.keys(watchlist.inputs)).toContain('items');

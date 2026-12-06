@@ -1,0 +1,10 @@
+{
+  "video": "../../projects/my-swaps/edit/clean.mp4",
+  "rounds": [
+    {"paid": {"name": "Claude Code Pro", "price": "$20/mo", "picture": "assets/claude-code.png"},
+     "free": {"name": "OpenCode + Ollama", "pictures": ["assets/opencode.png", "assets/ollama.png"]}},
+    {"paid": {"name": "ElevenLabs", "price": "$22/mo", "picture": "assets/elevenlabs.png"},
+     "free": {"name": "Qwen3-TTS", "picture": "assets/qwen.png"}}
+  ],
+  "cta": {"lines": ["Follow and comment \"FREE\"", "and I'll DM you the list"]}
+}

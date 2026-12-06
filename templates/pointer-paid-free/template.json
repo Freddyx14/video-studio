@@ -1,0 +1,18 @@
+{
+  "id": "pointer-paid-free",
+  "title": "Pointer: paid or free (comparison)",
+  "kind": "storyboard",
+  "summary": "A talking-head comparison of paid tools and their free replacements: for each pair two tiles sit above the speaker's head, the paid tool with its price under a red PAID and the free one with \"$0\" under a green FREE, blurred until the speaker points at each (\"this costs 20, but this is free\"). One pair after another in the same place, then an optional closing ask.",
+  "inputs": {
+    "video": "the recording: the output of `npm run cut`, or an already edited clip with \"uncut\": true",
+    "words": "optional words.json for it ({words: [{text, start, end}]}); transcribed locally without one",
+    "rounds": "[{paid: {name, price, picture, at | says}, free: {name, picture | pictures, price, at | says}, topic, at}] - one per pair, in the order they are said. `price` is what the paid tile reads (\"$20/mo\") and is required; the free tile reads \"$0\" unless it has a `price` of its own. The paid tile comes into focus when its price is heard (\"$20/mo\" by \"20\") and the free one on the word \"free\", each from the pointing word that opens the phrase (\"this costs 20\", \"but this is free\"); `at` (seconds) or `says` (the word) is only needed when that is not what is said. `picture` is the tool's logo (one you may show, square works best); `pictures` takes two logos for tools used together (\"OpenCode + Ollama\"); without one the tile shows the name's first letter. `topic` adds a pill on the chest for that round (\"For Coding?\")",
+    "cta": "{at, lines}: where the closing ask starts (found from the words without it) and its lines as white tabs above the head; false for no closing ask",
+    "labels": "two words in place of PAID, FREE",
+    "colors": "two colours in place of red, green",
+    "row": "{y, tile} to move or resize the tiles (default y 280, tiles 310 wide)",
+    "topicY": "the pill's centre (default: under the chin, 1400 at the lowest)",
+    "theme": "the storyboard's theme (default modern); only its sounds are used"
+  },
+  "uses": ["ui/bad-good-great: overlays/price-pair, overlays/topic-pill", "ui/watchlist: overlays/tabs (the closing ask)", "pipeline/footage.mjs"]
+}
