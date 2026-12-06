@@ -1,3 +1,4 @@
+import {themeFile} from './tools.mjs';
 import {fileURLToPath} from 'node:url';
 // npm run theme-test -- <theme ...|all> [--script script.txt] [--voice] [--stills] [--make]
 //
@@ -44,9 +45,9 @@ const SHOT_CAPTIONS = {editorial: 'column'};
 const rows = [];
 for (const t of themes) {
   const tdir = path.join(themesDir, t);
-  if (!/^[a-z0-9-]+$/.test(t) || !fs.existsSync(tdir)) { rows.push([t, 'no such theme']); continue; }
+  if (!/^[a-z0-9-]+$/.test(t) || !fs.existsSync(path.join(tdir, 'theme.json'))) { process.exitCode = 1; rows.push([t, 'no such theme']); continue; }
   const textDir = path.join(tdir, 'text/pieces');
-  const has = id => fs.existsSync(path.join(textDir, `${id}.js`));
+  const has = id => fs.existsSync(themeFile(path.join(textDir, `${id}.js`)));
   if (!has('headline-slam') || !(has('statement') || has('ring-statement'))) { rows.push([t, 'skipped: reel look (use its own skill)']); continue; }
   const trans = fs.existsSync(path.join(tdir, 'transitions/catalog.json')) ? rd(path.join(tdir, 'transitions/catalog.json')).map(x => x.id) : [];
   const caps = fs.existsSync(path.join(tdir, 'captions/catalog.json')) ? rd(path.join(tdir, 'captions/catalog.json')).map(x => x.id) : [];
@@ -55,10 +56,15 @@ for (const t of themes) {
   const name = `trial-${t}`, pdir = path.join(here, 'projects', name);
   fs.mkdirSync(pdir, {recursive: true}); fs.writeFileSync(path.join(pdir, 'storyboard.json'), JSON.stringify(sb, null, 2) + '\n');
   const steps = [];
-  let r = run('npm', ['run', 'check', name, '--silent']); steps.push(r.status === 0 ? 'check ok' : 'CHECK FAIL: ' + (r.stdout + r.stderr).split('\n').filter(l => /error|invalid|unknown|missing|✗|FAIL/i.test(l)).slice(0, 2).join(' | '));
+  let r = run('npm', ['run', 'check', name, '--silent']); steps.push(r.status === 0 ? 'check ok' : 'CHECK FAIL: ' + ((r.stdout ?? '') + (r.stderr ?? '')).split('\n').filter(l => /error|invalid|unknown|missing|✗|FAIL/i.test(l)).slice(0, 2).join(' | '));
   if (r.status === 0 && flag('voice')) { r = run('npm', ['run', 'voice', name, '--silent']); steps.push(r.status === 0 ? 'voice ok' : 'VOICE FAIL'); }
   if (r.status === 0 && flag('stills')) { r = run('npm', ['run', 'stills', name, '--silent']); steps.push(r.status === 0 ? 'stills ok (projects/' + name + '/out/review)' : 'STILLS FAIL'); }
-  if (r.status === 0 && flag('make')) { run('npm', ['run', 'approve', name, '--silent']); r = run('npm', ['run', 'make', name, '--silent']); steps.push(r.status === 0 ? `made projects/${name}/out/cut.mp4` : 'MAKE FAIL: ' + (r.stdout + r.stderr).split('\n').slice(-3).join(' | ')); }
+  if (r.status === 0 && flag('make')) {
+    r = run('npm', ['run', 'approve', name, '--silent']);
+    if (r.status !== 0) steps.push('APPROVE FAIL');
+  }
+  if (r.status === 0 && flag('make')) { r = run('npm', ['run', 'make', name, '--silent']); steps.push(r.status === 0 ? `made projects/${name}/out/cut.mp4` : 'MAKE FAIL: ' + ((r.stdout ?? '') + (r.stderr ?? '')).split('\n').slice(-3).join(' | ')); }
+  if (r.status !== 0) process.exitCode = 1;
   rows.push([t, steps.join(' · ')]);
 }
 console.log('\nTheme test results'); for (const [t, s] of rows) console.log(`  ${t.padEnd(18)} ${s}`);
