@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { env } from '@/lib/env';
 import { authClient } from '@/lib/supabase/browser';
 
 type Mode = 'sign-in' | 'sign-up';
@@ -83,16 +84,21 @@ export function LoginForm() {
             </Button>
             <Text size="sm" ta="center">
               {signingIn ? 'New here? ' : 'Already have an account? '}
-              <Anchor
-                component="button"
-                type="button"
-                onClick={() => {
-                  setMode(signingIn ? 'sign-up' : 'sign-in');
-                  setError(null);
-                }}
-              >
-                {signingIn ? 'Create an account' : 'Sign in'}
-              </Anchor>
+              {signingIn && env.signUpUrl ? (
+                // A deployment whose accounts are made elsewhere sends people there; the form on this page is then never shown.
+                <Anchor href={env.signUpUrl}>Create an account</Anchor>
+              ) : (
+                <Anchor
+                  component="button"
+                  type="button"
+                  onClick={() => {
+                    setMode(signingIn ? 'sign-up' : 'sign-in');
+                    setError(null);
+                  }}
+                >
+                  {signingIn ? 'Create an account' : 'Sign in'}
+                </Anchor>
+              )}
             </Text>
           </Stack>
         </form>

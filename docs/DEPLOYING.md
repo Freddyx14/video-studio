@@ -117,7 +117,7 @@ not read `.env` (the web app does, when the file is there).
 | MCP server | `SUPABASE_AUTH_URL` | `API_URL`, `MCP_URL`, `WEB_URL`, `MCP_PORT` |
 | Preview | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY`, `PREVIEW_SECRET` | `WEB_URL`, `PIPELINE_DIR`, `PREVIEW_PORT` |
 | Render worker | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY` | `REDIS_URL`, `SECRETS_KEY`, `JOB_TIMEOUT_MINUTES`, `ALLOW_THEME_PYTHON` |
-| Web app, when it is built | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PREVIEW_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_PUBLISHABLE_KEY` | `MCP_URL`, `WEB_URL` |
+| Web app, when it is built | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PREVIEW_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_PUBLISHABLE_KEY` | `MCP_URL`, `WEB_URL`, `NEXT_PUBLIC_SIGN_UP_URL` |
 
 - `WEB_URL`, `API_URL`, `MCP_URL` and `PREVIEW_URL` are the public addresses from step 3. The defaults are the
   localhost ones.
@@ -125,6 +125,9 @@ not read `.env` (the web app does, when the file is there).
   base64) is shared by the API and the workers: it seals the keys users store, such as their ElevenLabs key. Losing it
   loses those keys.
 - `TRUST_PROXY=true` only when the API sits behind a proxy that sets `X-Forwarded-For`.
+- Set `NEXT_PUBLIC_SIGN_UP_URL` only when sign-in uses a login project that belongs to another product, where accounts
+  have to be created through that product's own sign-up: "Create an account" on the sign-in page then links to that
+  address. Left empty, people create their account on the sign-in page.
 - Never set `NEXT_PUBLIC_LOCAL_TOKEN`. It belongs to the one-computer mode, where there are no accounts.
 - Keep `SUPABASE_DB_SECRET_KEY` and `SUPABASE_DB_POSTGRES_URL` out of the web app and out of anything a browser loads.
 

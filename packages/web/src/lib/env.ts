@@ -19,6 +19,10 @@ export const env = {
   get previewUrl() {
     return (process.env.NEXT_PUBLIC_PREVIEW_URL ?? '').replace(/\/+$/, '');
   },
+  /** Where "Create an account" on the sign-in page sends people instead of our own sign-up form. Empty: they sign up here. */
+  get signUpUrl() {
+    return process.env.NEXT_PUBLIC_SIGN_UP_URL ?? '';
+  },
   get authUrl() {
     return required('NEXT_PUBLIC_SUPABASE_AUTH_URL', process.env.NEXT_PUBLIC_SUPABASE_AUTH_URL);
   },
