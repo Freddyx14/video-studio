@@ -202,6 +202,7 @@ Your agent has these skills. You do not install anything; just say something lik
 | post-grader | "Is this post any good?" Scores a draft and lists the top 3 fixes. |
 | viral-hooks | "Give me a hook for X." 100 proven hook frameworks. |
 | repurpose | "Turn this blog post into a week of content." |
+| reverse-engineer | "Reverse engineer this video." Drop a video or image into the chat: it breaks down the hook and the style, frame by frame. |
 | post-scheduler | "Schedule this to LinkedIn." Posts through Blotato. |
 | personal-brand-os | "Schedule my week." Plans a week of posts from your brand brief, draws the carousels and makes the videos. You watch it in the Brand Studio. |
 | generate | AI-generated clips through kie.ai (a paid service). This one runs on your own computer with your own key. For videos made free by the service, just ask for a video. |

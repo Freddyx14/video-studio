@@ -62,6 +62,14 @@ As a Claude Code plugin: `/plugin marketplace add blotato/contentskills`, then
 Setup checks for all three and says exactly how to install what is missing. To install them yourself, see
 [Windows, macOS and Linux](docs/GUIDE.md#windows-macos-and-linux) in the guide.
 
+**Optional**
+
+| Tool | Used for | Install |
+| --- | --- | --- |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Downloading a reference video from a public link, for "reverse engineer this reel" and "copy this style". Not needed when you drop the video file into the chat, which always works. Links that need a sign-in (most Instagram and TikTok links) fail even with it: save the video and drop the file instead. | macOS `brew install yt-dlp`, Windows `winget install yt-dlp.yt-dlp`, Linux `uv tool install yt-dlp` |
+
+Setup tells you if it is missing and carries on without it.
+
 > [!TIP]
 > **That is all you need. You do not set up Supabase, Redis or Docker, and you do not create any account or key.**
 > On your own computer the database, the file storage and the job queue are built in: your videos and settings are

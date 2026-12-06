@@ -30,6 +30,8 @@ const HOW = {
   node: { mac: 'brew install node', windows: 'winget install OpenJS.NodeJS.LTS', linux: 'see https://nodejs.org/en/download (version 22 or newer)' },
   ffmpeg: { mac: 'brew install ffmpeg', windows: 'winget install Gyan.FFmpeg', linux: 'sudo apt install ffmpeg' },
   uv: { mac: 'brew install uv', windows: 'winget install astral-sh.uv', linux: 'curl -LsSf https://astral.sh/uv/install.sh | sh' },
+  // Optional: only the style job needs it, and only when it is given a link in place of a file (pipeline/style.mjs).
+  ytdlp: { mac: 'brew install yt-dlp', windows: 'winget install yt-dlp.yt-dlp', linux: 'uv tool install yt-dlp' },
 };
 
 try {
@@ -44,6 +46,7 @@ try {
   }
   if (missing.length) throw new Error(`Install ${missing.length === 1 ? 'this' : 'these'} first, then run npm run setup again:\n  - ${missing.join('\n  - ')}${os === 'mac' && !has('brew') ? '\n(brew is Homebrew: https://brew.sh)' : ''}`);
   console.log(`Node, FFmpeg and uv${STACK ? ', Docker and the Supabase CLI' : ''} are here.`);
+  if (!has('yt-dlp')) console.log(`Optional, not installed: yt-dlp. It is only needed to study a reference video from a link ("reverse engineer this reel: <link>"); a video file dropped into the chat works without it. To add it:  ${HOW.ytdlp[os]}`);
 
   if (!existsSync(join(root, 'node_modules'))) {
     say('Installing packages (a few minutes the first time)');
