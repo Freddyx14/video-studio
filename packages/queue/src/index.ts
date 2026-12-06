@@ -78,6 +78,32 @@ export function createLocalQueue(run: (message: JobMessage) => Promise<void>, on
   };
 }
 
+/**
+ * The same, with several lines side by side: `laneOf` says which line a message joins, and each line runs its own
+ * messages one at a time while the others carry on. A short job then never waits behind a long one of another line.
+ */
+export function createLocalLanes<Lane extends string>(
+  lanes: Record<Lane, (message: JobMessage) => Promise<void>>,
+  laneOf: (message: JobMessage) => Promise<Lane>,
+  onError: (error: unknown) => void = () => {},
+): JobQueue {
+  const chains = new Map<Lane, Promise<void>>();
+  return {
+    async enqueue(_queue, message) {
+      let lane: Lane;
+      try {
+        lane = await laneOf(message);
+      } catch (error) {
+        return onError(error);
+      }
+      chains.set(lane, (chains.get(lane) ?? Promise.resolve()).then(() => lanes[lane](message)).catch(onError));
+    },
+    async close() {
+      await Promise.all(chains.values());
+    },
+  };
+}
+
 /** A queue for tests: remembers what was enqueued and lets the test run it. */
 export function createMemoryQueue(): JobQueue & { messages: { queue: string; message: JobMessage }[] } {
   const messages: { queue: string; message: JobMessage }[] = [];

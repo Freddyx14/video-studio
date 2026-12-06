@@ -175,6 +175,10 @@ message that says what the limit is.
   and style into the pipeline's folders while it runs and the worker sweeps them out again. `npm start` and
   `npm run dev` bring the copy up to date (`scripts/pipeline-sync.mjs`); the worker image is built from the same folders.
 - **One job per worker at a time.** The pipeline keeps one folder per project name and uses every core.
+  On one computer (`npm start`) there are two such workers in the one process: a line for long jobs (a make, a cut) in
+  `.pipeline/` and a line for short ones (`isQuickKind` in `commands.ts`: the storyboard's pictures, a trim) in
+  `.pipeline-quick/`, a second copy with the installed tools linked. Two jobs never share a run folder, and a project
+  still has one job at a time, whichever line it is in (`handOff` sends its next job to the line it belongs to).
 - **The pipeline process gets a scrubbed environment** (`pipelineEnv`): never the database URL, the storage key or
   Redis. A key it needs (ElevenLabs) is added for the one job that uses it.
 - **What a job leaves behind is removed**: the project folder, a custom theme's folder, the settings and style

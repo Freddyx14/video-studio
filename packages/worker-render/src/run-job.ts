@@ -28,6 +28,11 @@ export interface JobDeps {
   allowThemePython?: boolean;
   /** The longest one pipeline command may run. */
   commandTimeoutMs?: number;
+  /**
+   * Where the next waiting job of a project goes when this one finishes. Left out, this worker runs it itself. Where
+   * jobs run in several lines (one computer, a line for long jobs and one for short ones), it joins the line it belongs to.
+   */
+  handOff?: (jobId: string) => Promise<void>;
   log: { info: (details: object, message: string) => void; error: (details: object, message: string) => void };
 }
 
@@ -67,7 +72,7 @@ export async function runJob(deps: JobDeps, jobId: string): Promise<void> {
     // Whatever was asked of this project meanwhile (another section to change) runs next, oldest first.
     if (job.project_id) {
       const next = await db.selectFrom('jobs').select('id').where('project_id', '=', job.project_id).where('status', '=', 'queued').orderBy('created_at').limit(1).executeTakeFirst().catch(() => undefined);
-      if (next) await runJob(deps, next.id);
+      if (next) await (deps.handOff ? deps.handOff(next.id) : runJob(deps, next.id));
     }
   }
 }

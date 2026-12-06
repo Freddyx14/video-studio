@@ -21,6 +21,13 @@ export interface PipelineCommand {
 /** Where a theme trial's script is written in the project, one spoken line per shot. */
 export const TRIAL_SCRIPT = 'trial-script.txt';
 
+/**
+ * The jobs that take seconds and little of the machine: pictures of a storyboard, a look at a page, a small change to
+ * what is already made. On one computer they have a line of their own, so they never wait behind a video being made.
+ */
+const QUICK_KINDS: ReadonlySet<JobKind> = new Set<JobKind>(['stills', 'sketch', 'frames', 'pace', 'undo', 'trim', 'clip', 'example', 'template', 'carousel']);
+export const isQuickKind = (kind: JobKind) => QUICK_KINDS.has(kind);
+
 export function commandsFor(kind: JobKind, context: { project: string; input: Record<string, unknown>; theme: string | null }): PipelineCommand[] {
   const { project } = context;
   const inProject = (path: string) => `projects/${project}/${path}`;

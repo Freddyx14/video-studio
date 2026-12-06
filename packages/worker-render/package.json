@@ -23,6 +23,7 @@
     "tsup": "^9.0.0"
   },
   "exports": {
+    "./commands": "./src/commands.ts",
     "./run-job": "./src/run-job.ts",
     "./run-command": "./src/run-command.ts",
     "./egress-proxy": "./src/egress-proxy.ts",

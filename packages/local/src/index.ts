@@ -6,7 +6,8 @@
 // deployment gets from outside swapped for something that lives in the .data/ folder:
 //   the database    Postgres inside this process (PGlite), with the project's own migrations
 //   file storage    a folder, behind signed links served by the API
-//   the queue       in memory: one render at a time
+//   the queue       in memory, in two lines: long jobs (making a video) one at a time, and short ones (the storyboard's
+//                   pictures) one at a time beside them, each line in a run folder of its own
 //   sign-in         none. This computer's one user is whoever opens the web app; their agent connects without a key.
 // Everything listens on this computer only (127.0.0.1).
 import { makeDeps } from '@contentskills/api/deps';
@@ -15,16 +16,17 @@ import { openLocalDatabase } from '@contentskills/db/local';
 import { buildMcpHttpServer } from '@contentskills/mcp-server/server';
 import { tools } from '@contentskills/mcp-server/tools';
 import { buildPreviewServer } from '@contentskills/preview/server';
-import { createLocalQueue } from '@contentskills/queue';
+import { createLocalLanes, RENDER_QUEUE } from '@contentskills/queue';
 import type { TokenVerifier } from '@contentskills/shared';
 import { createFileStorage } from '@contentskills/storage';
+import { isQuickKind } from '@contentskills/worker-render/commands';
 import { startEgressProxy } from '@contentskills/worker-render/egress-proxy';
 import { runPipelineCommand } from '@contentskills/worker-render/run-command';
 import { runJob } from '@contentskills/worker-render/run-job';
 import { builtinThemesOf, writeThemeFolder } from '@contentskills/worker-render/workspace';
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { mkdir, rename } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -47,10 +49,25 @@ if (!existsSync(join(pipelineDir, '.tools'))) {
 }
 // The pipeline runs from a copy of this repository's library/, pipeline/ and templates/: bring it up to date, so a
 // theme or a piece changed here is what the next video is made with. Only changed files are copied.
+// Short jobs run beside the long ones, and two jobs cannot share a run folder (each writes its user's theme, music and
+// style into it, and sweeps it first): the short line has a second copy, with the installed tools linked, not copied.
+// With a run folder of your own (PIPELINE_DIR) there is the one folder, and so one line.
+let quickDir: string | null = null;
 if (process.env.PIPELINE_DIR === undefined) {
-  const { syncPipeline } = (await import(pathToFileURL(join(root, 'scripts/pipeline-sync.mjs')).href)) as { syncPipeline: () => { copied: number; removed: number } };
+  const { syncPipeline } = (await import(pathToFileURL(join(root, 'scripts/pipeline-sync.mjs')).href)) as { syncPipeline: (options?: { target?: string }) => { copied: number; removed: number } };
   const synced = syncPipeline();
-  if (synced.copied + synced.removed > 0) say(`Updated the pipeline from this folder (${synced.copied} files copied, ${synced.removed} removed).`);
+  quickDir = `${pipelineDir}-quick`;
+  const quick = syncPipeline({ target: quickDir });
+  let linked = false;
+  try {
+    linked = lstatSync(join(quickDir, '.tools')).isSymbolicLink();
+  } catch {
+    // Not there yet.
+  }
+  // A junction on Windows needs no special rights; elsewhere this is an ordinary link.
+  if (!linked) symlinkSync(join(pipelineDir, '.tools'), join(quickDir, '.tools'), 'junction');
+  const changed = synced.copied + synced.removed + quick.removed;
+  if (changed > 0) say(`Updated the pipeline from this folder (${synced.copied} files copied, ${synced.removed + quick.removed} removed).`);
 }
 
 // --- What makes this install this install: made once, kept in .data/local.json
@@ -87,7 +104,7 @@ const { db } = database;
 if (database.applied.length > 0) say(`  database brought up to date (${database.applied.length} change${database.applied.length === 1 ? '' : 's'})`);
 const storage = createFileStorage({ dir: join(dataDir, 'storage'), baseUrl: `${url('api')}/local-storage`, secret: identity.storageSecret });
 
-// --- The render worker: jobs run here, one at a time, as the queue hands them over
+// --- The render worker: jobs run here as the queue hands them over, long ones in one line and short ones in another
 const egress = await startEgressProxy();
 process.env.CONTENTSKILLS_EGRESS_PROXY = egress.url;
 const musicCatalog = join(pipelineDir, 'library/_shared/music/catalog.json');
@@ -102,10 +119,19 @@ const jobDeps = {
   allowThemePython: true,
   builtinThemes: await builtinThemesOf(pipelineDir),
   musicCatalog: existsSync(musicCatalog) ? readFileSync(musicCatalog, 'utf8') : undefined,
+  // The next waiting job of a project joins the line it belongs to: a video to make never lands in the short line.
+  handOff: (jobId: string) => queue.enqueue(RENDER_QUEUE, { jobId }),
   log,
 };
-const queue = createLocalQueue(
-  (message) => runJob(jobDeps, message.jobId),
+// The short line: its own run folder, the same frame cache (a project has one job at a time, whichever line it is in).
+const quickDeps = quickDir ? { ...jobDeps, pipelineDir: quickDir, builtinThemes: await builtinThemesOf(quickDir) } : jobDeps;
+const queue = createLocalLanes(
+  { long: (message) => runJob(jobDeps, message.jobId), quick: (message) => runJob(quickDeps, message.jobId) },
+  async (message) => {
+    if (!quickDir) return 'long';
+    const job = await db.selectFrom('jobs').select('kind').where('id', '=', message.jobId).executeTakeFirst();
+    return job && isQuickKind(job.kind) ? 'quick' : 'long';
+  },
   (error) => log.error({ err: error }, 'a job could not be run'),
 );
 // A job that was running when this was last stopped never finished: say so, rather than leave it looking busy.

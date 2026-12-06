@@ -503,6 +503,20 @@ describe('several jobs asked of one video', () => {
     expect((await jobRow(waits)).status).toBe('queued');
     await db.updateTable('jobs').set({ status: 'failed' }).where('id', 'in', [running, waits]).execute();
   });
+
+  it('where jobs run in several lines, hands the next one waiting to its own line instead of running it here', async () => {
+    behaviour = () => 0;
+    const first = await queueJob('stills');
+    const waiting = (await db.insertInto('jobs').values({ owner_id: USER, project_id: projectId, kind: 'make', revision: (await jobRow(first)).revision, input: '{}' }).returning('id').executeTakeFirstOrThrow()).id;
+    ran = [];
+    const handed: string[] = [];
+
+    await runJob({ ...deps(), handOff: async (jobId) => void handed.push(jobId) }, first);
+    expect(ran).toHaveLength(1);
+    expect(handed).toEqual([waiting]);
+    expect((await jobRow(waiting)).status).toBe('queued');
+    await db.updateTable('jobs').set({ status: 'failed' }).where('id', '=', waiting).execute();
+  });
 });
 
 describe('what each job runs', () => {
