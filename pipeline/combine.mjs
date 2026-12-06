@@ -19,7 +19,7 @@ import {join} from 'node:path';
 import {themePath} from '../library/_shared/themes.js';
 import {cpus} from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {DEFAULT_THEME, buildTimeline, effectPlan, transitionPlan, pickOf, buildFootageTimeline, zoomAt, panesAt, voiceRuns} from './timeline.js';
+import {DEFAULT_THEME, buildTimeline, effectPlan, transitionPlan, pickOf, buildFootageTimeline, zoomAt, windowsAt, voiceRuns} from './timeline.js';
 import {sectionsOf, resolveRange, secs} from './sections.js';
 import {root, problemsOf, readStoryboard, readVoice, readProjectJson, sfxDir} from './check.mjs';
 import {effectsPython, browserBinary} from './tools.mjs';
@@ -126,7 +126,7 @@ export async function combineFootage(project, storyboard, scale, {only = null, s
 
   const round = n => Math.round(n * 1000) / 1000;
   // With "layouts", the clip's windows for every frame (null where it simply fills the frame).
-  const layout = timeline.layouts ? Array.from({length: frames}, (_, i) => { const {panes, backdrop, full, zoom} = panesAt(storyboard, timeline.track, i / fps, timeline.format); return full && zoom.scale <= 1.001 ? null : {backdrop, full, panes: panes.map(p => ({x: round(p.x), y: round(p.y), width: round(p.width), height: round(p.height), rotate: round(p.rotate), radius: round(p.radius), shadow: round(p.shadow), border: round(p.border), k: round(p.k), raw: p.raw, m: p.m.map(v => Math.round(v * 1e5) / 1e5)}))}; }) : null;
+  const layout = timeline.layouts ? Array.from({length: frames}, (_, i) => windowsAt(storyboard, timeline.track, i / fps, timeline.format)) : null;
   const accents = [...new Set(timeline.events.map(e => e.theme).filter(Boolean))].map(themeDir), footage = join(dir, storyboard.footage.file);
   const plan = {themeDir: themeDir(), accentThemeDirs: accents, fps, frames, width: W, height: H, formatWidth: width, footage,
     // a style's grade ("style" in the storyboard, library/_shared/style.js) takes the place of the theme's look

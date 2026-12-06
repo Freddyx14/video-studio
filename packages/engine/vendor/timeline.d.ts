@@ -41,3 +41,9 @@ export function effectPlan(timeline: Timeline, scale?: number): any[];
 export function transitionPlan(timeline: Timeline): any[];
 export function authoredEvents(storyboard: Storyboard, edl?: any, merge?: number): number[];
 export function voiceProvider(storyboard: Storyboard, voice: any, settings: any): string | undefined;
+/** The clip's windows the combiner draws at time t, or null where the clip simply fills the frame at its own size. */
+export function windowsAt(storyboard: Storyboard, track: any, t: number, format?: { width: number; height: number; fps?: number }): {
+  backdrop: string;
+  full: boolean;
+  panes: { x: number; y: number; width: number; height: number; m: number[]; [key: string]: any }[];
+} | null;

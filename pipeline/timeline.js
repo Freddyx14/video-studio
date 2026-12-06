@@ -389,6 +389,17 @@ export function panesAt(storyboard, track, t, format = DEFAULT_FORMAT) {
   if (state.second) panes.push(pane(state.second, {radius: state.radius, shadow: state.shadow, border: state.border, k: state.second.k, raw: state.second.raw}));
   return {panes, backdrop: state.backdrop ?? 'blur', full: state.full, zoom};
 }
+/**
+ * What the combiner draws for the clip at time t: null where the clip simply fills the frame at its own size, otherwise
+ * {backdrop, full, panes} with rounded numbers. A pane's scale "s" folds in the storyboard's zooms and the layout's own
+ * "zoom", so a full-frame window that the layout zooms is drawn zoomed even when no storyboard zoom is running.
+ */
+export function windowsAt(storyboard, track, t, format = DEFAULT_FORMAT) {
+  const {panes, backdrop, full} = panesAt(storyboard, track, t, format), round = n => Math.round(n * 1000) / 1000;
+  if (full && panes[0].s <= 1.001) return null;
+  return {backdrop, full, panes: panes.map(p => ({x: round(p.x), y: round(p.y), width: round(p.width), height: round(p.height), rotate: round(p.rotate), radius: round(p.radius),
+    shadow: round(p.shadow), border: round(p.border), k: round(p.k), raw: p.raw, m: p.m.map(v => Math.round(v * 1e5) / 1e5)}))};
+}
 /** Where the face is in the finished frame at time t (0..1 of the frame), after zooms and layouts. */
 export function faceInFrame(storyboard, track, t, format = DEFAULT_FORMAT) {
   const face = faceAt(track, t), {panes} = panesAt(storyboard, track, t, format), [a, b, c, d, e, f] = panes[0].m, W = format.width, H = format.height;
