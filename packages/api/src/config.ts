@@ -9,6 +9,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       SUPABASE_DB_URL: { required: true },
       SUPABASE_DB_SECRET_KEY: { required: true },
       REDIS_URL: { required: false, default: 'redis://127.0.0.1:6379' },
+      REDIS_TLS_REJECT_UNAUTHORIZED: { required: false, default: 'true' },
       LIBRARY_ASSETS_URL: { required: false },
       ALLOW_CUSTOM_CODE: { required: false, default: 'true' },
       ALLOW_THEME_PYTHON: { required: false, default: 'false' },
@@ -34,6 +35,8 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       secretKey: env.SUPABASE_DB_SECRET_KEY,
     },
     redisUrl: env.REDIS_URL,
+    /** False only for a Redis with a self-signed certificate (Heroku Key-Value Store): still encrypted, the server not verified. */
+    redisTlsRejectUnauthorized: env.REDIS_TLS_REJECT_UNAUTHORIZED !== 'false',
     /** Seals users' own service keys (32 bytes, base64). */
     secretsKey: env.SECRETS_KEY,
     /** The live preview service, when it is deployed. */

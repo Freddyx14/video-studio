@@ -97,7 +97,9 @@ be two projects: for example one shared sign-in for several products.
 
 ### 2. Redis
 
-Any Redis that BullMQ can use. Give its address as `REDIS_URL` to the API and to every worker.
+Any Redis that BullMQ can use. Give its address as `REDIS_URL` to the API and to every worker. If it serves `rediss://`
+with a self-signed certificate (Heroku Key-Value Store does), also set `REDIS_TLS_REJECT_UNAUTHORIZED=false` on both:
+the connection stays encrypted, but the server's certificate is not verified.
 
 ### 3. Addresses
 
@@ -113,10 +115,10 @@ not read `.env` (the web app does, when the file is there).
 
 | Service | Must have | Also reads |
 | --- | --- | --- |
-| API | `SUPABASE_AUTH_URL`, `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY` | `REDIS_URL`, `WEB_URL`, `PREVIEW_URL`, `PREVIEW_SECRET`, `SECRETS_KEY`, `LIBRARY_ASSETS_URL`, `ALLOW_CUSTOM_CODE`, `ALLOW_THEME_PYTHON`, `TRUST_PROXY`, `API_PORT` |
+| API | `SUPABASE_AUTH_URL`, `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY` | `REDIS_URL`, `REDIS_TLS_REJECT_UNAUTHORIZED`, `WEB_URL`, `PREVIEW_URL`, `PREVIEW_SECRET`, `SECRETS_KEY`, `LIBRARY_ASSETS_URL`, `ALLOW_CUSTOM_CODE`, `ALLOW_THEME_PYTHON`, `TRUST_PROXY`, `API_PORT` |
 | MCP server | `SUPABASE_AUTH_URL` | `API_URL`, `MCP_URL`, `WEB_URL`, `MCP_PORT` |
 | Preview | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY`, `PREVIEW_SECRET` | `WEB_URL`, `PIPELINE_DIR`, `PREVIEW_PORT` |
-| Render worker | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY` | `REDIS_URL`, `SECRETS_KEY`, `JOB_TIMEOUT_MINUTES`, `ALLOW_THEME_PYTHON` |
+| Render worker | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY` | `REDIS_URL`, `REDIS_TLS_REJECT_UNAUTHORIZED`, `SECRETS_KEY`, `JOB_TIMEOUT_MINUTES`, `ALLOW_THEME_PYTHON` |
 | Web app, when it is built | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PREVIEW_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_PUBLISHABLE_KEY` | `MCP_URL`, `WEB_URL`, `NEXT_PUBLIC_SIGN_UP_URL` |
 
 - `WEB_URL`, `API_URL`, `MCP_URL` and `PREVIEW_URL` are the public addresses from step 3. The defaults are the

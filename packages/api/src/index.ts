@@ -8,7 +8,7 @@ import { buildServer } from './server';
 
 const config = loadConfig();
 const db = createDb(config.db.connectionString);
-const queue = createJobQueue(config.redisUrl);
+const queue = createJobQueue(config.redisUrl, { rejectUnauthorized: config.redisTlsRejectUnauthorized });
 
 const app = await buildServer(
   makeDeps({

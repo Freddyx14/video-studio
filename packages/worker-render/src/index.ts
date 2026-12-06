@@ -15,6 +15,8 @@ const env = readEnv({
   SUPABASE_DB_URL: { required: true },
   SUPABASE_DB_SECRET_KEY: { required: true },
   REDIS_URL: { required: false, default: 'redis://127.0.0.1:6379' },
+  // False only for a Redis with a self-signed certificate (Heroku Key-Value Store). Same value as the API's.
+  REDIS_TLS_REJECT_UNAUTHORIZED: { required: false, default: 'true' },
   // Opens users' own sealed keys (their ElevenLabs key) for their own jobs. Same value as the API's.
   SECRETS_KEY: { required: false },
   // The longest one job step may run, in minutes.
@@ -57,7 +59,10 @@ const deps = {
 
 // One job at a time: a render uses every core, and the pipeline keeps one
 // project folder per name. Scale by running more workers.
-const worker = createJobWorker(env.REDIS_URL, RENDER_QUEUE, async (message) => runJob(deps, message.data.jobId), { concurrency: 1 });
+const worker = createJobWorker(env.REDIS_URL, RENDER_QUEUE, async (message) => runJob(deps, message.data.jobId), {
+  concurrency: 1,
+  rejectUnauthorized: env.REDIS_TLS_REJECT_UNAUTHORIZED !== 'false',
+});
 worker.on('ready', () => log.info({ queue: RENDER_QUEUE, pipelineDir, egressProxy: egress.url }, 'render worker ready'));
 worker.on('error', (error) => log.error({ err: error }, 'worker error'));
 
