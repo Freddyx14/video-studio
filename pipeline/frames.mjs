@@ -23,6 +23,11 @@ import {DEFAULT_FORMAT} from './timeline.js';
 
 const args = process.argv.slice(2), flag = (name, fallback) => args.includes(name) ? Number(args[args.indexOf(name) + 1]) : fallback;
 const flags = ['--scale', '--from', '--to', '--fps', '--cols', '--width', '--strip'], project = args.find((a, i) => !a.startsWith('--') && !flags.includes(args[i - 1]));
+// A frame at the page's size. A picture that could not be written stops the run, so the list of frames never names a missing file.
+const small = (from, width, quality, to, at) => {
+  const made = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', from, '-vf', `scale=${width}:-2`, '-q:v', String(quality), to], {stdio: 'inherit'});
+  if (made.status !== 0) throw Error(`The frame at ${at.toFixed(2)} s could not be drawn (ffmpeg could not write ${to}).`);
+};
 try {
   const storyboard = readStoryboard(project);
   if (!storyboard.footage) throw Error('npm run frames is for footage projects. For shot storyboards use: npm run stills <project>');
@@ -43,6 +48,7 @@ try {
     times.push(...strip.times);
   }
   if (args.includes('--from')) { const step = 1 / flag('--fps', 4); for (let t = flag('--from', 0); t <= flag('--to', storyboard.footage.duration) + 1e-6; t += step) times.push(t); }
+  if (scenes && !scenes.length && scenes.alone) throw Error(`"${project}" has no sections yet, so there are no storyboard frames to draw. Add sections to the storyboard first.`);
   if (!times.length) throw Error('Usage: node pipeline/frames.mjs <project> <seconds> [...]   or   --from <s> --to <s> [--fps 4]');
   const only = [...new Set(times.map(t => Math.max(0, Math.min(total - 1, Math.round(t * fps)))))].sort((a, b) => a - b);
   rmSync(join(root, 'projects', project, 'out', 'frames'), {recursive: true, force: true});
@@ -53,7 +59,7 @@ try {
     for (const f of readdirSync(dir)) if (f.endsWith('.jpg')) rmSync(join(dir, f));
     const board = scenes.map((s, i) => {
       const f = Math.max(0, Math.min(total - 1, Math.round(s.t * fps))), file = `${String(i + 1).padStart(2, '0')}-${s.id}.jpg`;
-      spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', join(output, String(f).padStart(5, '0') + '.jpg'), '-vf', 'scale=378:-2', '-q:v', '3', join(dir, file)], {stdio: 'inherit'});
+      small(join(output, String(f).padStart(5, '0') + '.jpg'), 378, 3, join(dir, file), f / fps);
       return {id: s.id, t: +(f / fps).toFixed(2), file};
     });
     writeFileSync(join(dir, 'board.json'), JSON.stringify({made: Date.now(), duration: storyboard.footage.duration, frames: board}));
@@ -63,7 +69,7 @@ try {
     const dir = join(root, 'projects', project, 'out', 'review', 'strip'); rmSync(dir, {recursive: true, force: true}); mkdirSync(dir, {recursive: true});
     const frames = strip.times.map((t, i) => {
       const f = Math.max(0, Math.min(total - 1, Math.round(t * fps))), file = `${String(i + 1).padStart(2, '0')}.jpg`;
-      spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', join(output, String(f).padStart(5, '0') + '.jpg'), '-vf', 'scale=270:-2', '-q:v', '4', join(dir, file)], {stdio: 'inherit'});
+      small(join(output, String(f).padStart(5, '0') + '.jpg'), 270, 4, join(dir, file), f / fps);
       return {t: +(f / fps).toFixed(2), file};
     });
     writeFileSync(join(dir, 'strip.json'), JSON.stringify({made: Date.now(), step: strip.step, duration: storyboard.footage.duration, frames}));
