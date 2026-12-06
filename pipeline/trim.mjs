@@ -127,6 +127,12 @@ function moveHistory(project, move) {
 }
 
 export function trim(project, wanted, {make = false, log = console.log} = {}) {
+  const result = applyTrim(project, wanted, log);
+  if (make) makeAfterTrim(project);
+  return result;
+}
+
+function applyTrim(project, wanted, log) {
   const P = join(root, 'projects', project), E = join(P, 'edit'), edlFile = join(E, 'edl.json');
   if (!existsSync(edlFile)) throw Error(`projects/${project} has no edit/edl.json: trimming works on a cut made by npm run cut.`);
   const edl = JSON.parse(readFileSync(edlFile, 'utf8')), fps = edl.fps ?? 30, D = edl.duration.after;
@@ -208,16 +214,17 @@ export function trim(project, wanted, {make = false, log = console.log} = {}) {
     const fin = join(out, '.trimmed.mp4');
     run('ffmpeg', ['-v', 'error', '-y', '-i', cut, '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-r', String(fps), '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', fin], 'Trimming the video');
-    renameSync(fin, cut); log(`Trimmed out/cut.mp4 (${after.toFixed(2)} s). The full re-make is not run: ask for it when you want one.`);
+    renameSync(fin, cut); log(`Trimmed out/cut.mp4 (${after.toFixed(2)} s).`);
     rechunk(project, cut, move, ranges, JSON.parse(readFileSync(sbFile, 'utf8')), log);
   }
   moveNotes(project, log);
   moveHistory(project, move);
-  if (make) {
-    const r = spawnSync(process.execPath, [join(root, 'pipeline/make.mjs'), project, '--scale', '1'], {cwd: root, stdio: 'inherit'});
-    if (r.status !== 0) throw Error('The make failed: see out/make.log.');
-  }
   return {ranges, removed, before: D, after};
+}
+
+function makeAfterTrim(project) {
+  const r = spawnSync(process.execPath, [join(root, 'pipeline/make.mjs'), project, '--scale', '1'], {cwd: root, stdio: 'inherit'});
+  if (r.status !== 0) throw Error('The trim was applied, but the make failed. Retry only the make to avoid cutting the video again.');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) try {
@@ -238,6 +245,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) try {
     if (!told) { console.log(`Waiting for ${drawing.map(j => j.section).join(', ')} to finish splicing in…`); told = true; }
     await new Promise(r => setTimeout(r, 1500));
   }
-  await lockProject(project);
-  trim(project, wanted, {make: argv.includes('--make')});
+  const release = await lockProject(project);
+  try { trim(project, wanted); } finally { release(); }
+  if (argv.includes('--make')) makeAfterTrim(project);
 } catch (error) { console.error(error.message); process.exitCode = 1; }
