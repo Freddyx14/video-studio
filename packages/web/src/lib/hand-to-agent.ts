@@ -4,12 +4,13 @@ import { notifications } from '@mantine/notifications';
  * Copies a request for the user's agent and says what to do with it. The open-source pages start an agent on
  * the user's machine where they can; here the agent is whichever one the user has connected, so they paste it.
  */
-export async function handToAgent(request: string, what: string, message = 'Paste it into your agent’s chat.'): Promise<void> {
+export async function handToAgent(request: string, what: string, message = 'Paste it into your agent’s chat. Nothing starts until you do.'): Promise<void> {
   try {
     await navigator.clipboard.writeText(request);
-    notifications.show({ title: `${what}: request copied`, message, autoClose: 8000 });
+    // It stays until it is closed: missing it would leave the request unsent with nothing on screen to say so.
+    notifications.show({ id: 'hand-to-agent', title: `${what}: request copied`, message, autoClose: false });
   } catch {
     // No clipboard access (an insecure origin, or the permission was refused): show it to copy by hand.
-    notifications.show({ title: `${what}: send this to your agent`, message: request, autoClose: false });
+    notifications.show({ id: 'hand-to-agent', title: `${what}: send this to your agent`, message: request, autoClose: false });
   }
 }

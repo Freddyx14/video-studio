@@ -1460,7 +1460,7 @@ button.cs-edits-shot {
   }
 }
 
-/* A quieter editor. Two solid buttons say what to do next ("Finish video", "Fix now"); every other button is words
+/* A quieter editor. Two solid buttons say what to do next ("Finish video", "Add note"); every other button is words
    alone until the pointer is on it. */
 .mantine-Button-root.cs-ghost[data-variant='default'] {
   background: transparent;

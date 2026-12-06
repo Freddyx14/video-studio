@@ -4,7 +4,6 @@ import type { Mark, Project } from '@contentskills/api-schema';
 import { ActionIcon, Button, Card, Group, Modal, Portal, Select, Skeleton, Slider, Stack, Text, Textarea, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { handToAgent, noteRequest } from './agent-request';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, unwrap } from '@/lib/api';
@@ -72,8 +71,6 @@ export function ReviewMode({ project }: { project: Project }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  // After a to-do is saved on purpose, running the saved ones is the likely next step, until the user writes again.
-  const [savedTodo, setSavedTodo] = useState(false);
   // Cuts marked but not yet made: several can be marked across the video and made in one go, as on the open-source page.
   const [cuts, setCuts] = useState<{ start: number; end: number }[]>([]);
   const [confirmingTrim, trimModal] = useDisclosure(false);
@@ -178,7 +175,6 @@ export function ReviewMode({ project }: { project: Project }) {
   };
   const type = (text: string) => {
     patch({ note: text });
-    if (text.trim()) setSavedTodo(false);
     if (text.trim() && !draft.note.trim() && !draft.pin && !draft.pinOff) void pinFrame(key);
   };
 
@@ -254,10 +250,10 @@ export function ReviewMode({ project }: { project: Project }) {
     return () => globalThis.removeEventListener('keydown', onKey);
   }, []);
 
-  // "Fix now" saves the instruction, marks it as with the agent and copies the request for it alone.
-  // "Add to-do" only saves it. Either way the pinned frame goes with it and the shot's draft is cleared.
+  // Adding a note only saves it: the notes go to the agent together, with the one button over the list.
+  // The pinned frame goes with the note and the shot's draft is cleared.
   const add = useMutation({
-    mutationFn: async ({ kind, fix }: { kind: Mark['kind']; fix: boolean }) => {
+    mutationFn: async ({ kind }: { kind: Mark['kind'] }) => {
       const id = key;
       const held = draft;
       const where = span;
@@ -280,12 +276,10 @@ export function ReviewMode({ project }: { project: Project }) {
         if (frame !== held.pin) URL.revokeObjectURL(frame.preview);
       }
       const text = held.note.trim() || (kind === 'cut' ? 'Remove this part' : '');
-      let mark = await unwrap(api.marks.add({ params: { name: project.name }, body: { note: text, kind, stage: 'video', section: section?.id ?? '', start: where.start, end: where.end, shots: pictures } }));
-      // The instruction is saved by now. If marking it as started fails it stays a to-do, and is not written a second time.
-      if (fix) mark = await unwrap(api.marks.update({ params: { name: project.name, id: mark.id }, body: { status: 'in-progress' } })).catch(() => mark);
-      return { mark, id, fix, sent: held.note };
+      const mark = await unwrap(api.marks.add({ params: { name: project.name }, body: { note: text, kind, stage: 'video', section: section?.id ?? '', start: where.start, end: where.end, shots: pictures } }));
+      return { mark, id, sent: held.note };
     },
-    onSuccess: async ({ mark, id, fix, sent }) => {
+    onSuccess: async ({ id, sent }) => {
       setDrafts((current) => {
         const next = { ...current };
         const draft = next[id];
@@ -296,10 +290,8 @@ export function ReviewMode({ project }: { project: Project }) {
         else delete next[id];
         return next;
       });
-      setSavedTodo(!fix);
       await queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey });
-      if (fix) await handToAgent(noteRequest(project.name, mark, project.kind === 'footage'), 'Fix now');
-      else notifications.show({ message: 'Saved as a to-do. Run it when you are ready.' });
+      notifications.show({ id: 'note-saved', message: 'Note saved. Add more, then send them all to your agent.' });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
@@ -346,8 +338,9 @@ export function ReviewMode({ project }: { project: Project }) {
     return found?.url ?? null;
   };
   // What is happening to one section: being re-made now, or its last change failed.
+  // A whole-video make re-makes every section.
   const stateOf = (id: string): 'working' | 'failed' | null => {
-    if (jobs.active?.section === id) return 'working';
+    if (jobs.active?.section === id || jobs.active?.kind === 'make') return 'working';
     const last = jobs.list.find((job) => job.section === id && (job.kind === 'patch' || job.kind === 'preview'));
     return last?.status === 'failed' && last.kind === 'patch' ? 'failed' : null;
   };
@@ -363,8 +356,8 @@ export function ReviewMode({ project }: { project: Project }) {
   const pct = (seconds: number) => `${(seconds / duration) * 100}%`;
   const canTrim = project.kind === 'footage' && !project.finishedAt && !jobs.busy && section !== null && !earlier;
 
-  const submit = (kind: Mark['kind'], fix: boolean) => {
-    if (!add.isPending) add.mutate({ kind, fix });
+  const submit = (kind: Mark['kind']) => {
+    if (!add.isPending) add.mutate({ kind });
   };
   // Full screen brings the browser's own controls with it, and gives them back on the way out.
   const fullScreen = () => {
@@ -516,10 +509,10 @@ export function ReviewMode({ project }: { project: Project }) {
             value={note}
             onChange={(event) => type(event.currentTarget.value)}
             onKeyDown={(event) => {
-              // ⌘↵ = Fix now.
+              // ⌘↵ = Add note.
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && note.trim()) {
                 event.preventDefault();
-                submit('change', true);
+                submit('change');
               }
             }}
           />
@@ -559,27 +552,18 @@ export function ReviewMode({ project }: { project: Project }) {
             )
           )}
           <Group gap="xs">
-            {/* Empty, the two look the same; once there is something to send, "Fix now" is the main action. */}
+            {/* The one button here: a note is only saved. Sending them all is the button over the list. */}
             <Button
               variant={note.trim() ? 'filled' : 'default'}
               className="cs-go cs-b1"
-              // Once there is something to send, the button says how to send it without leaving the keyboard.
+              // Once there is something to save, the button says how to save it without leaving the keyboard.
               rightSection={note.trim() ? <kbd className="cs-keys">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'}</kbd> : undefined}
-              leftSection={
-                // A little sparkle: this is the button that makes the change happen.
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
-                </svg>
-              }
-              loading={add.isPending && add.variables?.fix === true}
+              loading={add.isPending && add.variables?.kind === 'change'}
               disabled={!note.trim() || add.isPending}
-              title="⌘↵ · Starts this one instruction now: saves it and copies the request for your agent. Your other to-dos stay saved."
-              onClick={() => submit('change', true)}
+              title="Saves this note. Add as many as you like, then send them to your agent together."
+              onClick={() => submit('change')}
             >
-              Fix now
-            </Button>
-            <Button className="cs-b1 cs-ghost" variant="default" loading={add.isPending && add.variables?.fix === false && add.variables.kind === 'change'} disabled={!note.trim() || add.isPending} title="Saves the instruction without running it" onClick={() => submit('change', false)}>
-              Add to-do
+              Add note
             </Button>
           </Group>
 
@@ -611,8 +595,8 @@ export function ReviewMode({ project }: { project: Project }) {
               leftSection={<Icon d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5" />}
               loading={add.isPending && add.variables?.kind === 'cut'}
               disabled={span.end <= span.start || add.isPending}
-              title="Saves a to-do to remove this stretch. Nothing is cut until it is run."
-              onClick={() => submit('cut', false)}
+              title="Saves a note to remove this stretch. Nothing is cut until your agent has the notes."
+              onClick={() => submit('cut')}
             >
               Remove {clock(span.start)} – {clock(span.end)}
             </Button>
@@ -643,8 +627,9 @@ export function ReviewMode({ project }: { project: Project }) {
           onRetry={() => void marks.refetch()}
           selected={section?.id ?? null}
           shotState={stateOf}
+          videoBehind={(jobs.list.find((job) => ['make', 'patch', 'trim', 'undo'].includes(job.kind) && job.finishedAt)?.revision ?? project.revision) < project.revision}
           working={jobs.active ? jobWords(jobs.active) : null}
-          emphasis={savedTodo && !note.trim()}
+          emphasis={!note.trim()}
           onSelect={selectShot}
           onReview={(mark) => {
             const home = project.sections.find((entry) => entry.id === mark.section);
@@ -694,7 +679,7 @@ export function ReviewMode({ project }: { project: Project }) {
                     ↑ ↓: shots (on the strip) · M: write · L: loop · Esc: whole shot
                     <br />
                     Drag on the ruler to mark a part of the video.
-                    <br />“Fix now” and the Run buttons copy a request to paste into your agent’s chat.
+                    <br />“Send notes to my agent” copies one request to paste into your agent’s chat.
                   </>
                 }
               >

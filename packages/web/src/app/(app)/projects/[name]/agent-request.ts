@@ -24,11 +24,16 @@ export function noteRequest(project: string, mark: Pick<Mark, 'id' | 'section' |
     .join(' ');
 }
 
-export const allNotesRequest = (project: string) =>
+/** "Send notes to my agent" in the editor: every note that is waiting, named, in one request. */
+export const allNotesRequest = (project: string, ids: string[], footage: boolean) =>
   [
-    `Apply my open video notes on the ContentSkills project "${project}" and make a new version of the video.`,
-    `List them with contentskills_list_notes (status "open").`,
-    `Change only what the notes ask, save the storyboard, then start a make (contentskills_start_job with kind "make"; the current video is kept as an earlier version) and follow the quality-check skill until it passes.`,
+    `Apply my video notes on the ContentSkills project "${project}": ${ids.join(', ')}, and only those.`,
+    `Read them with contentskills_list_notes (each says its section and time, and may have screenshots under "review-shots/"), and the project with contentskills_get_project.`,
+    `Change only what the notes ask and save the storyboard once.`,
+    footage
+      ? `Then re-make only the sections that changed, one after another: contentskills_start_job with kind "patch", the section, the ids of its notes in marks and a label of a few words on what changed. Start a full make (kind "make") only when a note is about the whole video or most sections changed.`
+      : `Then start a make (contentskills_start_job with kind "make"; the current video is kept as an earlier version).`,
+    `Look at the result, follow the quality-check skill and fix what is wrong.`,
     `Finish by marking each note done with contentskills_update_note and a reply saying what you changed.`,
   ].join(' ');
 

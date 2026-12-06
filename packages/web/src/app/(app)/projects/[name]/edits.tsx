@@ -12,13 +12,15 @@ import { marksQuery, Shots } from './notes';
 
 type Section = Project['sections'][number];
 
-/** What one instruction is doing: saved for later, with the agent, back from the agent, or stuck. */
-export type EditState = 'todo' | 'editing' | 'ready' | 'failed';
+/** What one instruction is doing: saved for later, handed over but not picked up, with the agent, back from the agent, or stuck. */
+export type EditState = 'todo' | 'sent' | 'editing' | 'saved' | 'ready' | 'failed';
 
 // Each state has its own colour and mark, so the list reads at a glance: grey, blue and turning, green tick, red warning.
 const STATE: Record<EditState, { label: string; tone: string; mark: string | null }> = {
   todo: { label: 'To do', tone: 'plain', mark: null },
+  sent: { label: 'Not picked up yet', tone: 'wait', mark: null },
   editing: { label: 'Editing', tone: 'run', mark: null },
+  saved: { label: 'Not in the video yet', tone: 'wait', mark: null },
   ready: { label: 'Ready to review', tone: 'ok', mark: '✓' },
   failed: { label: 'Failed', tone: 'fail', mark: '⚠' },
 };
@@ -31,11 +33,13 @@ export function shotName(section: Section): string {
 
 /**
  * An instruction's state, from the note and the jobs on its shot. A note handed to the agent is "in-progress"
- * until the agent marks it done; a re-make of its shot that failed meanwhile shows as failed.
+ * until the agent marks it done; a re-make of its shot that failed meanwhile shows as failed. Sending only copies
+ * the request, so until a job runs on the shot or the agent writes back, nothing is being edited: it is waiting.
+ * A done note while the storyboard is newer than the video is in the storyboard only: there is nothing new to review yet.
  */
-export function editState(mark: Mark, shot: 'working' | 'failed' | null): EditState {
-  if (mark.status === 'done') return 'ready';
-  if (mark.status === 'in-progress') return shot === 'failed' ? 'failed' : 'editing';
+export function editState(mark: Mark, shot: 'working' | 'failed' | null, videoBehind = false): EditState {
+  if (mark.status === 'done') return shot === 'working' ? 'editing' : videoBehind ? 'saved' : 'ready';
+  if (mark.status === 'in-progress') return shot === 'failed' ? 'failed' : shot === 'working' || mark.reply ? 'editing' : 'sent';
   return shot === 'working' ? 'editing' : 'todo';
 }
 
@@ -66,7 +70,7 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
     mutationFn: () => unwrap(api.marks.update({ params: { name: project, id: mark.id }, body: { status: 'in-progress' } })),
     onSuccess: async (next) => {
       await refresh();
-      await handToAgent(noteRequest(project, next, footage), state === 'failed' ? 'Retry' : 'Run now');
+      await handToAgent(noteRequest(project, next, footage), state === 'failed' ? 'Retry' : 'This note');
     },
     onError: fail,
   });
@@ -137,14 +141,14 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
         </div>
         <Group gap={6} wrap="nowrap" className="cs-edit-actions" data-keep={state !== 'todo' || undefined}>
           {showStatus && state !== 'todo' && <Status state={state} />}
-          {state === 'todo' && !locked && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Start this instruction alone: copies the request for your agent. Your other to-dos stay saved." onClick={() => run.mutate()}>
-              Run now
-            </Button>
-          )}
           {state === 'failed' && !locked && (
             <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Copies the request for your agent again" onClick={() => run.mutate()}>
               Retry
+            </Button>
+          )}
+          {state === 'sent' && !locked && (
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Nothing happens until your agent gets the request: copies it again to paste into your agent's chat" onClick={() => run.mutate()}>
+              Copy again
             </Button>
           )}
           {state === 'editing' && (
@@ -164,6 +168,7 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
+              {state === 'todo' && !locked && <Menu.Item onClick={() => run.mutate()}>Send only this one</Menu.Item>}
               {state !== 'ready' && <Menu.Item onClick={() => setEditing(mark.note)}>Edit the text</Menu.Item>}
               <Menu.Item onClick={() => duplicate.mutate()}>Duplicate</Menu.Item>
               {state === 'ready' ? (
@@ -198,6 +203,7 @@ export function Edits({
   onRetry,
   selected,
   shotState,
+  videoBehind = false,
   working,
   emphasis,
   onSelect,
@@ -210,9 +216,11 @@ export function Edits({
   onRetry: () => void;
   selected: string | null;
   shotState: (id: string) => 'working' | 'failed' | null;
+  /** The storyboard has changed since the video on screen was made, so done notes are not in it yet. */
+  videoBehind?: boolean;
   /** What the worker is doing right now, in a sentence, or null. */
   working: string | null;
-  /** The user has just saved a to-do on purpose: running the saved ones is now the likely next step. */
+  /** Nothing is being typed: sending the saved notes is the next step, so its button is the solid one. */
   emphasis: boolean;
   onSelect: (section: Section) => void;
   onReview: (mark: Mark) => void;
@@ -220,18 +228,33 @@ export function Edits({
   const footage = project.kind === 'footage';
   const locked = Boolean(project.finishedAt);
   const home = (mark: Mark) => project.sections.find((section) => section.id === mark.section) ?? project.sections.find((section) => mark.start >= section.start - 0.001 && mark.start < section.end) ?? null;
-  const states = new Map(marks.map((mark) => [mark.id, editState(mark, mark.section ? shotState(mark.section) : null)]));
+  const states = new Map(marks.map((mark) => [mark.id, editState(mark, mark.section ? shotState(mark.section) : null, videoBehind)]));
   const count = (state: EditState) => marks.filter((mark) => states.get(mark.id) === state && mark.kind !== 'keep').length;
   const todo = count('todo');
   const summary = [
     [count('editing'), 'editing'],
+    [count('sent'), 'not picked up yet'],
     [todo, 'to do'],
     [count('failed'), 'failed'],
+    [count('saved'), 'not in the video yet'],
     [count('ready'), 'ready to review'],
   ]
     .filter(([n]) => Number(n) > 0)
     .map(([n, word]) => `${n} ${word}`)
     .join(' · ');
+  // One button hands over everything that is waiting: the to-dos, and what was sent before but never picked up, so
+  // one paste always covers all of it. The notes are marked as sent first; the request names them.
+  const queryClient = useQueryClient();
+  const pending = marks.filter((mark) => mark.kind !== 'keep' && ['todo', 'sent'].includes(states.get(mark.id) ?? ''));
+  const send = useMutation({
+    mutationFn: async () => {
+      await Promise.all(pending.filter((mark) => mark.status === 'open').map((mark) => unwrap(api.marks.update({ params: { name: project.name, id: mark.id }, body: { status: 'in-progress' } }))));
+      return pending.map((mark) => mark.id);
+    },
+    onSuccess: (ids) => handToAgent(allNotesRequest(project.name, ids, footage), `${ids.length} note${ids.length === 1 ? '' : 's'} for your agent`),
+    onError: (error) => notifications.show({ color: 'red', message: error.message }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey }),
+  });
   const groups = [
     ...project.sections.map((section, index) => ({ section, index, list: marks.filter((mark) => home(mark)?.id === section.id).sort((a, b) => a.start - b.start) })),
     { section: null, index: -1, list: marks.filter((mark) => !home(mark)) },
@@ -248,10 +271,10 @@ export function Edits({
               {todo > 0 && !locked && ' · Creates a new version.'}
             </Text>
           </div>
-          {todo > 0 && !locked && (
-            <Tooltip label="Hands every to-do to your agent in one go. This makes a new version of the video; the current one is kept." multiline w={260}>
-              <Button size="compact-sm" variant={emphasis ? 'filled' : 'default'} className="cs-go cs-b2 cs-ghost" onClick={() => void handToAgent(allNotesRequest(project.name), `Run ${todo} to-do${todo === 1 ? '' : 's'}`)}>
-                Run {todo} to-do{todo === 1 ? '' : 's'}
+          {pending.length > 0 && !locked && (
+            <Tooltip label="Copies one request for all of these notes. Paste it into your agent’s chat: nothing starts until you do. The current video is kept." multiline w={260}>
+              <Button size="compact-sm" variant={emphasis && todo > 0 ? 'filled' : 'default'} className="cs-go cs-b2 cs-ghost" loading={send.isPending} onClick={() => send.mutate()}>
+                {todo > 0 ? `Send ${pending.length} note${pending.length === 1 ? '' : 's'} to my agent` : 'Copy the request again'}
               </Button>
             </Tooltip>
           )}
@@ -275,7 +298,7 @@ export function Edits({
           </Group>
         ) : groups.length === 0 ? (
           <Text size="sm" c="dimmed" p="sm">
-            Choose a shot, say what should change, then “Fix now” or “Add to-do”. Each instruction shows here with its own status.
+            Choose a shot, say what should change, then “Add note”. When your notes are in, send them all to your agent with one button here.
           </Text>
         ) : (
           groups.map(({ section, index, list }) => {
@@ -303,7 +326,7 @@ export function Edits({
                   mark={mark}
                   shot={section}
                   showStatus={!only}
-                  progress={working && section && shotState(section.id) === 'working' ? working : 'Your agent has this instruction. It turns to “Ready to review” here when the change is in. You can keep working on other shots.'}
+                  progress={working && section && shotState(section.id) === 'working' ? working : 'Your agent has this note. It turns to “Ready to review” here when the change is in. You can keep working on other shots.'}
                   state={states.get(mark.id) ?? 'todo'} footage={footage} locked={locked} onReview={onReview} />
               ))}
             </div>
