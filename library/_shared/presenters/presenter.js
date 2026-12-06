@@ -9,6 +9,7 @@
 //   height  px tall (default 560); bottom: px from the frame's bottom edge (negative = feet below it, default -40)
 //   room    the player scales each shot's picture by this (default .8, from the top centre) so the graphics sit above
 //           the character instead of under it; captions are not scaled
+//   energy  0..2 (default 0: stands and bobs): how much it wanders left and right, leans and hops while talking
 
 const RATE = 60;                                     // mouth envelope samples per second
 
@@ -70,9 +71,17 @@ export async function mountPresenter(host, spec, {project, shots, words, duratio
   const lottie = await lottieRuntime();
   const name = spec.name ?? 'mushroom', base = `/library/_shared/presenters/${name}`;
   const [bodyData, mouthData] = await Promise.all(['body', 'mouth'].map(part => fetch(`${base}/${part}.json`).then(r => { if (!r.ok) throw Error(`No presenter "${name}"`); return r.json(); })));
-  const tall = spec.height ?? 560, wide = tall * bodyData.w / bodyData.h, x = spec.x ?? 840, bottom = spec.bottom ?? -40;
+  const tall = spec.height ?? 560, wide = tall * bodyData.w / bodyData.h, x = spec.x ?? 840, bottom = spec.bottom ?? -40, energy = Math.max(0, Math.min(2, spec.energy ?? 0));
+  // glow: a neon halo that pulses with the voice (true = magenta and cyan, or one hex colour); hue: turns the
+  // character's own colours round the colour wheel, in degrees, and saturates them (-60 makes the red cap magenta)
+  const HEX = /^#[0-9a-f]{3,8}$/i, glow = spec.glow === true ? ['#ff3df0', '#3de8ff'] : HEX.test(spec.glow ?? '') ? [spec.glow, spec.glow] : null;
+  // with a glow the colours also drift slowly (±25° round the wheel), for a gently psychedelic shimmer
+  const hue = Math.max(-180, Math.min(180, Number(spec.hue) || 0));
+  const tint = t => { const h = hue + (glow ? Math.sin(t * .7) * 25 : 0); return h ? `hue-rotate(${h.toFixed(1)}deg) saturate(1.7) brightness(1.1) ` : ''; };
+  const shine = (open, t) => glow ? `${tint(t)}drop-shadow(0 0 ${(8 + 8 * open).toFixed(1)}px ${glow[0]}) drop-shadow(0 0 ${(26 + 24 * open).toFixed(1)}px ${glow[0]}) drop-shadow(0 0 ${(60 + 40 * open).toFixed(1)}px ${glow[1]}) drop-shadow(0 0 ${(110 + 40 * open).toFixed(1)}px ${glow[1]})`
+    : `${tint(t)}drop-shadow(0 18px 30px rgba(0,0,0,.45))`;
   const box = host.ownerDocument.createElement('div');
-  Object.assign(box.style, {position: 'absolute', left: `${x - wide / 2}px`, top: `${frameH - bottom - tall}px`, width: `${wide}px`, height: `${tall}px`, transformOrigin: '50% 100%', pointerEvents: 'none', filter: 'drop-shadow(0 18px 30px rgba(0,0,0,.45))'});
+  Object.assign(box.style, {position: 'absolute', left: `${x - wide / 2}px`, top: `${frameH - bottom - tall}px`, width: `${wide}px`, height: `${tall}px`, transformOrigin: '50% 100%', pointerEvents: 'none', filter: shine(0, 0)});
   const layers = ['body', 'mouth'].map(() => { const d = document.createElement('div'); Object.assign(d.style, {position: 'absolute', inset: '0'}); box.append(d); return d; });
   host.append(box);
   const body = lottie.loadAnimation({container: layers[0], renderer: 'svg', loop: false, autoplay: false, animationData: bodyData});
@@ -85,8 +94,12 @@ export async function mountPresenter(host, spec, {project, shots, words, duratio
       body.goToAndStop((t * bodyData.fr) % bodyFrames, true);
       mouth.goToAndStop((track.round[i] ? M + 1 : 0) + open * M, true);        // wide shape on frames 0..M, round on M+1..2M+1
       const pop = t < .45 ? 1 - Math.pow(1 - t / .45, 3) * (1 - .55) : 1;            // springs up at the start
-      const bob = Math.sin(t * Math.PI * 2 * .8) * 6, sway = Math.sin(t * Math.PI * 2 * .4) * 1.6;
-      box.style.transform = `translateY(${bob.toFixed(2)}px) rotate(${sway.toFixed(2)}deg) scale(${(pop * (1 - .025 * open)).toFixed(4)}, ${(pop * (1 + .045 * open)).toFixed(4)})`;
+      // energy: the character also wanders left and right, leans into the move and hops on loud syllables
+      const walk = energy * (Math.sin(t * Math.PI * 2 * .23) * 70 + Math.sin(t * Math.PI * 2 * .61 + 1) * 22);
+      const lean = energy * (Math.cos(t * Math.PI * 2 * .23) * 5 + Math.sin(t * Math.PI * 2 * 1.1) * 1.5);
+      const bob = Math.sin(t * Math.PI * 2 * .8) * 6 * (1 + energy) - energy * open * 16, sway = Math.sin(t * Math.PI * 2 * .4) * 1.6 + lean;
+      if (glow) box.style.filter = shine(open, t);
+      box.style.transform = `translate(${walk.toFixed(2)}px, ${bob.toFixed(2)}px) rotate(${sway.toFixed(2)}deg) scale(${(pop * (1 - .025 * open)).toFixed(4)}, ${(pop * (1 + .045 * open)).toFixed(4)})`;
     },
     dispose() { body.destroy(); mouth.destroy(); box.remove(); },
   };

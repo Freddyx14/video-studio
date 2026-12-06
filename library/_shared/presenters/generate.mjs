@@ -63,12 +63,19 @@ const skin = group([
   group([bellyShape(), fill(C.skin)]),
   group([headShape(), bellyShape(), stroke(C.line, OUT * 2)]),
 ]);
-const arm = (side, swing) => group([group([ellipse([46, 74], [0, 30]), fill(C.skin), stroke(C.line, OUT)])], {p: [260 + side * 112, 424], a: [0, 0], r: swing});
+// arms grow from the shoulders, drawn over the body, each ending in a round mitten hand. They are raised, pointing
+// up and out at what is on screen above the presenter, and bob a little (left arm clockwise = outwards, right arm
+// the mirror; 180 would be straight up)
+const arm = (side, swing) => group([
+  group([ellipse([50, 50], [0, 84]), fill(C.skin), stroke(C.line, OUT)]),
+  group([ellipse([34, 74], [0, 34]), fill(C.skin), stroke(C.line, OUT)]),
+], {p: [260 + side * 112, 410], a: [0, 0], r: swing});
+const wave = side => [[0, 138], [30, 156], [60, 134], [90, 152], [LOOP, 138]].map(([t, r]) => [t, -side * r]);
 const body = comp('mushroom-body', LOOP, [
   layer('cap', [cap]),
   layer('face', [eye(214), eye(306), group([ellipse([46, 22], [176, 370]), fill(C.cheek, 75)]), group([ellipse([46, 22], [344, 370]), fill(C.cheek, 75)])]),
+  layer('arms', [arm(-1, wave(-1)), arm(1, wave(1))]),
   layer('skin', [skin]),
-  layer('arms', [arm(-1, [[0, 18], [60, 6], [LOOP, 18]]), arm(1, [[0, -18], [60, -6], [LOOP, -18]])]),
   layer('gills', [gills]),
   layer('feet', [group([ellipse([74, 40], [212, 552]), fill(C.foot), stroke(C.line, OUT)]), group([ellipse([74, 40], [308, 552]), fill(C.foot), stroke(C.line, OUT)])]),
   layer('shadow', [group([ellipse([300, 34], [260, 574]), fill('#000000', 30)])]),
