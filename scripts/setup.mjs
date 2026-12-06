@@ -108,7 +108,9 @@ try {
   // Its own closing lines point at the open-source repo's commands (npm run dashboard), which are not this repo's:
   // everything else it prints is shown as it comes.
   await new Promise((done, fail) => {
-    const child = spawn(process.execPath, ['pipeline/setup.mjs', ...(LITE ? ['--lite'] : [])], { cwd: pipeline, stdio: ['inherit', 'pipe', 'inherit'] });
+    const child = spawn(process.execPath, ['pipeline/setup.mjs', ...(LITE ? ['--lite'] : [])], {
+      cwd: pipeline, env: { ...process.env, CONTENTSKILLS_MEDIA_ROOT: root }, stdio: ['inherit', 'pipe', 'inherit'],
+    });
     let rest = '';
     child.stdout.on('data', (chunk) => {
       const lines = (rest + chunk.toString('utf8')).split('\n');
@@ -118,6 +120,7 @@ try {
     child.on('error', fail);
     child.on('close', (code) => (code === 0 ? done() : fail(new Error("installing the pipeline's tools failed"))));
   });
+  syncPipeline(); // Copy any media that setup restored in the checkout.
 
   if (STACK) {
     say('Uploading the library previews');
