@@ -227,6 +227,23 @@ describe('jobs that stop without finishing', () => {
     await h.db.updateTable('jobs').set({ status: 'failed' }).where('project_id', '=', id).execute();
   });
 
+  it('lets the video be asked for while the scenes are still waiting to be drawn, and only once', async () => {
+    const name = 'sections';
+    const id = (await h.db.selectFrom('projects').select('id').where('name', '=', name).executeTakeFirstOrThrow()).id;
+    const drawing = await api.jobs.start({ params: { name }, body: { kind: 'frames', mode: 'scenes' } });
+    if (!drawing.ok) throw new Error(drawing.error.message);
+    const project = await api.projects.get({ params: { name } });
+    if (!project.ok) throw new Error(project.error.message);
+    const approved = await api.projects.approve({ params: { name }, body: { revision: project.data.revision } });
+    if (!approved.ok) throw new Error(approved.error.message);
+    const make = await api.jobs.start({ params: { name }, body: { kind: 'make' } });
+    expect(make).toMatchObject({ ok: true, data: { status: 'queued' } });
+    // a second video, or anything else, still waits for this one
+    expect(await api.jobs.start({ params: { name }, body: { kind: 'make' } })).toMatchObject({ status: 409 });
+    expect(await api.jobs.start({ params: { name }, body: { kind: 'frames', mode: 'scenes' } })).toMatchObject({ status: 409 });
+    await h.db.updateTable('jobs').set({ status: 'failed' }).where('project_id', '=', id).execute();
+  });
+
   it('offers the lean draft only for a talking-head video', async () => {
     await api.projects.create({ body: { name: 'from-a-script', storyboard: faceless as Record<string, unknown> } });
     const refused = await api.jobs.start({ params: { name: 'from-a-script' }, body: { kind: 'lean' } });

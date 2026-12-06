@@ -193,6 +193,8 @@ export function StoryboardMode({ project }: { project: Project }) {
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
 
+  // The video can be asked for while the scenes are only waiting to be drawn or being drawn: it takes its turn after them.
+  const makeBlocked = jobs.start.isPending || Boolean(jobs.active && !['frames', 'stills', 'sketch'].includes(jobs.active.kind));
   const approveAndMake = useMutation({
     mutationFn: async (draft: boolean) => {
       if (!project.approval.approved) {
@@ -601,14 +603,14 @@ export function StoryboardMode({ project }: { project: Project }) {
                 size="md"
                 variant="default"
                 visibleFrom="sm"
-                disabled={!valid || jobs.busy || marks.isError}
+                disabled={!valid || makeBlocked || marks.isError}
                 loading={approveAndMake.isPending && approveAndMake.variables === true}
                 title="A half-size video, quicker to make: for a first look."
                 onClick={() => approveAndMake.mutate(true)}
               >
                 {project.approval.approved ? 'Quick draft' : 'Approve and make a quick draft'}
               </Button>
-              <Button size="md" w={{ base: '100%', sm: 'auto' }} disabled={!valid || jobs.busy || marks.isError} loading={approveAndMake.isPending && approveAndMake.variables === false} onClick={() => approveAndMake.mutate(false)}>
+              <Button size="md" w={{ base: '100%', sm: 'auto' }} disabled={!valid || makeBlocked || marks.isError} loading={approveAndMake.isPending && approveAndMake.variables === false} onClick={() => approveAndMake.mutate(false)}>
                 {made ? 'Make it again' : project.approval.approved ? 'Make the video' : 'Approve and make the video'}
               </Button>
             </Group>

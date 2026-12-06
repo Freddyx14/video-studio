@@ -90,6 +90,8 @@ type Row = Selectable<JobsTable> & { project_name: string };
 
 /** How many jobs one video may have running and waiting together. */
 const MAX_WAITING = 6;
+/** Jobs that only draw pictures to look at; they change nothing a video is made from. */
+const DRAWINGS = new Set<string>(['frames', 'stills', 'sketch']);
 
 export function makeJobService(deps: {
   db: Db;
@@ -284,7 +286,10 @@ export function makeJobService(deps: {
       // One job at a time per video. A change to one section may wait in line behind what is running, so several
       // sections can be asked for at once; anything else is refused while the video is busy.
       const waiting = await db.selectFrom('jobs').select(['kind', 'status']).where('project_id', '=', projectId).where('status', 'in', ['queued', 'running']).execute();
-      if (waiting.length > 0 && (input.kind !== 'patch' || waiting.length >= MAX_WAITING)) return { t: 'busy' };
+      // The video itself may also wait in line, behind pictures that are only being drawn for the storyboard page:
+      // the person who has seen enough does not have to wait for a drawing before asking for the video.
+      const behindDrawings = input.kind === 'make' && waiting.every((job) => DRAWINGS.has(job.kind));
+      if (waiting.length > 0 && ((input.kind !== 'patch' && !behindDrawings) || waiting.length >= MAX_WAITING)) return { t: 'busy' };
 
       const { kind: _kind, ...jobInput } = input;
       let row: Selectable<JobsTable>;
