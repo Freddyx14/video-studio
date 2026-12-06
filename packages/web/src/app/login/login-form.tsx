@@ -16,6 +16,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { env } from '@/lib/env';
 import { authClient } from '@/lib/supabase/browser';
+import { CodeSignIn } from './code-sign-in';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -24,6 +25,11 @@ const safeNext = (next: string | null) => (next && /^\/(?![/\\])[^\\]*$/.test(ne
 
 export function LoginForm() {
   const next = safeNext(useSearchParams().get('next'));
+  // Fixed when the app is built: a deployment shows one of the two forms, never both.
+  return env.signInMethod === 'code' ? <CodeSignIn next={next} /> : <PasswordForm next={next} />;
+}
+
+function PasswordForm({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

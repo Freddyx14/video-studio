@@ -23,6 +23,13 @@ export const env = {
   get signUpUrl() {
     return process.env.NEXT_PUBLIC_SIGN_UP_URL ?? '';
   },
+  /**
+   * How people sign in: 'password' (email and password, the default) or 'code' (a one-time code sent by email, for a
+   * login project whose accounts have no password). Unset or anything else is 'password', so it can never break a build.
+   */
+  get signInMethod(): 'code' | 'password' {
+    return process.env.NEXT_PUBLIC_SIGN_IN_METHOD === 'code' ? 'code' : 'password';
+  },
   get authUrl() {
     return required('NEXT_PUBLIC_SUPABASE_AUTH_URL', process.env.NEXT_PUBLIC_SUPABASE_AUTH_URL);
   },
