@@ -10,6 +10,9 @@
 //   room    the player scales each shot's picture by this (default .8, from the top centre) so the graphics sit above
 //           the character instead of under it; captions are not scaled
 //   energy  0..2 (default 0: stands and bobs): how much it wanders left and right, leans and hops while talking
+//   points  [seconds] (optional): instead of waving with the voice, the arms rest and the left arm points at each time
+//   hop     px (optional, up to 200): a little jump on each point
+//   spots   [{at, x, bottom?}] (optional): places it leaps to, at those seconds, and stays until the next
 
 const RATE = 60;                                     // mouth envelope samples per second
 
@@ -98,12 +101,52 @@ export async function mountPresenter(host, spec, {project, shots, words, duratio
   const phase = new Float32Array(env.length); let talk = 0;
   for (let k = 1; k < env.length; k++) { talk = Math.max(env[k], talk * .96); phase[k] = phase[k - 1] + (.4 + 3.2 * talk) / RATE; }
   const armFrames = armsData ? armsData.op - armsData.ip : 1;
+  // points: seconds in the video where the character points at the picture. Given, the arms stop flapping with the voice:
+  // they rest half way (phase .25) with a slow sway, and at each point the left arm (raised at phase .5) lifts over a
+  // quarter second, holds half a second and lowers again, so the gesture lands on the thing that appears.
+  const points = Array.isArray(spec.points) ? spec.points.map(Number).filter(Number.isFinite).sort((a, b) => a - b) : null;
+  const pointPhase = t => {
+    let lift = 0;
+    for (const p of points) {
+      const d = t - p; if (d < -.3) break;
+      lift = Math.max(lift, d < 0 ? 1 + d / .3 : d < .5 ? 1 : d < .9 ? 1 - (d - .5) / .4 : 0);
+    }
+    lift = lift * lift * (3 - 2 * lift);
+    return .25 + .25 * lift + .025 * Math.sin(t * Math.PI * 2 * .3) * (1 - lift);
+  };
+  // spots: places the character jumps to, [{at, x, bottom?}] (seconds in the video, the same units as x and bottom).
+  // At each one it crouches, leaps in an arc (higher for a longer jump), leans into the move and squashes as it lands.
+  // hop: the height, in pixels, of a little jump on each point, so the gesture lands with a bounce.
+  const spots = Array.isArray(spec.spots) ? spec.spots.filter(s => Number.isFinite(+s?.at) && Number.isFinite(+s?.x))
+    .map(s => ({at: +s.at, x: +s.x, bottom: Number.isFinite(+s.bottom) ? +s.bottom : bottom})).sort((a, b) => a.at - b.at) : [];
+  const hop = Math.max(0, Math.min(200, Number(spec.hop) || 0)), LEAP = .55;
+  const ease = u => u * u * (3 - 2 * u);
+  const leap = t => {
+    let from = {x, bottom}, i = -1;
+    while (i + 1 < spots.length && spots[i + 1].at <= t + .12) i++;
+    if (i < 0) return {dx: 0, dy: 0, lean: 0, squash: 0};
+    const s = spots[i]; if (i > 0) from = spots[i - 1];
+    const d = t - s.at, dist = Math.hypot(s.x - from.x, s.bottom - from.bottom);
+    if (dist < 1) return {dx: s.x - x, dy: bottom - s.bottom, lean: 0, squash: 0};
+    const u = Math.max(0, Math.min(1, d / LEAP)), k = ease(u), arc = (90 + dist * .25) * 4 * u * (1 - u);
+    const px = from.x + (s.x - from.x) * k, pb = from.bottom + (s.bottom - from.bottom) * k;
+    const squash = d < 0 ? .1 * (1 + d / .12) : d > LEAP ? Math.max(0, .12 * (1 - (d - LEAP) / .18)) : 0;  // crouch, then land
+    const lean = d >= 0 && d <= LEAP ? Math.sign(s.x - from.x) * 9 * Math.sin(Math.PI * u) : 0;
+    return {dx: px - x, dy: bottom - pb - arc, lean, squash};
+  };
+  const bounce = t => {
+    if (!hop || !points) return 0;
+    let y = 0;
+    for (const p of points) { const d = t - p; if (d < -.05) break; if (d < .35) y = Math.max(y, Math.sin(Math.PI * Math.max(0, d) / .35)); }
+    return y * hop;
+  };
   return {
     seek(t) {
       const k = Math.max(0, Math.min(env.length - 1, t * RATE)), i = Math.floor(k), f = k - i;
       const open = env[i] * (1 - f) + (env[Math.min(i + 1, env.length - 1)] ?? 0) * f;
       body.goToAndStop((t * bodyData.fr) % bodyFrames, true);
-      if (arms) arms.goToAndStop(((phase[i] * (1 - f) + phase[Math.min(i + 1, env.length - 1)] * f) % 1) * armFrames, true);
+      if (arms && points) arms.goToAndStop(pointPhase(t) * armFrames, true);
+      else if (arms) arms.goToAndStop(((phase[i] * (1 - f) + phase[Math.min(i + 1, env.length - 1)] * f) % 1) * armFrames, true);
       mouth.goToAndStop((track.round[i] ? M + 1 : 0) + open * M, true);        // wide shape on frames 0..M, round on M+1..2M+1
       const pop = t < .45 ? 1 - Math.pow(1 - t / .45, 3) * (1 - .55) : 1;            // springs up at the start
       // energy: the character also wanders left and right, leans into the move and hops on loud syllables
@@ -111,7 +154,8 @@ export async function mountPresenter(host, spec, {project, shots, words, duratio
       const lean = energy * (Math.cos(t * Math.PI * 2 * .23) * 5 + Math.sin(t * Math.PI * 2 * 1.1) * 1.5);
       const bob = Math.sin(t * Math.PI * 2 * .8) * 6 * (1 + energy) - energy * open * 16, sway = Math.sin(t * Math.PI * 2 * .4) * 1.6 + lean;
       if (glow) box.style.filter = shine(open, t);
-      box.style.transform = `translate(${walk.toFixed(2)}px, ${bob.toFixed(2)}px) rotate(${sway.toFixed(2)}deg) scale(${(pop * (1 - .025 * open)).toFixed(4)}, ${(pop * (1 + .045 * open)).toFixed(4)})`;
+      const j = leap(t), sx = pop * (1 - .025 * open) * (1 + j.squash * .6), sy = pop * (1 + .045 * open) * (1 - j.squash);
+      box.style.transform = `translate(${(walk + j.dx).toFixed(2)}px, ${(bob + j.dy - bounce(t)).toFixed(2)}px) rotate(${(sway + j.lean).toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     },
     dispose() { arms?.destroy(); body.destroy(); mouth.destroy(); box.remove(); },
   };
