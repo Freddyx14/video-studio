@@ -148,7 +148,7 @@ describe('writing skills through MCP', () => {
     const note = (await call('contentskills_add_note', { name: 'demo', note: 'make the chart bigger', start: 3, end: 5 })).json();
     await call('contentskills_update_note', { name: 'demo', id: note.id, status: 'done', reply: 'Chart is bigger.' });
     expect((await call('contentskills_list_notes', { name: 'demo', status: 'done' })).json()).toMatchObject([{ id: note.id, reply: 'Chart is bigger.' }]);
-    expect((await call('contentskills_list_templates')).json()).toHaveLength(5);
+    expect((await call('contentskills_list_templates')).json()).toHaveLength(7);
   });
 });
 
