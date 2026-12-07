@@ -539,7 +539,7 @@ describe('what each job runs', () => {
 
   it('passes the open-source commands’ own flags, and only as separate arguments', () => {
     expect(run('make', { noCache: true, qaWarn: true, scale: 0.5 })).toEqual(['make.mjs video --scale 0.5 --qa-warn --no-cache']);
-    expect(run('cut', { raw: 'raw/take.mp4', gap: 0.2, padEnd: 0.3, tight: 70, lufs: -16, drop: '12-15' })).toEqual(['cut.mjs video projects/video/raw/take.mp4 --gap 0.2 --pad-end 0.3 --tight 70 --lufs -16 --drop 12-15']);
+    expect(run('cut', { raw: 'raw/take.mp4', gap: 0.2, padEnd: 0.3, tight: 70, lufs: -16, drop: '12-15', sounds: '12.3-12.9,40-40.6' })).toEqual(['cut.mjs video projects/video/raw/take.mp4 --gap 0.2 --pad-end 0.3 --tight 70 --lufs -16 --drop 12-15 --sounds 12.3-12.9,40-40.6']);
     expect(run('cut', { relevel: true, lufs: -14 })).toEqual(['cut.mjs video --relevel --lufs -14']);
     expect(run('footage', { uncut: true, video: 'raw/edited.mp4' })).toEqual(['footage.mjs video projects/video/raw/edited.mp4 --theme glass --uncut']);
     expect(run('voice', { recording: 'voice/take.wav', shots: ['hook', 'two'], accept: ['three'], list: true })).toEqual(['voice.mjs video --from projects/video/voice/take.wav --shot hook,two --accept three --list']);

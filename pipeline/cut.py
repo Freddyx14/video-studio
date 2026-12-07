@@ -1,5 +1,5 @@
 """Plan a clean-up edit of a talking-head recording from its word timings and its sound.
-  python pipeline/cut.py <video> <words.json> <plan.json> [--gap 0.3] [--pad-in 0.07] [--pad-out 0.1] [--drop 12-15,40] [--keep 3-4]
+  python pipeline/cut.py <video> <words.json> <plan.json> [--gap 0.3] [--pad-in 0.07] [--pad-out 0.1] [--drop 12-15,40] [--keep 3-4] [--sounds 12.3-12.9]
 Decides which words stay, groups them into segments, and finds each segment's in and out points.
 Dropped automatically: filler words (um, uh…; "like" and "you know" only when set off by commas),
 stutters (the same word twice in a row) and repeated takes (a phrase started again within a few
@@ -10,6 +10,8 @@ stretches a word over the pause after it, so word gaps alone miss those. The end
 falling last syllable is quiet): it gets --pad-end (0.22 s) and a softer threshold, so it is never clipped.
 --tight <word numbers> overrides that for a word the user wants the next line to follow at once: the segment ends
 at the word's own end plus --pad-out, ignoring the tail and any movement noise after it.
+--sounds <seconds ranges, 12.3-12.9,40.1-40.6> removes stretches of the recording that have no word of their own: a
+cough, a breath, a click (pipeline/cut_scan.py finds them; times are seconds in the recording).
 In and out points are moved to where the sound actually starts and stops (word times from a
 recogniser are a few hundredths out), padded a little so no word is clipped, then put on whole
 frames. Writes {fps, duration, segments: [{in, out, at, first, last, text}], removed: [...], words: [...]}.
@@ -29,6 +31,7 @@ def spans(text):
         a, _, b = part.partition('-'); out.update(range(int(a), int(b or a) + 1))
     return out
 drop_by_hand, keep_by_hand, tight_by_hand = spans(option('--drop', '', str)), spans(option('--keep', '', str)), spans(option('--tight', '', str))
+sounds_by_hand = sorted((a, b) for a, b in (map(float, part.split('-')) for part in filter(None, option('--sounds', '', str).split(','))) if b > a)
 
 words = json.loads(Path(words_file).read_text())['words']
 norm = [re.sub(r"[^a-z0-9']", '', w['text'].lower()) for w in words]
@@ -123,11 +126,18 @@ for group in groups:
     if start < words[first]['end'] - .04: words[first] = {**words[first], 'start': round(float(start), 3)}      # the caption follows the sound
     # never reach into a word that was dropped, or into the neighbouring segment
     if first > 0 and reason[first - 1]: start = max(start, (words[first - 1]['end'] + words[first]['start']) / 2)
-    if last + 1 < n: end = min(end, max(words[last]['end'], words[last + 1]['start'] - .02))
+    # A recogniser often ends a word early. When the next word is dropped and the sound under way at this word's end
+    # stops well before the dropped word's middle, that sound is still this word: the cut waits for it to finish.
+    run_on = None
+    if last + 1 < n and reason[last + 1] and not tight:
+        stop = offset(words[last]['end'])
+        if words[last + 1]['start'] < stop < (words[last + 1]['start'] + words[last + 1]['end']) / 2: run_on = stop
+    if last + 1 < n: end = min(end, max(words[last]['end'], run_on or 0, words[last + 1]['start'] - .02))
     t_in = max(last_out, np.floor(max(0, start - PAD_IN) * fps) / fps)
     t_out = min(duration, np.ceil((end + (PAD_END if final else PAD_OUT)) * fps) / fps)
     if last + 1 < n and not reason[last + 1] and t_out > words[last + 1]['start'] - PAD_IN: t_out = max(t_in + 1 / fps, np.floor((words[last + 1]['start'] - PAD_IN) * fps) / fps)
-    if last + 1 < n and reason[last + 1] and t_out > words[last + 1]['start']: t_out = max(t_in + 1 / fps, np.floor(words[last + 1]['start'] * fps) / fps)      # the tail pad must not reach into a dropped word either
+    if last + 1 < n and reason[last + 1] and t_out > (run_on or words[last + 1]['start']):      # the tail pad must not reach into a dropped word either
+        t_out = max(t_in + 1 / fps, np.ceil(run_on * fps) / fps if run_on else np.floor(words[last + 1]['start'] * fps) / fps)
     if segments and t_in - segments[-1]['out'] < MIN_TRIM:      # too little to remove to be worth a jump cut: run on
         s = segments[-1]; cursor += t_out - s['out']; last_out = t_out
         s.update({'out': round(float(t_out), 4), 'last': last, 'text': s['text'] + ' ' + ' '.join(words[i]['text'] for i in group if not reason[i])}); continue
@@ -137,6 +147,26 @@ for group in groups:
 # ---- pauses hidden inside a kept stretch: measured in the sound, not the word times
 # A quiet run longer than GAP + both pads is cut down to the pads. Runs under 0.15 s are never touched (the closure
 # before a final t/k/ch), and a run after a sentence end keeps the sentence's tail (PAD_END).
+SETTLE, AFTER_WORD = .08, .12
+def settled(t, limit):
+    """The first moment from t on with SETTLE seconds of room tone behind it: a sentence has ended only there, not
+    where its last syllable first dips under speech level."""
+    run = 0
+    while t < limit:
+        run = 0 if loud(t, SOFT) else run + 1
+        if run >= SETTLE * 100: return t
+        t = round(t + .01, 2)
+    return limit
+def without_sounds(pieces):
+    """The pieces with the editor's --sounds ranges taken out, on whole frames (the whole sound goes, so outwards)."""
+    for a, b in sounds_by_hand:
+        a, b, rest = np.floor(a * fps) / fps, np.ceil(b * fps) / fps, []
+        for p_in, p_out in pieces:
+            if b <= p_in or a >= p_out: rest.append((p_in, p_out)); continue
+            if a > p_in: rest.append((p_in, a))
+            if b < p_out: rest.append((b, p_out))
+        pieces = rest
+    return pieces
 def split_silences(segs):
     out, kept_frames = [], 0
     for s in segs:
@@ -147,14 +177,16 @@ def split_silences(segs):
                 if run_start is None: run_start = t
             else:
                 if run_start is not None and t - run_start > GAP + PAD_IN + PAD_OUT and run_start > a + .05:
-                    ends_sentence = any(words[i]['text'].rstrip().endswith(('.', '!', '?')) and abs(words[i]['end'] - run_start) < .6 for i in range(s['first'], s['last'] + 1) if not reason[i])
-                    cut_from = np.ceil((run_start + (PAD_END if ends_sentence else PAD_OUT)) * fps) / fps
+                    enders = [words[i]['end'] for i in range(s['first'], s['last'] + 1) if not reason[i] and words[i]['text'].rstrip().endswith(('.', '!', '?')) and abs(words[i]['end'] - run_start) < .6]
+                    # After a sentence the cut waits for its tail: PAD_END, and never before the sound has settled
+                    # into room tone or sooner than AFTER_WORD after the last word.
+                    cut_from = np.ceil((max(run_start + PAD_END, settled(run_start, t), max(enders) + AFTER_WORD) if enders else run_start + PAD_OUT) * fps) / fps
                     cut_to = np.floor((t - PAD_IN) * fps) / fps
                     if cut_to - cut_from >= MIN_TRIM: pieces.append((a, cut_from)); a = cut_to
                 run_start = None
             t = round(t + .01, 2)
         pieces.append((a, s['out']))
-        for p_in, p_out in pieces:
+        for p_in, p_out in without_sounds(pieces):
             start_frame, end_frame = round(p_in * fps), round(p_out * fps)
             if end_frame <= start_frame: continue
             out.append({**s, 'startFrame': start_frame, 'endFrame': end_frame,
@@ -181,8 +213,13 @@ while i < n:
     if reason[i]:
         j = i
         while j + 1 < n and reason[j + 1] == reason[i]: j += 1
-        removed.append({'reason': reason[i], 'from': words[i]['start'], 'to': words[j]['end'], 'text': ' '.join(w['text'] for w in words[i:j + 1])}); i = j + 1
+        # how the sentence reads across the join, for whoever checks the cut: the kept words either side, "|" at the join
+        said = lambda idx: ' '.join(words[x]['text'] for x in idx)
+        reads = f"{said([x for x in range(i) if not reason[x]][-6:])} | {said([x for x in range(j + 1, n) if not reason[x]][:6])}"
+        removed.append({'reason': reason[i], 'from': words[i]['start'], 'to': words[j]['end'], 'text': ' '.join(w['text'] for w in words[i:j + 1]), 'reads': reads}); i = j + 1
     else: i += 1
+removed += [{'reason': 'sound', 'from': a, 'to': b, 'text': ''} for a, b in sounds_by_hand]
+removed.sort(key=lambda r: r['from'])
 edges = [0] + [x for s in segments for x in (s['in'], s['out'])] + [duration]
 pauses = [{'from': round(a, 3), 'to': round(b, 3)} for a, b in zip(edges[::2], edges[1::2]) if b - a > .001]
 suspicious = [{'n': i, 'text': w['text'], 'start': w['start'], 'seconds': round(w['end'] - w['start'], 2)} for i, w in enumerate(words) if not reason[i] and w['end'] - w['start'] > .7]

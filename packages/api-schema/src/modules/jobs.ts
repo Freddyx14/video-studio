@@ -150,6 +150,8 @@ export const jobs = {
         /** For `cut`: word numbers from the listed transcript to remove, or to keep although they would be removed: `12-15,40`. */
         drop: Type.Optional(Type.String({ pattern: WORDS })),
         keep: Type.Optional(Type.String({ pattern: WORDS })),
+        /** For `cut`: stretches of the recording with no word of their own to remove (a cough, a breath), in seconds: `12.3-12.9,40.1-40.6`. */
+        sounds: Type.Optional(Type.String({ pattern: '^[0-9]{1,5}(\\.[0-9]{1,3})?-[0-9]{1,5}(\\.[0-9]{1,3})?(,[0-9]{1,5}(\\.[0-9]{1,3})?-[0-9]{1,5}(\\.[0-9]{1,3})?){0,99}$' })),
         /** For `frames`: `scenes` (one per section), `strip` (the whole video at a glance) or `moments` (with `seconds`). */
         mode: Type.Optional(Type.Union([Type.Literal('scenes'), Type.Literal('strip'), Type.Literal('moments'), Type.Literal('run')])),
         seconds: Type.Optional(Type.Array(Type.Number({ minimum: 0, maximum: 36000 }), { minItems: 1, maxItems: 12 })),

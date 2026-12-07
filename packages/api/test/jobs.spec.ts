@@ -138,7 +138,9 @@ describe('jobs', () => {
     if (!upload.ok) throw new Error(upload.error.message);
     h.storage.put(keyOf(upload.data.upload.url), 'mp4');
     await api.files.completeUpload({ params: { ...talk, id: upload.data.file.id } });
-    expect(await api.jobs.start({ params: talk, body: { kind: 'cut', raw: 'raw/take.mp4' } })).toMatchObject({ ok: true, data: { kind: 'cut' } });
+    // Sounds to remove are times and nothing else: they become an argument of the cut.
+    for (const sounds of ['--list', '12.3', '1-2;rm', '../1-2']) expect((await api.jobs.start({ params: talk, body: { kind: 'cut', raw: 'raw/take.mp4', sounds } })).status).toBe(400);
+    expect(await api.jobs.start({ params: talk, body: { kind: 'cut', raw: 'raw/take.mp4', sounds: '12.3-12.9,40-40.6' } })).toMatchObject({ ok: true, data: { kind: 'cut' } });
 
     // Once the cut and footage jobs have left their measurements, the storyboard checks clean.
     const project = await h.db.selectFrom('projects').select('id').where('name', '=', 'talk').executeTakeFirstOrThrow();

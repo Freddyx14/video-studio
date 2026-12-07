@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // Clean-up edit of a raw talking-head recording, before it becomes a footage project:
-//   node pipeline/cut.mjs <project> <video file> [words.json] [--list] [--gap 0.15] [--pad-end 0.22] [--pad-in 0.07] [--pad-out 0.1] [--drop 12-15,40] [--keep 3-4] [--tight 70] [--lufs -14]
+//   node pipeline/cut.mjs <project> <video file> [words.json] [--list] [--gap 0.15] [--pad-end 0.22] [--pad-in 0.07] [--pad-out 0.1] [--drop 12-15,40] [--keep 3-4] [--sounds 12.3-12.9] [--tight 70] [--lufs -14]
 // 1. Transcribes the recording locally if no word timings are given (pipeline/transcribe.py).
 // 2. Plans the cut (pipeline/cut.py): drops dead air, long pauses, fillers, stutters and repeated
-//    takes (keeping the last one), plus any words the editor names with --drop. --list prints the
-//    numbered transcript with what would go and stops, so the editor can decide.
+//    takes (keeping the last one), plus any words the editor names with --drop and any stretch of sound named with
+//    --sounds (seconds in the recording: a cough, a breath). --list prints the numbered transcript with what would go,
+//    then what the sound holds that the words do not account for (pipeline/cut_scan.py), and stops, so the editor can decide.
 // 3. Makes the tightened clip: jump cuts on whole frames, an 8 ms audio fade either side of each cut,
 //    an 80 Hz high-pass, and every phrase levelled to the same loudness (pipeline/level.py), then two-pass loudness normalisation (-13 LUFS, true peak -1.5 dB), then measures it.
+// 4. Scans the finished clip the same way and says what is still there (a stray sound, a pause left in, a word said
+//    twice). A transcript alone hides all three, so the cut is done when this scan is clean, not when the words read well.
 // Writes into projects/<project>/edit/:
 //   raw-words.json  the transcript of the recording as shot
 //   clean.mp4       the tightened, normalised clip (same size and frame rate as the recording)
@@ -61,6 +64,16 @@ function refine(source, wordsFile, dir) {
   if (long.length) console.log(`Re-checked ${long.length} stretched word(s); ${fixed} stretch(es) heard better and replaced.`);
 }
 
+/** What the sound of `media` holds that its words do not account for (pipeline/cut_scan.py): {sounds, pauses, repeats, longWords}. */
+function scan(media, wordsFile, dir, pause) {
+  const out = join(dir, '.scan.json');
+  run(effectsPython(), [join(root, 'pipeline/cut_scan.py'), media, wordsFile, out, '--pause', String(pause)], 'Scanning the sound');
+  const found = JSON.parse(readFileSync(out, 'utf8')); rmSync(out);
+  return found;
+}
+const soundLine = (s, where = '') => `  ${s.from.toFixed(2)}-${s.to.toFixed(2)}${where}  ${s.kind === 'burst' ? `short burst${s.inside === undefined ? '' : `, inside word #${s.inside}`}` : 'gap that is not quiet'}, ${Math.abs(s.db)} dB ${s.db < 0 ? 'under' : 'over'} speech level, ${s.after === null ? 'before the first word' : `after #${s.after} "${s.afterText}"`}`;
+const repeatLine = r => `  #${r.first}-${r.last} at ${r.at.toFixed(2)}s: "${r.text}" (first take ${r.db[0]} dB beside speech level, second ${r.db[1]} dB)`;
+
 const numbers = m => ({lufs: Number(m.input_i), truePeak: Number(m.input_tp), range: Number(m.input_lra)});
 /** The audio of a cut clip: every phrase levelled (pipeline/level.py), then the whole clip normalised to `target` LUFS.
  * Loudness: measure, then apply what that measurement calls for (two-pass loudnorm). The ceiling asked of loudnorm is
@@ -106,20 +119,27 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes(
   console.log(`Loudness ${before.input_i} LUFS / ${before.input_tp} dBTP  ->  ${after.input_i} LUFS / ${after.input_tp} dBTP\nNext:  npm run footage ${project} projects/${project}/edit/clean.mp4 projects/${project}/edit/words.json`);
 } catch (error) { console.error(error.message); process.exitCode = 1; }
 else if (process.argv[1] === fileURLToPath(import.meta.url)) try {
-  const argv = process.argv.slice(2), valued = ['--gap', '--pad-in', '--pad-out', '--drop', '--keep', '--pad-end', '--tight', '--lufs'];
+  const argv = process.argv.slice(2), forPlan = ['--gap', '--pad-in', '--pad-out', '--drop', '--keep', '--pad-end', '--tight', '--sounds'], valued = [...forPlan, '--lufs'];
   const plain = argv.filter((a, i) => !a.startsWith('--') && !valued.includes(argv[i - 1])), [project, video, given] = plain;
-  if (!/^[a-z0-9-]+$/.test(project || '') || !video) throw Error('Usage: node pipeline/cut.mjs <project> <video file> [words.json] [--list] [--gap 0.15] [--drop 12-15,40] [--keep 3-4]');
+  if (!/^[a-z0-9-]+$/.test(project || '') || !video) throw Error('Usage: node pipeline/cut.mjs <project> <video file> [words.json] [--list] [--gap 0.15] [--drop 12-15,40] [--keep 3-4] [--sounds 12.3-12.9]');
   const source = resolve(video), dir = join(root, 'projects', project, 'edit'), target = Number(argv[argv.indexOf('--lufs') + 1]) || HOUSE();
   mkdirSync(dir, {recursive: true});
   const rawWords = join(dir, 'raw-words.json'), planFile = join(dir, '.plan.json'), rough = join(dir, '.rough.mov'), clean = join(dir, 'clean.mp4');
   if (given) copyFileSync(resolve(given), rawWords); else if (!existsSync(rawWords)) transcribe(source, rawWords);
   if (!given) refine(source, rawWords, dir);
 
-  run(effectsPython(), [join(root, 'pipeline/cut.py'), source, rawWords, planFile, ...argv.filter((a, i) => valued.slice(0, 7).includes(a) || valued.slice(0, 7).includes(argv[i - 1]))], 'Planning the cut');
+  run(effectsPython(), [join(root, 'pipeline/cut.py'), source, rawWords, planFile, ...argv.filter((a, i) => forPlan.includes(a) || forPlan.includes(argv[i - 1]))], 'Planning the cut');
   const plan = JSON.parse(readFileSync(planFile, 'utf8')); rmSync(planFile);
+  const {gap, padIn, padOut, padEnd} = plan.settings, longest = +(Math.max(gap + padIn + padOut, padEnd + padIn) + .1).toFixed(2);      // the longest silence a cut leaves on purpose, and a little
   if (argv.includes('--list')) {
     for (const w of plan.allWords) console.log(`${String(w.n).padStart(4)}  ${w.start.toFixed(2).padStart(7)}  ${w.dropped ? `[${w.text}]  <- ${w.dropped}` : w.text}`);
     console.log(`\n${plan.segments.length} segments, ${plan.duration.before}s -> ${plan.duration.after}s. Words in [brackets] would be dropped; change that with --drop / --keep and word numbers.`);
+    // What the words above cannot show, in the stretches this plan keeps.
+    const heard = scan(source, rawWords, dir, longest), kept = t => plan.segments.some(s => t >= s.in && t <= s.out);
+    const sounds = heard.sounds.filter(s => kept((s.from + s.to) / 2)), repeats = heard.repeats.filter(r => plan.allWords.slice(r.first, r.last + 1).every(w => !w.dropped));
+    if (sounds.length) console.log(`\nSound no word accounts for, in what would be kept (a cough, a breath, a click, or words the transcript missed). Remove one with --sounds <from>-<to>, seconds as printed:\n${sounds.map(s => soundLine(s)).join('\n')}`);
+    if (repeats.length) console.log(`\nSaid twice in a row and both kept. If it is a stutter or a restart, --drop the weaker take (usually the first, quieter one):\n${repeats.map(repeatLine).join('\n')}`);
+    if (!sounds.length && !repeats.length) console.log('\nThe sound holds nothing the words do not account for in what would be kept.');
     process.exit(0);
   }
 
@@ -139,11 +159,27 @@ else if (process.argv[1] === fileURLToPath(import.meta.url)) try {
   const {before, after, levelling} = finishAudio(rough, wordsTmp, clean, target, dir); rmSync(rough); rmSync(wordsTmp);
 
   writeFileSync(join(dir, 'words.json'), JSON.stringify({source: relative(root, source), transcriber: JSON.parse(readFileSync(rawWords, 'utf8')).transcriber ?? 'supplied', duration: plan.duration.after, words: plan.words}, null, 1) + '\n');
+  // The finished clip, scanned as the recording was: what is still in it. Times are the clip's; `source` is the same
+  // moment in the recording, which is what --sounds takes.
+  const left = scan(clean, join(dir, 'words.json'), dir, longest);
+  const inSource = t => { const s = segments.findLast(x => x.at <= t + 1e-6) ?? segments[0]; return +(s.in + t - s.at).toFixed(2); };
+  for (const x of [...left.sounds, ...left.pauses]) x.source = {from: inSource(x.from), to: inSource(x.to)};
   writeFileSync(join(dir, 'edl.json'), JSON.stringify({source: relative(root, source), output: 'clean.mp4', fps, duration: plan.duration, settings: {...plan.settings, audioFade: FADE, highpassHz: 80, targetLufs: target, truePeakCeiling: CEILING},
     cuts: segments.slice(1).map(s => s.at), segments: segments.map(s => ({in: s.in, out: s.out, at: s.at, length: Number((s.out - s.in).toFixed(4)), text: s.text})),
-    removed: plan.removed, pauses: plan.pauses, levelling, audio: {before: numbers(before), after: numbers(after)}}, null, 1) + '\n');
-  console.log(`Removed ${(plan.duration.before - plan.duration.after).toFixed(1)}s: ${plan.pauses.length} pauses, ${plan.removed.length} dropped phrase(s)${plan.removed.length ? ' (' + plan.removed.map(r => `${r.reason}: "${r.text}"`).join('; ') + ')' : ''}`);
+    removed: plan.removed, pauses: plan.pauses, scan: left, levelling, audio: {before: numbers(before), after: numbers(after)}}, null, 1) + '\n');
+  const phrases = plan.removed.filter(r => r.reason !== 'sound'), sounds = plan.removed.filter(r => r.reason === 'sound');
+  console.log(`Removed ${(plan.duration.before - plan.duration.after).toFixed(1)}s: ${plan.pauses.length} pauses, ${phrases.length} dropped phrase(s)${phrases.length ? ' (' + phrases.map(r => `${r.reason}: "${r.text}"`).join('; ') + ')' : ''}${sounds.length ? `, ${sounds.length} sound(s) (${sounds.map(r => `${r.from}-${r.to}`).join(', ')})` : ''}`);
+  // A dropped take can take the sense with it: each join, as the sentence now reads ("|" is where the words went).
+  const joins = phrases.filter(r => r.reason !== 'filler');
+  if (joins.length) console.log(`Read each join again and check it still makes sense:\n${joins.map(r => `  ${r.from.toFixed(2)}s (${r.reason}): ${r.reads}`).join('\n')}`);
   if (plan.suspicious?.length) console.log(`Check by ear: ${plan.suspicious.length} word(s) still longer than 0.7 s (a pause or a lost false start may hide there): ${plan.suspicious.map(w => `#${w.n} "${w.text}" at ${w.start.toFixed(2)}s (${w.seconds}s)`).join(', ')}`);
+  const at = x => ` (${x.source.from.toFixed(2)}-${x.source.to.toFixed(2)} in the recording)`;
+  if (!left.sounds.length && !left.pauses.length && !left.repeats.length) console.log(`Scan of the cut: clean. No sound without a word, no pause over ${longest} s, nothing said twice in a row.`);
+  else console.log(['Scan of the cut: not clean yet. Fix what is a mistake and cut again, until this comes back clean or only holds what you mean to keep.',
+    ...(left.sounds.length ? [`Sound no word accounts for (remove with "sounds" and the recording's times; leave it if it is speech):`, ...left.sounds.map(s => soundLine(s, at(s)))] : []),
+    ...(left.pauses.length ? [`Pauses over ${longest} s still in (a smaller "gap" closes them; a loud one is a breath, see above):`, ...left.pauses.map(p => `  ${p.from.toFixed(2)}-${p.to.toFixed(2)}${at(p)}  ${p.seconds} s, ${p.after === null ? 'before the first word' : `after #${p.after} "${p.afterText}"`}`)] : []),
+    ...(left.repeats.length ? ['Said twice in a row (word numbers of the cut, not of the list):', ...left.repeats.map(repeatLine)] : [])].join('\n'));
+  console.log('This cut was measured, not listened to. When you report it, say what the scan still lists and that nobody has heard the joins.');
   console.log(`Loudness ${before.input_i} LUFS / ${before.input_tp} dBTP  ->  ${after.input_i} LUFS / ${after.input_tp} dBTP`);
   console.log(`Wrote projects/${project}/edit/: clean.mp4, words.json, edl.json\nNext:  npm run footage ${project} projects/${project}/edit/clean.mp4 projects/${project}/edit/words.json`);
 } catch (error) { console.error(error.message); process.exitCode = 1; }

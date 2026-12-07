@@ -187,6 +187,22 @@ kind "make"                                     # check + voice + combine -> out
    (`"padEnd"`, 0.22 s). Whisper hides false starts and pauses inside stretched words, so the cut re-transcribes every
    word over 0.7 s, cuts silences measured in the sound, and prints "Check by ear" in the `log` for anything still
    suspicious. Read that line before building the storyboard.
+   **Never judge a cut by its transcript alone**: a transcript folds a repeated word into one, gives no word to a
+   cough or a click, and stretches a word over the breath after it. So both logs also report the sound itself:
+   - the `"list"` log ends with the **sounds no word accounts for** in what would be kept (a short burst, or a gap
+     between words that is not quiet: a breath or a cough, unless words are there that the transcript missed) and
+     **words said twice in a row**, each take with its loudness. Take a stray sound out with
+     `"sounds": "12.3-12.9,40.1-40.6"` (seconds in the recording, as printed); of two takes keep the later, louder
+     one with `"drop"`.
+   - the cut's log ends with **"Scan of the cut"**: clean, or what is still in the clip (stray sounds, pauses left
+     in, repeats), each with its time in the recording. Fix what is a mistake and cut again; **repeat until the scan
+     is clean** or lists only what you mean to keep.
+   - after every dropped take the log prints **how the sentence now reads across the join**. Read each one: a cut
+     that takes the sense with it is worse than the repeat (`"keep"` puts words back).
+   A sentence ending is never clipped: the cut waits until the sound has been at room tone for 0.08 s, at least
+   0.12 s after the last word, on top of `"padEnd"`.
+   **Report honestly.** The scan measures; it does not listen. Tell the user what you did not hear or check (the
+   joins, anything the scan still lists, any "Check by ear" word) instead of calling the cut clean.
    Audio: the cut levels every phrase to the same loudness (they move nearer and further from the mic), then
    normalises to the house voice level (`audio.voiceLufs` in the user's settings, -14 LUFS by default). For an existing cut, redo only the
    audio with `{"kind": "cut", "relevel": true}` (optional `"lufs"`), then `"kind": "footage"` and `"kind": "make"`.
@@ -336,7 +352,7 @@ What each local command is here. A `kind` is `contentskills_start_job` `{"name",
 | `npm run voice <name>` | kind `voice`: narrate a shot storyboard in the user's usual voice (the built-in voice is free; ElevenLabs is billed to the user's own key, added under "Connect and settings") |
 | `npm run voice <name> -- --from <recording> [--list \| --shot … --accept …]` | kind `voice` with `"recording": "voice/<file>"` (uploaded first), and `"list": true`, `"shots": [...]`, `"accept": [...]`: narrate it with the user's own recording: finds each line in it and makes the one voice track the shots follow |
 | `npm run stills <name>` / `npm run mark …` | kind `stills`; then set the candidate's `"status"` and the shot's `"pick"` in the storyboard and save it |
-| `npm run cut <name> <raw video> [-- --list \| --drop … --keep …]` | kind `cut` with `"raw": "raw/<file>"`, and `"list": true`, `"drop"`, `"keep"` (also `"gap"`, `"padEnd"`, `"padIn"`, `"padOut"`, `"tight"`, `"lufs"`, `"relevel"`): tighten a raw take; writes `edit/` |
+| `npm run cut <name> <raw video> [-- --list \| --drop … --keep … --sounds …]` | kind `cut` with `"raw": "raw/<file>"`, and `"list": true`, `"drop"`, `"keep"`, `"sounds"` (also `"gap"`, `"padEnd"`, `"padIn"`, `"padOut"`, `"tight"`, `"lufs"`, `"relevel"`): tighten a raw take; writes `edit/` |
 | `npm run transcribe <video> <words.json>` | kind `transcribe` with `"file"` (for example `"raw/take.mp4"` or `"footage.mp4"`): word timings only, in the `log` and an output file; `"replaceWords": true` makes them the project's words. Read and correct the project's words with `contentskills_get_words` / `contentskills_save_words` |
 | `npm run footage <name> <video> [words.json] [--theme <theme>]` | kind `footage` (after a `cut`; or `"uncut": true` with `"video"`): start a footage project |
 | `npm run frames <name> <seconds…> [-- --sheet --from --to --fps --scale]` | kind `frames` with `"mode"`: `"moments"` + `"seconds"`, `"run"` + `"from"`, `"to"`, `"fps"`, `"scenes"` (the storyboard's frames: one per section, no quality check) or `"strip"` (the whole video at a glance): stills of the finished picture |

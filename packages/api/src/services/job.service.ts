@@ -55,6 +55,7 @@ export interface JobInput {
   preview?: boolean;
   drop?: string;
   keep?: string;
+  sounds?: string;
   scale?: 0.5 | 1;
   qaWarn?: boolean;
   width?: number;
