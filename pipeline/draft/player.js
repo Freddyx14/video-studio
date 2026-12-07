@@ -69,7 +69,8 @@ if (!project) {
       if (piece.background && className === 'visual') host.style.background = piece.background;
       // a theme's ambient layer (kit sets el.__ambient) keeps moving on the shot's own clock, past the piece's duration
       const amb = () => host.__ambient ?? host.querySelector('*')?.__ambient;
-      return local => { piece.seek(piece.loops ? local % piece.duration : Math.min(local, piece.duration)); amb()?.(local); };
+      // a "live" piece (meta.live: its timing props are read on the shot's clock) keeps running past its duration, as in footage
+      return local => { piece.seek(piece.meta?.live ? local : piece.loops ? local % piece.duration : Math.min(local, piece.duration)); amb()?.(local); };
     };
     const background = await slot('bg', shot.background);
     // a full-frame transparent graphic over the background (a theme's overlay/panel piece at its real size)
