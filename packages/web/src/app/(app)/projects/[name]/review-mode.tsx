@@ -627,6 +627,7 @@ export function ReviewMode({ project }: { project: Project }) {
           onRetry={() => void marks.refetch()}
           selected={section?.id ?? null}
           shotState={stateOf}
+          jobs={jobs.list}
           videoBehind={(jobs.list.find((job) => ['make', 'patch', 'trim', 'undo'].includes(job.kind) && job.finishedAt)?.revision ?? project.revision) < project.revision}
           working={jobs.active ? jobWords(jobs.active) : null}
           emphasis={!note.trim()}

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Mark, Project } from '@contentskills/api-schema';
+import type { Job, Mark, Project } from '@contentskills/api-schema';
 import { ActionIcon, Button, Group, Menu, Text, Textarea, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -32,14 +32,26 @@ export function shotName(section: Section): string {
 }
 
 /**
+ * Whether the agent has started on a note it was sent: a re-make of the note's shot (or of the whole video) was
+ * started after the note was handed over. Agents write their reply only once the note is done, so without this a
+ * shot already re-made would still read "Not picked up yet" while the agent checks it.
+ */
+export function workedOn(mark: Mark, jobs: readonly Job[]): boolean {
+  if (mark.status !== 'in-progress') return false;
+  const sent = Date.parse(mark.updatedAt);
+  return jobs.some((job) => (job.kind === 'make' || ((job.kind === 'patch' || job.kind === 'preview') && job.section === mark.section)) && Date.parse(job.createdAt) >= sent);
+}
+
+/**
  * An instruction's state, from the note and the jobs on its shot. A note handed to the agent is "in-progress"
  * until the agent marks it done; a re-make of its shot that failed meanwhile shows as failed. Sending only copies
- * the request, so until a job runs on the shot or the agent writes back, nothing is being edited: it is waiting.
+ * the request, so until a job runs on the shot, one has run on it since the note was sent (`worked`), or the agent
+ * writes back, nothing is being edited: it is waiting.
  * A done note while the storyboard is newer than the video is in the storyboard only: there is nothing new to review yet.
  */
-export function editState(mark: Mark, shot: 'working' | 'failed' | null, videoBehind = false): EditState {
+export function editState(mark: Mark, shot: 'working' | 'failed' | null, videoBehind = false, worked = false): EditState {
   if (mark.status === 'done') return shot === 'working' ? 'editing' : videoBehind ? 'saved' : 'ready';
-  if (mark.status === 'in-progress') return shot === 'failed' ? 'failed' : shot === 'working' || mark.reply ? 'editing' : 'sent';
+  if (mark.status === 'in-progress') return shot === 'failed' ? 'failed' : shot === 'working' || mark.reply || worked ? 'editing' : 'sent';
   return shot === 'working' ? 'editing' : 'todo';
 }
 
@@ -203,6 +215,7 @@ export function Edits({
   onRetry,
   selected,
   shotState,
+  jobs = [],
   videoBehind = false,
   working,
   emphasis,
@@ -216,6 +229,8 @@ export function Edits({
   onRetry: () => void;
   selected: string | null;
   shotState: (id: string) => 'working' | 'failed' | null;
+  /** The project's jobs, newest first: a re-make started since a note was sent shows the agent has picked it up. */
+  jobs?: readonly Job[];
   /** The storyboard has changed since the video on screen was made, so done notes are not in it yet. */
   videoBehind?: boolean;
   /** What the worker is doing right now, in a sentence, or null. */
@@ -228,7 +243,7 @@ export function Edits({
   const footage = project.kind === 'footage';
   const locked = Boolean(project.finishedAt);
   const home = (mark: Mark) => project.sections.find((section) => section.id === mark.section) ?? project.sections.find((section) => mark.start >= section.start - 0.001 && mark.start < section.end) ?? null;
-  const states = new Map(marks.map((mark) => [mark.id, editState(mark, mark.section ? shotState(mark.section) : null, videoBehind)]));
+  const states = new Map(marks.map((mark) => [mark.id, editState(mark, mark.section ? shotState(mark.section) : null, videoBehind, workedOn(mark, jobs))]));
   const count = (state: EditState) => marks.filter((mark) => states.get(mark.id) === state && mark.kind !== 'keep').length;
   const todo = count('todo');
   const summary = [
