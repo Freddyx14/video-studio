@@ -25,7 +25,7 @@ export function librarySetsOf(theme: Collection, shared: Collection): LibrarySet
     if (category === 'effects' && !['Time', 'On footage'].includes(item.group ?? '')) sets.effects.add(item.id);
     if (category === 'transitions') sets.transitions.add(item.id);
   }
-  for (const category of ['signature', 'overlay-fx', 'element-fx']) {
+  for (const category of ['signature', 'overlay-fx', 'element-fx', 'edit-fx']) {
     for (const id of ids(shared, category)) sets.effects.add(id);
   }
   return sets;

@@ -438,3 +438,12 @@ from element_fx import ELEMENT as _ELEMENT
 SPATIAL = SPATIAL + tuple(_ELEMENT)
 CATALOG = SPATIAL + TEMPORAL
 _theme_effects.update(_ELEMENT)
+
+
+# ---------------------------------------------------------------- Edit effects (every theme)
+# layers_3d, sunset_rise, scrapbook_cutout, neon_storyboard, title_slice, giant_city, schedule_week from library/_shared/edit_fx.py
+# (one file each in edit-fx/). Full-frame "/edit" looks with the person's cut-out kept in front; options through `props`.
+from edit_fx import EDIT as _EDIT
+SPATIAL = SPATIAL + tuple(_EDIT)
+CATALOG = SPATIAL + TEMPORAL
+_theme_effects.update(_EDIT)

@@ -45,6 +45,8 @@ export function readLibrary(theme = DEFAULT_THEME) {
   if (existsSync(overlayFx)) for (const item of JSON.parse(readFileSync(overlayFx, 'utf8')).items) effects.add(item.id);
   const elementFx = join(root, 'library', '_shared', 'element-fx', 'catalog.json');         // element effects (coin_rain, gold_type, …), shared by every theme
   if (existsSync(elementFx)) for (const item of JSON.parse(readFileSync(elementFx, 'utf8')).items) effects.add(item.id);
+  const editFx = join(root, 'library', '_shared', 'edit-fx', 'catalog.json');               // edit effects (layers_3d, giant_city, …), shared by every theme
+  if (existsSync(editFx)) for (const item of JSON.parse(readFileSync(editFx, 'utf8')).items) effects.add(item.id);
   return {pieces, captions, effects, transitions};
 }
 

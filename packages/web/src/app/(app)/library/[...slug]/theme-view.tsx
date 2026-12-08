@@ -111,7 +111,7 @@ function LivePiece({ theme, item }: { theme: string; item: LibraryItem }) {
 function snippetOf(category: string, item: LibraryItem): string {
   if (category === 'effects') return `{"effect": {"name": "${item.id}", "amount": 0.4, "where": "in"}}`;
   if (category === 'transitions') return `{"transition": {"name": "${item.id}", "seconds": 0.5}}`;
-  if (category === 'moments' || category === 'signature') return `{"name": "${item.id}", "at": 0, "seconds": 3, "where": "all", "amount": 1, "props": {}}`;
+  if (['moments', 'signature', 'element-fx', 'overlay-fx', 'edit-fx'].includes(category)) return `{"name": "${item.id}", "at": 0, "seconds": 3, "where": "all", "amount": 1, "props": {}}`;
   if (category === 'captions') return `{"captions": "${item.id}"}`;
   if (category === 'sfx') return `{"name": "${item.id}", "at": 0}`;
   return item.ref ? `{"piece": "${item.ref}"}` : `"${item.id}"`;

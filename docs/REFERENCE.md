@@ -730,6 +730,12 @@ What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minim
   the moment, with options in `"props"`, `"where": "all"` and `"amount": 1`. The same file holds two looks, `cop_lights`
   (group Lighting) and `color_grade` (group Look), listed in every theme's filters. The person is found with the
   lighting models.
+- **Edit effects** (`contentskills_list_library_items {slug: "shared", category: "edit-fx"}`, code in
+  `library/_shared/edit_fx.py` with one file per effect in `library/_shared/edit-fx/`): seven full-frame looks that keep
+  the person's cut-out in front — `layers_3d`, `sunset_rise`, `scrapbook_cutout`, `neon_storyboard`, `title_slice`,
+  `giant_city`, `schedule_week`. Every word on screen is an option in `"props"` (see the catalog), e.g.
+  `{"name": "giant_city", "at": 2, "seconds": 3, "where": "all", "amount": 1, "props": {"word": "EDIT"}}`.
+  Ask for them in plain words ("put the city effect at 2 seconds with the word LAUNCH").
 - **Shared by all themes:** the `shared` collection (`contentskills_list_themes` lists it; its categories include
   `sfx`, `signature` and `voiceover`): the piece loader, caption engine, effects and transition engines, sample clip,
   and the models (face detector, person segmenter) run on the workers.

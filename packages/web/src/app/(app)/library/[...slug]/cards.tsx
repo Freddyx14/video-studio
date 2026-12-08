@@ -246,7 +246,7 @@ export function kindOf(category: string, item: LibraryItem): 'caption' | 'font' 
   if (category === 'fonts') return 'font';
   if (category === 'voiceover') return 'voice';
   const path = (item.previewUrl ?? '').split('?')[0]!.toLowerCase();
-  if (/\.(mp4|webm|mov)$/.test(path) || ['effects', 'transitions', 'moments', 'signature', 'element-fx', 'overlay-fx'].includes(category)) return 'clip';
+  if (/\.(mp4|webm|mov)$/.test(path) || ['effects', 'transitions', 'moments', 'signature', 'element-fx', 'overlay-fx', 'edit-fx'].includes(category)) return 'clip';
   if (/\.(wav|mp3|ogg|m4a)$/.test(path)) return 'sound';
   if (/\.(jpe?g|png|webp|gif)$/.test(path)) return 'picture';
   return 'piece';
