@@ -30,7 +30,12 @@ The user may never have used a terminal: run every command for them, and say in 
    `codex mcp add contentskills --url http://localhost:4100/mcp`; in any other agent add an MCP server
    (Streamable HTTP) at that address, then start a new session.
 6. Check it worked: call `contentskills_whoami`.
-7. Tell the user to open `http://localhost:3000`, and that they can now say things like "make a faceless video about
+7. Call `contentskills_get_settings`. If `settings.me.name` is empty or still "Your Name", or
+   `settings.me.handle` is empty or still "yourhandle", ask what to save for each missing value. They can also give
+   a role or skip this step. If they give values, change those fields in `settings.me`, then pass `me`, `audio`,
+   `captions` and `voice` from `settings` as `own` to `contentskills_update_settings`, so their other preferences are
+   kept. Leave `style` out: it is not a setting, and the save is refused with it.
+8. Tell the user to open `http://localhost:3000`, and that they can now say things like "make a faceless video about
    …" or "edit this video".
 
 **A ContentSkills that someone else hosts** (the user gives you its address, or has an account on one): nothing is
@@ -46,6 +51,6 @@ Read first, before the first video in a conversation:
 - `contentskills_get_skill` `{"id": "video-rules"}`: the standing rules (the visual plan, pacing, the safe zone, the
   user's approval). `{"id": "reference"}` is every storyboard key, for when you need one.
 - `contentskills_get_settings`: the user's name, handle and usual voice. Ask for the name and handle if they are
-  empty; never guess them.
+  empty or still use the defaults; never guess them.
 
 The folder's `AGENTS.md` has the same instructions for an agent opened in it.

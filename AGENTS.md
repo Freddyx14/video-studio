@@ -45,7 +45,12 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
    Claude Code `claude mcp add --transport http contentskills http://localhost:4100/mcp`; Codex
    `codex mcp add contentskills --url http://localhost:4100/mcp`; any other agent, add an MCP
    server (Streamable HTTP) at that address in its own settings, then reload. Check with `contentskills_whoami`.
-6. **Tell the user**: "It is ready. Open http://localhost:3000 to see your videos. Ask me for a video whenever you
+6. Call `contentskills_get_settings`. If `settings.me.name` is empty or still "Your Name", or
+   `settings.me.handle` is empty or still "yourhandle", ask what to save for each missing value. They can also give
+   a role or skip this step. If they give values, change those fields in `settings.me`, then pass `me`, `audio`,
+   `captions` and `voice` from `settings` as `own` to `contentskills_update_settings`, so their other preferences are
+   kept. Leave `style` out: it is not a setting, and the save is refused with it.
+7. **Tell the user**: "It is ready. Open http://localhost:3000 to see your videos. Ask me for a video whenever you
    like: 'make a 30-second video about …', or give me a clip of you talking."
 
 **"Open my studio" / "open my dashboard"**: if `http://localhost:3000` does not answer, run `npm start` in the
