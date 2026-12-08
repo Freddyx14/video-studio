@@ -140,9 +140,18 @@ CREATE=$(curl -s -X POST "https://api.kie.ai/api/v1/jobs/createTask" \
   -H "Authorization: Bearer ${KIE_API_KEY}" -H "Content-Type: application/json" -d "$REQ")
 TASK_ID=$(printf '%s' "$CREATE" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("taskId",""))' 2>/dev/null || true)
 if [ -z "$TASK_ID" ]; then echo "Create failed:"; echo "$CREATE"; exit 1; fi
+# kie.ai takes the credits once it accepts the job: record it now, at the quote, so the budget gate counts it even if this
+# script stops before the clip is saved. Settled below (ledger.py).
+LEDGER="${OUT_DIR}/ledger.json"
+LEDGER_FAILED=""      # set when the ledger could not record this job: the run then ends with ACCOUNTING ERROR, not DONE
+ledger() { python3 "$SKILL_DIR/ledger.py" "$@" >/dev/null || { LEDGER_FAILED=1; echo "ACCOUNTING ERROR: could not update the ledger ($LEDGER) for task $TASK_ID." >&2; }; }
+# A job kie.ai accepted and this script then lost track of ends the run with exit 1. If the ledger does not hold it
+# either, the next budget check would miss it: that ends with ACCOUNTING ERROR and exit 3, as a saved result does.
+lost() { if [ -n "$LEDGER_FAILED" ]; then echo "ACCOUNTING ERROR: kie.ai accepted task $TASK_ID, but it is not recorded correctly in $LEDGER. Add or settle it by hand (ledger.py) before any other paid run."; exit 3; fi; exit 1; }
+ledger submit "$LEDGER" "$TASK_ID" "$MODEL" video "$COST_CREDITS" "$BASENAME"
 echo "taskId: $TASK_ID  — polling every 15s (video takes longer) ..."
 
-URL=""
+URL=""; ACTUAL=""
 for i in $(seq 1 40); do
   sleep 15
   Q=$(curl -s "https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${TASK_ID}" -H "Authorization: Bearer ${KIE_API_KEY}")
@@ -151,14 +160,16 @@ for i in $(seq 1 40); do
   if [ "$STATE" = "success" ]; then
     URL=$(printf '%s' "$Q" | python3 -c 'import json,sys;d=json.load(sys.stdin);rj=d["data"].get("resultJson") or "{}";import json as j;r=j.loads(rj) if isinstance(rj,str) else rj;u=r.get("resultUrls") or r.get("resultUrl") or [];print(u[0] if isinstance(u,list) and u else (u if isinstance(u,str) else ""))' 2>/dev/null || true)
     ACTUAL=$(printf '%s' "$Q" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("creditsConsumed",""))' 2>/dev/null || true)
+    ledger settle "$LEDGER" "$TASK_ID" done "$ACTUAL"
     break
   fi
-  if [ "$STATE" = "fail" ]; then echo "Generation failed:"; echo "$Q"; exit 1; fi
+  if [ "$STATE" = "fail" ]; then ledger settle "$LEDGER" "$TASK_ID" failed; echo "Generation failed (kie.ai gives its credits back):"; echo "$Q"; exit 1; fi
 done
-if [ -z "$URL" ]; then echo "No result URL (timed out)."; exit 1; fi
+if [ -z "$URL" ] && [ "$STATE" = "success" ]; then echo "The clip is made and paid for, but its address could not be read. Find it under task $TASK_ID at https://kie.ai/logs:"; echo "$Q"; lost; fi
+if [ -z "$URL" ]; then echo "No result yet (stopped polling). Until it is settled the job counts at its quoted cost: look up task $TASK_ID at https://kie.ai/logs."; lost; fi
 
 echo "Downloading -> $MP4_PATH"
-curl -s -L "$URL" -o "$MP4_PATH"
+curl -s -L "$URL" -o "$MP4_PATH" || { echo "The download failed. The clip is made and paid for: download it from $URL"; lost; }
 
 # actual billed credits if kie reported them, else the quote
 BILLED="$COST_CREDITS"
@@ -174,12 +185,8 @@ pathlib.Path(mp4).with_suffix(".json").write_text(json.dumps({
  "model":model,"type":"video","prompt":prompt,"preset":"pov",
  "source_still_url":still,"params":{"resolution":res,"duration":int(dur)},
  "hosted_url":url,"cost_credits":cc,"cost_usd":cu,"created":iso},indent=2))
-lp=pathlib.Path(ledger)
-data=json.loads(lp.read_text()) if lp.exists() and lp.read_text().strip() else []
-data.append({"timestamp":iso,"model":model,"type":"video","cost_credits":cc,"cost_usd":cu,"description":base})
-lp.write_text(json.dumps(data,indent=2))
-print(f"LEDGER_TOTAL_USD={sum(x.get('cost_usd',0) for x in data):.2f}  ENTRIES={len(data)}")
 PY
+python3 "$SKILL_DIR/ledger.py" total "$LEDGER" || true      # the ledger already has this job (ledger.py, when kie.ai accepted it)
 
 echo "SAVED=$MP4_PATH"
 echo "QUOTED=${COST_CREDITS} credits (~\$${COST_USD})"
@@ -200,4 +207,7 @@ fi
 if command -v ffmpeg >/dev/null 2>&1; then
   ffmpeg -y -v error -i "$MP4_PATH" -frames:v 1 "${MP4_PATH%.mp4}_frame.png" && echo "FRAME=${MP4_PATH%.mp4}_frame.png"
 fi
+# A paid job missing from the ledger would let the next budget check see less spend than there was: the result is saved,
+# but the run does not end as a success.
+if [ -n "$LEDGER_FAILED" ]; then echo "ACCOUNTING ERROR: the result is saved, but task $TASK_ID is not recorded correctly in $LEDGER. Add or settle it by hand (ledger.py) before any other paid run."; exit 3; fi
 echo "DONE"

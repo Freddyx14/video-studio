@@ -79,13 +79,13 @@ Ship with these starters (edit them to your channel; the edited copy is the one 
 2. Draft the still (cheap). nano-banana-2, or gpt-image-2-text-to-image if the frame has text or a UI. Save the file and its prompt. Show me the still in the conversation. Do not animate yet.
 3. Pre-animate QA gate (see below). If any check fails, stop and report. Do not spend on video.
 4. Budget gate (see below). Quote the credits, the dollars, and the remaining session budget. Wait for my explicit go.
-5. Animate the approved still. Poll, download the mp4, write the log line with the real cost, append to the ledger.
+5. Animate the approved still. Poll, download the mp4, write the log line with the real cost, and settle the job in the ledger (the script recorded it when kie.ai accepted it).
 6. Into ContentSkills (see below): upload the mp4 (and the still, if a video will use it) into the project or the brand workspace it is for.
 7. Publish-ready hand-off (see below).
 
 ## Budget and ledger (never blow the spend)
 
-Keep a running ledger at `generations/ledger.json` on the user's machine. Every generation appends one line: timestamp, model, type, cost_credits, cost_usd, description.
+Keep a running ledger at `generations/ledger.json` on the user's machine. Every generation adds one entry: timestamp, model, type, cost_credits, cost_usd, description, task_id, status. The scripts write it through `ledger.py`. kie.ai takes a job's credits as soon as it accepts the job, so the entry goes in at that moment, at the quoted cost (`"status": "submitted"`). Once the outcome is known it is settled: `"done"` at the billed cost, or `"failed"` at 0 (kie.ai gives a failed job's credits back). An entry still `submitted` is a job a script lost track of: it keeps counting toward the caps. Look its task_id up at https://kie.ai/logs, then settle it: `python3 ledger.py settle <ledger> <task_id> done|failed [credits]`. If a script ends with `ACCOUNTING ERROR` (exit 3), kie.ai accepted the job but the ledger could not record it, whether or not a result was saved: add or settle that entry before any other paid run.
 
 Two caps, editable here:
 - SESSION_CAP: $10 per run of work.
@@ -157,9 +157,9 @@ Then hand off to publishing:
 - Run generations one at a time. kie.ai allows 20 new requests per 10 seconds, so serialize and poll patiently.
 - Save every output FLAT into the generations folder on the user's machine ($GENERATIONS_DIR, default ~/faceless/generations). No subfolders. Refs live in that folder's refs/ subfolder. Presets live in the working folder's presets/ folder.
 - Naming: {project}_{description}_{timestamp}.{ext}. A clip takes its still's name plus `_video` ({project}_{description}_{timestamp}_video.mp4), so the clip's log never replaces the still's.
-- After every save, write the sidecar log AND append to the ledger.
+- After every save, write the sidecar log. The scripts keep the ledger themselves: never add an entry by hand for a job a script ran, or it is counted twice.
 - Default video resolution is 1080p vertical, 1080 x 1920.
-- A clip is not delivered until it is uploaded: after the ledger append, finish "Into ContentSkills" and say where the file now is (`projects/<name>/assets/<file>`, or its path in the brand workspace).
+- A clip is not delivered until it is uploaded: after the save, finish "Into ContentSkills" and say where the file now is (`projects/<name>/assets/<file>`, or its path in the brand workspace).
 
 ## Cost reference (verify at run, prices move)
 
@@ -174,7 +174,7 @@ Then hand off to publishing:
 
 ## Logging
 
-After every save, write a JSON file next to the media, same basename, .json extension, and append the same cost to `generations/ledger.json`:
+After every save, write a JSON file next to the media, same basename, .json extension; its job is already in `generations/ledger.json`, settled to the same cost:
 
 ```json
 {
@@ -196,5 +196,5 @@ After every save, write a JSON file next to the media, same basename, .json exte
 - Do not animate a still I have not approved.
 - Do not drift from the preset. Same character, same look, across the series.
 - Do not change the point of view between the still and the clip.
-- Do not log success without the output path, the real cost, and the ledger append.
+- Do not log success without the output path, the real cost, and the job settled in the ledger.
 - Do not expect the hosted service to generate, to hold the kie.ai key, or to see a file that was not uploaded.
