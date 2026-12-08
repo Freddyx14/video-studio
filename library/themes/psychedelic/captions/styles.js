@@ -3,6 +3,11 @@
 // The big styles use the theme lettering (dark navy body, thin cyan rim, soft magenta glow); the
 // quieter ones are white with the same glow. The only accent is highlighter yellow, on the word
 // being spoken or the words the storyboard marks as emphasis.
+// Where a style sits: the engine centres the caption on its "bottom" line (.cap has translateY(50%)), so "bottom" is
+// where the MIDDLE of the caption goes, not its lower edge. Each value below puts the style's lower edge at or just
+// above y 1650 of 1920 (the default caption line), and above y 1660, where the app safe zone ends for captions, while a
+// word lands a size too large. A storyboard with "captionPlacement": "fixed" shows the style exactly there.
+// The kinetic styles sit a little higher: an emphasised word is drawn larger about the same middle line.
 import {esc, bare, clamp, eachWord} from '/library/_shared/captions.js';
 
 const white = '#FFFFFF', deep = '#050826', navy = '#0B1452', cyan = '#19E3FF', magenta = '#FF2BD6', hl = '#E6FF3D';
@@ -25,7 +30,7 @@ export const styles = [
     id: 'one-word', name: 'Neon word', font: 'Poppins',
     description: 'One big word at a time in the theme lettering: navy body, cyan rim, magenta glow; its letters pop in one after another as it is spoken. The theme default.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-one-word{bottom:13.5%;font:700 9cqw/1.1 Poppins;text-transform:uppercase;letter-spacing:.01em;${neon()}}
+    css: `.cap-one-word{bottom:18%;font:700 9cqw/1.1 Poppins;text-transform:uppercase;letter-spacing:.01em;${neon()}}
           .cap-one-word i{font-style:normal;display:inline-block;transform-origin:50% 70%}`,
     render: (p, t) => letters(p.words[0], t),
   },
@@ -33,7 +38,7 @@ export const styles = [
     id: 'tall-word', name: 'Highlighter word', font: 'Poppins',
     description: 'One big word at a time with a highlighter rim and glow instead of cyan and magenta. For the lines that matter most; use it sparingly.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-tall-word{bottom:13.5%;font:700 9cqw/1.1 Poppins;text-transform:uppercase;letter-spacing:.01em;${neon(hl, hl)}}
+    css: `.cap-tall-word{bottom:18%;font:700 9cqw/1.1 Poppins;text-transform:uppercase;letter-spacing:.01em;${neon(hl, hl)}}
           .cap-tall-word i{font-style:normal;display:inline-block;transform-origin:50% 70%}`,
     render: (p, t) => letters(p.words[0], t),
   },
@@ -41,7 +46,7 @@ export const styles = [
     id: 'phrase', name: 'Neon phrase', font: 'Poppins',
     description: 'A short phrase in the theme lettering; each word comes up as it is spoken and stays.',
     group: {maxWords: 3, maxChars: 18},
-    css: `.cap-phrase{bottom:13.5%;font:700 6cqw/1.4 Poppins;text-transform:uppercase;letter-spacing:.02em;${neon()}}
+    css: `.cap-phrase{bottom:17%;font:700 6cqw/1.4 Poppins;text-transform:uppercase;letter-spacing:.02em;${neon()}}
           .cap-phrase span{display:inline-block;transform-origin:50% 70%}`,
     render: (p, t) => eachWord(p, t, w => { const q = t >= w.start ? up(w, t, .26) : 0; return `<span style="opacity:${fx(Math.min(1, q * 2))};transform:scale(${fx(1.2 - .2 * q)})">${esc(bare(w.text))}</span>`; }),
   },
@@ -49,7 +54,7 @@ export const styles = [
     id: 'hairline', name: 'Highlighter', font: 'Poppins',
     description: 'A phrase in glowing white caps; the word being spoken turns highlighter yellow.',
     group: {maxWords: 3, maxChars: 18},
-    css: `.cap-hairline{bottom:13.5%;font:700 5.4cqw/1.5 Poppins;color:${white};text-transform:uppercase;letter-spacing:.02em;text-shadow:${glow}}
+    css: `.cap-hairline{bottom:16.5%;font:700 5.4cqw/1.5 Poppins;color:${white};text-transform:uppercase;letter-spacing:.02em;text-shadow:${glow}}
           .cap-hairline b{font-weight:700;color:${hl};text-shadow:0 0 1.1cqw ${hl}99,0 .2cqw 1.2cqw ${deep}}
           .cap-hairline i{font-style:normal;opacity:.6}`,
     render: (p, t) => eachWord(p, t, (w, i, on, spoken) => on ? `<b>${esc(bare(w.text))}</b>` : spoken ? esc(bare(w.text)) : `<i>${esc(bare(w.text))}</i>`),
@@ -58,7 +63,7 @@ export const styles = [
     id: 'small-print', name: 'Small print', font: 'Poppins',
     description: 'The quietest: small tracked-out white caps with a soft glow; unspoken words wait dimmed, the spoken one is full white.',
     group: {maxWords: 4, maxChars: 24},
-    css: `.cap-small-print{bottom:12%;font:600 3.5cqw/1.6 Poppins;color:${white};text-transform:uppercase;letter-spacing:.22em;text-shadow:${glow}}
+    css: `.cap-small-print{bottom:16%;font:600 3.5cqw/1.6 Poppins;color:${white};text-transform:uppercase;letter-spacing:.22em;text-shadow:${glow}}
           .cap-small-print span{display:inline-block}`,
     render: (p, t) => eachWord(p, t, (w, i, on, spoken) => `<span style="opacity:${fx(spoken ? .5 + .5 * up(w, t, .2) : .5)}">${esc(bare(w.text))}</span>`),
   },
@@ -66,7 +71,7 @@ export const styles = [
     id: 'ink-bar', name: 'Night bar', font: 'Poppins',
     description: 'White caps on a deep navy bar with a thin cyan edge; the spoken word is underlined in highlighter. The most readable choice on bright footage.',
     group: {maxWords: 3, maxChars: 18},
-    css: `.cap-ink-bar{bottom:13%;font:700 4.6cqw/1.4 Poppins;color:${white};text-transform:uppercase;letter-spacing:.06em}
+    css: `.cap-ink-bar{bottom:17.5%;font:700 4.6cqw/1.4 Poppins;color:${white};text-transform:uppercase;letter-spacing:.06em}
           .cap-ink-bar>span{display:inline-block;background:${deep}E6;border:.06em solid ${cyan};border-radius:.5em;box-shadow:0 0 1.4cqw ${magenta}88;padding:.5em 1em}
           .cap-ink-bar b{font-weight:700;box-shadow:0 .12em 0 ${hl}}`,
     render: (p, t) => `<span>${eachWord(p, t, (w, i, on) => on ? `<b>${esc(bare(w.text))}</b>` : esc(bare(w.text)))}</span>`,
@@ -75,7 +80,7 @@ export const styles = [
     id: 'ink-word', name: 'Glow word', font: 'Poppins',
     description: 'One big white word at a time with a magenta glow and no rim. Lighter than the neon word; for busy, dark pictures.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-ink-word{bottom:13.5%;font:700 8.6cqw/1.1 Poppins;color:${white};text-transform:uppercase;letter-spacing:.01em;text-shadow:${glow}}
+    css: `.cap-ink-word{bottom:18%;font:700 8.6cqw/1.1 Poppins;color:${white};text-transform:uppercase;letter-spacing:.01em;text-shadow:${glow}}
           .cap-ink-word i{font-style:normal;display:inline-block;transform-origin:50% 70%}`,
     render: (p, t) => letters(p.words[0], t),
   },
@@ -85,7 +90,7 @@ export const styles = [
 const kinetic = (id, name, description, look, block, on) => ({
   id, name, font: 'Poppins', description,
   group: {maxWords: 3, maxChars: 16},
-  css: `.cap-${id}{bottom:12.5%;font:700 6.2cqw/1.3 Poppins;text-transform:uppercase;letter-spacing:.005em;${look}}
+  css: `.cap-${id}{bottom:18%;font:700 6.2cqw/1.3 Poppins;text-transform:uppercase;letter-spacing:.005em;${look}}
         .cap-${id} span{display:inline-block;transform-origin:50% 70%;margin:0 .1em}
         .cap-${id} b{font-weight:700;display:inline-block;transform-origin:50% 70%;margin:0 .12em;font-size:1.3em;line-height:1.06;color:${on};text-shadow:none;border-radius:.14em;background:linear-gradient(${block},${block}) left 50%/var(--q) 100% no-repeat;padding:.06em .2em .04em}
         .cap-${id} b.solo{font-size:2.05em;letter-spacing:-.01em}`,

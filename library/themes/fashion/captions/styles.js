@@ -2,6 +2,11 @@
 // Like the rest of the theme: clean white sans capitals straight on the footage, words (or their
 // letters) coming up out of a soft blur as they are spoken. Nothing pops, bounces or changes colour;
 // the only accent is a poppy hairline.
+// Where a style sits: the engine centres the caption on its "bottom" line (.cap has translateY(50%)), so "bottom" is
+// where the MIDDLE of the caption goes, not its lower edge. Each value below puts the style's lower edge at or just
+// above y 1650 of 1920 (the default caption line), and above y 1660, where the app safe zone ends for captions, while a
+// word lands a size too large. A storyboard with "captionPlacement": "fixed" shows the style exactly there.
+// The kinetic styles sit a little higher: an emphasised word is drawn larger about the same middle line.
 import {esc, bare, clamp, eachWord} from '/library/_shared/captions.js';
 
 const white = '#FFFFFF', ink = '#0D0D0F', bone = '#F1EEE8', poppy = '#E8402A';
@@ -20,7 +25,7 @@ export const styles = [
     id: 'one-word', name: 'One word', font: 'Montserrat',
     description: 'One heavy white word at a time, typed on letter by letter out of blur as it is spoken. The theme default: the caption is the word.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-one-word{bottom:13.5%;font:800 8.6cqw/1.05 Montserrat;color:${white};text-transform:uppercase;letter-spacing:-.012em;text-shadow:${shadow}}
+    css: `.cap-one-word{bottom:17%;font:800 8.6cqw/1.05 Montserrat;color:${white};text-transform:uppercase;letter-spacing:-.012em;text-shadow:${shadow}}
           .cap-one-word i{font-style:normal;display:inline-block}`,
     render: (p, t) => letters(p.words[0], t),
   },
@@ -28,7 +33,7 @@ export const styles = [
     id: 'tall-word', name: 'Tall word', font: 'Oswald',
     description: 'One light condensed word at a time; its letters arrive in mixed order while wide tracking closes up.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-tall-word{bottom:13.5%;font:400 12cqw/1.05 Oswald;color:${white};text-transform:uppercase;text-shadow:${shadow};white-space:nowrap}
+    css: `.cap-tall-word{bottom:19.5%;font:400 12cqw/1.05 Oswald;color:${white};text-transform:uppercase;text-shadow:${shadow};white-space:nowrap}
           .cap-tall-word i{font-style:normal;display:inline-block}`,
     render: (p, t) => { const w = p.words[0], e = 1 - Math.pow(1 - clamp((t - w.start) / .5), 4); return `<span style="letter-spacing:${fx(.06 + .3 * (1 - e))}em;margin-right:${fx(-.06 - .3 * (1 - e))}em">${letters(w, t, {scatter: true, len: .24})}</span>`; },
   },
@@ -36,7 +41,7 @@ export const styles = [
     id: 'phrase', name: 'Phrase', font: 'Montserrat',
     description: 'A short phrase in bold white caps; each word comes up out of blur as it is spoken and stays.',
     group: {maxWords: 3, maxChars: 18},
-    css: `.cap-phrase{bottom:13.5%;font:700 5.6cqw/1.35 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.01em;text-shadow:${shadow}}
+    css: `.cap-phrase{bottom:16.5%;font:700 5.6cqw/1.35 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.01em;text-shadow:${shadow}}
           .cap-phrase span{display:inline-block}`,
     render: (p, t) => eachWord(p, t, w => { const q = t >= w.start ? up(w, t, .26) : 0; return `<span style="opacity:${fx(q)};filter:blur(${fx((1 - q) * .1)}em)">${esc(bare(w.text))}</span>`; }),
   },
@@ -44,7 +49,7 @@ export const styles = [
     id: 'hairline', name: 'Hairline', font: 'Montserrat',
     description: 'A phrase in bold white caps; a poppy hairline draws under the word being spoken.',
     group: {maxWords: 3, maxChars: 18},
-    css: `.cap-hairline{bottom:13.5%;font:700 5.4cqw/1.5 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.01em;text-shadow:${shadow}}
+    css: `.cap-hairline{bottom:16.5%;font:700 5.4cqw/1.5 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.01em;text-shadow:${shadow}}
           .cap-hairline b{font-weight:700;background:linear-gradient(${poppy},${poppy}) left 100%/var(--q) .09em no-repeat;padding-bottom:.14em}
           .cap-hairline i{font-style:normal;opacity:.55}`,
     render: (p, t) => eachWord(p, t, (w, i, on, spoken) => on ? `<b style="--q:${fx(up(w, t, .2) * 100)}%">${esc(bare(w.text))}</b>` : spoken ? esc(bare(w.text)) : `<i>${esc(bare(w.text))}</i>`),
@@ -53,7 +58,7 @@ export const styles = [
     id: 'small-print', name: 'Small print', font: 'Montserrat',
     description: 'The quietest: small tracked-out caps like a credit line; unspoken words wait dimmed, the spoken one is full white.',
     group: {maxWords: 4, maxChars: 24},
-    css: `.cap-small-print{bottom:12%;font:600 3.5cqw/1.6 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.22em;text-shadow:${shadow}}
+    css: `.cap-small-print{bottom:16%;font:600 3.5cqw/1.6 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.22em;text-shadow:${shadow}}
           .cap-small-print span{display:inline-block}`,
     render: (p, t) => eachWord(p, t, (w, i, on, spoken) => `<span style="opacity:${fx(spoken ? .5 + .5 * up(w, t, .2) : .5)}">${esc(bare(w.text))}</span>`),
   },
@@ -61,7 +66,7 @@ export const styles = [
     id: 'ink-bar', name: 'Ink bar', font: 'Montserrat',
     description: 'White caps on a near-black bar with square corners; the spoken word is underlined in poppy. The most readable choice on bright footage and on bone cards.',
     group: {maxWords: 3, maxChars: 18},
-    css: `.cap-ink-bar{bottom:13%;font:700 4.6cqw/1.4 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.06em}
+    css: `.cap-ink-bar{bottom:17.5%;font:700 4.6cqw/1.4 Montserrat;color:${white};text-transform:uppercase;letter-spacing:.06em}
           .cap-ink-bar>span{display:inline-block;background:${ink};padding:.5em 1em .5em 1.06em}
           .cap-ink-bar b{font-weight:700;box-shadow:0 .12em 0 ${poppy}}`,
     render: (p, t) => `<span>${eachWord(p, t, (w, i, on) => on ? `<b>${esc(bare(w.text))}</b>` : esc(bare(w.text)))}</span>`,
@@ -70,7 +75,7 @@ export const styles = [
     id: 'ink-word', name: 'Ink word', font: 'Montserrat',
     description: 'One heavy word at a time in near-black, for bone cards and very bright pictures.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-ink-word{bottom:13.5%;font:800 8.6cqw/1.05 Montserrat;color:${ink};text-transform:uppercase;letter-spacing:-.012em;text-shadow:0 0 1.2cqw ${bone}}
+    css: `.cap-ink-word{bottom:17%;font:800 8.6cqw/1.05 Montserrat;color:${ink};text-transform:uppercase;letter-spacing:-.012em;text-shadow:0 0 1.2cqw ${bone}}
           .cap-ink-word i{font-style:normal;display:inline-block}`,
     render: (p, t) => letters(p.words[0], t),
   },
@@ -80,7 +85,7 @@ export const styles = [
 const kinetic = (id, name, description, color, glow, block, on) => ({
   id, name, font: 'Montserrat', description,
   group: {maxWords: 3, maxChars: 16},
-  css: `.cap-${id}{bottom:12.5%;font:800 6.4cqw/1.3 Montserrat;color:${color};text-transform:uppercase;letter-spacing:-.008em;text-shadow:${glow}}
+  css: `.cap-${id}{bottom:17.5%;font:800 6.4cqw/1.3 Montserrat;color:${color};text-transform:uppercase;letter-spacing:-.008em;text-shadow:${glow}}
         .cap-${id} span{display:inline-block;transform-origin:50% 70%;margin:0 .1em}
         .cap-${id} b{font-weight:800;display:inline-block;transform-origin:50% 70%;margin:0 .12em;font-size:1.3em;line-height:1.06;color:${on};text-shadow:none;background:linear-gradient(${block},${block}) left 50%/var(--q) 100% no-repeat;padding:.06em .2em .04em}
         .cap-${id} b.solo{font-size:2.05em;letter-spacing:-.02em}`,
