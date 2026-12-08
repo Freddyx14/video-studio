@@ -41,6 +41,15 @@ describe('what the checker catches', () => {
     expect(check({ ...faceless, theme: 'nope' }).problems).toEqual(['No such theme "nope". List the themes to see which exist.']);
   });
 
+  it('names a candidate field it does not know instead of dropping it', () => {
+    const broken = copy(faceless) as Storyboard;
+    broken.shots[0].candidates[0].overlays = [{ piece: 'scenes/backdrop' }];
+    broken.shots[1].candidates[0].caption = 'x';
+    const { problems } = check(broken);
+    expect(problems.some((problem) => problem.includes('"overlays" is not a candidate field') && problem.includes('Did you mean "overlay"?'))).toBe(true);
+    expect(problems.some((problem) => problem.includes('"caption" is not a candidate field') && !problem.includes('Did you mean'))).toBe(true);
+  });
+
   it('refuses a raw take that was never cut, unless it says it is uncut', () => {
     expect(check(talkingHead).problems[0]).toContain('The footage was never cut');
     const uncut = copy(talkingHead) as Storyboard;

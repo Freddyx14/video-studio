@@ -10,6 +10,21 @@
 // word timings are used instead.
 
 export const STATUSES = ['draft', 'usable', 'rejected'];
+/** Everything a shot's candidate may hold (buildTimeline reads these and nothing else). */
+const CANDIDATE_FIELDS = ['visual', 'overlay', 'background', 'effect', 'status'];
+/** The field a misspelt key was meant to be ("overlays", "Visual", "backgound"), or undefined. */
+function meant(key, fields) {
+  const a = key.toLowerCase(), distance = b => {
+    let row = Array.from({length: b.length + 1}, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row = next;
+    }
+    return row[b.length];
+  };
+  return fields.find(field => distance(field) <= 2);
+}
 /** The theme a storyboard uses when it does not name one ("theme": "horror"). */
 export const DEFAULT_THEME = 'editorial';
 /** Short name of a candidate for lists: its visual, and/or the full-frame background behind it. */
@@ -243,6 +258,11 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
     if (shot.pick != null && !(Number.isInteger(shot.pick) && shot.pick >= 0 && shot.pick < shot.candidates.length)) problems.push(`${name}: "pick" must be the position of one of its candidates (0 is the first).`);
     shot.candidates.forEach((candidate, n) => {
       const label = `${name}, candidate ${n + 1}`;
+      // A key the renderer does not read is dropped without a word ("overlays" for "overlay"): say so here instead.
+      for (const key of Object.keys(candidate ?? {}).filter(key => !CANDIDATE_FIELDS.includes(key))) {
+        const near = meant(key, CANDIDATE_FIELDS);
+        problems.push(`${label}: "${key}" is not a candidate field, so it would not be drawn.${near ? ` Did you mean "${near}"?` : ''} A candidate has ${CANDIDATE_FIELDS.map(f => `"${f}"`).join(', ')}.`);
+      }
       if (candidate.status && !STATUSES.includes(candidate.status)) problems.push(`${label}: status must be one of ${STATUSES.join(', ')}.`);
       if (candidate.effect) {
         if (!library.effects.has(candidate.effect.name)) problems.push(`${label}: effect "${candidate.effect.name}" cannot be used in a storyboard. Options: ${[...library.effects].join(', ')}.`);
