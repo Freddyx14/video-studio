@@ -30,6 +30,19 @@ describe('the real example storyboards', () => {
 });
 
 describe('what the checker catches', () => {
+  it('suggests the close spelling of a mistyped candidate field, and none for an unrelated one', () => {
+    const broken = copy(faceless) as Storyboard;
+    const shot = broken.shots[0];
+    Object.assign(shot.candidates[0], { overlays: [], efects: {}, unrelated: true });
+    const label = `Shot "${shot.id}", candidate 1`;
+    const fields = 'A candidate has "visual", "overlay", "background", "effect", "status".';
+    expect(check(broken).problems).toEqual([
+      `${label}: "overlays" is not a candidate field, so it would not be drawn. Did you mean "overlay"? ${fields}`,
+      `${label}: "efects" is not a candidate field, so it would not be drawn. Did you mean "effect"? ${fields}`,
+      `${label}: "unrelated" is not a candidate field, so it would not be drawn. ${fields}`,
+    ]);
+  });
+
   it('names a piece, sound or theme that does not exist', () => {
     const broken = copy(faceless) as Storyboard;
     broken.shots[1].candidates[0].background.piece = 'scenes/does-not-exist';
