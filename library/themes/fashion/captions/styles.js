@@ -10,7 +10,11 @@
 import {esc, bare, clamp, eachWord} from '/library/_shared/captions.js';
 
 const white = '#FFFFFF', ink = '#0D0D0F', bone = '#F1EEE8', poppy = '#E8402A';
-const shadow = '0 .2cqw 1.4cqw #0009,0 0 .5cqw #0006';
+// The white letters carry a tight dark edge under the soft lift, so they read where the picture is bright (a pale wall,
+// a bone card, a sunlit sky, the run-up to a white_dip): the soft lift alone fades into a light picture. Two solid
+// (alpha .5 or more) layers are what the quality check counts as an outline (library/_shared/inspect.js), so it judges
+// the letters against their edge, as it judges a boxed style against its box.
+const shadow = '0 0 .1em #000c,0 .2cqw 1.4cqw #0009,0 0 .5cqw #0006';
 const fx = n => n.toFixed(3);
 /** 0..1: how far a word has come up at t, over `len` seconds from its start. Fast in, long settle. */
 const up = (w, t, len = .22) => 1 - Math.pow(1 - clamp((t - w.start) / len), 3);
