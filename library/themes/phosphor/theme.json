@@ -1,0 +1,73 @@
+{
+  "drawnWithoutPicture": ["text/pip-frame","overlays/contact-sheet","overlays/storyboard-strip","overlays/screen-push","overlays/view-slam","overlays/reel-grid","overlays/tile-burst","d3/reel-stats","d3/reel-cards","d3/cut-timeline","d3/cut-tally"],
+  "id": "phosphor",
+  "title": "Phosphor",
+  "summary": "Night HUD / terminal look: near-black, one acid-lime accent, mono readouts, outline line-art, flicker-in.",
+  "categories": [
+    "overlays",
+    "text",
+    "effects",
+    "transitions",
+    "fonts",
+    "captions",
+    "voiceover",
+    "d3",
+    "three",
+    "lottie"
+  ],
+  "pieceFonts": [
+    "400 20px \"Archivo\"",
+    "500 20px \"Archivo\"",
+    "600 20px \"Archivo\"",
+    "700 20px \"Archivo\"",
+    "800 20px \"Archivo\"",
+    "900 20px \"Archivo\"",
+    "400 20px \"DM Mono\"",
+    "500 20px \"DM Mono\"",
+    "700 20px \"DM Mono\""
+  ],
+  "look": {
+    "surface": "#0B0D10",
+    "ink": "#F2F5EE",
+    "dim": "#9AA7B2",
+    "line": "#3A4652",
+    "accent": "#C6FF3D",
+    "accent2": "#8FCC1B",
+    "head": "Archivo",
+    "headWeight": 800,
+    "body": "Archivo",
+    "mono": "DM Mono",
+    "card": "outline",
+    "radius": 2
+  },
+  "colors": {
+    "paper": "#0B0D10",
+    "stone": "#12161B",
+    "fog": "#27303A",
+    "ink": "#F2F5EE",
+    "umber": "#9AA7B2",
+    "mute": "#6C7782",
+    "wine": "#8FCC1B",
+    "crimson": "#C6FF3D",
+    "blush": "#26330F",
+    "clay": "#6C7782",
+    "rule": "#3A4652",
+    "maroon": "#06080A",
+    "card": "#12161B",
+    "night": "#0B0D10",
+    "night2": "#161B22"
+  },
+  "fonts": {
+    "head": "\"Archivo\"",
+    "italic": "\"Instrument Serif Italic\"",
+    "serif": "\"Bodoni Moda\"",
+    "sans": "\"Archivo\"",
+    "grot": "\"Archivo\"",
+    "mono": "\"DM Mono\""
+  },
+  "frame": {
+    "background": "#0B0D10",
+    "headingFont": "Archivo",
+    "headingColor": "#F2F5EE"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "captions",
+  "title": "Captions",
+  "summary": "Seven caption styles in the phosphor terminal look, playing over the sample clip with its real word timings: dark, light or lime panels with corner brackets that open from a bright line, a prompt, the spoken word in an inverse block, typed and decoding words, a segmented meter and a status line. Emphasised words are lime mono capitals; nothing bounces.",
+  "usage": "In a storyboard: {\"captions\": \"column\"}. column is the theme default and reads on any footage; column-paper (light panel) for long stretches over dark graphics, column-wine (lime panel) as a hot accent, rise for the typed word-by-word reveal, one-word for a stretch read word by word, underline for the quietest line, small-caps under a busy graphic. Words in \"emphasis\" are lime mono capitals; level 2 stands alone. Styles: library/themes/phosphor/captions/styles.js.",
+  "groups": ["Command line", "Type-on", "Quiet"],
+  "items": [
+    {"id": "column", "group": "Command line"},
+    {"id": "column-paper", "group": "Command line"},
+    {"id": "column-wine", "group": "Command line"},
+    {"id": "rise", "group": "Type-on"},
+    {"id": "one-word", "group": "Type-on"},
+    {"id": "underline", "group": "Quiet"},
+    {"id": "small-caps", "group": "Quiet"}
+  ]
+}

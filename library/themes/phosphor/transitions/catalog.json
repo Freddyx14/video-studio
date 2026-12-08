@@ -1,0 +1,130 @@
+{
+ "id": "transitions",
+ "title": "Transitions",
+ "summary": "Night-terminal transitions, shown going from the sample clip (under the terminal grade) to a title screen: eleven of its own (reticle lock, signal tear, feed scroll, matrix cell dissolve, terminal wipe, scanline sweep, segment meter, radar sweep, datamosh blocks, CRT power cycle, phosphor burn) and three from the shared set drawn with lime rims on near-black. Nothing flashes white or strobes.",
+ "usage": "On a shot (the transition INTO it from the shot before): {\"transition\": {\"name\": \"soft_zoom\", \"seconds\": 0.23}}. In a footage storyboard, at a cut: \"transitions\": [{\"name\": \"rule_wipe\", \"at\": 7.8, \"seconds\": 0.27}]. They are written for 5-8 frames (0.17-0.27 s at 30 fps) and read well at 0.35-0.5 s; each description gives its best length. Engine: library/_shared/shader_transitions.py (moderngl); this theme's own shaders and its colours for the shared ones are in transitions/theme_transitions.py.",
+ "groups": [
+  "Lock",
+  "Scan",
+  "Signal",
+  "Phosphor",
+  "Shared"
+ ],
+ "items": [
+  {
+   "id": "soft_zoom",
+   "name": "reticle lock",
+   "group": "Lock",
+   "src": "clips/soft_zoom.mp4",
+   "portrait": true,
+   "description": "Lime corner brackets rush in and lock on the face while the shot pushes in; the next shot decodes inside the reticle, which blows out to full frame. The theme default. Best at 0.27-0.4 s (8-12 frames)."
+  },
+  {
+   "id": "glide_left",
+   "name": "signal tear",
+   "group": "Signal",
+   "src": "clips/glide_left.mp4",
+   "portrait": true,
+   "description": "The frame breaks into uneven bands that shove left to the next shot one after another, seams dragging lime persistence. Best at 0.2-0.35 s (6-10 frames)."
+  },
+  {
+   "id": "glide_up",
+   "name": "feed scroll",
+   "group": "Signal",
+   "src": "clips/glide_up.mp4",
+   "portrait": true,
+   "description": "The screen scrolls up in terminal line jumps with a lime afterimage, a prompt bar and block cursor riding the seam. Best at 0.27-0.45 s (8-14 frames)."
+  },
+  {
+   "id": "focus_dissolve",
+   "name": "cell dissolve",
+   "group": "Phosphor",
+   "src": "clips/focus_dissolve.mp4",
+   "portrait": true,
+   "description": "The shot breaks into a character grid raining down: each cell goes dark, shows a lime dot-matrix glyph, then prints the next shot. Best at 0.35-0.5 s (10-15 frames)."
+  },
+  {
+   "id": "rule_wipe",
+   "name": "terminal wipe",
+   "group": "Scan",
+   "src": "clips/rule_wipe.mp4",
+   "portrait": true,
+   "description": "The next shot is typed over the old one row by row in character steps, a lime block cursor heading every row. Best at 0.27-0.45 s (8-14 frames)."
+  },
+  {
+   "id": "rule_wipe_down",
+   "name": "scanline sweep",
+   "group": "Scan",
+   "src": "clips/rule_wipe_down.mp4",
+   "portrait": true,
+   "description": "A lime beam travels from the top; behind it the next shot comes out of a decaying phosphor with scanlines, ahead the old one jitters. Best at 0.23-0.4 s (7-12 frames)."
+  },
+  {
+   "id": "column_wipe",
+   "name": "segment meter",
+   "group": "Scan",
+   "src": "clips/column_wipe.mp4",
+   "portrait": true,
+   "description": "Columns of level meters fill from the bottom in hard segments, lime at the leading level, the next shot standing in below. Best at 0.35-0.5 s (10-15 frames). Params: cols (4)."
+  },
+  {
+   "id": "iris_soft",
+   "name": "radar sweep",
+   "group": "Lock",
+   "src": "clips/iris_soft.mp4",
+   "portrait": true,
+   "description": "A radar arm pivoting on the face turns once round the frame, laying down the next shot behind it with a phosphor wedge, range rings and ticks. Best at 0.35-0.5 s (10-15 frames)."
+  },
+  {
+   "id": "paper_slide",
+   "name": "datamosh blocks",
+   "group": "Signal",
+   "src": "clips/paper_slide.mp4",
+   "portrait": true,
+   "description": "Macroblocks go stale and drag along their motion vectors, then are overwritten by the next shot from right to left, lime keyframe blocks marking the front. Best at 0.23-0.4 s (7-12 frames)."
+  },
+  {
+   "id": "page_turn",
+   "name": "crt power cycle",
+   "group": "Phosphor",
+   "src": "clips/page_turn.mp4",
+   "portrait": true,
+   "description": "The tube collapses the shot to a lime line, the line pulls short, then powers back on and opens into the next shot. Best at 0.3-0.5 s (9-15 frames)."
+  },
+  {
+   "id": "light_sweep",
+   "name": "phosphor burn",
+   "group": "Phosphor",
+   "src": "clips/light_sweep.mp4",
+   "portrait": true,
+   "description": "The old shot burns into a lime phosphor, its highlights dragging down, the afterimage still glowing as the next comes up underneath. Best at 0.35-0.5 s (10-15 frames)."
+  },
+  {
+   "id": "swing_doors",
+   "name": "swing doors",
+   "group": "Shared",
+   "src": "clips/swing_doors.mp4",
+   "portrait": true,
+   "description": "Shared: the shot splits into two lime-edged doors that swing open onto the next. Best at 0.4-0.6 s."
+  },
+  {
+   "id": "accordion_fold",
+   "name": "accordion fold",
+   "group": "Shared",
+   "src": "clips/accordion_fold.mp4",
+   "portrait": true,
+   "params": {
+    "cols": 3
+   },
+   "description": "Shared: three lime-edged panels fold away toward the left, uncovering the next shot. Best at 0.4-0.6 s."
+  },
+  {
+   "id": "cube_spin",
+   "name": "cube spin",
+   "group": "Shared",
+   "src": "clips/cube_spin.mp4",
+   "portrait": true,
+   "description": "Shared: the two shots are faces of a lime-rimmed box turning a quarter way over a dim grid. Best at 0.45-0.6 s, once in a video."
+  }
+ ]
+}

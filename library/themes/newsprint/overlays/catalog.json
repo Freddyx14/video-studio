@@ -1,0 +1,288 @@
+{
+ "id": "overlays",
+ "title": "Overlays",
+ "summary": "See-through graphics for footage in the newsprint \"signal press\" look: headline slabs that slam in word by word, bouncing giant words, message bubbles, receipts, tickets, paint chips, taped halftone prints, app and phone cards, rubber stamps, red marker arrows and circles, and stickers (live bar, step tab, swing tag, recording clock). Warm paper, black ink and one signal red; everything springs in, keeps moving and whips off sideways. Defaults keep the middle of the frame (the face) clear.",
+ "usage": "In a footage storyboard: {\"piece\": \"overlays/headline\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"lines\": [\"One message,\", \"a *finished* reel\"], \"y\": 250}}. Positions are 1080x1920 frame pixels; *asterisks* mark the red italic accent word; each piece leaves before its end when the player passes `life`. Cards take field: paper (default), stone, blush, ink, wine. Ink type on bright footage, paper type on dark. Kit: library/themes/newsprint/kit.js (overlay helpers: overlays/pieces/_np.js).",
+ "groups": [
+  "Type",
+  "Data",
+  "Lists",
+  "Pictures",
+  "Interface",
+  "Stickers"
+ ],
+ "items": [
+  {
+   "id": "headline",
+   "name": "Headline slabs",
+   "group": "Type",
+   "piece": "overlays/headline",
+   "description": "A red live pill, then each line slams in on its own tilted paper (or black) slab, words springing one by one, and a red marker swipes under the last. Props: kicker, lines, y, x, width, size, align, ground (paper|ink|none), folio.",
+   "over": true
+  },
+  {
+   "id": "big-word",
+   "name": "Bounce word",
+   "group": "Type",
+   "piece": "overlays/big-word",
+   "description": "One giant heavy word: letters drop in and bounce, a red marker scribbles under it, spark strokes fly and the word keeps rocking. Works with \"behind\": \"person\". Props: word, y (baseline), size, width, italic, color, kicker, step, x.",
+   "over": true
+  },
+  {
+   "id": "pull-quote",
+   "name": "Message quote",
+   "group": "Type",
+   "piece": "overlays/pull-quote",
+   "description": "A quote as a message that just landed: a big speech bubble springs up with typing dots, the words arrive, a heart reaction slaps onto the corner and the speaker avatar sits below. Props: quote, by, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "drop-cap",
+   "name": "Story receipt",
+   "group": "Type",
+   "piece": "overlays/drop-cap",
+   "description": "A sentence printed as a receipt that feeds out of a black slot in jerks, its first letter stamped in a red block, barcode and torn edge below. Props: kicker, text, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "caption-rule",
+   "name": "Caption slab",
+   "group": "Type",
+   "piece": "overlays/caption-rule",
+   "description": "A label slab slams in under the picture, a red hand-drawn arrow flicks up at it, the detail hangs on a perforated ticket stub and the index rides the corner as a red sticker. Props: caption, sub, index, y, x0, x1, color (ink|paper), size, ground.",
+   "over": true
+  },
+  {
+   "id": "byline",
+   "name": "Caller banner",
+   "group": "Type",
+   "piece": "overlays/byline",
+   "description": "Who is talking, as an incoming-call banner: halftone avatar in a pulsing red ring, role, heavy name and a jumping voice meter. Props: role, name, y, field, size.",
+   "over": true
+  },
+  {
+   "id": "figure",
+   "name": "Count ticket",
+   "group": "Data",
+   "piece": "overlays/figure",
+   "description": "A figure on an admission ticket: the heavy number counts and jolts, spark strokes fly when it lands, note and barcode on the stub. Props: value, prefix, suffix, decimals, label, note, x, y, w, size, field, startAt, seconds.",
+   "over": true
+  },
+  {
+   "id": "stat-row",
+   "name": "Number widgets",
+   "group": "Data",
+   "piece": "overlays/stat-row",
+   "description": "Two to four phone widgets spring in crooked, counting figures with little bars ticking full; the first is signal red. With \"use\": \"project\" an item may name a key of the project's own counts. Props: title, items [{value|key, label, suffix, decimals}], x, y, w, field, note, use.",
+   "over": true
+  },
+  {
+   "id": "swatches",
+   "name": "Paint chips",
+   "group": "Data",
+   "piece": "overlays/swatches",
+   "description": "The palette as paint chips taped up on a wall: each drops, swings on its tape and keeps swaying, with name and value. Props: title, chips [{color, name}], x, y, w, field, step, hex.",
+   "over": true
+  },
+  {
+   "id": "progress-rule",
+   "name": "Live activity",
+   "group": "Data",
+   "piece": "overlays/progress-rule",
+   "description": "A job in progress as a phone live-activity card: a fat segmented pill fills through the stages and stops at holdAt, ticks pop on finished ones, the waiting one circles; no percentage. Props: label, stages [{label, at}], startAt, seconds, holdAt, x, y, w, field, note.",
+   "over": true
+  },
+  {
+   "id": "strike-list",
+   "name": "Delete cards",
+   "group": "Lists",
+   "piece": "overlays/strike-list",
+   "description": "Things no longer needed as app cards: each springs in with a red icon tile; at its strike time a marker scrawls through it, a cross stamps on and the card sags back. Props: title, items [{label, at, strike, icon (app|timeline|file|clock)}], x, y, w, size, field, foot.",
+   "over": true
+  },
+  {
+   "id": "index-list",
+   "name": "Folder tabs",
+   "group": "Lists",
+   "piece": "overlays/index-list",
+   "description": "A stack of index folders with staggered tabs; the newest (or `active`) one is pulled out, its tab turns red and an arrow nudges. Props: title, items, step, startAt, x, y, w, size, field, active.",
+   "over": true
+  },
+  {
+   "id": "contact-sheet",
+   "name": "Print pile",
+   "group": "Pictures",
+   "piece": "overlays/contact-sheet",
+   "description": "Prints slapped onto the table one after another, crooked and taped (your images or halftone tints), with a ticking red counter; a picked one gets a marker ring. Props: title, note, count, cols, images, step, startAt, x, y, w, field, ratio, pick, pickAt, counter, numbers, glyph.",
+   "over": true
+  },
+  {
+   "id": "storyboard-strip",
+   "name": "Storyboard throw",
+   "group": "Pictures",
+   "piece": "overlays/storyboard-strip",
+   "description": "Numbered progress tabs, and for each step a taped print thrown onto the pile with a giant red number and title; a sticky note types its fix and gets stamped. Props: title, kicker, shots [{title}], images, steps [{shot, at}], note {text, at, seconds, done}, x, y, w, big, field.",
+   "over": true
+  },
+  {
+   "id": "screen-push",
+   "name": "App window push",
+   "group": "Pictures",
+   "piece": "overlays/screen-push",
+   "description": "A real screenshot in a black app window: it springs up, pushes in on one region (focus, shares of the image), a red marker circles it, a tap ripples and a label sticker slaps on. Use for showing the actual tool.",
+   "over": true
+  },
+  {
+   "id": "view-slam",
+   "name": "Print podium",
+   "group": "Figures",
+   "piece": "overlays/view-slam",
+   "description": "Which posts worked, as a podium of taped prints sized by their figures, slamming down smallest first; the winner turns red and gets a rubber stamp. Real figures only.",
+   "over": true
+  },
+  {
+   "id": "note-card",
+   "name": "Send message",
+   "group": "Interface",
+   "piece": "overlays/note-card",
+   "description": "One message typed on a black phone composer while keys light up; the red send button is tapped, turns into a tick and the message flies up as a bubble. Props: label, done, text, typeAt, typeFor, sendAt, x, y, w, size, field, folio.",
+   "over": true
+  },
+  {
+   "id": "comment-card",
+   "name": "Comment drop",
+   "group": "Interface",
+   "piece": "overlays/comment-card",
+   "description": "An avatar and bubble spring in, the keyword types in giant heavy letters, a POSTED stamp slams on, hearts jump out and optionally a reply pops underneath. Props: label, text, name, typeAt, typeFor, postAt, reply {name, text, at}, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "follow-card",
+   "name": "Follow switch",
+   "group": "Interface",
+   "piece": "overlays/follow-card",
+   "description": "A notification card with the handle and a big toggle: at pressAt it is tapped, the knob springs across, the track turns red with a tick and hearts burst. Props: handle, sub, initial, photo, label, done, pressAt, x, y, w, field, doneColor.",
+   "over": true
+  },
+  {
+   "id": "margin-note",
+   "name": "Sticky note",
+   "group": "Interface",
+   "piece": "overlays/margin-note",
+   "description": "A sticky note slapped and taped onto the footage; a red marker arrow whips over to the thing it is about and circles it. Props: label, note, x, y, w, to [x, y], size, field.",
+   "over": true
+  },
+  {
+   "id": "masthead",
+   "name": "Live bar",
+   "group": "Stickers",
+   "piece": "overlays/masthead",
+   "description": "A black pill bar with a blinking red dot, feed name, moving signal meter and red chip; optional title sticker above. Can run a whole clip. Props: left, right, title, y, color (ink|paper), ground.",
+   "over": true
+  },
+  {
+   "id": "folio",
+   "name": "Step tab",
+   "group": "Stickers",
+   "piece": "overlays/folio",
+   "description": "An index tab sticking in from the frame edge: step number in a red block, section name and a row of progress pips. Props: index, total, label, x, y, align, field.",
+   "over": true
+  },
+  {
+   "id": "frame-lines",
+   "name": "Taped frame",
+   "group": "Stickers",
+   "piece": "overlays/frame-lines",
+   "description": "A wobbly marker line runs round the picture, tape slaps onto the corners and the corner labels are written on it. Props: inset, top, bottom, color (paper|ink), labels, width.",
+   "over": true
+  },
+  {
+   "id": "tag",
+   "name": "Swing tag",
+   "group": "Stickers",
+   "piece": "overlays/tag",
+   "description": "A punched tag on a loop of red string drops in and swings, its number in a red disc. Props: text, number, x, y, field (ink|wine|paper|blush|crimson), size, align.",
+   "over": true
+  },
+  {
+   "id": "timecode",
+   "name": "Recording clock",
+   "group": "Stickers",
+   "piece": "overlays/timecode",
+   "description": "A red recording pill with a blinking dot and flip tiles running mm:ss:ff of the clip. Props: label, fps, x, y, align, field, from.",
+   "over": true
+  },
+  {
+   "id": "veil",
+   "name": "Halftone veil",
+   "group": "Stickers",
+   "piece": "overlays/veil",
+   "description": "Halftone dots swarm in from the top and/or bottom edge over a light wash and keep drifting, as a ground for type on footage. Props: top, bottom, color, strength.",
+   "over": true
+  },
+  {
+   "id": "cover-field",
+   "name": "Poster wall",
+   "group": "Type",
+   "piece": "overlays/cover-field",
+   "description": "A flat field fills the frame and giant taped headline slabs slap on from alternate sides, a red marker under the last. Made for \"behind\": \"person\". Props: field, lines, left, right, y, size, step, at, slide, outAt.",
+   "over": true
+  },
+  {
+   "id": "reel-grid",
+   "name": "Reel rails",
+   "group": "Pictures",
+   "piece": "overlays/reel-grid",
+   "description": "Reels as conveyor rails on a dark phone surface: tiles pop in crooked, then rails slide in opposite directions. No app logo or name, and no view counts unless `counts` is given. Props: title, note, images, count, startAt, step, scrollAt, scrollFor, rows, x, y, w, field, counts.",
+   "over": true
+  },
+  {
+   "id": "beacon",
+   "name": "Alert bells",
+   "group": "Stickers",
+   "piece": "overlays/beacon",
+   "description": "Two round alert badges in the top corners that ring in turn: shaking bell, rippling rings, spark strokes and a bouncing alert bubble. Props: left, right, size, rate, colors, reach.",
+   "over": true
+  },
+  {
+   "id": "type-takeover",
+   "name": "Type takeover",
+   "group": "Type",
+   "piece": "overlays/type-takeover",
+   "description": "The words are the picture: a sequence of steps, each replacing the one before, giant heavy and red-italic lines on a flat field or the footage, each landing with its own springy move (slam, roll, track, letters, cut). Made for \"behind\": \"person\". Props: steps [{at, field, y, gap, enter, lines [{text, face, color, max, width, swipe, caps}]}], left, right, headY, x, width.",
+   "over": true
+  },
+  {
+   "id": "tile-burst",
+   "name": "Print sweep",
+   "group": "Pictures",
+   "piece": "overlays/tile-burst",
+   "description": "The frame starts buried under crooked taped prints that are flicked off sideways one after another. For the first half second of a video. Props: images, cols, rows, startAt, step, out, gap, order.",
+   "over": true
+  },
+  {
+   "id": "grid-ground",
+   "name": "Dot desk",
+   "group": "Grounds",
+   "piece": "overlays/grid-ground",
+   "description": "A flat desk with printed dots, red halftone blots and strips of tape. Put it behind the clip's windows (behind: true). Props: color, cell, line, opacity.",
+   "over": true
+  },
+  {
+   "id": "chat-thread",
+   "name": "AI assistant chat",
+   "group": "Cards",
+   "piece": "overlays/chat-thread",
+   "description": "A business's AI assistant answering customers on a dark phone surface: messages spring in, typing dots, replies type in white bubbles stamped with a red tag. Props: label, messages [{from: them|bot, text, at, tag}], typeFor, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "phone-app",
+   "name": "Phone app",
+   "group": "Cards",
+   "piece": "overlays/phone-app",
+   "over": true,
+   "description": "Your own app on a dark phone: rows arrive as notification cards popping past its edges and the red button is tapped into a tick. Props: name, kicker, rows [{label, value}], button, x (centre), y (top), h, rowAt, step, pressAt."
+  }
+ ]
+}

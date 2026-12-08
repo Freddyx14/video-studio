@@ -33,7 +33,7 @@ describe('library: built-in', () => {
     const result = await api.library.listThemes();
     if (!result.ok) throw new Error(result.error.message);
     const themes = result.data.themes;
-    expect(themes.filter((theme) => theme.kind === 'theme')).toHaveLength(18);
+    expect(themes.filter((theme) => theme.kind === 'theme')).toHaveLength(20);
     expect(themes.map((theme) => theme.slug)).toEqual(expect.arrayContaining(['glass', 'blank', 'ui/claude', 'shared']));
     expect(themes.every((theme) => theme.source === 'builtin')).toBe(true);
   });

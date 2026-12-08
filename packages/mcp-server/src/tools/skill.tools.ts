@@ -52,7 +52,7 @@ const listSkills = defineTool({
   name: 'contentskills_list_skills',
   title: 'List skills',
   description:
-    'Lists the playbooks. Video: "make-video" (the full method for a faceless or talking-head video), "video-rules" (the standing rules: visual plan, pacing, safe zone, approval), "reference" (every storyboard key), "quality-check", "collage". ' +
+    'Lists the playbooks. Video: "make-video" (the full method for a faceless or talking-head video), "video-rules" (the standing rules: visual plan, pacing, safe zone, approval), "reference" (every storyboard key), "quality-check", and one per hand-made look: "collage", "newsprint", "phosphor". ' +
     'Writing: a brand brief, what to post, writing and grading a post, hooks from 100 proven frameworks, repurposing. Local: AI-generated footage and the brand studio, which run on the user’s machine. ' +
     'Before the first video in a conversation, read "make-video" and "video-rules". When the user asks for any of the others, fetch it with contentskills_get_skill and follow it.',
   input: Type.Object({}, { additionalProperties: false }),

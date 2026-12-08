@@ -1,0 +1,164 @@
+{
+  "id": "text",
+  "title": "Text animations",
+  "summary": "Title cards and text overlays as physical, springy app objects: notifications, post cards, chat bubbles, receipts, checklists, tear-off calendars, tickets, sticky notes, tape, toggles and red marker strokes. Heavy grotesque headlines with ONE key word in red italic serif, mono labels, on warm paper.",
+  "usage": "Title cards fill the frame (square to 9:16): {\"background\": {\"piece\": \"text/headline-slam\", \"props\": {\"lines\": [\"Nobody tells\", \"you *this*\"]}}} or a footage \"cutaway\". Write text in sentence case and mark the one key word *like this*. `field`: paper (default), stone, blush, ink, wine. `labels` are the header strip [left, right] and foot strip [left, right]. Title cards hold their last state unless given `life`, then they whip off sideways. Overlays are see-through, in 1080x1920 frame pixels, keep inside the app-safe zone and off the face by default: {\"piece\": \"text/keyword-slam\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"word\": \"Effortless\", \"y\": 290}}; they leave before `life` ends. Type on footage sits on a card (ground: paper = white, ink = dark, none = glow only). Props match the other themes so storyboards can switch. Kit: library/themes/newsprint/kit.js (text helpers: text/pieces/_local.js).",
+  "groups": [
+    "Title cards",
+    "Overlays"
+  ],
+  "items": [
+    {
+      "id": "headline-slam",
+      "name": "Front alert",
+      "group": "Title cards",
+      "piece": "text/headline-slam",
+      "description": "A phone notification drops in (masthead = app name, kicker = message, unread badge counting up), the headline springs in word by word, a red marker circles the *key* word and the note lands as a taped sticky note. Props: masthead, lines, kicker, note, labels (4), foot, field.",
+      "tall": true
+    },
+    {
+      "id": "split-stack",
+      "name": "Flip switch",
+      "group": "Title cards",
+      "piece": "text/split-stack",
+      "description": "The top word on a white app card, a big toggle flips on in red beside the caption, and the bottom word in red italic springs in on a dark card while the first dims. Props: top, bottom, caption, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "marquee-wall",
+      "name": "Tag wall",
+      "group": "Title cards",
+      "piece": "text/marquee-wall",
+      "description": "Slanted rows of ticket-shaped tags sliding in opposite directions; one row at a time flips signal red and pops forward. Props: rows, speed, field.",
+      "tall": true
+    },
+    {
+      "id": "statement",
+      "name": "Post card",
+      "group": "Title cards",
+      "piece": "text/statement",
+      "description": "An app post springs up (avatar, tag as account name), the statement springs in, a red marker circles the word that matters (*marked* or in emphasis), the heart is tapped and hearts float up; the foot line is a red pill. Props: statement, emphasis, tag, foot, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "big-number",
+      "name": "Receipt",
+      "group": "Title cards",
+      "piece": "text/big-number",
+      "description": "A printer slot feeds out a receipt: kicker, a huge figure ticking up and circled in red marker, the line under it, a mono note (say 'illustrative' for sample figures) and a barcode. Props: value, kicker, label, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "quote-card",
+      "name": "Message bubble",
+      "group": "Title cards",
+      "piece": "text/quote-card",
+      "description": "A chat contact pops in, three dots type, the quote bursts in as a big white bubble, a heart reaction slaps on and read ticks appear. Props: quote, by, role, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "agenda",
+      "name": "Checklist",
+      "group": "Title cards",
+      "piece": "text/agenda",
+      "description": "A to-do app card: items pop in as rows and get ticked red as the next arrives while the progress bar fills. Up to 7 items. Props: title, kicker, items, step or times, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "versus",
+      "name": "Poll",
+      "group": "Title cards",
+      "piece": "text/versus",
+      "description": "Two big option cards fly in from opposite sides, a red 'or' / 'vs' badge slams on the seam and the selection hops between them. Props: a, b, mark, aNote, bNote, labels (4), fields [upper, lower].",
+      "tall": true
+    },
+    {
+      "id": "chapter",
+      "name": "Index tabs",
+      "group": "Title cards",
+      "piece": "text/chapter",
+      "description": "A stack of file folders springs up; the front one carries the kicker on a red tab, a huge number and the title; the note lands as a sticky note. Props: number, kicker, title, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "countdown",
+      "name": "Tear-off calendar",
+      "group": "Title cards",
+      "piece": "text/countdown",
+      "description": "Each count is a calendar page that rips away and tumbles off; progress pills keep the place; the go word is the last page, circled in red marker. Props: from, go, label, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "end-card",
+      "name": "Follow tap",
+      "group": "Title cards",
+      "piece": "text/end-card",
+      "description": "Closing lines spring in, a profile card pops up, a finger taps the red plus button, it flips to a tick and hearts float; the sign-off is a ticket stub. Props: lines, action, handle, strip, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "keyword-slam",
+      "name": "Slammed card",
+      "group": "Overlays",
+      "piece": "text/keyword-slam",
+      "description": "A thick card drops from big and lands crooked with one huge grotesque word (italic: true or *mark* for red italic), a red kicker tab on top and a marker stroke under it. Props: word, kicker, x, y, width, maxSize, italic, ground (paper|ink|none), color.",
+      "over": true
+    },
+    {
+      "id": "highlight-swipe",
+      "name": "Taped note highlight",
+      "group": "Overlays",
+      "piece": "text/highlight-swipe",
+      "description": "A taped note springs in with the sentence; a highlighter block and red marker stroke run under the words of `mark`, the marker pen leading. Props: text, mark, x, y, width, maxSize, align, ground (paper|ink|none), color.",
+      "over": true
+    },
+    {
+      "id": "lower-third",
+      "name": "Notification name",
+      "group": "Overlays",
+      "piece": "text/lower-third",
+      "description": "A phone notification drops in below the face: red app icon with the initial and a badge, name, role in mono, a timer bar. Props: name, role, x, y, field, folio (small tag at the right).",
+      "over": true
+    },
+    {
+      "id": "side-text",
+      "name": "Side tab",
+      "group": "Overlays",
+      "piece": "text/side-text",
+      "description": "An index tab sticking in from the side with a red cap and blinking dot, the title reading along it and the sub line on a second dark tab. Keep the title short. Props: text, sub, side (left|right), top, bottom, edge, field.",
+      "over": true
+    },
+    {
+      "id": "marquee-band",
+      "name": "Ticker tape",
+      "group": "Overlays",
+      "piece": "text/marquee-band",
+      "description": "A torn-edged tape whips across the footage, the phrase running through it in grotesque and red italic; a red stub with a blinking dot holds the sub line. Props: text, sub, y, height, speed, tilt, field.",
+      "over": true
+    },
+    {
+      "id": "corner-labels",
+      "name": "Status chips",
+      "group": "Overlays",
+      "piece": "text/corner-labels",
+      "description": "Chips pop into the four corners, each with a live part (record dot, toggle, beating heart, level bars); optional mark in a black island pill. Props: topLeft, topRight, bottomLeft, bottomRight, mark, inset, top, bottom, color (ink|paper), ground (soft|none).",
+      "over": true
+    },
+    {
+      "id": "pip-frame",
+      "name": "Taped print",
+      "group": "Overlays",
+      "piece": "text/pip-frame",
+      "description": "A taped instant print around a region of the footage: red marker corners, red label tag, italic caption, blinking record dot and timecode. Props: box, label, caption, figure, fill, field.",
+      "over": true
+    },
+    {
+      "id": "sticker",
+      "name": "Burst sticker",
+      "group": "Overlays",
+      "piece": "text/sticker",
+      "description": "A die-cut scalloped sticker slams onto the footage, ring text turning, one word in italic at the centre, wobbling and pulsing. Props: text, ring, x, y, r, tilt, solid.",
+      "over": true
+    }
+  ]
+}

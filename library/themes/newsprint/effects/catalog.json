@@ -1,0 +1,223 @@
+{
+ "id": "effects",
+ "title": "Filters",
+ "summary": "Footage treatments for signal press, shown on the sample clip under the theme grade: a press grade (warm paper whites, ink blacks, punched reds), a two-colour ink grade swiped on with red marker, a cut-out print that turns the room into halftone around the face, a spring punch-in, a card whip with overshoot, a dot focus that resolves a halftone print into the photo, a riso off-register punch, a red ink roller pass, a dot alert and print beams, pulp grain, a dot vignette and a few shared treatments. Nothing strobes or shows a black edge.",
+ "usage": "In a footage storyboard: {\"footage\": {\"look\": {\"name\": \"editorial_grade\", \"amount\": 0.7}}} and, in \"effects\": {\"name\": \"glide_blur\", \"at\": 5.57, \"seconds\": 0.3, \"where\": \"in\", \"amount\": 1, \"props\": {\"dir\": \"left\"}} on a cut, {\"name\": \"moody_grade\", \"at\": 9.2, \"seconds\": 2.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"wipe\": true}} over a line, {\"name\": \"siren_glow\", \"at\": 14, \"seconds\": 1.6, \"where\": \"all\", \"amount\": 0.9}. On a shot candidate: {\"effect\": {\"name\": \"focus_pull\", \"amount\": 1, \"where\": \"in\", \"seconds\": 0.4}}. soft_push, light_sweep, siren_glow and moody_grade with wipe time themselves over their seconds (\"where\": \"all\"). Own effects: library/themes/newsprint/effects/theme_effects.py; halation, bloom and focus come from library/_shared/effects_engine.py.",
+ "groups": [
+  "Look",
+  "Motion",
+  "Light",
+  "Texture",
+  "Lighting"
+ ],
+ "items": [
+  {
+   "id": "editorial_grade",
+   "name": "press grade",
+   "group": "Look",
+   "src": "clips/editorial_grade.mp4",
+   "portrait": true,
+   "description": "The theme look (footage.look, about 0.7): a firm S-curve, highlights printed on warm paper, warm ink blacks, reds punched toward the signal red, a faint dot screen in the shadows and pulp grain. Options (\"props\"): contrast (1), grain (1), vignette (1), screen (1)."
+  },
+  {
+   "id": "moody_grade",
+   "name": "ink grade",
+   "group": "Look",
+   "src": "clips/moody_grade.mp4",
+   "portrait": true,
+   "description": "The shot becomes a darker two-colour print: warm ink and dim paper with a dot screen, only reds and warm skin keeping colour. Hold it over a line (\"where\": \"all\", 1.5 s or more). Options: wipe (false). With wipe true a fat red marker edge swipes it on over the first 35% and off over the last 20% (wipe_in, wipe_out), as in the preview."
+  },
+  {
+   "id": "moody_cover",
+   "name": "cut-out print",
+   "group": "Look",
+   "src": "clips/moody_cover.mp4",
+   "portrait": true,
+   "description": "The room turns into a halftone print around the speaker while the face stays a photograph, like a cut-out pasted on newsprint; reds stay red and the dots swell past size and settle as it arrives. \"where\": \"all\", 0.7 s or more, amount 1. Options (\"props\"): tone (cool: grey paper | warm: blush paper and wine ink | neutral; cool), face ([.5, .42]: put it on the speaker's face), fade (.3), fade_out (0), depth (1), grain (1)."
+  },
+  {
+   "id": "soft_push",
+   "name": "spring punch",
+   "group": "Motion",
+   "src": "clips/soft_push.mp4",
+   "portrait": true,
+   "description": "A punch in toward the face with an elastic overshoot and a tilt that wobbles out, then a creep closer. \"where\": \"all\", 1-3 s, ending on a cut. Options: face ([.5, .42]), reverse (true starts tight and springs out)."
+  },
+  {
+   "id": "glide_blur",
+   "name": "card whip",
+   "group": "Motion",
+   "src": "clips/glide_blur.mp4",
+   "portrait": true,
+   "description": "Lands a cut like a card flicked onto the desk: the picture whips in tilted and blurred, overshoots and snaps back. \"where\": \"in\", 0.25-0.4 s (\"out\" whips away). Options: dir (left|right|up|down, the way the picture travels; left), travel (1)."
+  },
+  {
+   "id": "focus_pull",
+   "name": "dot focus",
+   "group": "Motion",
+   "src": "clips/focus_pull.mp4",
+   "portrait": true,
+   "description": "The shot starts as a coarse colour halftone print on paper and resolves into the photograph (\"where\": \"in\", 0.3-0.5 s after a cut); \"out\" breaks it into dots before one. Options: strength (1: dot size), face."
+  },
+  {
+   "id": "speed_ramp",
+   "name": "riso punch",
+   "group": "Motion",
+   "src": "clips/speed_ramp.mp4",
+   "portrait": true,
+   "description": "A hard punch toward the face while the red and ink plates slide off register, then snap back. \"where\": \"pulse\" on a stressed word (0.3-0.5 s) or \"in\" to land a cut. Options: face."
+  },
+  {
+   "id": "light_sweep",
+   "name": "red ink pass",
+   "group": "Light",
+   "src": "clips/light_sweep.mp4",
+   "portrait": true,
+   "description": "A slanted band like a press roller crosses the shot once; inside it the picture prints as red halftone on paper, with white edges and a shadow. \"where\": \"all\", 0.6-1.2 s, amount 0.8-1. Options: angle (degrees, 20), width (1)."
+  },
+  {
+   "id": "siren_glow",
+   "name": "dot alert",
+   "group": "Light",
+   "src": "clips/siren_glow.mp4",
+   "portrait": true,
+   "description": "A warning printed over the shot: red halftone dots swell out of the top-left corner and ink dots out of the top-right, in turn, about two beats a second, fading itself in and out. \"where\": \"all\", 1-3 s, amount 0.8-1. The face is kept nearly clear. Options: rate (cycles per second, 2), reach (1), face."
+  },
+  {
+   "id": "siren_beams",
+   "name": "print beams",
+   "group": "Light",
+   "src": "clips/siren_beams.mp4",
+   "portrait": true,
+   "description": "Two rotating beacons above the top corners throw wedges of halftone dots across the shot, signal red and ink in counter-phase, the room dimmed a little; motion-blurred, no strobe. \"where\": \"all\", 0.8-3 s, amount 0.85-1. Options (\"props\"): rate (turns per second, 2), dim (.15), spread (1), phase (0), face (kept nearly clear)."
+  },
+  {
+   "id": "paper_grain",
+   "name": "pulp grain",
+   "group": "Texture",
+   "src": "clips/paper_grain.mp4",
+   "portrait": true,
+   "description": "Newsprint pulp: live grain, still paper fibres and a scatter of ink specks over warm highlights. Hold it (\"where\": \"all\"), amount 0.5-1."
+  },
+  {
+   "id": "vignette_soft",
+   "name": "dot vignette",
+   "group": "Texture",
+   "src": "clips/vignette_soft.mp4",
+   "portrait": true,
+   "description": "Ink halftone dots grow out of the corners and frame the middle. Hold it (\"where\": \"all\"), amount 0.5-1."
+  },
+  {
+   "id": "halation",
+   "name": "halation",
+   "group": "Texture",
+   "src": "clips/halation.mp4",
+   "portrait": true,
+   "description": "Shared: a soft glow off the brightest areas. Keep it low (0.3-0.5) on this bright footage."
+  },
+  {
+   "id": "bloom",
+   "name": "bloom",
+   "group": "Texture",
+   "src": "clips/bloom.mp4",
+   "portrait": true,
+   "description": "Shared: highlights bloom softly. \"where\": \"pulse\" on a bright moment, amount 0.3-0.5."
+  },
+  {
+   "id": "focus",
+   "name": "focus",
+   "group": "Motion",
+   "src": "clips/focus.mp4",
+   "portrait": true,
+   "description": "Shared: the outer part of the frame falls out of focus while the middle stays sharp, holding the eye on the face. Hold it (\"where\": \"all\") or bring it in with \"out\"."
+  },
+  {
+   "id": "light_spotlight",
+   "name": "spotlight",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_spotlight.mp4",
+   "portrait": true,
+   "description": "A warm pool of light from above on the person; the room falls away to near-black. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_rim",
+   "name": "rim light",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_rim.mp4",
+   "portrait": true,
+   "description": "Dark, cool scene; a thin bright outline traces the person. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_flashlight",
+   "name": "flashlight",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_flashlight.mp4",
+   "portrait": true,
+   "description": "A hard round beam on the face that drifts a little; everything else dark. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_golden_hour",
+   "name": "golden hour",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_golden_hour.mp4",
+   "portrait": true,
+   "description": "Low warm sun with leaf shadows dappled across the scene. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_neon",
+   "name": "neon",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_neon.mp4",
+   "portrait": true,
+   "description": "Hot magenta from one side, a cyan touch from the other, dark in between. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_projector",
+   "name": "projector",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_projector.mp4",
+   "portrait": true,
+   "description": "A bright lamp flaring behind the head through haze, teal room. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_under_light",
+   "name": "under light",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_under_light.mp4",
+   "portrait": true,
+   "description": "Light from below: the campfire or horror look. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_low_key",
+   "name": "low key",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_low_key.mp4",
+   "portrait": true,
+   "description": "Mostly shadow: one small key on the face, deep blacks. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "light_silhouette",
+   "name": "silhouette",
+   "group": "Lighting",
+   "src": "../../../_shared/lighting/clips/light_silhouette.mp4",
+   "portrait": true,
+   "description": "Bright hazy background, the person a dark shape with a faint edge. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+  },
+  {
+   "id": "cop_lights",
+   "name": "cop lights",
+   "group": "Lighting",
+   "src": "../../../_shared/signature/clips/cop_lights.mp4",
+   "portrait": true,
+   "description": "The room drops dark and red and blue police lights strobe across the person from both sides. Options (\"props\"): color, color2 (hex), speed (flashes per second, 2.2), push (1.08)."
+  },
+  {
+   "id": "color_grade",
+   "name": "colour grade",
+   "group": "Look",
+   "src": "../../../_shared/signature/clips/color_grade.mp4",
+   "portrait": true,
+   "description": "The look changes on a word: moody, warm, cool, black and white or pop fades in (or ripples out from a point). Options (\"props\"): grade (moody, warm, cool, bw, pop), style (fade or ripple), dur (seconds to arrive), x, y (ripple origin, 0–1). Also works as a footage \"look\"."
+  }
+ ]
+}

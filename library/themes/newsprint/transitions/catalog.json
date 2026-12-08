@@ -1,0 +1,130 @@
+{
+ "id": "transitions",
+ "title": "Transitions",
+ "summary": "Paper-and-press transitions for signal press, shown going from the sample clip (under the press grade) to a notification card: eleven of its own (a spring punch, a card whip and a card toss with overshoot, a halftone dissolve, red marker swipes, a ticket drop, a halftone dot iris, a paper tear, a calendar tear-off, a red stamp slam) and three shared 3D moves drawn with white card edges and red printed backs over a dotted sheet.",
+ "usage": "On a shot (the transition INTO it from the shot before): {\"transition\": {\"name\": \"soft_zoom\", \"seconds\": 0.33}}. In a footage storyboard, at a cut: \"transitions\": [{\"name\": \"rule_wipe\", \"at\": 7.8, \"seconds\": 0.33}]. They read best at 7-12 frames (0.23-0.4 s at 30 fps), long enough to see the bounce; each description gives its best length. Engine: library/_shared/shader_transitions.py (moderngl); this theme's own shaders and its colours for the shared ones are in transitions/theme_transitions.py.",
+ "groups": [
+  "Spring",
+  "Marker",
+  "Paper",
+  "Stamp",
+  "Shared"
+ ],
+ "items": [
+  {
+   "id": "soft_zoom",
+   "name": "spring punch",
+   "group": "Spring",
+   "src": "clips/soft_zoom.mp4",
+   "portrait": true,
+   "description": "The shot punches in with a twist and a smear; the next arrives oversized and springs down onto the desk, dipping past full size so its white card edge shows for a beat, then wobbles level. The theme default. Best at 0.27-0.45 s."
+  },
+  {
+   "id": "glide_left",
+   "name": "card whip",
+   "group": "Spring",
+   "src": "clips/glide_left.mp4",
+   "portrait": true,
+   "description": "The next shot is a white-edged print flung in from the right: it knocks the old one back onto the paper, overshoots, swings level and fills the frame. Best at 0.27-0.45 s."
+  },
+  {
+   "id": "glide_up",
+   "name": "card toss",
+   "group": "Spring",
+   "src": "clips/glide_up.mp4",
+   "portrait": true,
+   "description": "The same print tossed up from the bottom, tilted the other way, bouncing past its spot before it settles. Best at 0.27-0.45 s."
+  },
+  {
+   "id": "focus_dissolve",
+   "name": "halftone dissolve",
+   "group": "Spring",
+   "src": "clips/focus_dissolve.mp4",
+   "portrait": true,
+   "description": "The shot breaks into a print of big dots on newsprint, the dots re-ink to the next shot in a diagonal run with a flash of the red plate, and it sharpens out of them. Best at 0.33-0.5 s."
+  },
+  {
+   "id": "rule_wipe",
+   "name": "red marker swipe",
+   "group": "Marker",
+   "src": "clips/rule_wipe.mp4",
+   "portrait": true,
+   "description": "Five fat red marker strokes scrawl across from the left one after another; each stroke's tail follows and leaves the next shot behind. Ragged edges, round nibs. Best at 0.33-0.5 s."
+  },
+  {
+   "id": "rule_wipe_down",
+   "name": "red marker drop",
+   "group": "Marker",
+   "src": "clips/rule_wipe_down.mp4",
+   "portrait": true,
+   "description": "The same marker scrawl in four strokes running from the top of the frame down. Best at 0.33-0.5 s."
+  },
+  {
+   "id": "column_wipe",
+   "name": "ticket drop",
+   "group": "Paper",
+   "src": "clips/column_wipe.mp4",
+   "portrait": true,
+   "description": "The next shot is cut into four tickets that drop into place one after another, each with a perforated stub and a red tab, bouncing past its spot and swinging straight. Best at 0.4-0.6 s. Params: cols (4)."
+  },
+  {
+   "id": "iris_soft",
+   "name": "dot iris",
+   "group": "Marker",
+   "src": "clips/iris_soft.mp4",
+   "portrait": true,
+   "description": "Halftone dots with red rims swell out from where the face is, each a window onto the next shot, until they merge and fill the frame. Best at 0.3-0.45 s."
+  },
+  {
+   "id": "paper_slide",
+   "name": "paper tear",
+   "group": "Paper",
+   "src": "clips/paper_slide.mp4",
+   "portrait": true,
+   "description": "The shot rips down a ragged line; the two halves swing out on their lower corners and fly off, white torn fibres along both edges, as the next shot springs up underneath. Best at 0.33-0.5 s."
+  },
+  {
+   "id": "page_turn",
+   "name": "calendar tear-off",
+   "group": "Paper",
+   "src": "clips/page_turn.mp4",
+   "portrait": true,
+   "description": "Today's sheet tugs, rips from a red binding bar along a toothed edge, swings and drops off the desk, uncovering the next shot. Best at 0.33-0.55 s."
+  },
+  {
+   "id": "light_sweep",
+   "name": "stamp slam",
+   "group": "Stamp",
+   "src": "clips/light_sweep.mp4",
+   "portrait": true,
+   "description": "A red rubber stamp slams down at a tilt; where it prints, the next shot is there. The frame jolts, ink spatters, and the stamp's window springs open to the whole picture. Best at 0.33-0.5 s, on a hard word."
+  },
+  {
+   "id": "swing_doors",
+   "name": "swing doors",
+   "group": "Shared",
+   "src": "clips/swing_doors.mp4",
+   "portrait": true,
+   "description": "Shared: the shot splits down the middle into two doors that swing open away from the camera onto the next, with white card edges and red backs. Best at 0.4-0.6 s."
+  },
+  {
+   "id": "accordion_fold",
+   "name": "accordion fold",
+   "group": "Shared",
+   "src": "clips/accordion_fold.mp4",
+   "portrait": true,
+   "params": {
+    "cols": 3
+   },
+   "description": "Shared: the shot folds up like a leaflet of three panels toward the left edge, uncovering the next; white edges, red printed backs. Best at 0.4-0.6 s."
+  },
+  {
+   "id": "cube_spin",
+   "name": "cube spin",
+   "group": "Shared",
+   "src": "clips/cube_spin.mp4",
+   "portrait": true,
+   "description": "Shared: the two shots are faces of a box that turns a quarter of the way round over a dotted sheet of newsprint. The largest move in the set: best at 0.45-0.6 s, once in a video."
+  }
+ ]
+}

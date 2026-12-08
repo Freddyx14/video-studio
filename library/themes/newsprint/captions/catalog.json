@@ -1,0 +1,41 @@
+{
+  "id": "captions",
+  "title": "Captions",
+  "summary": "Seven caption styles as springy objects: app chips, word tags, a rubber stamp, a marker note and a mono ticker. Heavy grotesque, ONE signal red, emphasised words in red italic serif; every entrance overshoots.",
+  "usage": "In a storyboard: {\"captions\": \"column\"}. column (dark app chip) is the theme default and reads on any footage; column-paper (white chip) for dark backdrops, column-wine (red chip) as an accent, rise for word tags popping one by one, one-word for a stamped word-by-word stretch, underline on bright rooms, small-caps as a small ticker under a busy graphic. Words in \"emphasis\" are italic; level 2 stands alone. Styles: library/themes/newsprint/captions/styles.js.",
+  "groups": [
+    "App chips",
+    "Pop",
+    "Quiet"
+  ],
+  "items": [
+    {
+      "id": "column",
+      "group": "App chips"
+    },
+    {
+      "id": "column-paper",
+      "group": "App chips"
+    },
+    {
+      "id": "column-wine",
+      "group": "App chips"
+    },
+    {
+      "id": "rise",
+      "group": "Pop"
+    },
+    {
+      "id": "one-word",
+      "group": "Pop"
+    },
+    {
+      "id": "underline",
+      "group": "Quiet"
+    },
+    {
+      "id": "small-caps",
+      "group": "Quiet"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "text",
+  "title": "Text animations",
+  "summary": "Title cards and text overlays as screens of a night terminal: boot logs, editor windows, ring gauges, scope channels, file trees, hex dumps, reticle locks and radar badges. Heavy Archivo typed behind a lime block cursor, ONE key word in glowing lime mono capitals, status bars, segmented meters; things flicker on, decode, count up and collapse to a bright line.",
+  "usage": "Title cards fill the frame (square to 9:16): {\"background\": {\"piece\": \"text/headline-slam\", \"props\": {\"lines\": [\"Ship it\", \"*tonight*\"]}}} or a footage \"cutaway\". Write text in sentence case and mark the one key word *like this*. `field`: paper (near-black, default), stone, blush, ink (off-white), wine (lime), maroon. `labels` are the top status bar [left, right] and the bottom one [left, right]. Title cards hold their last state unless given `life`. Overlays are see-through, in 1080x1920 frame pixels, keep to the app-safe zone and off the face by default: {\"piece\": \"text/keyword-slam\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"word\": \"Effortless\", \"y\": 290}}; they leave before `life` ends. Type on footage sits on a terminal panel (ground: paper = dark | ink = light | none = glow only). Props match the other themes so storyboards can switch. Kit: library/themes/phosphor/kit.js (text helpers: text/pieces/_local.js).",
+  "groups": [
+    "Title cards",
+    "Overlays"
+  ],
+  "items": [
+    {
+      "id": "headline-slam",
+      "name": "Boot screen",
+      "group": "Title cards",
+      "piece": "text/headline-slam",
+      "description": "A program window opens from a line and its name decodes out of block glyphs, a boot log types, the headline is typed huge (one *marked* word in lime mono), a segmented loader counts to 100 and a status chip locks on. Props: masthead (program name), lines, kicker (command), note (chip), labels [bar left, bar right, foot left, foot right], foot, field.",
+      "tall": true
+    },
+    {
+      "id": "split-stack",
+      "name": "Input / output",
+      "group": "Title cards",
+      "piece": "text/split-stack",
+      "description": "An input pane types the top word, an oscilloscope trace carries the caption to an output pane that opens with the bottom word in lime mono; a status chip under it. Props: top, bottom, caption, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "marquee-wall",
+      "name": "Memory dump",
+      "group": "Title cards",
+      "piece": "text/marquee-wall",
+      "description": "A wall of flickering hex cells with a scanning row; a lock window decodes one phrase at a time inside corner brackets while a process list below marks which one is running. Props: rows, speed, field.",
+      "tall": true
+    },
+    {
+      "id": "statement",
+      "name": "Editor window",
+      "group": "Title cards",
+      "piece": "text/statement",
+      "description": "A file tab and numbered gutter; one sentence is typed line by line with the word that matters in lime mono (*marked*, or named in emphasis), the cursor stays blinking, then the foot line returns as the result under a segmented bar. Shrinks to fit. Props: statement, emphasis, tag (file name), foot, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "big-number",
+      "name": "Ring gauge",
+      "group": "Title cards",
+      "piece": "text/big-number",
+      "description": "A dial of tick marks fills in steps with a radar sweep inside while the figure counts up; a chip above, the label typed below (*key* word) and a mono note (say 'illustrative' for sample figures). Props: value, kicker, label, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "quote-card",
+      "name": "Incoming message",
+      "group": "Title cards",
+      "piece": "text/quote-card",
+      "description": "A voice waveform jumps in a scope window while the quote is typed beside a lime signal gutter (one *marked* word), then the sender record opens. Props: quote, by, role, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "agenda",
+      "name": "Task runner",
+      "group": "Title cards",
+      "piece": "text/agenda",
+      "description": "A command and a typed title, then a file tree grows: each item is a process with a spinner that flips to a lime OK box when the next one starts; a segmented bar counts them. Up to 7 items. Props: title, kicker, items, step (seconds between items) or times [seconds], labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "versus",
+      "name": "Two channels",
+      "group": "Title cards",
+      "piece": "text/versus",
+      "description": "Scope channel one opens with word A over a slow wave, channel two with word B over a square wave on its own ground; a diamond reticle with 'or' / 'vs' locks on between two segmented meters. Props: a, b, mark, aNote, bNote, labels (4), fields [upper, lower].",
+      "tall": true
+    },
+    {
+      "id": "chapter",
+      "name": "Level load",
+      "group": "Title cards",
+      "piece": "text/chapter",
+      "description": "A cd command, a huge wireframe numeral inside a reticle that fills with lime behind a rising scan line, sector cells counting up, the title typed (one *marked* word) and the note as code comments. Props: number, kicker, title, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "countdown",
+      "name": "Launch sequence",
+      "group": "Title cards",
+      "piece": "text/countdown",
+      "description": "A segmented dial drains once per beat while each count switches on and collapses to a line; on the last beat the dial lights, a reticle snaps in and the go word is typed in lime. Props: from, go, label, note, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "end-card",
+      "name": "Session end",
+      "group": "Title cards",
+      "piece": "text/end-card",
+      "description": "The closing lines are typed (one *marked* word), a command prompt types 'follow @handle', an ENTER key fires with a pulse and a signal meter ticks beside the sign-off. Props: lines, action, handle, strip, labels (4), field.",
+      "tall": true
+    },
+    {
+      "id": "keyword-slam",
+      "name": "Target lock",
+      "group": "Overlays",
+      "piece": "text/keyword-slam",
+      "description": "Corner brackets fly in and lock onto one big word on a terminal panel, the kicker as a lime tab on its edge, a segmented lock bar under it; a long phrase wraps onto two lines. Props: word (*mark* part of it, or italic: true for lime mono), kicker, x (centre), y (top), width, maxSize, ground (paper|ink|none), color.",
+      "over": true
+    },
+    {
+      "id": "highlight-swipe",
+      "name": "Text selection",
+      "group": "Overlays",
+      "piece": "text/highlight-swipe",
+      "description": "A sentence typed into a terminal panel, then a cursor drag-selects the words of `mark` in a lime block with the letters turning dark, also across a line break. Props: text, mark, x (centre), y (top), width, maxSize, align (center|left), ground (paper|ink|none), color.",
+      "over": true
+    },
+    {
+      "id": "lower-third",
+      "name": "ID readout",
+      "group": "Overlays",
+      "piece": "text/lower-third",
+      "description": "A reticle locks onto a wireframe head under a scan line, then a record panel opens: the name typed, a segmented trace, the role in mono (two lines when long), an optional id tag. Props: name, role, x, y (top), field (paper|ink|wine|stone|blush), folio (id tag).",
+      "over": true
+    },
+    {
+      "id": "side-text",
+      "name": "Channel strip",
+      "group": "Overlays",
+      "piece": "text/side-text",
+      "description": "A narrow terminal column down the frame edge: a blinking status square, the title typed up its length and a jumping segmented level meter at its foot. Keep the title short. Props: text, sub, side (left|right), top, bottom, edge, field.",
+      "over": true
+    },
+    {
+      "id": "marquee-band",
+      "name": "Data ticker",
+      "group": "Overlays",
+      "piece": "text/marquee-band",
+      "description": "A band opens from a bright line with marching dashed edges; the phrase streams through it, heavy type and lime mono in turn with level bars between; a lime tab holds the sub line behind a blinking square. Props: text, sub, y (centre), height, speed, tilt, field.",
+      "over": true
+    },
+    {
+      "id": "corner-labels",
+      "name": "Viewfinder HUD",
+      "group": "Overlays",
+      "piece": "text/corner-labels",
+      "description": "Four corner brackets inside the app-safe zone with typed readouts, record squares at the top, stepping level bars at the bottom and an optional chip at the top centre. Props: topLeft, topRight, bottomLeft, bottomRight ('\\n' = new line), mark, inset, top, bottom, color (ink|paper), ground (soft|none).",
+      "over": true
+    },
+    {
+      "id": "pip-frame",
+      "name": "Monitor frame",
+      "group": "Overlays",
+      "piece": "text/pip-frame",
+      "description": "A wireframe monitor around a region of the footage (fill: 0 see-through, 1 a wireframe feed): header with record square, label and feed number, ruled window with a sweeping scan line, footer with caption and running timecode. `box` {x, y, w, h} in shares of the frame is the outside of the monitor. Props: box, label, caption, figure (feed number), fill, field.",
+      "over": true
+    },
+    {
+      "id": "sticker",
+      "name": "Radar badge",
+      "group": "Overlays",
+      "piece": "text/sticker",
+      "description": "A radar disc (solid: true = lime) with a tick ring, the ring text turning around it, a sweep, crosshair stubs locking inward and one word in mono at the centre. Props: text, ring, x, y (centre), r, tilt, solid.",
+      "over": true
+    }
+  ]
+}

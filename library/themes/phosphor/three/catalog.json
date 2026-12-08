@@ -1,0 +1,54 @@
+{
+ "id": "three",
+ "title": "3D",
+ "summary": "Night-terminal 3D: emissive wireframe in lime, off-white and grey on a near-black ground (data slabs, monitor queues, a signal ribbon, a wireframe system map, a ring of holographic terminals, a matrix of feeds), with grid floors, scan planes and reticles, and monitor screens drawn as small textures. Motion is flicker-on, stepped moves, CRT collapses, sweeps and slow camera glides. Core Three.js only. The ground is always dark; \"clear\": true gives a transparent canvas over footage.",
+ "usage": "{\"piece\": \"three/paper-stack\"} or {\"background\": {\"piece\": \"three/light-table\"}}. Files: library/themes/phosphor/three/pieces/ (shared stage and textures: _scene.js).",
+ "groups": [
+  "Data",
+  "Systems"
+ ],
+ "items": [
+  {
+   "id": "paper-stack",
+   "name": "Data slabs",
+   "group": "Data",
+   "piece": "three/paper-stack",
+   "description": "Wireframe data slabs flicker in above a grid floor and drop in hard steps into a stack; the last is the live lime one with its screen on top, then a scan plane runs the stack. Props: count, top (kit colour of the last slab), field, clear."
+  },
+  {
+   "id": "page-turn",
+   "name": "Screen queue",
+   "group": "Data",
+   "piece": "three/page-turn",
+   "description": "Monitors queued in depth: every few seconds the front one CRT-collapses to a line and the queue steps forward, the new front framed in lime. Props: turns, every (seconds between), field, clear."
+  },
+  {
+   "id": "ribbon",
+   "name": "Signal ribbon",
+   "group": "Data",
+   "piece": "three/ribbon",
+   "description": "A lime wire waveform pours down over a log monitor, rungs pulsing, its tail curling to the camera where a reticle locks the live end. Props: color, page (any ground name draws the monitor, '' for none), field, clear."
+  },
+  {
+   "id": "type-blocks",
+   "name": "System map",
+   "group": "Systems",
+   "piece": "three/type-blocks",
+   "description": "A layout as wireframe architecture: blocks extrude in steps from footprints on a grid floor around a tall lime core, then a scan plane sweeps and a reticle holds the core. Props: accent, field, clear."
+  },
+  {
+   "id": "cover-carousel",
+   "name": "Terminal ring",
+   "group": "Systems",
+   "piece": "three/cover-carousel",
+   "description": "A ring of holographic terminal screens (feeds, traces, meters, radar, logs) turning over a ringed floor; the one facing front is caught in a reticle. Props: count, fields (screen looks; wine is lime), marks (screen names), speed, field, clear."
+  },
+  {
+   "id": "light-table",
+   "name": "Feed matrix",
+   "group": "Systems",
+   "piece": "three/light-table",
+   "description": "A flat bank of monitor feeds flickers on, two scan lines hunt and close on one, a reticle locks, it lifts out in lime and the camera pushes in. Props: cols, rows, pick (index, -1 for none), color, field, clear."
+  }
+ ]
+}

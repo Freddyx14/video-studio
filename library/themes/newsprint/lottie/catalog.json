@@ -1,0 +1,129 @@
+{
+ "id": "lottie",
+ "title": "Lottie",
+ "summary": "Small signal-press accents generated from code in lottie/generate.mjs: fat round marker strokes, stickers, stamps, notification bubbles and app buttons in ink and one signal red on warm paper. Everything arrives with an elastic overshoot and a tilt that wobbles out.",
+ "usage": "{\"piece\": \"lottie/rule-draw\"}. Files: library/themes/newsprint/lottie/animations/ (regenerate with node library/themes/newsprint/lottie/generate.mjs).",
+ "groups": [
+  "Scenes",
+  "Rules",
+  "Marks",
+  "Pages"
+ ],
+ "items": [
+  {
+   "id": "rule-draw",
+   "name": "Marker line",
+   "group": "Rules",
+   "piece": "lottie/rule-draw",
+   "description": "A thick red marker line draws across and an ink dot pops at its end."
+  },
+  {
+   "id": "underline-swipe",
+   "name": "Marker underline",
+   "group": "Rules",
+   "piece": "lottie/underline-swipe",
+   "description": "A double pass of red marker swipes under a word, then whips off sideways."
+  },
+  {
+   "id": "arrow",
+   "name": "Marker arrow",
+   "group": "Rules",
+   "piece": "lottie/arrow",
+   "description": "A curved red marker arrow draws, its head pops and it nudges forward."
+  },
+  {
+   "id": "bracket-pair",
+   "name": "Crop corners",
+   "group": "Rules",
+   "piece": "lottie/bracket-pair",
+   "description": "Four crop corners snap elastically round a tilted sticky note."
+  },
+  {
+   "id": "quote-marks",
+   "name": "Quote bubble",
+   "group": "Marks",
+   "piece": "lottie/quote-marks",
+   "description": "A message bubble springs in with two red quotation marks popping inside."
+  },
+  {
+   "id": "asterisk-spin",
+   "name": "Starburst sticker",
+   "group": "Marks",
+   "piece": "lottie/asterisk-spin",
+   "description": "A red starburst sticker pops with a bounce and keeps spinning slowly."
+  },
+  {
+   "id": "check",
+   "name": "Check stamp",
+   "group": "Marks",
+   "piece": "lottie/check",
+   "description": "A round rubber stamp slams down at a tilt with a tick inside and ink flecks."
+  },
+  {
+   "id": "plus",
+   "name": "Add button",
+   "group": "Marks",
+   "piece": "lottie/plus",
+   "description": "A red rounded app button springs in, its white plus pops and a ripple ring spreads."
+  },
+  {
+   "id": "seal-ring",
+   "name": "Seal stamp",
+   "group": "Marks",
+   "piece": "lottie/seal-ring",
+   "description": "A red seal slams down with a double ring and a circle of ticks that keeps turning."
+  },
+  {
+   "id": "folio-flip",
+   "name": "Calendar tear",
+   "group": "Pages",
+   "piece": "lottie/folio-flip",
+   "description": "Calendar leaves rip off a block one after another and fly away."
+  },
+  {
+   "id": "column-grid",
+   "name": "Notification stack",
+   "group": "Pages",
+   "piece": "lottie/column-grid",
+   "description": "Notification cards spring down into a stack, the top one marked red."
+  },
+  {
+   "id": "bookmark",
+   "name": "Taped note",
+   "group": "Pages",
+   "piece": "lottie/bookmark",
+   "description": "A sticky note drops in with a wobble and a strip of tape slaps onto it."
+  },
+  {
+   "id": "drop-cap",
+   "name": "App badge",
+   "group": "Pages",
+   "piece": "lottie/drop-cap",
+   "description": "A big app icon springs in, a red badge pops on its corner and text lines slide out."
+  },
+  {
+   "id": "press-stamp",
+   "name": "Rubber stamp hits a card",
+   "group": "Scenes",
+   "piece": "lottie/press-stamp",
+   "description": "A stamp drops onto a card, leaves its red mark with ink splats and lifts away. Big enough to be the main visual.",
+   "main": true
+  },
+  {
+   "id": "receipt-roll",
+   "name": "Receipt printing",
+   "group": "Scenes",
+   "piece": "lottie/receipt-roll",
+   "description": "A long receipt feeds out of an ink slot line by line and the total pops. Big enough to be the main visual.",
+   "main": true
+  },
+  {
+   "id": "message-stack",
+   "name": "Message thread",
+   "group": "Scenes",
+   "piece": "lottie/message-stack",
+   "description": "Three speech bubbles pop into a thread and a red unread count lands. Big enough to be the main visual.",
+   "main": true
+  }
+ ]
+}

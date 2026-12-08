@@ -1,0 +1,26 @@
+{
+  "id": "fonts",
+  "title": "Fonts",
+  "summary": "The night-terminal type set: Archivo for headlines, labels and captions, DM Mono for commands, readouts and the key word. The other bundled families are spares that Phosphor pieces do not use. All bundled locally with open licences (SIL OFL 1.1, from google/fonts).",
+  "usage": "Phosphor uses two faces only: Archivo (heavy for headlines, 600 tracked capitals for small labels) and DM Mono (commands, status chips, figures, and the one key word in lime capitals, written *like this* in text props). Kit names: F.head, F.sans and F.grot are Archivo; F.mono is DM Mono. Do not use the serif families in this theme.",
+  "groups": ["Display serif", "Italic", "Grotesque", "Mono"],
+  "items": [
+    {"id": "archivo", "family": "Archivo", "file": "files/Archivo-Variable.ttf", "group": "Grotesque", "weights": [100, 900], "note": "Theme face: heavy headlines, tracked capital labels and captions.", "license": "OFL-1.1"},
+    {"id": "dm-mono", "family": "DM Mono", "file": "files/DMMono-Regular.ttf", "group": "Mono", "weights": [400], "note": "Theme mono: command lines, log rows, readouts.", "license": "OFL-1.1"},
+    {"id": "dm-mono-medium", "family": "DM Mono", "file": "files/DMMono-Medium.ttf", "group": "Mono", "weights": [500], "note": "Medium mono for the lime key word, status chips and figures on footage.", "license": "OFL-1.1"},
+    {"id": "instrument-serif", "family": "Instrument Serif", "file": "files/InstrumentSerif-Regular.ttf", "group": "Display serif", "weights": [400], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "instrument-serif-italic", "family": "Instrument Serif Italic", "file": "files/InstrumentSerif-Italic.ttf", "group": "Italic", "weights": [400], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "bodoni-moda", "family": "Bodoni Moda", "file": "files/BodoniModa-Variable.ttf", "group": "Display serif", "weights": [400, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "bodoni-moda-italic", "family": "Bodoni Moda Italic", "file": "files/BodoniModa-Italic-Variable.ttf", "group": "Italic", "weights": [400, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "inter-tight", "family": "Inter Tight", "file": "files/InterTight-Variable.ttf", "group": "Grotesque", "weights": [100, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "newsreader", "family": "Newsreader", "file": "files/Newsreader-Variable.ttf", "group": "Display serif", "weights": [200, 800], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "newsreader-italic", "family": "Newsreader Italic", "file": "files/Newsreader-Italic-Variable.ttf", "group": "Italic", "weights": [200, 800], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "fraunces", "family": "Fraunces", "file": "files/Fraunces-Variable.ttf", "group": "Display serif", "weights": [100, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "fraunces-italic", "family": "Fraunces Italic", "file": "files/Fraunces-Italic-Variable.ttf", "group": "Italic", "weights": [100, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "playfair-display", "family": "Playfair Display", "file": "files/PlayfairDisplay-Variable.ttf", "group": "Display serif", "weights": [400, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "dm-serif-display", "family": "DM Serif Display", "file": "files/DMSerifDisplay-Regular.ttf", "group": "Display serif", "weights": [400], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "hanken-grotesk", "family": "Hanken Grotesk", "file": "files/HankenGrotesk-Variable.ttf", "group": "Grotesque", "weights": [100, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "manrope", "family": "Manrope", "file": "files/Manrope-Variable.ttf", "group": "Grotesque", "weights": [200, 800], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"},
+    {"id": "dm-sans", "family": "DM Sans", "file": "files/DMSans-Variable.ttf", "group": "Grotesque", "weights": [100, 900], "note": "Spare family, not used by Phosphor pieces.", "license": "OFL-1.1"}
+  ]
+}

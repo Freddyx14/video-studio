@@ -1,0 +1,129 @@
+{
+ "id": "lottie",
+ "title": "Lottie",
+ "summary": "Small night-terminal accents, generated from code in lottie/generate.mjs: HUD marks with a soft lime glow on near-black (segmented meters, brackets, reticles, spinners, block cursors, window frames). Flicker-on, CRT line open and collapse, segments lighting in steps; nothing bounces or casts a shadow.",
+ "usage": "{\"piece\": \"lottie/rule-draw\"}. Files: library/themes/phosphor/lottie/animations/ (regenerate with node library/themes/phosphor/lottie/generate.mjs).",
+ "groups": [
+  "Scenes",
+  "Signals",
+  "Marks",
+  "Windows"
+ ],
+ "items": [
+  {
+   "id": "rule-draw",
+   "name": "Segment rule",
+   "group": "Signals",
+   "piece": "lottie/rule-draw",
+   "description": "A segmented rule fills cell by cell over a hairline with end ticks, a lime chip above its start: a section opening."
+  },
+  {
+   "id": "underline-swipe",
+   "name": "Signal underline",
+   "group": "Signals",
+   "piece": "lottie/underline-swipe",
+   "description": "A block cursor shoots a glowing lime underline across, it holds, and drains away to the right."
+  },
+  {
+   "id": "arrow",
+   "name": "Data feed",
+   "group": "Signals",
+   "piece": "lottie/arrow",
+   "description": "Three lime chevrons light in turn over a dashed bus running into a node: this way."
+  },
+  {
+   "id": "bracket-pair",
+   "name": "Bracket meter",
+   "group": "Signals",
+   "piece": "lottie/bracket-pair",
+   "description": "Square brackets open from a bright line around a segmented meter that fills."
+  },
+  {
+   "id": "quote-marks",
+   "name": "Quote prompt",
+   "group": "Marks",
+   "piece": "lottie/quote-marks",
+   "description": "Two lime quote strokes flicker on inside brackets and a block cursor blinks after them."
+  },
+  {
+   "id": "asterisk-spin",
+   "name": "Process spinner",
+   "group": "Marks",
+   "piece": "lottie/asterisk-spin",
+   "description": "A twelve-segment spinner stepping round a turning core block: working."
+  },
+  {
+   "id": "check",
+   "name": "Lock check",
+   "group": "Marks",
+   "piece": "lottie/check",
+   "description": "A reticle closes in, a glowing lime tick draws and the box flashes as it locks."
+  },
+  {
+   "id": "plus",
+   "name": "Crosshair",
+   "group": "Marks",
+   "piece": "lottie/plus",
+   "description": "Strokes shoot out from the centre and swing square, a ring draws, the centre block blinks."
+  },
+  {
+   "id": "seal-ring",
+   "name": "Ring gauge",
+   "group": "Marks",
+   "piece": "lottie/seal-ring",
+   "description": "Thirty-six ticks light round to full inside a turning scale, then a lime hexagon with a tick opens in the middle."
+  },
+  {
+   "id": "folio-flip",
+   "name": "Window flip",
+   "group": "Windows",
+   "piece": "lottie/folio-flip",
+   "description": "A terminal window CRT-collapses and opens on the next (log, meters, lime tick) over a three-cell page counter."
+  },
+  {
+   "id": "column-grid",
+   "name": "Equaliser",
+   "group": "Windows",
+   "piece": "lottie/column-grid",
+   "description": "Six columns of cells step up one after another; one column is lime."
+  },
+  {
+   "id": "bookmark",
+   "name": "Save tag",
+   "group": "Windows",
+   "piece": "lottie/bookmark",
+   "description": "A file window opens, a lime tag steps down its edge and reticle brackets lock on it: saved."
+  },
+  {
+   "id": "drop-cap",
+   "name": "Prompt block",
+   "group": "Windows",
+   "piece": "lottie/drop-cap",
+   "description": "A big lime block cursor with a chevron opens and lines of output type out beside and under it."
+  },
+  {
+   "id": "terminal-boot",
+   "name": "Terminal booting",
+   "group": "Scenes",
+   "piece": "lottie/terminal-boot",
+   "description": "A window opens from a CRT line, output rows draw, a prompt types and the cursor blinks. Big enough to be the main visual.",
+   "main": true
+  },
+  {
+   "id": "radar-sweep",
+   "name": "Radar sweep",
+   "group": "Scenes",
+   "piece": "lottie/radar-sweep",
+   "description": "Rings and crosshair draw, a lime beam sweeps and finds three signals. Big enough to be the main visual.",
+   "main": true
+  },
+  {
+   "id": "signal-bars",
+   "name": "Signal spectrum",
+   "group": "Scenes",
+   "piece": "lottie/signal-bars",
+   "description": "Segmented columns light cell by cell, a peak line climbs over them to a marker. Big enough to be the main visual.",
+   "main": true
+  }
+ ]
+}

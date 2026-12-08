@@ -1,0 +1,223 @@
+{
+  "id": "effects",
+  "title": "Filters",
+  "summary": "Night-terminal footage treatments in one acid lime, shown on the sample clip under the theme grade: a terminal grade with scanlines, night vision that can scan itself on, a recon grade that traces the room in lime line art, a reticle-lock push, a signal tear that lands a cut, a block decode, a datamosh pulse, a scanline sweep, edge level meters, radar scopes, sensor noise and a tube falloff, plus the shared treatments. Nothing strobes or flashes white.",
+  "usage": "In a footage storyboard: {\"footage\": {\"look\": {\"name\": \"editorial_grade\", \"amount\": 0.7}}} and, in \"effects\": {\"name\": \"glide_blur\", \"at\": 5.57, \"seconds\": 0.3, \"where\": \"in\", \"amount\": 1, \"props\": {\"dir\": \"left\"}} on a cut, {\"name\": \"moody_grade\", \"at\": 9.2, \"seconds\": 2.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"wipe\": true}} over a line, {\"name\": \"siren_glow\", \"at\": 14, \"seconds\": 1.6, \"where\": \"all\", \"amount\": 0.9}. On a shot candidate: {\"effect\": {\"name\": \"focus_pull\", \"amount\": 1, \"where\": \"in\", \"seconds\": 0.4}}. soft_push, light_sweep, siren_glow, siren_beams and moody_grade with wipe time themselves over their seconds (\"where\": \"all\"). Own effects: library/themes/phosphor/effects/theme_effects.py; halation, bloom and focus come from library/_shared/effects_engine.py.",
+  "groups": [
+    "Look",
+    "Motion",
+    "Light",
+    "Texture",
+    "Lighting"
+  ],
+  "items": [
+    {
+      "id": "editorial_grade",
+      "name": "terminal grade",
+      "group": "Look",
+      "src": "clips/editorial_grade.mp4",
+      "portrait": true,
+      "description": "The theme look for footage (footage.look, about 0.7): a firm S-curve, the room drained of colour while skin and reds stay alive, blue-black shadows with a breath of lime, whites held under clipping, faint scanlines, fine sensor noise, a light corner falloff. Options (\"props\"): contrast (1), grain (1), vignette (1), scan (1)."
+    },
+    {
+      "id": "moody_grade",
+      "name": "night vision",
+      "group": "Look",
+      "src": "clips/moody_grade.mp4",
+      "portrait": true,
+      "description": "The picture re-lit as a lime phosphor image intensifier: near-black to acid lime, scanlines, gain noise, highlight bloom, heavy tube falloff. Hold it over a line (\"where\": \"all\", 1.5 s or more). Options: wipe (false). With wipe true a lime scan bar travels down switching night vision on over the first 35% and off over the last 20% (wipe_in, wipe_out), as in the preview."
+    },
+    {
+      "id": "moody_cover",
+      "name": "recon grade",
+      "group": "Look",
+      "src": "clips/moody_cover.mp4",
+      "portrait": true,
+      "description": "A scan line travels down and the room becomes a night-console view: dropped to near-black, outlines traced in glowing lime over a faint dot grid, while skin keeps its colour and no lines are drawn near the face. \"where\": \"all\", 0.7 s or more, amount 1. Options (\"props\"): tone (cool: blue-black | warm: olive | neutral; cool), face ([.5, .42]: put it on the speaker's face), fade (.3: share of the time the scan takes), fade_out (0), depth (1), grain (1)."
+    },
+    {
+      "id": "soft_push",
+      "name": "reticle lock",
+      "group": "Motion",
+      "src": "clips/soft_push.mp4",
+      "portrait": true,
+      "description": "A slow push to about 1.06 toward the face while four lime corner brackets close in around it and lock, a segmented meter under them filling with the push. \"where\": \"all\", 1.5-4 s, ending on a cut. Options: face ([.5, .42]: put it on the speaker's face), reverse (true pulls out), reticle (true)."
+    },
+    {
+      "id": "glide_blur",
+      "name": "signal tear",
+      "group": "Motion",
+      "src": "clips/glide_blur.mp4",
+      "portrait": true,
+      "description": "Lands a cut as a signal still syncing: torn bands snap into place while bright areas drag a lime phosphor trail, strongest on the first frame. \"where\": \"in\", 0.25-0.4 s (\"out\" leaves the same way). Options: dir (left|right|up|down, the way the picture travels; left), travel (1)."
+    },
+    {
+      "id": "focus_pull",
+      "name": "block decode",
+      "group": "Motion",
+      "src": "clips/focus_pull.mp4",
+      "portrait": true,
+      "description": "The picture is a matrix of cells that decode to sharp one by one, raw cells coarse, some lime-tinted and outlined. \"where\": \"in\" (0.3-0.5 s after a cut) decodes, \"out\" breaks down before one. Options: strength (1: block size), face."
+    },
+    {
+      "id": "speed_ramp",
+      "name": "datamosh pulse",
+      "group": "Motion",
+      "src": "clips/speed_ramp.mp4",
+      "portrait": true,
+      "description": "On a stressed word the picture lurches toward the face, macroblocks dragging outward with lime radial persistence; the face stays readable. \"where\": \"pulse\" (0.3-0.5 s) or \"in\" to land a cut (0.25 s). Options: face."
+    },
+    {
+      "id": "light_sweep",
+      "name": "scanline sweep",
+      "group": "Light",
+      "src": "clips/light_sweep.mp4",
+      "portrait": true,
+      "description": "One lime scan bar travels down the picture; behind it scanlines light up and outlines are traced in lime, dying away. \"where\": \"all\", 0.8-1.5 s, amount 0.7-1. Options: angle (tilt in degrees, 0), width (length of the trail, 1)."
+    },
+    {
+      "id": "siren_glow",
+      "name": "alert meters",
+      "group": "Light",
+      "src": "clips/siren_glow.mp4",
+      "portrait": true,
+      "description": "Segmented level meters climb both edges of the frame in turn while lime light swells from the top-left and cool grey from the top-right, about two cycles a second; fades itself in and out. No strobe. \"where\": \"all\", 1-3 s, amount 0.7-1. Options: rate (cycles per second, 2), reach (1)."
+    },
+    {
+      "id": "siren_beams",
+      "name": "radar scopes",
+      "group": "Light",
+      "src": "clips/siren_beams.mp4",
+      "portrait": true,
+      "description": "Two radar scopes above the top corners, each a lime sweep arm with a decaying phosphor wedge that lights range rings, spokes and the room's outlines, in counter-phase; the room dims. \"where\": \"all\", 1-3 s, amount 0.85-1. Options (\"props\"): rate (turns per second, 1), dim (.3), spread (length of the wedge, 1), phase (turns, 0)."
+    },
+    {
+      "id": "paper_grain",
+      "name": "sensor noise",
+      "group": "Texture",
+      "src": "clips/paper_grain.mp4",
+      "portrait": true,
+      "description": "Fine sensor noise, row-by-row line noise, faint scanlines and one slow refresh bar rolling down. Hold it (\"where\": \"all\"), amount 0.5-1."
+    },
+    {
+      "id": "vignette_soft",
+      "name": "tube falloff",
+      "group": "Texture",
+      "src": "clips/vignette_soft.mp4",
+      "portrait": true,
+      "description": "The picture sits in a rounded tube face: edges sink to near-black with scanlines showing through and a faint lime lip. Hold it (\"where\": \"all\"), amount 0.5-1."
+    },
+    {
+      "id": "halation",
+      "name": "halation",
+      "group": "Texture",
+      "src": "clips/halation.mp4",
+      "portrait": true,
+      "description": "Shared: a soft glow off the brightest areas. Keep it low (0.3-0.5) on bright footage."
+    },
+    {
+      "id": "bloom",
+      "name": "bloom",
+      "group": "Texture",
+      "src": "clips/bloom.mp4",
+      "portrait": true,
+      "description": "Shared: highlights bloom softly. \"where\": \"pulse\" on a bright moment, amount 0.3-0.5."
+    },
+    {
+      "id": "focus",
+      "name": "focus",
+      "group": "Motion",
+      "src": "clips/focus.mp4",
+      "portrait": true,
+      "description": "Shared: the outer part of the frame falls out of focus while the middle stays sharp, holding the eye on the face. Hold it (\"where\": \"all\") or bring it in with \"out\"."
+    },
+    {
+      "id": "light_spotlight",
+      "name": "spotlight",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_spotlight.mp4",
+      "portrait": true,
+      "description": "A warm pool of light from above on the person; the room falls away to near-black. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_rim",
+      "name": "rim light",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_rim.mp4",
+      "portrait": true,
+      "description": "Dark, cool scene; a thin bright outline traces the person. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_flashlight",
+      "name": "flashlight",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_flashlight.mp4",
+      "portrait": true,
+      "description": "A hard round beam on the face that drifts a little; everything else dark. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_golden_hour",
+      "name": "golden hour",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_golden_hour.mp4",
+      "portrait": true,
+      "description": "Low warm sun with leaf shadows dappled across the scene. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_neon",
+      "name": "neon",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_neon.mp4",
+      "portrait": true,
+      "description": "Hot magenta from one side, a cyan touch from the other, dark in between. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_projector",
+      "name": "projector",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_projector.mp4",
+      "portrait": true,
+      "description": "A bright lamp flaring behind the head through haze, teal room. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_under_light",
+      "name": "under light",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_under_light.mp4",
+      "portrait": true,
+      "description": "Light from below: the campfire or horror look. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_low_key",
+      "name": "low key",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_low_key.mp4",
+      "portrait": true,
+      "description": "Mostly shadow: one small key on the face, deep blacks. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "light_silhouette",
+      "name": "silhouette",
+      "group": "Lighting",
+      "src": "../../../_shared/lighting/clips/light_silhouette.mp4",
+      "portrait": true,
+      "description": "Bright hazy background, the person a dark shape with a faint edge. Finds the person in each frame; use 0.6–1 over a whole clip or a section."
+    },
+    {
+      "id": "cop_lights",
+      "name": "cop lights",
+      "group": "Lighting",
+      "src": "../../../_shared/signature/clips/cop_lights.mp4",
+      "portrait": true,
+      "description": "The room drops dark and red and blue police lights strobe across the person from both sides. Options (\"props\"): color, color2 (hex), speed (flashes per second, 2.2), push (1.08)."
+    },
+    {
+      "id": "color_grade",
+      "name": "colour grade",
+      "group": "Look",
+      "src": "../../../_shared/signature/clips/color_grade.mp4",
+      "portrait": true,
+      "description": "The look changes on a word: moody, warm, cool, black and white or pop fades in (or ripples out from a point). Options (\"props\"): grade (moody, warm, cool, bw, pop), style (fade or ripple), dur (seconds to arrive), x, y (ripple origin, 0–1). Also works as a footage \"look\"."
+    }
+  ]
+}

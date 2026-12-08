@@ -1,0 +1,291 @@
+{
+ "id": "overlays",
+ "title": "Overlays",
+ "summary": "See-through HUD and terminal graphics for footage in the night-terminal look: command-line headlines with a block cursor, reticle-locked words, console readouts, ring gauges and level meters, file trees and process lists, camera matrices and a shot sequencer, typed commands, agent logs, and screen furniture (status ticker, sector readout, viewfinder, status flags, recorder). Night panels with lime brackets; type-on, flicker and CRT motion. Defaults keep the middle of the frame (the face) clear.",
+ "usage": "In a footage storyboard: {\"piece\": \"overlays/headline\", \"start\": 1.2, \"end\": 3.4, \"props\": {\"lines\": [\"One message,\", \"a *finished* reel\"], \"y\": 250}}. Positions are 1080x1920 frame pixels; *asterisks* mark the lime accent word in any text; each piece leaves before its end when the player passes `life`. Panels take field: paper (night, default), stone, blush, ink, wine, crimson (lime). headline, masthead and caption-rule lay their own night veil. Kit: library/themes/phosphor/kit.js.",
+ "groups": [
+  "Type",
+  "Data",
+  "Lists",
+  "Pictures",
+  "Interface",
+  "HUD",
+  "Figures",
+  "Grounds",
+  "Cards"
+ ],
+ "items": [
+  {
+   "id": "headline",
+   "name": "Shell headline",
+   "group": "Type",
+   "piece": "overlays/headline",
+   "description": "A shell session over footage: a typed \"$ command\", a numbered gutter, heavy lines typed behind a block cursor with the *marked* word in glowing lime, then a segmented run bar that fills to [ OK ]. Props: kicker, lines, y, x, width, size, align, ground (paper|ink|none), folio, rule.",
+   "over": true
+  },
+  {
+   "id": "big-word",
+   "name": "Target lock word",
+   "group": "Type",
+   "piece": "overlays/big-word",
+   "description": "One huge word decoded letter by letter while a reticle closes from wide and locks on it, with a target label, a [ LOCK ] flag and coordinates. Works with \"behind\": \"person\". Props: word, y (baseline), size, width, italic (mono), color, kicker, step, x.",
+   "over": true
+  },
+  {
+   "id": "pull-quote",
+   "name": "Transmission quote",
+   "group": "Type",
+   "piece": "overlays/pull-quote",
+   "description": "An intercepted transmission: a terminal panel with a live oscilloscope trace, the quote typed beside a lime chevron and the source typed under it. Props: quote, by, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "drop-cap",
+   "name": "Console readout",
+   "group": "Type",
+   "piece": "overlays/drop-cap",
+   "description": "A paragraph read out in a console: the first letter decodes inside a lit memory cell and the rest streams beside and under it behind a block cursor. Props: kicker, text, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "caption-rule",
+   "name": "Channel caption",
+   "group": "Type",
+   "piece": "overlays/caption-rule",
+   "description": "A live signal trace sweeps across the frame; the caption types above it, with a lime channel tag and a source line beneath. Lower frame by default. Props: caption, sub, index, y, x0, x1, color, size, ground.",
+   "over": true
+  },
+  {
+   "id": "byline",
+   "name": "Identity tag",
+   "group": "Type",
+   "piece": "overlays/byline",
+   "description": "A small terminal tag that opens from a bright line: a hex node with a turning ring, the role typed as a \"whoami\" command and the name beside a signal lamp. Props: role, name, y, field, size.",
+   "over": true
+  },
+  {
+   "id": "figure",
+   "name": "Ring gauge",
+   "group": "Data",
+   "piece": "overlays/figure",
+   "description": "A dial of tick marks that lights segment by segment while a big figure counts up inside it. Props: value, prefix, suffix, decimals, label, note, x, y, w, size, field, startAt, seconds.",
+   "over": true
+  },
+  {
+   "id": "stat-row",
+   "name": "Level meters",
+   "group": "Data",
+   "piece": "overlays/stat-row",
+   "description": "Two to four segmented meter columns that charge while their figures count up. With \"use\": \"project\" an item may name a key of the project's own counts (graphics, effects, transitions, zooms, layouts, sounds, changes, cuts, pauses, before, after). Props: title, items [{value|key, label, suffix, decimals}], x, y, w, field, note, use.",
+   "over": true
+  },
+  {
+   "id": "swatches",
+   "name": "Colour registers",
+   "group": "Data",
+   "piece": "overlays/swatches",
+   "description": "The palette as memory registers filling block by block, each with address, name and hex value, while a read head steps across. Props: title, chips [{color, name}], x, y, w, field, step, hex.",
+   "over": true
+  },
+  {
+   "id": "progress-rule",
+   "name": "Build pipeline",
+   "group": "Data",
+   "piece": "overlays/progress-rule",
+   "description": "A job loading: a long segmented meter fills and stops at holdAt while stages check off in a log; the stage it stops on blinks [ HOLD ]. Props: label, stages [{label, at}], startAt, seconds, holdAt, x, y, w, field, note.",
+   "over": true
+  },
+  {
+   "id": "strike-list",
+   "name": "Process kill",
+   "group": "Lists",
+   "piece": "overlays/strike-list",
+   "description": "Things no longer needed as running processes; at its strike time each row glitches, is sliced by a lime line and reads [ KILLED ]. Props: title, items [{label, at, strike, icon (app|timeline|file|clock)}], x, y, w, size, field, foot.",
+   "over": true
+  },
+  {
+   "id": "index-list",
+   "name": "File tree",
+   "group": "Lists",
+   "piece": "overlays/index-list",
+   "description": "A folder whose branches draw down to numbered entries typed one per step; a lit selection bar jumps to the newest (or `active`) one. Props: title, items, step, startAt, x, y, w, size, field, active.",
+   "over": true
+  },
+  {
+   "id": "contact-sheet",
+   "name": "Camera matrix",
+   "group": "Pictures",
+   "piece": "overlays/contact-sheet",
+   "description": "A monitoring wall: feeds (your images or wireframes) power on one by one while a selector reticle hops and locks on one. Props: title, note, count, cols, images, step, startAt, x, y, w, field, ratio, pick, pickAt, counter, numbers, glyph.",
+   "over": true
+  },
+  {
+   "id": "storyboard-strip",
+   "name": "Shot sequencer",
+   "group": "Pictures",
+   "piece": "overlays/storyboard-strip",
+   "description": "Shots as clips on a track with a playhead; the current one opens on a REC monitor with number and title, and a code-comment note types beside it and flips to applied. Props: title, kicker, shots [{title}], images, steps [{shot, at}], note {text, at, seconds, done}, x, y, w, big, field.",
+   "over": true
+  },
+  {
+   "id": "screen-push",
+   "name": "Screen lock-on",
+   "group": "Pictures",
+   "piece": "overlays/screen-push",
+   "description": "A real screenshot on a wireframe monitor: powers on whole, then zooms into one region (focus, shares of the image) while a reticle and crosshair guides close on it. Props: image, label, kicker, focus, pushAt, pushFor, drift, x, y, w, aspect, field.",
+   "over": true
+  },
+  {
+   "id": "view-slam",
+   "name": "Leaderboard scan",
+   "group": "Figures",
+   "piece": "overlays/view-slam",
+   "description": "Which posts worked: up to three rows with a feed thumbnail, a huge counting figure and a level bar; the top one lands last with a glitch, in lime, with a [ WORKED ] lock. Real figures only. Props: title, items [{label, value, image}], prefix, suffix, decimals, flag, first, every, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "note-card",
+   "name": "Send command",
+   "group": "Interface",
+   "piece": "overlays/note-card",
+   "description": "One message typed at a prompt, an ENTER key pressed, a packet bar filling and the status flipping to sent. Props: label, done, text, typeAt, typeFor, sendAt, x, y, w, size, field, folio.",
+   "over": true
+  },
+  {
+   "id": "comment-card",
+   "name": "Comment post",
+   "group": "Interface",
+   "piece": "overlays/comment-card",
+   "description": "A word typed huge into an input field, posted with a flash and answered by a \"200 posted\" log line; optionally a reply follows. Props: label, text, name, typeAt, typeFor, postAt, reply {name, text, at}, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "follow-card",
+   "name": "Follow link",
+   "group": "Interface",
+   "piece": "overlays/follow-card",
+   "description": "Your hex node and handle; a signal pulse runs down the wire into a square key, square waves spread and it reads Following with a tick. Props: handle, sub, initial, photo, label, done, pressAt, x, y, w, field, doneColor.",
+   "over": true
+  },
+  {
+   "id": "margin-note",
+   "name": "Reticle callout",
+   "group": "Interface",
+   "piece": "overlays/margin-note",
+   "description": "A rotating target closes on a point, an elbow leader draws to a small terminal comment where the note types. Props: label, note, x, y, w, to [x, y], size, field.",
+   "over": true
+  },
+  {
+   "id": "masthead",
+   "name": "Status ticker",
+   "group": "HUD",
+   "piece": "overlays/masthead",
+   "description": "A system bar: a lamp and typed section at the left, a [ status ] flag at the right and a live spectrum ticker under them; optional title above. Can run a whole clip. Props: left, right, title, y, color, ground.",
+   "over": true
+  },
+  {
+   "id": "folio",
+   "name": "Sector readout",
+   "group": "HUD",
+   "piece": "overlays/folio",
+   "description": "A corner readout: a rolling counter, the total, the section name and a segmented position meter. Props: index, total, label, x, y, align, field.",
+   "over": true
+  },
+  {
+   "id": "frame-lines",
+   "name": "Viewfinder HUD",
+   "group": "HUD",
+   "piece": "overlays/frame-lines",
+   "description": "Lime corner brackets fly in and lock, side tick rulers with travelling markers, centre crosses and typed corner labels. Props: inset, top, bottom, color, labels, width.",
+   "over": true
+  },
+  {
+   "id": "tag",
+   "name": "Status flag",
+   "group": "HUD",
+   "piece": "overlays/tag",
+   "description": "Brackets snap shut around a mono word decoding from glyphs, with a blinking block or number. Props: text, number, x, y, field (ink|wine|paper|blush|crimson), size, align.",
+   "over": true
+  },
+  {
+   "id": "timecode",
+   "name": "Recorder readout",
+   "group": "HUD",
+   "piece": "overlays/timecode",
+   "description": "A blinking REC square, a running mm:ss:ff counter and a frame ruler scrolling past a fixed needle. Props: label, fps, x, y, align, field, from.",
+   "over": true
+  },
+  {
+   "id": "veil",
+   "name": "Night shade",
+   "group": "HUD",
+   "piece": "overlays/veil",
+   "description": "A dark gradient from the top and/or bottom with fine scanlines and a drifting scan line, for type on footage. Props: top, bottom, color, strength.",
+   "over": true
+  },
+  {
+   "id": "cover-field",
+   "name": "Boot screen",
+   "group": "Type",
+   "piece": "overlays/cover-field",
+   "description": "A night screen with grid and radar sweep fills the frame; a status bar and boot log type and the headline types on out of a glitch offset. Made for \"behind\": \"person\". Props: field, lines, left, right, y, size, step, at, slide, outAt.",
+   "over": true
+  },
+  {
+   "id": "reel-grid",
+   "name": "Reel library",
+   "group": "Pictures",
+   "piece": "overlays/reel-grid",
+   "description": "A file listing of reels: bracket tabs, a three-column matrix of video files decoding in, then scrolling past a lime scrollbar. No app logo, no view counts unless `counts` is given. Props: title, note, images, count, startAt, step, scrollAt, scrollFor, rows, x, y, w, field, counts.",
+   "over": true
+  },
+  {
+   "id": "beacon",
+   "name": "Alert radars",
+   "group": "HUD",
+   "piece": "overlays/beacon",
+   "description": "Two radar scopes for the top corners with sweeping beams and ALERT flags that light in turn; use with the siren_beams effect. Props: left, right, size, rate, colors, reach.",
+   "over": true
+  },
+  {
+   "id": "type-takeover",
+   "name": "System override",
+   "group": "Type",
+   "piece": "overlays/type-takeover",
+   "description": "The words are the picture: full-screen steps of giant grotesque or mono lines on night or lime screens, each landing as a CRT open (slam), scan write (roll), sliced lock (track), typing (letters) or flicker (cut). Made for \"behind\": \"person\". Props: steps [{at, field, y, gap, enter, lines [{text, face, color, max, width, swipe, caps}]}], left, right, headY, x, width.",
+   "over": true
+  },
+  {
+   "id": "tile-burst",
+   "name": "Monitor shutdown",
+   "group": "Pictures",
+   "piece": "overlays/tile-burst",
+   "description": "A wall of feeds that switch off one after another, each collapsing to a lime line and a dot, revealing what is underneath. For the first half second. Props: images, cols, rows, startAt, step, out, gap, order.",
+   "over": true
+  },
+  {
+   "id": "grid-ground",
+   "name": "Coordinate ground",
+   "group": "Grounds",
+   "piece": "overlays/grid-ground",
+   "description": "A night screen with a measured grid, cross marks, range rings, axis read-offs and scanlines. Put it behind the clip's windows (behind: true). Props: color, cell, line, opacity.",
+   "over": true
+  },
+  {
+   "id": "chat-thread",
+   "name": "Agent log",
+   "group": "Cards",
+   "piece": "overlays/chat-thread",
+   "description": "An AI assistant answering customers as a live log: stamped input lines, replies typing beside a lime rail with a queue tag. Props: label, messages [{from: them|bot, text, at, tag}], typeFor, x, y, w, size, field.",
+   "over": true
+  },
+  {
+   "id": "phone-app",
+   "name": "Device schematic",
+   "group": "Cards",
+   "piece": "overlays/phone-app",
+   "over": true,
+   "description": "Your app as a glowing wireframe phone that draws itself and boots: name typed, readout modules with counting figures and signal bars, a bracketed key pressed with spreading pulses. Props: name, kicker, rows [{label, value}], button, x, y, h, rowAt, step, pressAt."
+  }
+ ]
+}

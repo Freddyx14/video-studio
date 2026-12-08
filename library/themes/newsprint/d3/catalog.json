@@ -1,0 +1,148 @@
+{
+ "id": "d3",
+ "title": "Diagrams",
+ "summary": "Signal-press data as physical objects on 1000x1000 boards: ticket stacks, till receipts, phone notifications, app screens, stamp grids, sticky notes, tear-off calendars and taped prints on warm paper with ink and one signal red. Heavy grotesque titles with one *key word* in red italic, mono figures and section strips. Everything springs in with an elastic overshoot, tilts, settles and keeps moving. Pass \"clear\": true to float a chart over footage. Sample data is illustrative and says so.",
+ "usage": "{\"piece\": \"d3/bar-chart\", \"props\": {\"title\": \"Reach by *format*\", \"unit\": \"Thousand views\", \"items\": [{\"label\": \"...\", \"value\": 1}]}}. Every chart takes title, unit (section strip), note (source line, false to hide), index (red tab), field (paper | stone | blush | ink | wine), clear. The \"This video\" charts take \"use\": \"project\" and then draw this video's own edit (props.project); without a project they fall back to sample data labelled illustrative. Files: library/themes/newsprint/d3/pieces/ (shared board: _card.js).",
+ "groups": [
+  "Charts",
+  "Shares",
+  "Figures",
+  "Sequences",
+  "This video"
+ ],
+ "items": [
+  {
+   "id": "bar-chart",
+   "name": "Ticket stacks",
+   "group": "Charts",
+   "piece": "d3/bar-chart",
+   "description": "Every item is a pile of tickets that drop in one by one, the pile as tall as the figure; the one that matters is signal red, its figure bigger and circled in red marker. Props: items [{label, value}], highlight (index; the largest by default), decimals, prefix, suffix."
+  },
+  {
+   "id": "line-chart",
+   "name": "Phone trend",
+   "group": "Charts",
+   "piece": "d3/line-chart",
+   "description": "A dark app screen springs up, the live figure counts in big digits, a thick red line draws point by point and a white notification drops with the change since the start. Props: values [...], labels [first, last], caption, decimals, prefix, suffix."
+  },
+  {
+   "id": "ranking",
+   "name": "Notification ranking",
+   "group": "Charts",
+   "piece": "d3/ranking",
+   "description": "A lock-screen stack: each item is a notification with its rank on an app icon, its name, figure and progress pill; the leader has a red icon, a badge and keeps buzzing. Props: items [{label, value}] (3-5), highlight (index), decimals, prefix, suffix."
+  },
+  {
+   "id": "slope",
+   "name": "Before and after sliders",
+   "group": "Charts",
+   "piece": "d3/slope",
+   "description": "One app card per item: a ghost marks the old value, the knob springs along the track to the new one with its figure counting, and a change badge pops. Props: from, to, items [{label, a, b}], highlight (index; the biggest rise by default), decimals, prefix, suffix."
+  },
+  {
+   "id": "bar-race",
+   "name": "Ticket queue",
+   "group": "Charts",
+   "piece": "d3/bar-race",
+   "description": "Numbered tickets with progress pills hop past one another as the figures change; at flagAt the leader turns red and a rubber stamp slams on it. No figures unless showValues. Props: items [{label, values: [...]}], times, showValues, decimals, prefix, suffix, flag, flagAt, colors."
+  },
+  {
+   "id": "reel-stats",
+   "name": "Reel stats screen",
+   "group": "Charts",
+   "piece": "d3/reel-stats",
+   "description": "A dark phone analytics list: one row per reel (up to 5, best on top) with its picture, a dot meter of views over time and a counting figure; at flagAt the best row turns red and a badge pops. Draws the figures it is given: set unit and note to say where they come from. Props: items [{label, values: [...]}], images, columns [reel, chart, figure], decimals, prefix, suffix, flag, flagAt, drawFor."
+  },
+  {
+   "id": "reel-cards",
+   "name": "Reel prints",
+   "group": "Charts",
+   "piece": "d3/reel-cards",
+   "description": "Up to five reels as taped photo prints: the best a big print with its figure, the others a 2 x 2, each with title, figure and mini columns; at flagAt a rubber stamp slams on the best. Props: title, unit, note, index, field, clear, items [{label, values}], images, decimals, prefix, suffix, flag, flagAt, drawFor."
+  },
+  {
+   "id": "donut",
+   "name": "Stamp grid",
+   "group": "Shares",
+   "piece": "d3/donut",
+   "description": "Shares as a loyalty card of one hundred slots stamped one after another, a stamp a percent; the share that matters is red, its percentage circled in marker. Props: items [{label, value}], highlight (index; the largest by default)."
+  },
+  {
+   "id": "big-number",
+   "name": "Tear-off number",
+   "group": "Figures",
+   "piece": "d3/big-number",
+   "description": "A calendar block whose leaves rip off while the figure counts up, then a red marker circles it, with a grotesque line (one *italic* word) underneath. Props: value, prefix, suffix, line, caption (no title: the figure is the headline)."
+  },
+  {
+   "id": "versus",
+   "name": "Two tickets",
+   "group": "Figures",
+   "piece": "d3/versus",
+   "description": "Two tickets slam down side by side with huge counting figures and progress pills; the winner is red and gets a rubber stamp, the other is struck through. Props: a {label, value, suffix, prefix}, b {...}, winner ('a' | 'b'; the larger by default), badge, bars."
+  },
+  {
+   "id": "table",
+   "name": "Till receipt table",
+   "group": "Figures",
+   "piece": "d3/table",
+   "description": "A receipt prints out of a slot line by line with dot leaders; one column is red on a blush strip and the marker circles its last figure. Props: columns ['', 'Before', 'After'], rows [{label, values: [...]}], highlight (column; the last by default)."
+  },
+  {
+   "id": "timeline",
+   "name": "Sticky note trail",
+   "group": "Sequences",
+   "piece": "d3/timeline",
+   "description": "Moments as sticky notes slapped up in a zigzag with mono times and pins, a red marker string running between them; the one that matters is the red note. Props: items [{when, label}] (3-5), highlight (index; the last by default)."
+  },
+  {
+   "id": "steps",
+   "name": "Toggle steps",
+   "group": "Sequences",
+   "piece": "d3/steps",
+   "description": "A process as a settings screen: each row springs in and its toggle flips on in turn while a progress pill and counter fill. Props: items ['step', ...] or [{label, detail}], times (seconds, a cue per row)."
+  },
+  {
+   "id": "pause-bars",
+   "name": "Dead air receipt",
+   "group": "This video",
+   "piece": "d3/pause-bars",
+   "description": "Every cut pause is a line item on a receipt, the longest highlighted; the total seconds counts up at the foot beside a red sticker with the number of pauses. With \"use\": \"project\" it reads project.edl.pauses. Props: use, pauses [...] (fallback, seconds), top, caption, countLabel, suffix, decimals, ends [first, last]."
+  },
+  {
+   "id": "cut-strip",
+   "name": "Snipped ticket roll",
+   "group": "This video",
+   "piece": "d3/cut-strip",
+   "description": "The raw take is a long ticket strip; red scissors snip it and the kept stubs drop and click into a shorter red strip, to scale, with both lengths on price tags. With \"use\": \"project\" it reads project.edl. Props: use, before, segments [{in, out}] (fallback), a, b, suffix, decimals, cutAt."
+  },
+  {
+   "id": "cut-timeline",
+   "name": "Editor app cut",
+   "group": "This video",
+   "piece": "d3/cut-timeline",
+   "description": "The edit happening in a dark editor app: a clip track of real frames and waveform, a \"remove silences\" toggle, pauses dropping off as the playhead passes, then the clips snapping together while the figure counts down. With \"use\": \"project\" it reads project.edl. Props: use, images, a, b, cutsLabel, removed, suffix, decimals, bladeAt, bladeFor, closeAt, closeFor, before, segments (fallback)."
+  },
+  {
+   "id": "edit-pulse",
+   "name": "Punch card pulse",
+   "group": "This video",
+   "piece": "d3/edit-pulse",
+   "description": "Changes per second as a punch card, one column a second; the busiest second is red and circled, the average sits on a round sticker and up to four counts print on tickets. With \"use\": \"project\" it reads project.pace and counts. Props: use, values, counts (fallback), show, caption, decimals."
+  },
+  {
+   "id": "cut-tally",
+   "name": "Cut score board",
+   "group": "Charts",
+   "piece": "d3/cut-tally",
+   "description": "Two player cards (a portrait and the Claude spark from library/ui/claude) with big counting figures, and a pad collecting the score in marker tally strokes. Props: title, unit, note, index, a {label, value, image}, b {label, value}, countAt, countFor, field, clear."
+  },
+  {
+   "id": "quit-year",
+   "name": "Year of half-tries",
+   "group": "Sequences",
+   "piece": "d3/quit-year",
+   "description": "A wall calendar of 52 weeks: each try stamps its weeks red, a heavy cross slams over them and its sticky note is struck through. Props: tries [{label, start (week), weeks}], rowAt, step, growFor, quitAt."
+  }
+ ]
+}

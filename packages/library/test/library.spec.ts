@@ -17,7 +17,7 @@ const theme = (changes: Partial<CustomTheme> = {}): CustomTheme => ({
 describe('built-in catalog', () => {
   it('carries every theme of the library, each look with pieces to use, and the empty starter', () => {
     const themes = catalog.all().filter((collection) => collection.kind === 'theme');
-    expect(themes).toHaveLength(18);
+    expect(themes).toHaveLength(20);
     // Blank is the empty theme a from-scratch theme starts as: no scenes of its own, by design.
     expect(catalog.get('blank')?.categories.find((category) => category.id === 'scenes')?.items).toHaveLength(0);
     for (const collection of themes.filter((theme) => theme.slug !== 'blank')) {
@@ -28,7 +28,7 @@ describe('built-in catalog', () => {
     expect(catalog.get('shared')?.categories.find((c) => c.id === 'sfx')?.items).toHaveLength(29);
     expect(catalog.get('ui/claude')?.kind).toBe('kit');
     // Only some themes read their palette from theme.json; the catalog says which.
-    expect(themes.filter((collection) => collection.recolorable).map((collection) => collection.slug).sort()).toEqual(['blank', 'collage', 'editorial', 'psychedelic', 'tech']);
+    expect(themes.filter((collection) => collection.recolorable).map((collection) => collection.slug).sort()).toEqual(['blank', 'collage', 'editorial', 'newsprint', 'phosphor', 'psychedelic', 'tech']);
   });
 
   it('has no two items with the same id in one category', () => {

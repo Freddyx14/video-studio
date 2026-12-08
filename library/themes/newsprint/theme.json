@@ -1,0 +1,77 @@
+{
+  "drawnWithoutPicture": ["d3/cut-tally"],
+  "id": "newsprint",
+  "title": "Newsprint",
+  "summary": "Warm off-white paper ground, near-black ink, ONE red accent. Grotesk headline that builds word by word with the key word in red italic serif, tiny mono header strip with a live metric, springy custom objects with red stamps.",
+  "categories": [
+    "overlays",
+    "text",
+    "effects",
+    "transitions",
+    "fonts",
+    "captions",
+    "voiceover",
+    "d3",
+    "three",
+    "lottie"
+  ],
+  "pieceFonts": [
+    "400 20px \"Instrument Serif\"",
+    "400 20px \"Instrument Serif Italic\"",
+    "400 20px \"Hanken Grotesk\"",
+    "500 20px \"Hanken Grotesk\"",
+    "600 20px \"Hanken Grotesk\"",
+    "700 20px \"Hanken Grotesk\"",
+    "800 20px \"Hanken Grotesk\"",
+    "900 20px \"Hanken Grotesk\"",
+    "400 20px \"DM Mono\"",
+    "500 20px \"DM Mono\"",
+    "700 20px \"DM Mono\"",
+    "600 20px \"Inter Tight\"",
+    "700 20px \"Inter Tight\""
+  ],
+  "look": {
+    "surface": "#EFEDE8",
+    "ink": "#16110F",
+    "dim": "#5B5551",
+    "line": "#D6D2CA",
+    "accent": "#E3262E",
+    "accent2": "#B01A22",
+    "head": "Hanken Grotesk",
+    "headWeight": 800,
+    "body": "Hanken Grotesk",
+    "mono": "DM Mono",
+    "card": "paper",
+    "radius": 28
+  },
+  "colors": {
+    "paper": "#EFEDE8",
+    "stone": "#E4E0D8",
+    "fog": "#D6D2CA",
+    "ink": "#16110F",
+    "umber": "#5B5551",
+    "mute": "#8A817A",
+    "wine": "#B01A22",
+    "crimson": "#E3262E",
+    "blush": "#F4B9B4",
+    "clay": "#8A817A",
+    "rule": "#B9B3AA",
+    "maroon": "#2A1B1B",
+    "card": "#FFFFFF",
+    "night": "#0E0E10",
+    "night2": "#1B1B20"
+  },
+  "fonts": {
+    "head": "\"Instrument Serif\"",
+    "italic": "\"Instrument Serif Italic\"",
+    "serif": "\"Bodoni Moda\"",
+    "sans": "\"Hanken Grotesk\"",
+    "grot": "\"Hanken Grotesk\"",
+    "mono": "\"DM Mono\""
+  },
+  "frame": {
+    "background": "#EFEDE8",
+    "headingFont": "Instrument Serif",
+    "headingColor": "#16110F"
+  }
+}

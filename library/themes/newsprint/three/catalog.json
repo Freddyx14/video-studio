@@ -1,0 +1,54 @@
+{
+ "id": "three",
+ "title": "3D",
+ "summary": "Signal-press objects in 3D: notification cards, tear-off calendars, ticket rolls, a phone with its screen popping apart, rings of tickets and a pinboard of sticky notes and taped halftone prints, printed with heavy grotesque on warm paper with ink and one signal red. Everything lands with an elastic overshoot and keeps moving. Core Three.js only. Pass \"field\" for the ground (paper, stone, blush, ink, wine) or \"clear\": true for a transparent canvas over footage.",
+ "usage": "{\"piece\": \"three/paper-stack\"} or {\"background\": {\"piece\": \"three/light-table\"}}. Files: library/themes/newsprint/three/pieces/ (shared stage and textures: _scene.js).",
+ "groups": [
+  "Paper",
+  "Layout"
+ ],
+ "items": [
+  {
+   "id": "paper-stack",
+   "name": "Notification tower",
+   "group": "Paper",
+   "piece": "three/paper-stack",
+   "description": "Thick rounded app notifications drop one after another and stack with a bounce; the last is the red one with a badge. Props: count, top (ground of the last card), field, clear."
+  },
+  {
+   "id": "page-turn",
+   "name": "Tear-off calendar",
+   "group": "Paper",
+   "piece": "three/page-turn",
+   "description": "A calendar block whose leaves rip off and flutter away one after another, a new big date under each. Props: turns, every (seconds between tears), field, clear."
+  },
+  {
+   "id": "ribbon",
+   "name": "Ticket roll",
+   "group": "Paper",
+   "piece": "three/ribbon",
+   "description": "A strip of perforated tickets unrolls off a roll and curls towards the camera over a white card, swinging. Props: color, page (ground of the card behind, '' for none), field, clear."
+  },
+  {
+   "id": "type-blocks",
+   "name": "Phone pop-apart",
+   "group": "Layout",
+   "piece": "three/type-blocks",
+   "description": "A phone lying flat whose interface pops up block by block with elastic springs: notification, toggle, a big red card, a tab bar. Props: accent, field, clear."
+  },
+  {
+   "id": "cover-carousel",
+   "name": "Ticket carousel",
+   "group": "Layout",
+   "piece": "three/cover-carousel",
+   "description": "Tickets with huge grotesque numbers, tear stubs and barcodes bounce into a ring and spin past the camera. Props: count, fields (ticket grounds), marks (big text per ticket), speed, field, clear."
+  },
+  {
+   "id": "light-table",
+   "name": "Pinboard",
+   "group": "Layout",
+   "piece": "three/light-table",
+   "description": "Sticky notes and taped halftone prints slap onto a board; one is picked out with a drawing red marker circle and a stamp while the camera pushes in. Props: cols, rows, pick (index, -1 for none), color (marker), field, clear."
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "id": "d3",
+ "title": "Diagrams",
+ "summary": "Night-terminal data windows on 1000x1000 cards: a HUD screen that CRT-opens inside lime corner brackets, a typed \"> command\", a heavy grotesque title with the *key* word in glowing lime mono, one instrument (LED meters, oscilloscope, radar, calibration rails, process monitor, ring gauges, memory matrix, boot log, node graph, waveforms), a \"// source\" comment and a blinking status cell. Lime marks the datum that matters, off-white and greys the rest. Motion is type-on, flicker-on, stepped counting, scan sweeps and reticle locks; charts read by about 1.2 s and keep a signal moving. The screen is always dark; \"clear\": true floats it as a dark glass panel over footage. Sample data is illustrative and says so.",
+ "usage": "{\"piece\": \"d3/bar-chart\", \"props\": {\"title\": \"Reach by *format*\", \"unit\": \"scan reach --by format\", \"items\": [{\"label\": \"...\", \"value\": 1}]}}. Every window takes title, unit (the typed command), note (source comment, false to hide), index ([ nn ] tag, false to hide), field, clear. The \"This video\" pieces take \"use\": \"project\" and then draw this video's own edit (props.project); without a project they fall back to sample data labelled illustrative. Files: library/themes/phosphor/d3/pieces/ (shared window: _card.js).",
+ "groups": [
+  "Charts",
+  "Shares",
+  "Figures",
+  "Sequences",
+  "This video"
+ ],
+ "items": [
+  {
+   "id": "bar-chart",
+   "name": "VU meters",
+   "group": "Charts",
+   "piece": "d3/bar-chart",
+   "description": "Segmented LED meter columns lighting cell by cell with a peak-hold marker; the one that matters is lime and a reticle locks on it. Props: items [{label, value}], highlight (index; the largest by default), decimals, prefix, suffix."
+  },
+  {
+   "id": "line-chart",
+   "name": "Oscilloscope",
+   "group": "Charts",
+   "piece": "d3/line-chart",
+   "description": "One trend written as a glowing lime trace across a graticule screen by a beam with a crosshair, a pulse running on after, and a large live mono readout. Props: values [...], labels [first, last], caption, decimals, prefix, suffix."
+  },
+  {
+   "id": "ranking",
+   "name": "Radar ranking",
+   "group": "Charts",
+   "piece": "d3/ranking",
+   "description": "A radar beam sweeps a ringed scope and lights one numbered blip per item (radius to scale); the target list fills under it and a reticle locks on the leader. Props: items [{label, value}] (3-5), highlight (index), decimals, prefix, suffix."
+  },
+  {
+   "id": "slope",
+   "name": "Calibration rails",
+   "group": "Charts",
+   "piece": "d3/slope",
+   "description": "Before and after on one ruled rail per item: a hollow marker holds the old reading, a solid one steps to the new one leaving chevrons, and a [ delta ] chip flickers on. Props: from, to, items [{label, a, b}], highlight (index; the biggest rise by default), decimals, prefix, suffix."
+  },
+  {
+   "id": "bar-race",
+   "name": "Process monitor",
+   "group": "Charts",
+   "piece": "d3/bar-race",
+   "description": "A live process list with segmented load meters that step and re-sort between fixed ranks; at flagAt the top process is selected in inverted lime and a [ word ] chip locks on. No figures unless showValues. Props: items [{label, values: [...]}], times, showValues, decimals, prefix, suffix, flag, flagAt, colors."
+  },
+  {
+   "id": "reel-stats",
+   "name": "Feed log",
+   "group": "Charts",
+   "piece": "d3/reel-stats",
+   "description": "One log line per reel (up to 5, best on top): a 9:16 monitor feed, the file name decoding, a stepped signal trace on one shared scale and the figure counting; at flagAt brackets lock on the best. Draws the figures it is given: set unit and note to say where they come from. Props: items [{label, values: [...]}], images, columns [feed, chart, figure], decimals, prefix, suffix, flag, flagAt, drawFor."
+  },
+  {
+   "id": "reel-cards",
+   "name": "Monitor wall",
+   "group": "Charts",
+   "piece": "d3/reel-cards",
+   "description": "Up to five reels as a wall of monitor feeds (one large, a 2 x 2 of small) that CRT-open, each with a REC cell, figure and stepped trace (own scale from zero); at flagAt a reticle locks on the best. Props: title, unit, note, index, clear, items [{label, values}], images, decimals, prefix, suffix, flag, flagAt, drawFor."
+  },
+  {
+   "id": "donut",
+   "name": "Ring gauge",
+   "group": "Shares",
+   "piece": "d3/donut",
+   "description": "Shares as a ring of ninety tick marks lighting round, the share that matters with longer lime ticks, an arc and its percentage in the middle; a swatch table underneath. Props: items [{label, value}], highlight (index; the largest by default)."
+  },
+  {
+   "id": "big-number",
+   "name": "Command readout",
+   "group": "Figures",
+   "piece": "d3/big-number",
+   "description": "A typed query answered by one huge mono figure that decodes and counts in a bracketed readout, a segmented progress meter filling to [100%], then a typed line with one *key* word. Props: value, prefix, suffix, line, caption (no title: the figure is the headline)."
+  },
+  {
+   "id": "versus",
+   "name": "Twin gauges",
+   "group": "Figures",
+   "piece": "d3/versus",
+   "description": "Two ring gauges side by side, ticks stepping to scale while the figures count; the winner burns lime with target marks and a [ badge ] chip. Props: a {label, value, suffix, prefix}, b {...}, winner ('a' | 'b'; the larger by default), badge, bars."
+  },
+  {
+   "id": "table",
+   "name": "Memory matrix",
+   "group": "Figures",
+   "piece": "d3/table",
+   "description": "A grid of outlined cells that decode from scrambled glyphs row by row under a scan bar; brackets lock on the lime column. Props: columns ['', 'Before', 'After'], rows [{label, values: [...]}], highlight (column; the last by default)."
+  },
+  {
+   "id": "timeline",
+   "name": "Boot log",
+   "group": "Sequences",
+   "piece": "d3/timeline",
+   "description": "A signal bus with a travelling pulse; each moment is a \"[time]\" log line that types itself and reports [ ok ]; the one that matters arrives inverted in lime with a blinking cursor. Props: items [{when, label}] (3-5), highlight (index; the last by default)."
+  },
+  {
+   "id": "steps",
+   "name": "Node graph",
+   "group": "Sequences",
+   "piece": "d3/steps",
+   "description": "Numbered hex nodes alternating down the screen; a signal pulse runs the wire to each, which fills lime and prints its step with a status. Props: items ['step', ...] or [{label, detail}], times (seconds, a cue per node)."
+  },
+  {
+   "id": "pause-bars",
+   "name": "Silence detector",
+   "group": "This video",
+   "piece": "d3/pause-bars",
+   "description": "The take as an audio waveform in two lanes; a scan head flags each flat stretch (pause), the longest in lime with their seconds, while the removed total and count tick up. With \"use\": \"project\" it reads project.edl.pauses. Props: use, pauses [...] (fallback, seconds), top, caption, countLabel, suffix, decimals, ends [left, right]."
+  },
+  {
+   "id": "cut-strip",
+   "name": "Buffer pack",
+   "group": "This video",
+   "piece": "d3/cut-strip",
+   "description": "Raw take against edited reel, to scale: kept takes copy down from the signal track in hard steps, turn lime and pack together; both lengths, cuts and seconds freed read out. With \"use\": \"project\" it reads project.edl. Props: use, before, segments [{in, out}] (fallback), a, b, suffix, decimals, cutAt."
+  },
+  {
+   "id": "cut-timeline",
+   "name": "Cut timeline",
+   "group": "This video",
+   "piece": "d3/cut-timeline",
+   "description": "The edit happening in a terminal editor: a track of real frames (images; wireframe feeds without), pauses hatched in lime, a scan beam that CRT-collapses each pause and drops cut markers while readouts count, then the takes slide closed. With \"use\": \"project\" it reads project.edl. Props: use, images [...], a, b, cutsLabel, removed, suffix, decimals, bladeAt, bladeFor, closeAt, closeFor, before, segments [{in, out}] (fallback)."
+  },
+  {
+   "id": "edit-pulse",
+   "name": "Edit monitor",
+   "group": "This video",
+   "piece": "d3/edit-pulse",
+   "description": "A vital-signs monitor: one spike per second of the clip as tall as its changes, the busiest second marked, the average as a big readout and up to four counts as tick-ring gauges. With \"use\": \"project\" it reads the storyboard's own counts. Props: use, values [...], counts [{label, value}] (fallback), show, caption, decimals."
+  },
+  {
+   "id": "cut-tally",
+   "name": "Cut tally",
+   "group": "Charts",
+   "piece": "d3/cut-tally",
+   "description": "Two terminal sessions: the user (image or wireframe head) and a mono figure against the Claude spark (from library/ui/claude) in a tick dial counting up, while a beam sweeps an audio trace dropping one cut marker per count. Props: title, unit, note, index, a {label, value, image}, b {label, value}, countAt, countFor, clear."
+  },
+  {
+   "id": "quit-year",
+   "name": "Killed processes",
+   "group": "Sequences",
+   "piece": "d3/quit-year",
+   "description": "A 52-week hex-dump matrix, one row per attempt: its few weeks light lime, then it is killed (struck cross, grey cells, SIGKILL log) and the matrix stays mostly dark. Props: tries [{label, start (week), weeks}], rowAt, step, growFor, quitAt."
+  }
+ ]
+}
