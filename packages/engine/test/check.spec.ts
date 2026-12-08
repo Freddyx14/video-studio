@@ -63,6 +63,45 @@ describe('what the checker catches', () => {
     expect(problems.some((problem) => problem.includes('"caption" is not a candidate field') && !problem.includes('Did you mean'))).toBe(true);
   });
 
+  it('names a candidate or a shot that is not an object, and still checks the rest', () => {
+    const first = `Shot "${faceless.shots[0]!.id}"`;
+    const isCandidate = 'A candidate is an object with "visual", "overlay", "background", "effect", "status".';
+    const withCandidate = (value: unknown) => {
+      const broken = copy(faceless) as Storyboard;
+      broken.shots[0].candidates[0] = value;
+      return check(broken).problems;
+    };
+    expect(withCandidate(null)).toEqual([`${first}, candidate 1: is null, not a candidate. ${isCandidate}`]);
+    expect(withCandidate('scenes/backdrop')).toEqual([`${first}, candidate 1: is the text "scenes/backdrop", not a candidate. ${isCandidate}`]);
+    expect(withCandidate(5)).toEqual([`${first}, candidate 1: is the number 5, not a candidate. ${isCandidate}`]);
+    expect(withCandidate([])).toEqual([`${first}, candidate 1: is a list, not a candidate. ${isCandidate}`]);
+
+    // One malformed entry is one problem, and the mistakes after it are still found.
+    const several = copy(faceless) as Storyboard;
+    several.shots[0].candidates[0] = null;
+    several.shots[1].candidates[0].background.piece = 'scenes/does-not-exist';
+    several.shots[2].candidates.push(null);
+    expect(check(several).problems).toEqual([
+      `${first}, candidate 1: is null, not a candidate. ${isCandidate}`,
+      `Shot "${faceless.shots[1]!.id}", candidate 1: background piece "scenes/does-not-exist" is not in the storyboard theme.`,
+      `Shot "${faceless.shots[2]!.id}", candidate 2: is null, not a candidate. ${isCandidate}`,
+    ]);
+
+    // "candidates" that is not a list at all.
+    for (const value of [null, {}, 'scenes/backdrop']) {
+      const broken = copy(faceless) as Storyboard;
+      broken.shots[0].candidates = value;
+      expect(check(broken).problems).toEqual([`${first}: needs "candidates", a list of one or more pieces to try for this line.`]);
+    }
+
+    // A shot that is not a shot.
+    for (const [value, what] of [[null, 'null'], ['hook', 'the text "hook"'], [[], 'a list']] as const) {
+      const broken = copy(faceless) as Storyboard;
+      broken.shots[0] = value;
+      expect(check(broken).problems).toEqual([`Shot 1: is ${what}, not a shot. A shot is an object with "id", "narration" (or "duration") and "candidates".`]);
+    }
+  });
+
   it('refuses a raw take that was never cut, unless it says it is uncut', () => {
     expect(check(talkingHead).problems[0]).toContain('The footage was never cut');
     const uncut = copy(talkingHead) as Storyboard;

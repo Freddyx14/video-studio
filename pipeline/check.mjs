@@ -105,7 +105,7 @@ function planProblems(project, storyboard) {
   const beats = plan.beats ?? [], problems = [];
   if (!beats.length) return [`${where} has no "beats".`];
   const sfx = readSounds(), cues = storyboard.footage ? soundCues(storyboard, storyboard.footage.duration) : [];
-  const words = wordPieces(storyboard.theme ?? DEFAULT_THEME), overlays = [...(storyboard.overlays ?? []), ...(storyboard.shots ?? []).flatMap(s => [s.candidates?.[0]?.visual].filter(Boolean))];
+  const words = wordPieces(storyboard.theme ?? DEFAULT_THEME), overlays = [...(storyboard.overlays ?? []), ...(storyboard.shots ?? []).flatMap(s => [s?.candidates?.[0]?.visual].filter(Boolean))];
   beats.forEach((b, i) => {
     const name = `Plan beat ${i + 1}${b.said ? ` ("${String(b.said).slice(0, 40)}")` : ''}`;
     for (const key of b.kind === 'talk' ? ['said'] : ['said', 'idea', 'visual']) if (!b[key]) problems.push(`${name}: needs "${key}".`);
@@ -158,11 +158,14 @@ const made = project => existsSync(join(root, 'projects', project, 'out', 'cut.m
  * a minimal or text-led video. A video that already exists is not held to it.
  */
 function shotVisualProblems(project, storyboard) {
-  const shots = storyboard.shots ?? [];
+  const shots = Array.isArray(storyboard.shots) ? storyboard.shots : [];
   if (!shots.length || storyboard.visuals === 'minimal' || made(project)) return [];
   const base = storyboard.theme ?? DEFAULT_THEME, cache = {}, wordsOf = theme => (cache[theme] ??= wordPieces(theme));
   const wordsOnly = shot => {
-    const i = pickOf(shot), c = shot.candidates?.[i >= 0 ? i : 0] ?? {}, slots = [c.background, c.visual, c.overlay].flat().filter(s => s?.piece);
+    // A shot or a candidate that is not an object is checkStoryboard's to name, once: it is not also counted here as words-only.
+    const i = pickOf(shot), c = Array.isArray(shot?.candidates) ? shot.candidates[i >= 0 ? i : 0] : null;
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
+    const slots = [c.background, c.visual, c.overlay].flat().filter(s => s?.piece);
     return !slots.length || slots.every(s => { try { return wordsOf(s.theme ?? base).has(s.piece); } catch { return false; } });
   };
   const flags = shots.map(wordsOnly), pictures = flags.filter(f => !f).length, problems = [];
@@ -273,7 +276,8 @@ function overuseProblems(storyboard) {
     }
   }
   for (const shot of storyboard.shots ?? []) {
-    const pick = (shot.candidates ?? []).find(c => c.status !== 'rejected') ?? shot.candidates?.[0];
+    const candidates = Array.isArray(shot?.candidates) ? shot.candidates : [];      // a shot or candidate that is not an object uses no piece
+    const pick = candidates.find(c => c?.status !== 'rejected') ?? candidates[0];
     for (const spec of [pick?.background, pick?.visual, pick?.overlay].flat()) { const piece = spec?.theme ? null : spec?.piece; if (piece) (used[piece] ??= []).push(shot.id); }
   }
   return Object.entries(used).filter(([piece, ids]) => limits[piece] && ids.length > limits[piece])

@@ -204,4 +204,22 @@ describe('projects', () => {
     expect((await api.projects.duplicate({ params: { name: 'second-take' }, body: { name: 'mine-now' } })).status).toBe(404);
     h.as(userA);
   });
+
+  it('saves a storyboard whose candidate is not an object, and says which one instead of failing', async () => {
+    h.as(userA);
+    const malformed = structuredClone(faceless) as unknown as { shots: { id: string; candidates: unknown[] }[] };
+    malformed.shots[0]!.candidates[0] = null;
+    const body = { storyboard: malformed as unknown as Record<string, unknown> };
+    const problems = [`Shot "${malformed.shots[0]!.id}", candidate 1: is null, not a candidate. A candidate is an object with "visual", "overlay", "background", "effect", "status".`];
+
+    // Starting a project with it, and saving it over a good one: both answer with the problem, never a 500.
+    const created = await api.projects.create({ body: { name: 'null-candidate', ...body } });
+    expect(created).toMatchObject({ ok: true, data: { revision: 1, check: { problems, summary: null } } });
+    await api.projects.create({ body: { name: 'was-good', storyboard } });
+    const saved = await api.projects.saveStoryboard({ params: { name: 'was-good' }, body });
+    expect(saved).toMatchObject({ ok: true, data: { revision: 2, check: { problems, summary: null }, duration: null } });
+
+    const refused = await api.projects.approve({ params: { name: 'was-good' }, body: { revision: 2 } });
+    expect(refused).toMatchObject({ status: 422, error: { code: 'storyboard_not_valid' } });
+  });
 });

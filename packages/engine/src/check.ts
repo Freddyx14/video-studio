@@ -102,7 +102,7 @@ function planProblems(input: CheckInput, ctx: Context): string[] {
   const words = wordPiecesOf(ctx.theme(), input.shared);
   const overlays = [
     ...(storyboard.overlays ?? []),
-    ...(storyboard.shots ?? []).flatMap((shot: any) => [shot.candidates?.[0]?.visual].filter(Boolean)),
+    ...(storyboard.shots ?? []).flatMap((shot: any) => [shot?.candidates?.[0]?.visual].filter(Boolean)),
   ];
 
   beats.forEach((b, i) => {
@@ -220,7 +220,7 @@ function styleProblems(input: CheckInput): string[] {
 /** Lots of visuals is the default for a shot storyboard. Ported from `shotVisualProblems`. */
 function shotVisualProblems(input: CheckInput, ctx: Context): string[] {
   const { storyboard } = input;
-  const shots: any[] = storyboard.shots ?? [];
+  const shots: any[] = Array.isArray(storyboard.shots) ? storyboard.shots : [];
   if (!shots.length || storyboard.visuals === 'minimal' || input.made) return [];
   const cache = new Map<string, Set<string>>();
   const wordsOf = (slug: string) => {
@@ -229,8 +229,10 @@ function shotVisualProblems(input: CheckInput, ctx: Context): string[] {
     return set;
   };
   const wordsOnly = (shot: any) => {
+    // A shot or a candidate that is not an object is checkStoryboard's to name, once: it is not also counted here as words-only.
     const i = pickOf(shot);
-    const c = shot.candidates?.[i >= 0 ? i : 0] ?? {};
+    const c = Array.isArray(shot?.candidates) ? shot.candidates[i >= 0 ? i : 0] : null;
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
     const slots = [c.background, c.visual, c.overlay].flat().filter((slot: any) => slot?.piece);
     return (
       !slots.length ||
@@ -325,7 +327,9 @@ function overuseProblems(input: CheckInput, ctx: Context): string[] {
   const limits = pieceLimitsOf(ctx.theme(), input.shared);
   const used = new Map<string, string[]>();
   for (const shot of input.storyboard.shots ?? []) {
-    const pick = (shot.candidates ?? []).find((c: any) => c.status !== 'rejected') ?? shot.candidates?.[0];
+    // A shot or candidate that is not an object uses no piece.
+    const candidates: any[] = Array.isArray(shot?.candidates) ? shot.candidates : [];
+    const pick = candidates.find((c: any) => c?.status !== 'rejected') ?? candidates[0];
     for (const spec of [pick?.background, pick?.visual, pick?.overlay].flat()) {
       const piece = spec?.theme ? null : spec?.piece;
       if (piece) used.set(piece, [...(used.get(piece) ?? []), shot.id]);

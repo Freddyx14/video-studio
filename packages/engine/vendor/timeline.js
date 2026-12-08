@@ -27,6 +27,10 @@ function meant(key, fields) {
   };
   return fields.find(field => distance(field) <= 2);
 }
+/** A storyboard is authored JSON: a shot or a candidate may turn out to be null, a piece id on its own, a number or a list. */
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+/** What such a value is, for a message: `null`, `a list`, `the text "scenes/x"`, `the number 5`. */
+const whatIs = value => value == null ? 'null' : Array.isArray(value) ? 'a list' : typeof value === 'string' ? `the text "${value.length > 40 ? value.slice(0, 40) + '…' : value}"` : typeof value === 'number' ? `the number ${value}` : String(value);
 /** The theme a storyboard uses when it does not name one ("theme": "horror"). */
 export const DEFAULT_THEME = 'editorial';
 /** Short name of a candidate for lists: its visual, and/or the full-frame background behind it. */
@@ -93,10 +97,11 @@ const EFFECT_PLACES = ['in', 'out', 'all', 'pulse'];
 const LEAD = .1;      // silence before a shot's narration starts
 const TAIL = .3;      // breathing room after it ends
 
-/** Index of the candidate that goes into the cut, or -1 if the shot has no usable candidate yet. */
+/** Index of the candidate that goes into the cut, or -1 if the shot has no usable candidate yet (or is not a shot at all: the checks call this before checkStoryboard has spoken). */
 export function pickOf(shot) {
-  if (Number.isInteger(shot.pick) && shot.candidates[shot.pick]?.status === 'usable') return shot.pick;
-  return shot.candidates.findIndex(candidate => candidate.status === 'usable');
+  const candidates = Array.isArray(shot?.candidates) ? shot.candidates : [];
+  if (Number.isInteger(shot?.pick) && candidates[shot.pick]?.status === 'usable') return shot.pick;
+  return candidates.findIndex(candidate => candidate?.status === 'usable');
 }
 
 /**
@@ -237,19 +242,21 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
   const libFor = theme => theme && libraryOf ? libraryOf(theme) : library;
   const problems = [];
   // Sound effects: the storyboard's ("at" in seconds into the video) and each shot's ("at" into the shot).
-  const soundSets = [['', storyboard.sounds ?? []], ...(storyboard.shots ?? []).map(shot => [`Shot "${shot.id}": `, shot.sounds ?? []])];
+  const shots = (Array.isArray(storyboard.shots) ? storyboard.shots : []).filter(isObject);      // an entry that is not a shot is named below, once
+  const soundSets = [['', storyboard.sounds ?? []], ...shots.map(shot => [`Shot "${shot.id}": `, shot.sounds ?? []])];
   for (const [where, list] of soundSets) list.forEach((x, i) => {
     if (sfx && sfx.size && !sfx.has(x.name)) problems.push(`${where}sound ${i + 1}: "${x.name}" is not in library/_shared/sfx. Options: ${[...sfx].join(', ')}.`);
     if (!(x.at >= (where ? -1 : 0))) problems.push(`${where}sound ${i + 1} (${x.name}): needs "at" in seconds.`);
     if (x.gain != null && !(x.gain <= 0 && x.gain >= -60)) problems.push(`${where}sound ${i + 1} (${x.name}): "gain" is in dB, between -60 and 0.`);
   });
   problems.push(...eventSoundProblems(storyboard, sfx));
-  for (const shot of storyboard.shots ?? []) for (const k of shot.camera?.kicks ?? []) if (!(k.at >= 0)) problems.push(`Shot "${shot.id}": camera kick needs "at" in seconds into the shot.`);
+  for (const shot of shots) for (const k of shot.camera?.kicks ?? []) if (!(k.at >= 0)) problems.push(`Shot "${shot.id}": camera kick needs "at" in seconds into the shot.`);
   if (!storyboard.title) problems.push('Missing "title".');
   if (!Array.isArray(storyboard.shots) || storyboard.shots.length === 0) return [...problems, 'A storyboard needs at least one shot in "shots".'];
   if (storyboard.captions && !library.captions.has(storyboard.captions)) problems.push(`Unknown caption style "${storyboard.captions}". Options: ${[...library.captions].join(', ')}.`);
   const seen = new Set();
   storyboard.shots.forEach((shot, i) => {
+    if (!isObject(shot)) { problems.push(`Shot ${i + 1}: is ${whatIs(shot)}, not a shot. A shot is an object with "id", "narration" (or "duration") and "candidates".`); return; }
     const name = shot.id ? `Shot "${shot.id}"` : `Shot ${i + 1}`;
     if (!shot.id || !/^[a-z0-9-]+$/.test(shot.id)) problems.push(`${name}: needs an "id" made of lowercase letters, digits and dashes.`);
     else if (seen.has(shot.id)) problems.push(`${name}: duplicate id.`);
@@ -260,8 +267,10 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
     if (shot.pick != null && !(Number.isInteger(shot.pick) && shot.pick >= 0 && shot.pick < shot.candidates.length)) problems.push(`${name}: "pick" must be the position of one of its candidates (0 is the first).`);
     shot.candidates.forEach((candidate, n) => {
       const label = `${name}, candidate ${n + 1}`;
+      // null, a piece id on its own, a number or a list: one problem that says what a candidate is, and nothing else is read from it.
+      if (!isObject(candidate)) { problems.push(`${label}: is ${whatIs(candidate)}, not a candidate. A candidate is an object with ${CANDIDATE_FIELDS.map(f => `"${f}"`).join(', ')}.`); return; }
       // A key the renderer does not read is dropped without a word ("overlays" for "overlay"): say so here instead.
-      for (const key of Object.keys(candidate ?? {}).filter(key => !CANDIDATE_FIELDS.includes(key))) {
+      for (const key of Object.keys(candidate).filter(key => !CANDIDATE_FIELDS.includes(key))) {
         const near = meant(key, CANDIDATE_FIELDS);
         problems.push(`${label}: "${key}" is not a candidate field, so it would not be drawn.${near ? ` Did you mean "${near}"?` : ''} A candidate has ${CANDIDATE_FIELDS.map(f => `"${f}"`).join(', ')}.`);
       }
