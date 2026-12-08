@@ -3,7 +3,7 @@
   "ui": "stream",
   "globalDependencies": ["tsconfig.base.json", ".env"],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"], "env": ["NEXT_PUBLIC_*", "MCP_URL"] },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"], "env": ["NEXT_PUBLIC_*", "MCP_URL", "MCP_CONNECTION_NAME"] },
     "typecheck": { "dependsOn": ["^typecheck"] },
     "test": { "dependsOn": ["^typecheck"], "inputs": ["$TURBO_DEFAULT$", "../../supabase/migrations/**"] },
     "dev": { "cache": false, "persistent": true }

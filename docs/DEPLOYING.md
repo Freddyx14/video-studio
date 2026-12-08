@@ -123,7 +123,7 @@ not read `.env` (the web app does, when the file is there).
 | MCP server | `SUPABASE_AUTH_URL` | `API_URL`, `MCP_URL`, `WEB_URL`, `MCP_PORT` |
 | Preview | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY`, `PREVIEW_SECRET` | `WEB_URL`, `PIPELINE_DIR`, `PREVIEW_PORT` |
 | Render worker | `SUPABASE_DB_POSTGRES_URL`, `SUPABASE_DB_URL`, `SUPABASE_DB_SECRET_KEY` | `REDIS_URL`, `REDIS_TLS_REJECT_UNAUTHORIZED`, `SECRETS_KEY`, `JOB_TIMEOUT_MINUTES`, `ALLOW_THEME_PYTHON` |
-| Web app, when it is built | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PREVIEW_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_PUBLISHABLE_KEY` | `MCP_URL`, `WEB_URL`, `NEXT_PUBLIC_SIGN_UP_URL`, `NEXT_PUBLIC_SIGN_IN_METHOD` |
+| Web app, when it is built | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PREVIEW_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_URL`, `NEXT_PUBLIC_SUPABASE_AUTH_PUBLISHABLE_KEY` | `MCP_URL`, `MCP_CONNECTION_NAME`, `WEB_URL`, `NEXT_PUBLIC_SIGN_UP_URL`, `NEXT_PUBLIC_SIGN_IN_METHOD` |
 
 - `WEB_URL`, `API_URL`, `MCP_URL` and `PREVIEW_URL` are the public addresses from step 3. The defaults are the
   localhost ones.
@@ -138,6 +138,11 @@ not read `.env` (the web app does, when the file is there).
   accounts have no password: the sign-in page then asks for the email, emails a 6-digit code and never creates an
   account. The login project's email template for sign-in ("Magic link or OTP" in Supabase) must send the code,
   `{{ .Token }}`, and its code length must be 6 (Supabase's default). Left unset, people sign in with email and password.
+- Set `MCP_CONNECTION_NAME` to a name of your site's own, such as `videos-example` (letters, digits, `-` and `_`). It is
+  the name the connect command on the settings page gives the connection. Left empty it is `contentskills`, which is
+  also what this repository's agent files call the service on a person's own computer: an agent keeps one connection
+  per name, so anyone who runs your command inside a checkout would lose the local one there. Like `MCP_URL`, it is
+  read when the web app is built, and the build stops if the value could not name a connection.
 - Never set `NEXT_PUBLIC_LOCAL_TOKEN`. It belongs to the one-computer mode, where there are no accounts.
 - Keep `SUPABASE_DB_SECRET_KEY` and `SUPABASE_DB_POSTGRES_URL` out of the web app and out of anything a browser loads.
 

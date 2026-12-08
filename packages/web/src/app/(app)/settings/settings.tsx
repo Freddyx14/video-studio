@@ -181,8 +181,11 @@ function ApiKeys() {
   );
 }
 
-export function Settings({ mcpUrl }: { mcpUrl: string }) {
-  const command = `claude mcp add --transport http contentskills ${mcpUrl}`;
+export function Settings({ mcpUrl, connectionName }: { mcpUrl: string; connectionName: string | null }) {
+  // "contentskills" unless this site has a name of its own (see page.tsx): then the agent is told the name as well,
+  // or it would pick one itself, and the one it picks is "contentskills".
+  const command = `claude mcp add --transport http ${connectionName ?? 'contentskills'} ${mcpUrl}`;
+  const ask = connectionName ? `connect to ContentSkills at ${mcpUrl}, and name the connection ${connectionName}` : `connect to ContentSkills at ${mcpUrl}`;
   const local = Boolean(env.localToken);
   return (
     <Stack gap="lg" maw={760}>
@@ -194,7 +197,7 @@ export function Settings({ mcpUrl }: { mcpUrl: string }) {
         <Stack gap="sm">
           <div>
             <Text fw={700}>Connect your agent</Text>
-            <Text size="sm">Tell your agent: “connect to ContentSkills at {mcpUrl}”. Then ask it for a video.</Text>
+            <Text size="sm">Tell your agent: “{ask}”. Then ask it for a video.</Text>
             <Text size="sm" c="dimmed">
               {local ? 'Or add this address to any MCP client yourself. On this computer no key or sign-in is needed.' : 'Or add this address to any MCP client yourself. It will open this site to sign you in.'}
             </Text>
