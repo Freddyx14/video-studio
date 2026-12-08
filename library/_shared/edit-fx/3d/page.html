@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>edit-fx 3D</title>
+<!-- One 3D edit effect, drawn frame by frame for edit3d.py (through server.mjs). Layers, back to front:
+     room (the shot, or the room without the person) -> back canvas (3D behind the person) -> the person -> front canvas (3D in front). -->
+<script src="../../vendor/three-0.160.1.min.js"></script>
+<script src="stage3d.js"></script>
+<style>
+html,body{margin:0;background:#111;overflow:hidden}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style>
+<style id="fxcss"></style>
+</head>
+<body>
+<div id="root">
+  <svg width="0" height="0" style="position:absolute"><filter id="vblur" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.8" intercept="-.8"/></feComponentTransfer><feGaussianBlur id="vb" stdDeviation="0 0"/></filter></svg>
+  <div class="full" id="shake">
+    <canvas class="full" id="room" width="1080" height="1920"></canvas>
+    <canvas class="full" id="back" width="1080" height="1920"></canvas>
+    <div class="full" id="clip"><div class="full" id="personWrap"><canvas class="full" id="person" width="1080" height="1920"></canvas></div></div>
+    <canvas class="full" id="front" width="1080" height="1920"></canvas>
+  </div>
+</div>
+</body>
+</html>

@@ -1,10 +1,11 @@
 {
   "id": "edit",
   "title": "Edit effects",
-  "summary": "Seven full-frame \"/edit\" looks from the \"Claude edited this\" showcase, not part of any theme: they look the same in every video. Each keeps her cut-out in front and builds a designed scene around her: 3D layers, a sunset, a paper collage, a light-drawn storyboard, a sliced title card, a miniature night city and a Blotato week calendar. All the words are options. Previews: the sample clip (Sabrina), 3 s each.",
-  "usage": "{\"name\": \"giant_city\", \"at\": 2, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EDIT\", \"label\": \"/edit city\"}}. Common prop: label (a chip at the foot, empty = none). Every option is a line of text or a list of lines, at most 80 characters a line and 8 lines: more is cut. Something changes within 0.3 s, the payoff lands by about 1.2 s, and the motion keeps going, so any length from about 2 to 5 s works (3 s is the default). Framing: drawn for a head in the upper-middle of a 9:16 frame; words stay above and around her and never on her face. Each takes about 1.5-3 s a frame at 1080x1920. Code: library/_shared/edit_fx.py and one file per effect in library/_shared/edit-fx/.",
+  "summary": "Fourteen full-frame \"/edit\" looks from the \"Claude edited this\" showcase, not part of any theme: they look the same in every video. Each keeps her cut-out in front and builds a designed scene around her: 3D layers, a sunset, a paper collage, a light-drawn storyboard, a sliced title card, a miniature night city and a Blotato week calendar; and seven in real 3D (three.js objects in front of and behind her, with shadows): a claw machine, foil balloon letters, a gift box, shattering glass, a toy-block castle, an origami flock and a ring of dominoes. All the words are options. Previews: the sample clip (Sabrina), 3 s each (3D: 3.7 s).",
+  "usage": "{\"name\": \"giant_city\", \"at\": 2, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EDIT\", \"label\": \"/edit city\"}}. Common prop: label (a chip at the foot, empty = none). Every option is a line of text or a list of lines, at most 80 characters a line and 8 lines: more is cut. Something changes within 0.3 s, the payoff lands by about 1.2 s, and the motion keeps going, so any length from about 2 to 5 s works (3 s is the default). Framing: drawn for a head in the upper-middle of a 9:16 frame; words stay above and around her and never on her face. Each takes about 1.5-3 s a frame at 1080x1920 (3D: about 1 s on a GPU; the animation always plays its full 3.7 s over the chosen length). Code: library/_shared/edit_fx.py and one file per effect in library/_shared/edit-fx/; 3D: library/_shared/edit3d.py and library/_shared/edit-fx/3d/.",
   "groups": [
-    "Edit"
+    "Edit",
+    "3D"
   ],
   "items": [
     {
@@ -69,6 +70,69 @@
       "portrait": true,
       "description": "Her clips (cut from the shot itself) land in a Blotato week calendar, the header flips to \"Scheduled with Blotato\", and nine platform badges snap into a panel and get green checks. The platform marks are simple drawings, not the official logos.",
       "usage": "{\"name\": \"schedule_week\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"This week\", \"headline\": \"Scheduled with\", \"brand\": \"Blotato\", \"pill\": \"Post once. Go everywhere.\", \"url\": \"my.blotato.com / calendar\", \"label\": \"/edit schedule\"}}"
+    },
+    {
+      "id": "claw_machine",
+      "name": "claw",
+      "group": "3D",
+      "src": "clips/claw_machine.mp4",
+      "portrait": true,
+      "description": "The shot becomes a claw machine full of capsules: the claw hunts her head, grabs it at the first beat and lifts her, then slips. Option: word (the sign). Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"claw_machine\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"PICK ME\", \"label\": \"/edit claw\"}}"
+    },
+    {
+      "id": "foil_inflate",
+      "name": "inflate",
+      "group": "3D",
+      "src": "clips/foil_inflate.mp4",
+      "portrait": true,
+      "description": "Limp foil balloon letters fill with air and pop to full size behind and in front of her, then foil confetti. Options: word1, word2. Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"foil_inflate\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"BIG\", \"word2\": \"FONT\", \"label\": \"/edit inflate\"}}"
+    },
+    {
+      "id": "gift_unbox",
+      "name": "unbox",
+      "group": "3D",
+      "src": "clips/gift_unbox.mp4",
+      "portrait": true,
+      "description": "A wrapped gift hops on a desk; the lid flies off, she springs out of it and the letters above her spin. Options: tag, word. Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"gift_unbox\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"tag\": \"OPEN ME\", \"word\": \"TA-DA!\", \"label\": \"/edit unbox\"}}"
+    },
+    {
+      "id": "glass_shatter",
+      "name": "shatter",
+      "group": "3D",
+      "src": "clips/glass_shatter.mp4",
+      "portrait": true,
+      "description": "A thick glass sign cracks in front of her, bursts at the lens, hangs in the air, then rebuilds above her head. Options: line1, line2. Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"glass_shatter\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"NO\", \"line2\": \"LIMITS\", \"label\": \"/edit shatter\"}}"
+    },
+    {
+      "id": "block_castle",
+      "name": "castle",
+      "group": "3D",
+      "src": "clips/block_castle.mp4",
+      "portrait": true,
+      "description": "Wooden toy blocks rain down and stack into a castle around her; the keystone slams in and the wall flips to words. Options: word1, word2. Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"block_castle\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"BUILT\", \"word2\": \"BY CLAUDE\", \"label\": \"/edit castle\"}}"
+    },
+    {
+      "id": "origami_flock",
+      "name": "origami",
+      "group": "3D",
+      "src": "clips/origami_flock.mp4",
+      "portrait": true,
+      "description": "A paper sheet folds into a crane, a flock bursts out around her and folded paper words hang above. Options: word1, word2. Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"origami_flock\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"NO APPS.\", \"word2\": \"JUST FOLD.\", \"label\": \"/edit origami\"}}"
+    },
+    {
+      "id": "domino_platforms",
+      "name": "domino",
+      "group": "3D",
+      "src": "clips/domino_platforms.mp4",
+      "portrait": true,
+      "description": "One \"clip\" domino tips a ring of dominoes around her; nine platform tiles slam down and get check pins (Blotato). Options: number, word, clip. Real 3D objects in front of and behind her, with shadows on both.",
+      "usage": "{\"name\": \"domino_platforms\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"9\", \"word\": \"PLATFORMS\", \"clip\": \"1 CLIP\", \"label\": \"/edit domino\"}}"
     }
   ]
 }
