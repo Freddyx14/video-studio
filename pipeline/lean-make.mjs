@@ -13,8 +13,8 @@
 // storyboard effects, shader transitions, a footage look, and "behind": "person" graphics (they need the
 // person mask). The draw itself supports the under/person layers exactly as the stock combiner takes them.
 import {spawn, spawnSync} from 'node:child_process';
-import {existsSync, mkdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {basename, dirname, join, resolve} from 'node:path';
 import {root, problemsOf, readProjectJson, readStoryboard, sfxDir} from './check.mjs';
 import {buildFootageTimeline} from './timeline.js';
 import {openDraft} from './browser.mjs';
@@ -64,6 +64,25 @@ try {
     console.warn('  (note: captions are not fixed-placement and out/occupancy.json does not exist, so caption placement may differ from the stock make, which maps occupancy first)');
 
   const output = value('--out') ?? join(dir, 'out', 'lean', 'cut.mp4');
+  // The stock make owns <project>/out/cut.mp4 and <project>/out/final.mp4 (the approval-gated renders).
+  // Compare canonical paths — realpath follows symlinks and junctions, which a plain resolve() misses —
+  // and refuse a stock render's name in ANY project's out folder, not just this one's: the rename at the
+  // end must never land on a stock render, however the path was spelled or linked.
+  const canonical = p => {
+    const rest = [];
+    let cur = resolve(p);
+    for (;;) {
+      try { return join(realpathSync(cur), ...rest); }
+      catch { const parent = dirname(cur); if (parent === cur) return resolve(p); rest.unshift(basename(cur)); cur = parent; }
+    }
+  };
+  const stockName = c => { const name = basename(c).toLowerCase(); return basename(dirname(c)).toLowerCase() === 'out' && (name === 'cut.mp4' || name === 'final.mp4'); };
+  // Two paths are checked. The rename replaces the entry of that name in the real folder, so that is one: a stock
+  // render that is itself a link leads somewhere else, yet the link in the out folder is what would be replaced.
+  // Where the whole path leads is the other, so a link that points at a stock render is refused as well.
+  const isStockRender = p => stockName(join(canonical(dirname(resolve(p))), basename(resolve(p)))) || stockName(canonical(p));
+  const guardOut = () => { if (isStockRender(output)) throw Error(`--out cannot be a stock render (${output}): lean-make writes its own file (default out/lean/cut.mp4) and never replaces the stock make's output.`); };
+  if (!framesDir) guardOut();
   if (framesDir) mkdirSync(framesDir, {recursive: true}); else mkdirSync(dirname(output), {recursive: true});
   console.log(`Lean render · ${project} · ${(count / fps).toFixed(1)}s · ${count} frames at ${W}x${H}${framesDir ? ' · frames to ' + framesDir : ''}`);
 
@@ -72,9 +91,13 @@ try {
   let seekMs = 0, shotMs = 0, pictures = 0;
   const draft = await openDraft(project, {width, height, scale, transparent: true});
   const loadMs = performance.now() - t0;
-  let encoder = null, encoded = null, staging = null;
+  let encoder = null, encoded = null, staging = null, tempDir = null;
   if (!framesDir) {
-    staging = `${output}.video.mp4`;
+    // A unique temp folder per run: the staging file's name cannot be predicted (so a pre-planted file or
+    // symlink in the output folder cannot redirect the write), and two renders aimed at the same output
+    // never share temp paths.
+    tempDir = mkdtempSync(join(dirname(output), '.lean-'));
+    staging = join(tempDir, 'video.mp4');
     const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y',
       '-ss', (from / fps).toFixed(6), '-i', join(dir, storyboard.footage.file),
       '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-',
@@ -93,56 +116,63 @@ try {
     encoder.stdin.on('error', error => { encoder.stdinError ??= error; });
     ffmpeg.on('exit', code => { if (code !== 0) encoder.stdinError ??= Error('FFmpeg exited with code ' + code + ' during the draw (see its output above).'); });
   }
-  const feed = async data => {      // write one frame to the encoder, watching for its death while waiting
-    if (encoder.stdinError) throw encoder.stdinError;
-    if (!encoder.stdin.write(data)) await new Promise((ok, bad) => {
-      const tick = setInterval(() => { if (encoder.stdinError) { clearInterval(tick); bad(encoder.stdinError); } }, 25);
-      encoder.stdin.once('drain', () => { clearInterval(tick); ok(); });
-    });
-    if (encoder.stdinError) throw encoder.stdinError;
-  };
   try {
-    for (let frame = from; frame < to; frame++) {
-      const layers = need(frame), shotBefore = shotMs, t = performance.now();
-      const shoot = async () => { const s = performance.now(); const data = await draft.screenshot(); shotMs += performance.now() - s; pictures++; return data; };
-      await draft.evaluate(`window.draft.seek(${frame / fps})`);
-      if (!layers.under && !layers.person) {
-        const data = await shoot();
-        if (framesDir) writeFileSync(join(framesDir, String(frame).padStart(5, '0') + '.png'), data);
-        else await feed(data);
-      } else {
-        const pics = {};
-        if (layers.under) { await draft.evaluate(`window.draft.layer('under')`); pics['.u'] = await shoot(); }
-        if (layers.person) { await draft.evaluate(`window.draft.layer('person')`); pics['.p'] = await shoot(); }
-        await draft.evaluate(`window.draft.layer(${layers.under ? "'over'" : "'top'"})`); pics[''] = await shoot();
-        await draft.evaluate(`window.draft.layer('both')`);
-        if (framesDir) for (const [layer, data] of Object.entries(pics)) writeFileSync(join(framesDir, String(frame).padStart(5, '0') + layer + '.png'), data);
-        else await feed(pics['']);
+    const feed = async data => {      // write one frame to the encoder, watching for its death while waiting
+      if (encoder.stdinError) throw encoder.stdinError;
+      if (!encoder.stdin.write(data)) await new Promise((ok, bad) => {
+        const tick = setInterval(() => { if (encoder.stdinError) { clearInterval(tick); bad(encoder.stdinError); } }, 25);
+        encoder.stdin.once('drain', () => { clearInterval(tick); ok(); });
+      });
+      if (encoder.stdinError) throw encoder.stdinError;
+    };
+    try {
+      for (let frame = from; frame < to; frame++) {
+        const layers = need(frame), shotBefore = shotMs, t = performance.now();
+        const shoot = async () => { const s = performance.now(); const data = await draft.screenshot(); shotMs += performance.now() - s; pictures++; return data; };
+        await draft.evaluate(`window.draft.seek(${frame / fps})`);
+        if (!layers.under && !layers.person) {
+          const data = await shoot();
+          if (framesDir) writeFileSync(join(framesDir, String(frame).padStart(5, '0') + '.png'), data);
+          else await feed(data);
+        } else {
+          const pics = {};
+          if (layers.under) { await draft.evaluate(`window.draft.layer('under')`); pics['.u'] = await shoot(); }
+          if (layers.person) { await draft.evaluate(`window.draft.layer('person')`); pics['.p'] = await shoot(); }
+          await draft.evaluate(`window.draft.layer(${layers.under ? "'over'" : "'top'"})`); pics[''] = await shoot();
+          await draft.evaluate(`window.draft.layer('both')`);
+          if (framesDir) for (const [layer, data] of Object.entries(pics)) writeFileSync(join(framesDir, String(frame).padStart(5, '0') + layer + '.png'), data);
+          else await feed(pics['']);
+        }
+        seekMs += (performance.now() - t) - (shotMs - shotBefore);
+        if ((frame - from + 1) % 60 === 0) process.stdout.write(`\r  drawing ${frame - from + 1}/${count}`);
       }
-      seekMs += (performance.now() - t) - (shotMs - shotBefore);
-      if ((frame - from + 1) % 60 === 0) process.stdout.write(`\r  drawing ${frame - from + 1}/${count}`);
+    } finally { await draft.close(); }
+    const drawMs = performance.now() - t0 - loadMs;
+    process.stdout.write('\r' + ' '.repeat(40) + '\r');
+    console.log(`Graphics: drew ${count} frames (${pictures} pictures) in ${since(t0)} — page load ${(loadMs / 1000).toFixed(1)}s, draw ${(drawMs / 1000).toFixed(1)}s (${(count / (drawMs / 1000)).toFixed(1)} fps), of which screenshots ${(shotMs / 1000).toFixed(1)}s and seeks ${(seekMs / 1000).toFixed(1)}s`);
+    if (framesDir) { console.log(`Wrote ${pictures} PNG(s) to ${framesDir} in ${since(t0)} total.`); process.exit(0); }
+
+    encoder.stdin.end(); await encoded;
+    console.log(`Composite (ffmpeg overlay): ${since(t0)} elapsed`);
+
+    // ----- the sound: the stock mix over the composited picture, exactly as the stock make ends a footage video -----
+    let final = staging;
+    const voiceLufs = timeline.voiceLufs ?? houseLufs();
+    const sounds = (timeline.sounds ?? []).map(s => ({...s, at: +(s.at - from / fps).toFixed(3)})).filter(s => s.at > -3 && s.at < count / fps);
+    const music = from === 0 && timeline.music ? {...timeline.music, dir: join(root, 'library/_shared/music')} : null;
+    if (!noSound && (sounds.length || music || voiceLufs !== null)) {
+      const mixed = join(tempDir, 'mixed.mp4'), soundPlan = join(tempDir, 'sounds.json'), t = performance.now();
+      const voiceGains = (timeline.voiceGains ?? []).map(g => ({...g, start: g.start - from / fps, end: g.end - from / fps})).filter(g => g.end > 0);
+      writeFileSync(soundPlan, JSON.stringify({sfxDir: sfxDir(), sounds, ...(music ? {music} : {}), voiceLufs, voiceEq: timeline.voiceEq ?? null, voiceGains, report: join(dir, 'out', 'lean', 'sound-report.json')}));
+      run(effectsPython(), [join(root, 'pipeline/sounds.py'), staging, mixed, soundPlan], 'The sound-effects mix');
+      final = mixed; console.log(`Sound effects: ${since(t)} (${sounds.length} cue(s), voice to ${voiceLufs} LUFS)`);
     }
-  } finally { await draft.close(); }
-  const drawMs = performance.now() - t0 - loadMs;
-  process.stdout.write('\r' + ' '.repeat(40) + '\r');
-  console.log(`Graphics: drew ${count} frames (${pictures} pictures) in ${since(t0)} — page load ${(loadMs / 1000).toFixed(1)}s, draw ${(drawMs / 1000).toFixed(1)}s (${(count / (drawMs / 1000)).toFixed(1)} fps), of which screenshots ${(shotMs / 1000).toFixed(1)}s and seeks ${(seekMs / 1000).toFixed(1)}s`);
-  if (framesDir) { console.log(`Wrote ${pictures} PNG(s) to ${framesDir} in ${since(t0)} total.`); process.exit(0); }
-
-  encoder.stdin.end(); await encoded;
-  console.log(`Composite (ffmpeg overlay): ${since(t0)} elapsed`);
-
-  // ----- the sound: the stock mix over the composited picture, exactly as the stock make ends a footage video -----
-  let final = staging;
-  const voiceLufs = timeline.voiceLufs ?? houseLufs();
-  const sounds = (timeline.sounds ?? []).map(s => ({...s, at: +(s.at - from / fps).toFixed(3)})).filter(s => s.at > -3 && s.at < count / fps);
-  const music = from === 0 && timeline.music ? {...timeline.music, dir: join(root, 'library/_shared/music')} : null;
-  if (!noSound && (sounds.length || music || voiceLufs !== null)) {
-    const mixed = `${output}.mixed.mp4`, soundPlan = `${output}.sounds.json`, t = performance.now();
-    const voiceGains = (timeline.voiceGains ?? []).map(g => ({...g, start: g.start - from / fps, end: g.end - from / fps})).filter(g => g.end > 0);
-    writeFileSync(soundPlan, JSON.stringify({sfxDir: sfxDir(), sounds, ...(music ? {music} : {}), voiceLufs, voiceEq: timeline.voiceEq ?? null, voiceGains, report: join(dir, 'out', 'lean', 'sound-report.json')}));
-    try { run(effectsPython(), [join(root, 'pipeline/sounds.py'), staging, mixed, soundPlan], 'The sound-effects mix'); } finally { rmSync(soundPlan, {force: true}); }
-    final = mixed; console.log(`Sound effects: ${since(t)} (${sounds.length} cue(s), voice to ${voiceLufs} LUFS)`);
+    guardOut();      // re-check at the rename: the first check ran before the render, and a path can be re-linked while it runs
+    renameSync(final, output);
+    console.log(`Wrote ${output} · ${(count / fps).toFixed(1)}s · total ${since(t0)}`);
+  } finally {
+    // The temp folder goes away on EVERY exit past its creation — success, a failed composite, a failed
+    // mix, a refused rename — never just on success, or failed renders leave footage and sound plans behind.
+    if (tempDir) rmSync(tempDir, {recursive: true, force: true});
   }
-  renameSync(final, output); if (final !== staging) rmSync(staging, {force: true});
-  console.log(`Wrote ${output} · ${(count / fps).toFixed(1)}s · total ${since(t0)}`);
 } catch (error) { console.error(error.message); process.exitCode = 1; }
