@@ -11,7 +11,6 @@ set -euo pipefail
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 STILL="${1:?Usage: animate.sh <still.png> [motion] [model_key: pro|lite|2.5] [duration]}"
-SIDE="${STILL%.png}.json"
 MOTION="${2:-slow push in, subtle parallax, gentle morning light, no text}"
 MODEL_KEY="${3:-pro}"
 DUR="${4:-10}"   # Seedance 1.0 default is 10s
@@ -59,9 +58,7 @@ fi
 COST_CREDITS=$((CPS * DUR))
 COST_USD=$(python3 -c "print(f'{$COST_CREDITS/1000*5:.2f}')")
 
-# Pull the hosted still URL from the draft's sidecar
-STILL_URL=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("hosted_url",""))' "$SIDE" 2>/dev/null || true)
-if [ -z "$STILL_URL" ]; then echo "ERROR: no hosted_url in $SIDE"; exit 1; fi
+# The video model gets the still exactly as checked below: it is uploaded just before the job is sent (see "approved still").
 
 BASENAME="$(basename "${STILL%.png}")_video"
 # The clip and its log get their own name: with the still's name, the clip's log (<name>.json) would replace the still's,
@@ -112,6 +109,25 @@ if [ -n "$BALANCE" ]; then
 else
   echo "WARN: could not read balance (continuing; kie.ai will still reject if short)."
 fi
+
+# --- approved still: send the model the file that passed the check above, byte for byte. The draft's hosted_url is the
+# picture before draft-image.sh fitted it to 1080x1920, and misses any change made to the still since. It goes through
+# kie.ai's documented file upload (https://docs.kie.ai/file-upload-api/quickstart): host kieai.redpandaai.co, the same API
+# key, free, and kie.ai deletes the file 24 hours after upload. The name carries a hash of the picture: kie.ai overwrites a
+# file of the same name and may serve the old one from its cache for a while, so an edited still gets a new name.
+# curl reads -F values as its own syntax (a "," ";" or quote in the path changes what it sends), so the path is quoted and
+# escaped and the other fields go as literal strings. Anything but an HTTP 200 reply with an https address stops here. ---
+STILL_HASH=$(python3 -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:12])' "$STILL")
+STILL_Q=${STILL//\\/\\\\}; STILL_Q=${STILL_Q//\"/\\\"}
+UPLOAD_NAME="$(basename "${STILL%.png}" | tr -c 'A-Za-z0-9._\n-' '_')-${STILL_HASH}.png"
+UPLOAD=$(curl -sS -w '\n%{http_code}' -X POST "https://kieai.redpandaai.co/api/file-stream-upload" -H "Authorization: Bearer ${KIE_API_KEY}" \
+  -F "file=@\"${STILL_Q}\";type=image/png" --form-string "uploadPath=contentskills/stills" --form-string "fileName=${UPLOAD_NAME}") || UPLOAD=""
+UPLOAD_HTTP=${UPLOAD##*$'\n'}; UPLOAD_BODY=${UPLOAD%$'\n'*}
+STILL_URL=$(printf '%s' "$UPLOAD_BODY" | python3 -c 'import json,sys
+d=json.load(sys.stdin); u=(d.get("data") or {}).get("downloadUrl")
+print(u if (d.get("success") is True or d.get("code") == 200) and isinstance(u, str) and u.startswith("https://") else "")' 2>/dev/null || true)
+if [ "$UPLOAD_HTTP" != "200" ] || [ -z "$STILL_URL" ]; then echo "STOP: could not upload the still to kie.ai (HTTP ${UPLOAD_HTTP:-none}). Nothing was spent."; echo "$UPLOAD_BODY"; exit 1; fi
+echo "Uploaded the approved still: $STILL_URL"
 
 echo "Animating $BASENAME  ($MODEL, ${RES}, ${DUR}s = ${COST_CREDITS} credits ~\$${COST_USD}) ..."
 

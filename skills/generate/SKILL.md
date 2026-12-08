@@ -104,7 +104,7 @@ This money is the user's kie.ai credit, not anything the hosted service charges 
 
 Video is the expensive lane, so check the still BEFORE animating. These are the real failure modes (wrong ratio gives black bars, drift breaks the illusion):
 - Aspect ratio is vertical 9:16.
-- Still dimensions are exactly 1080 x 1920 (the clip inherits them).
+- Still dimensions are exactly 1080 x 1920 (the clip inherits them). animate.sh uploads this exact file to kie.ai's file host (kieai.redpandaai.co, with the same kie.ai key; kie.ai deletes it 24 hours later) and sends it to the video model, so a still re-cropped here is the one animated. Mention the upload when you ask for the go at the budget gate.
 - No text baked into the image, unless it was made on gpt-image-2-text-to-image on purpose.
 - Subject and point of view match the concept and the preset. First person stays first person.
 - Requested duration fits the platform (TikTok, Reels, Shorts all take 5 or 10 seconds comfortably).
