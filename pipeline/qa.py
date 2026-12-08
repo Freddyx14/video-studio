@@ -131,7 +131,9 @@ def check_mix(folder, video, issues):
     if not (want_music or want_sounds): return
     r = json.load(open(rp)) if os.path.isfile(rp) else None
     if r is None: issues.append(dict(check='mix', level=FAIL, msg='the storyboard has music or sound effects but there is no mix report', fix='npm run make <name> --no-cache')); return
-    if want_music and (r.get('levelsVsVoice') or {}).get('musicUnderWords') is None:
+    # the music is measured under the words and in the gaps; a video with no voice has no words, so only gaps
+    lv = r.get('levelsVsVoice') or {}
+    if want_music and lv.get('musicUnderWords') is None and lv.get('musicInGaps') is None:
         issues.append(dict(check='mix', level=FAIL, msg=f"storyboard music '{sb['music'].get('name')}' is not in the mix", fix='the music never reached pipeline/sounds.py: check the plan combine.mjs writes, then npm run make <name> --no-cache'))
     got = len(r['sounds']) if isinstance(r.get('sounds'), list) else r.get('sounds')
     if isinstance(got, int) and got < want_sounds:

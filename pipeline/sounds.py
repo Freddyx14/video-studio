@@ -128,9 +128,9 @@ def lufs_of(x, rate):
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(np.clip(np.rint(x * 32767), -32768, 32767).astype('<i2').tobytes())
         return loudness(p)[0]
 
-def music_bed(m, voice, rate, voice_lufs):
+def music_bed(m, voice, rate, voice_lufs, env, cap=MUSIC_MAX):
     """The music bed, mono, as long as the voice: its loudness (LUFS, as heard) set `gain` LU against the voice's
-    loudness, then dipped `duck` dB under the words."""
+    loudness (at most `cap`), then dipped `duck` dB under the words (`env`, the speech envelope from speech())."""
     path = Path(m['dir']) / f"{m['name']}.mp3"
     if not path.exists(): sys.exit(f'No music file {path}')
     read = lambda frm, secs: np.frombuffer(run(['ffmpeg', '-v', 'error', '-ss', f'{max(0, frm):.3f}', '-i', str(path), '-ac', '1', '-ar', str(rate), '-t', f'{secs + .1:.3f}', '-f', 'f32le', '-']).stdout, '<f4').copy()
@@ -163,9 +163,8 @@ def music_bed(m, voice, rate, voice_lufs):
         x = read(start, len(voice) / rate)
         if float(m.get('at', 0)) > 0: x = np.concatenate([np.zeros(int(float(m['at']) * rate), np.float32), x])     # `at`: the bed comes in this many seconds into the video
     x = np.pad(x, (0, max(0, len(voice) - len(x))))[:len(voice)]
-    _, env = speech(voice, rate)
     m_lufs = lufs_of(x, rate)
-    if m_lufs > -70: x *= 10 ** ((voice_lufs + min(MUSIC_MAX, float(m.get('gain', MUSIC_GAIN))) - m_lufs) / 20)
+    if m_lufs > -70: x *= 10 ** ((voice_lufs + min(cap, float(m.get('gain', MUSIC_GAIN))) - m_lufs) / 20)
     duck = max(0., float(m.get('duck', MUSIC_DUCK)))
     # `lifts` [{start, end, db, duck?}]: the bed turned up db over a stretch of the video (an upbeat open), and dipped
     # only `duck` dB under the words there; 0.25 s ramps at both ends. Video seconds; `offset` is where this render starts.
@@ -212,6 +211,15 @@ def main():
         if at >= len(voice): print(f"Skipped {s['name']} at {s['at']}s: outside the video"); continue
         placed.append([at, x[:len(voice) - at], float(s.get('gain', DEFAULT_GAIN)) + float(s.get('trim', 0)), s])
     v_rms, talking = speech(voice, rate)
+    # Footage with no voice (a reaction and a screen recording, all picture): its track is silent, so levels set
+    # against it would be silent too, and the headroom check would turn the music down to nothing. Measure against
+    # the house speaking level instead, as if a voice were there, and treat no moment as speech (nothing to duck under).
+    # With no voice the music is the soundtrack, so its cap is the house level itself rather than audio.music.max.
+    ref_lufs, cap = voice_lufs, MUSIC_MAX
+    if voice_lufs <= -70:
+        cap = 0.
+        ref_lufs = float(plan.get('voiceLufs') if plan.get('voiceLufs') is not None else _A.get('voiceLufs', -14))
+        v_rms, talking = 10 ** (ref_lufs / 20), np.zeros(len(voice), np.float32)
     def bus():
         out = np.zeros(len(voice), np.float32)
         for at, x, gain, _ in placed:
@@ -221,7 +229,7 @@ def main():
     # First, before any encode: where an effect lands on a loud moment of the voice and the sum would pass the
     # ceiling, dip the effects (never the voice) for those few milliseconds, with soft edges.
     effects = bus(); fx_only = effects.copy()
-    bed = music_bed(music, voice, rate, voice_lufs) if music else None
+    bed = music_bed(music, voice, rate, ref_lufs, talking, cap) if music else None
     if bed is not None: effects += bed
     limit, duck = 10 ** ((CEILING - ENCODE_MARGIN) / 20), np.ones(len(voice), np.float32)
     half = int(.012 * rate); window = np.hanning(2 * half + 1).astype(np.float32); ducked = 0
@@ -245,7 +253,7 @@ def main():
             run(['ffmpeg', '-v', 'error', '-y', '-i', source, '-i', str(mixed), '-map', '0:v?', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output])
             mix_lufs, mix_peak = loudness(output)
             # only what the effects and music add counts: a peak that is the voice's own is not fixed by turning them down
-            over = max(mix_peak - max(CEILING, voice_peak + .6), mix_lufs - voice_lufs - HEADROOM)
+            over = max(mix_peak - max(CEILING, voice_peak + .6), mix_lufs - ref_lufs - HEADROOM)
             if over <= 0 or trim <= -36: break
             trim -= max(1., over + .5)
     # the balance, measured against the speaking level: music in the gaps and under the words, the loudest effect
@@ -255,7 +263,7 @@ def main():
         b = bed * duck * g; on = talking > .5
         levels['musicUnderWords'] = db(float(np.sqrt(np.mean(b[on] ** 2)))) if on.any() else None
         levels['musicInGaps'] = db(float(np.sqrt(np.mean(b[~on] ** 2)))) if (~on).any() else None
-        levels['musicLoudnessLU'] = round(lufs_of(b, rate) - voice_lufs, 1)       # as heard, against the voice
+        levels['musicLoudnessLU'] = round(lufs_of(b, rate) - ref_lufs, 1)       # as heard, against the voice
     if placed: levels['loudestEffect'] = db(loudest(fx_only * duck * g, rate))
     note = ''
     if mix_peak > CEILING: note = f' The voice alone peaks at {voice_peak} dBTP in the source, so the ceiling of {CEILING} dBTP cannot be met by turning the effects down; the voice was left alone.'
