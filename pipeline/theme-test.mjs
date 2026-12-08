@@ -1,6 +1,6 @@
 import {themeFile} from './tools.mjs';
 import {fileURLToPath} from 'node:url';
-// npm run theme-test -- <theme ...|all> [--script script.txt] [--voice] [--stills] [--make]
+// npm run theme:test -- <theme ...|all> [--script script.txt] [--voice] [--stills] [--make]
 //
 // "Turn this script into a video in that style", as one command, for the classic themes (the ones that share the
 // 19 title-card pieces). It writes projects/trial-<theme>/storyboard.json from a plain script (one spoken line per
@@ -38,8 +38,16 @@ function candidates(line, i, n, has) {
   return out.slice(0, 3);
 }
 
-// npm is a .cmd file on Windows, which only starts through a shell; the theme names it is given are checked below, so nothing else reaches that shell.
-function run(cmd, a) { const r = spawnSync(cmd, a, {cwd: here, encoding: 'utf8', shell: process.platform === 'win32', env: {...process.env, PYTHONUTF8: '1'}}); return r; }
+// Each step is the pipeline's own script, started with this Node: the run folder that npm run theme:test works in has no
+// npm scripts of its own, and nothing here goes through a shell.
+const step = (script, ...a) => spawnSync(process.execPath, [path.join(here, 'pipeline', `${script}.mjs`), ...a], {cwd: here, encoding: 'utf8', env: {...process.env, PYTHONUTF8: '1'}});
+/** Why a step failed, in its own words: the problems or failed checks it listed, or else its last lines. */
+function why(r) {
+  const lines = text => (text ?? '').split('\n').map(l => l.trim()).filter(l => l && !/^\(node:\d+\)|^\(Use `node --trace/.test(l));   // not Node's own warnings
+  const out = lines(r.stdout), err = lines(r.stderr), short = l => l.length > 240 ? l.slice(0, 240) + '…' : l;
+  const listed = [...out, ...err].filter(l => l.startsWith('- ') || /^FAIL\b/.test(l));
+  return (listed.length ? listed.slice(0, 2) : (err.length ? err : out).slice(-2)).map(short).join(' | ') || r.error?.message || `it stopped with status ${r.status}`;
+}
 // Shot videos have no person, so the theme's footage-oriented default caption can sit in the middle of the cards; these themes name one that sits low.
 const SHOT_CAPTIONS = {editorial: 'column'};
 const rows = [];
@@ -52,21 +60,22 @@ for (const t of themes) {
   const trans = fs.existsSync(path.join(tdir, 'transitions/catalog.json')) ? rd(path.join(tdir, 'transitions/catalog.json')).map(x => x.id) : [];
   const caps = fs.existsSync(path.join(tdir, 'captions/catalog.json')) ? rd(path.join(tdir, 'captions/catalog.json')).map(x => x.id) : [];
   const shots = lines.map((line, i) => ({id: `s${i + 1}`, narration: line, ...(i && trans.length ? {transition: {name: trans[(i - 1) % Math.min(4, trans.length)], seconds: .6}} : {}), candidates: candidates(line, i, lines.length, has)}));
-  const sb = {title: `Theme test: ${t}`, theme: t, format: {width: 1080, height: 1920, fps: 30}, captions: SHOT_CAPTIONS[t] || caps[0] || 'subtitle', captionPlacement: 'fixed', voice: {provider: 'kokoro', voice: 'af_maple', speed: 1.0}, shots};
+  // The trial is title cards only, on purpose (it tries the theme's text pieces): "visuals": "minimal" says so to the check.
+  const sb = {title: `Theme test: ${t}`, theme: t, visuals: 'minimal', format: {width: 1080, height: 1920, fps: 30}, captions: SHOT_CAPTIONS[t] || caps[0] || 'subtitle', captionPlacement: 'fixed', voice: {provider: 'kokoro', voice: 'af_maple', speed: 1.0}, shots};
   const name = `trial-${t}`, pdir = path.join(here, 'projects', name);
   fs.mkdirSync(pdir, {recursive: true}); fs.writeFileSync(path.join(pdir, 'storyboard.json'), JSON.stringify(sb, null, 2) + '\n');
   const steps = [];
-  let r = run('npm', ['run', 'check', name, '--silent']); steps.push(r.status === 0 ? 'check ok' : 'CHECK FAIL: ' + ((r.stdout ?? '') + (r.stderr ?? '')).split('\n').filter(l => /error|invalid|unknown|missing|✗|FAIL/i.test(l)).slice(0, 2).join(' | '));
-  if (r.status === 0 && flag('voice')) { r = run('npm', ['run', 'voice', name, '--silent']); steps.push(r.status === 0 ? 'voice ok' : 'VOICE FAIL'); }
-  if (r.status === 0 && flag('stills')) { r = run('npm', ['run', 'stills', name, '--silent']); steps.push(r.status === 0 ? 'stills ok (projects/' + name + '/out/review)' : 'STILLS FAIL'); }
+  let r = step('check', name); steps.push(r.status === 0 ? 'check ok' : 'CHECK FAIL: ' + why(r));
+  if (r.status === 0 && flag('voice')) { r = step('voice', name); steps.push(r.status === 0 ? 'voice ok' : 'VOICE FAIL: ' + why(r)); }
+  if (r.status === 0 && flag('stills')) { r = step('stills', name); steps.push(r.status === 0 ? 'stills ok (projects/' + name + '/out/review)' : 'STILLS FAIL: ' + why(r)); }
   if (r.status === 0 && flag('make')) {
-    r = run('npm', ['run', 'approve', name, '--silent']);
-    if (r.status !== 0) steps.push('APPROVE FAIL');
+    r = step('approve', name);
+    if (r.status !== 0) steps.push('APPROVE FAIL: ' + why(r));
   }
-  if (r.status === 0 && flag('make')) { r = run('npm', ['run', 'make', name, '--silent']); steps.push(r.status === 0 ? `made projects/${name}/out/cut.mp4` : 'MAKE FAIL: ' + ((r.stdout ?? '') + (r.stderr ?? '')).split('\n').slice(-3).join(' | ')); }
+  if (r.status === 0 && flag('make')) { r = step('make', name); steps.push(r.status === 0 ? `made projects/${name}/out/cut.mp4` : 'MAKE FAIL: ' + why(r)); }
   if (r.status !== 0) process.exitCode = 1;
   rows.push([t, steps.join(' · ')]);
 }
 console.log('\nTheme test results'); for (const [t, s] of rows) console.log(`  ${t.padEnd(18)} ${s}`);
-console.log(`\nStoryboards: npm run link trial-<theme>`);
+console.log(`\nEach trial is in projects/trial-<theme>/: its storyboard.json, and out/ for the frames and the video.`);
 
