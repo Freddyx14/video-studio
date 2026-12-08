@@ -19,6 +19,21 @@ export const DEFAULT_FORMAT: { width: number; height: number; fps: number };
 export const LAYOUT_PRESETS: Record<string, any>;
 export const VISUAL_REGION: { x: number; y: number; width: number; height: number };
 
+/** True for an object: not null, not a list. A storyboard is authored JSON, so any entry of it may be something else. */
+export function isObject(value: unknown): value is Record<string, any>;
+/** The entries of a storyboard list that are objects: an absent list, or one that is not a list, has none. */
+export function objectsOf(list: unknown): Record<string, any>[];
+/**
+ * The entries of a storyboard list that a check can read, each as [entry, position]. A list that is not a list, and
+ * each entry that is not an object, is one problem pushed onto `problems`, and is not read.
+ */
+export function entriesOf(
+  list: unknown,
+  problems: string[],
+  said: string,
+  name: (i: number) => string,
+  entry: [one: string, many: string, is: string],
+): [Record<string, any>, number][];
 export function describe(candidate: any): string;
 export function pickOf(shot: any): number;
 export function soundCues(storyboard: Storyboard, duration: number, cutTimes?: number[]): any[];

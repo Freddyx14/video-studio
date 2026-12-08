@@ -6,7 +6,10 @@ import {
   checkStoryboard,
   DEFAULT_THEME,
   describe,
+  entriesOf,
+  isObject,
   LAYOUT_PRESETS,
+  objectsOf,
   pickOf,
   soundCues,
   type LibrarySets,
@@ -60,6 +63,9 @@ export interface CheckResult {
 
 const PLAN_KINDS = ['talk', 'text', 'ui', 'diagram', 'chart', 'object', 'demo', 'footage'];
 const PICTURE = ['ui', 'diagram', 'chart', 'object', 'demo'];
+/** What a plan beat and a beat's moment are, for a message about an entry that is not one (entriesOf). */
+const BEAT: [string, string, string] = ['a beat', 'beats', 'A beat is an object with "said" and "kind" (and "idea", "visual" and "piece" unless its "kind" is "talk").'];
+const MOMENT: [string, string, string] = ['a moment', 'moments', 'A moment is an object with "at" (seconds) and "what" lands then.'];
 
 class UnknownTheme extends Error {}
 
@@ -93,24 +99,27 @@ function planProblems(input: CheckInput, ctx: Context): string[] {
   if (!storyboard.plan) return [];
   const plan = input.plan;
   if (!plan) return ['The storyboard asks for a visual plan but the project has none. Write the plan first: one beat per idea, with what is said, the idea and the visual that explains it.'];
-  const beats = plan.beats ?? [];
+  // read: each beat that is an object, with its position. A beat that is not an object, or "beats" that is not a list,
+  // is one problem, and the rest of the plan is still checked.
+  const beats: any = plan.beats;
   const problems: string[] = [];
-  if (!beats.length) return ['The plan has no "beats".'];
+  const read = entriesOf(beats, problems, '"beats" in the plan', (i) => `Plan beat ${i + 1}`, BEAT);
+  if (!Array.isArray(beats) || !beats.length) return problems.length ? problems : ['The plan has no "beats".'];
 
   const sfx = ctx.sounds;
   const cues = storyboard.footage ? soundCues(storyboard, storyboard.footage.duration) : [];
   const words = wordPiecesOf(ctx.theme(), input.shared);
   const overlays = [
-    ...(storyboard.overlays ?? []),
+    ...objectsOf(storyboard.overlays),
     ...(storyboard.shots ?? []).flatMap((shot: any) => [shot?.candidates?.[0]?.visual].filter(Boolean)),
   ];
 
-  beats.forEach((b, i) => {
+  read.forEach(([b, i]) => {
     const name = `Plan beat ${i + 1}${b.said ? ` ("${String(b.said).slice(0, 40)}")` : ''}`;
     for (const key of b.kind === 'talk' ? ['said'] : ['said', 'idea', 'visual']) if (!b[key]) problems.push(`${name}: needs "${key}".`);
     if (!PLAN_KINDS.includes(b.kind)) problems.push(`${name}: "kind" must be one of ${PLAN_KINDS.join(', ')}.`);
     const cue = b.sound?.cue;
-    if (b.sound && !('cue' in b.sound)) problems.push(`${name}: "sound" needs "cue" (a sound from the shared sfx, or null) and "why".`);
+    if (b.sound && (!isObject(b.sound) || !('cue' in b.sound))) problems.push(`${name}: "sound" needs "cue" (a sound from the shared sfx, or null) and "why".`);
     if (cue && !sfx.has(cue)) problems.push(`${name}: sound "${cue}" is not in the shared sfx. Options: ${[...sfx].join(', ')}.`);
     else if (cue && b.at != null && storyboard.footage && !cues.some((x) => x.name === cue && x.at >= b.at - 2.5 && x.at <= b.at + 1)) {
       problems.push(`${name}: the plan wants "${cue}" here (${b.sound.why ?? 'no reason given'}) but the storyboard has none around ${b.at}s. Set "sound": "${cue}" on that beat's overlay, or add it to "sounds".`);
@@ -135,9 +144,9 @@ function planProblems(input: CheckInput, ctx: Context): string[] {
   });
 
   // Variety: consecutive beats with the same piece count as one moment.
-  const groups = beats.reduce((g: { kind: string; n: number[] }[], b, i) => {
+  const groups = read.reduce((g: { kind: string; n: number[] }[], [b, i]) => {
     const last = g.at(-1);
-    if (last && b.piece && b.piece === beats[i - 1].piece) last.n.push(i + 1);
+    if (last && b.piece && b.piece === beats[i - 1]?.piece) last.n.push(i + 1);
     else g.push({ kind: b.kind, n: [i + 1] });
     return g;
   }, []);
@@ -150,37 +159,37 @@ function planProblems(input: CheckInput, ctx: Context): string[] {
   }
 
   // Pace: something new lands about every 1-1.5 s; a "talk" beat is a short breather.
-  const times: number[] = beats
-    .flatMap((b) => [b.at, ...(b.moments ?? []).map((m: any) => m.at)])
+  const times: number[] = read
+    .flatMap(([b]) => [b.at, ...objectsOf(b.moments).map((m) => m.at)])
     .filter((t) => typeof t === 'number')
     .sort((a, b) => a - b);
-  beats.forEach((b, i) =>
-    (b.moments ?? []).forEach((m: any, k: number) => {
+  read.forEach(([b, i]) =>
+    entriesOf(b.moments, problems, `Plan beat ${i + 1}: "moments"`, (k) => `Plan beat ${i + 1}: moment ${k + 1}`, MOMENT).forEach(([m, k]) => {
       if (!(m.at >= 0) || !m.what) problems.push(`Plan beat ${i + 1}: moment ${k + 1} needs "at" (seconds) and "what" lands then.`);
     }),
   );
   if (times.length > 2) {
     const talking = (t0: number, t1: number) =>
-      beats.some((b, i) => b.kind === 'talk' && b.at != null && b.at <= t0 + 0.05 && (beats[i + 1]?.at ?? Infinity) >= t1 - 0.05);
+      beats.some((b: any, i: number) => b?.kind === 'talk' && b.at != null && b.at <= t0 + 0.05 && (beats[i + 1]?.at ?? Infinity) >= t1 - 0.05);
     let worst: { gap: number; at: number } | null = null;
     for (let i = 1; i < times.length; i++) {
       const gap = times[i]! - times[i - 1]!;
       if (!talking(times[i - 1]!, times[i]!) && (!worst || gap > worst.gap)) worst = { gap, at: times[i - 1]! };
     }
     if (worst && worst.gap > 3) problems.push(`Nothing new lands for ${worst.gap.toFixed(1)} s after ${worst.at}s. Split that sentence into phrase beats, or give the beat moments ("at" on the stressed words), about every 1-1.5 s.`);
-    beats.forEach((b, i) => {
+    read.forEach(([b, i]) => {
       const next = beats[i + 1]?.at;
       if (b.kind === 'talk' && b.at != null && next != null && next - b.at > 4) problems.push(`Plan beat ${i + 1} is ${(next - b.at).toFixed(1)} s of just talking. A breather works up to about 3 s; then something should land.`);
     });
   }
 
-  const kinds = new Set(beats.map((b) => b.kind));
-  const pictures = beats.filter((b) => PICTURE.includes(b.kind)).length;
-  if (!minimal && beats.length >= 6 && kinds.size < 3) problems.push(`The plan uses only ${[...kinds].join(' and ')}. Use at least three kinds of moment (talk, text, ui, diagram, chart, object, demo).`);
+  const kinds = new Set(read.map(([b]) => b.kind));
+  const pictures = read.filter(([b]) => PICTURE.includes(b.kind)).length;
+  if (!minimal && read.length >= 6 && kinds.size < 3) problems.push(`The plan uses only ${[...kinds].join(' and ')}. Use at least three kinds of moment (talk, text, ui, diagram, chart, object, demo).`);
   // A third; a video that exists keeps the quarter it was made under.
-  const needed = Math.ceil(beats.length / (input.made ? 4 : 3));
-  if (!minimal && beats.length >= 4 && pictures < needed) {
-    problems.push(`Only ${pictures} of ${beats.length} beats explain with a picture (ui, diagram, chart, object, demo). Lots of visuals is the default: give at least ${needed} of the beats a visual that clarifies the idea. Only if the user asked for a minimal, text-led video, set "visuals": "minimal" in the storyboard.`);
+  const needed = Math.ceil(read.length / (input.made ? 4 : 3));
+  if (!minimal && read.length >= 4 && pictures < needed) {
+    problems.push(`Only ${pictures} of ${read.length} beats explain with a picture (ui, diagram, chart, object, demo). Lots of visuals is the default: give at least ${needed} of the beats a visual that clarifies the idea. Only if the user asked for a minimal, text-led video, set "visuals": "minimal" in the storyboard.`);
   }
   return problems;
 }
@@ -286,7 +295,7 @@ function captionProblems(input: CheckInput, ctx: Context): string[] {
   } catch {
     return [];
   }
-  const used: string[] = [storyboard.captions, ...(storyboard.captionTrack ?? []).filter((c: any) => !c.theme).map((c: any) => c.style)].filter(Boolean);
+  const used: string[] = [storyboard.captions, ...objectsOf(storyboard.captionTrack).filter((c) => !c.theme).map((c) => c.style)].filter(Boolean);
   const backed = styles.filter((style) => style.backed).map((style) => style.id);
   const weak = [...new Set(used)].filter((id) => styles.some((style) => style.id === id && !style.backed));
   return weak.length && backed.length
@@ -302,7 +311,8 @@ function safeZoneProblems(input: CheckInput): string[] {
   const tol = 10;
   const out: string[] = [];
   const box = (r: any) => `y ${Math.round(r.y)} to ${Math.round(r.y + r.height)}`;
-  for (const o of storyboard.overlays ?? []) {
+  // An entry that is not an object is checkFootageStoryboard's to name.
+  for (const o of objectsOf(storyboard.overlays)) {
     const r = o.region;
     if (!r || o.cutaway || o.behind) continue;
     if (r.width >= 1000 && r.height >= 1700) continue; // a whole-frame scene, not a box
@@ -312,7 +322,7 @@ function safeZoneProblems(input: CheckInput): string[] {
     else if (r.x < left - 30 || r.x + r.width > right + 30) out.push(`${where} runs off the side margin (x ${left} to ${right}). Bring it in from the edge.`);
   }
   // The face sits at "face" [u, v] of the clip's window; with the forehead, its top is about 15% of the window above that.
-  for (const l of storyboard.layouts ?? []) {
+  for (const l of objectsOf(storyboard.layouts)) {
     const preset = LAYOUT_PRESETS[l.to ?? 'full'];
     const m = { ...LAYOUT_PRESETS.full, ...(preset ?? {}), ...l };
     const fy = (l.face ?? preset?.face ?? m.face)[1];

@@ -27,10 +27,37 @@ function meant(key, fields) {
   };
   return fields.find(field => distance(field) <= 2);
 }
-/** A storyboard is authored JSON: a shot or a candidate may turn out to be null, a piece id on its own, a number or a list. */
-const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-/** What such a value is, for a message: `null`, `a list`, `the text "scenes/x"`, `the number 5`. */
-const whatIs = value => value == null ? 'null' : Array.isArray(value) ? 'a list' : typeof value === 'string' ? `the text "${value.length > 40 ? value.slice(0, 40) + '…' : value}"` : typeof value === 'number' ? `the number ${value}` : String(value);
+/** A storyboard is authored JSON: a shot, a candidate or an entry of any list may turn out to be null, a piece id on its own, a number or a list. */
+export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+/** What such a value is, for a message: `null`, `a list`, `an object`, `the text "scenes/x"`, `the number 5`. */
+const whatIs = value => value == null ? 'null' : Array.isArray(value) ? 'a list' : isObject(value) ? 'an object' : typeof value === 'string' ? `the text "${value.length > 40 ? value.slice(0, 40) + '…' : value}"` : typeof value === 'number' ? `the number ${value}` : String(value);
+/** The entries of a storyboard list that are objects, for code that reads them: an absent list, or one that is not a list, has none. The check names what is left out (entriesOf). */
+export const objectsOf = list => Array.isArray(list) ? list.filter(isObject) : [];
+/**
+ * The entries of a storyboard list that a check can read, each as [entry, position]. A list that is not a list, and
+ * each entry in it that is not an object, is one problem (pushed onto `problems`) and is not read, so the rest of the
+ * check still runs. `said` names the list ('"overlays"', 'Shot "hook": "sounds"'), `name(i)` names entry i as the
+ * list's other messages do ("Overlay 2", 'Shot "hook": sound 1'), and `entry` is [one entry, the list's entries, what
+ * an entry is], as in ENTRY.
+ */
+export function entriesOf(list, problems, said, name, [one, many, is]) {
+  if (list == null) return [];
+  if (!Array.isArray(list)) { problems.push(`${said} is ${whatIs(list)}, not a list of ${many}. ${is}`); return []; }
+  return list.flatMap((value, i) => isObject(value) ? [[value, i]] : (problems.push(`${name(i)}: is ${whatIs(value)}, not ${one}. ${is}`), []));
+}
+/** What an entry of each storyboard list is: [one entry, the list's entries, what an entry is]. */
+const ENTRY = {
+  sound: ['a sound', 'sounds', 'A sound is an object with "name" and "at" (seconds).'],
+  kick: ['a camera kick', 'camera kicks', 'A camera kick is an object with "at" (seconds into the shot).'],
+  overlay: ['an overlay', 'overlays', 'An overlay is an object with "piece", "start" and "end" (seconds).'],
+  effect: ['an effect', 'effects', 'An effect is an object with "name" and "at" (seconds).'],
+  transition: ['a transition', 'transitions', 'A transition is an object with "name" and "at" (seconds).'],
+  layout: ['a layout', 'layouts', 'A layout is an object with "at" (seconds) and "to", the layout it moves to.'],
+  zoom: ['a zoom', 'zooms', 'A zoom is an object with "start", "end" (seconds) and "scale".'],
+  caption: ['a caption track entry', 'caption track entries', 'A caption track entry is an object with "start", "end" (seconds) and "style".'],
+};
+/** The object a field should hold, for a message, from what it holds instead ("visual": "scenes/x" → {"piece": "scenes/x"}). */
+const like = (field, value) => `{"${field}": ${typeof value === 'string' ? JSON.stringify(value) : '"…"'}}`;
 /** The theme a storyboard uses when it does not name one ("theme": "horror"). */
 export const DEFAULT_THEME = 'editorial';
 /** Short name of a candidate for lists: its visual, and/or the full-frame background behind it. */
@@ -59,7 +86,7 @@ const pick = (entry, fallback) => entry.sound === null ? null : entry.sound ?? f
 
 /** Event sounds for a storyboard, already thinned by the taste filter, plus its own "sounds"; sorted by time. */
 export function soundCues(storyboard, duration, cutTimes = []) {
-  const own = (storyboard.sounds ?? []).map(x => ({name: x.name, at: x.at, ...(x.gain != null ? {gain: x.gain} : {})}));   // no gain: the mixer's default (settings audio.effects.gain)
+  const own = objectsOf(storyboard.sounds).map(x => ({name: x.name, at: x.at, ...(x.gain != null ? {gain: x.gain} : {})}));   // no gain: the mixer's default (settings audio.effects.gain)
   const autoOn = storyboard.autoSounds ?? !storyboard.sounds;      // off: only sounds chosen on an entry play, besides "sounds"
   const auto = [];
   // A sound named on purpose ("sound" on an entry, usually from the visual plan) always plays; a build-up sound starts
@@ -71,13 +98,14 @@ export function soundCues(storyboard, duration, cutTimes = []) {
   };
   const own_ = (entry, fallback) => [pick(entry, fallback), entry.sound !== undefined && entry.sound !== null];
   for (const at of cutTimes) add('whoosh', at - .08);
-  for (const t of storyboard.transitions ?? []) { const [n, c] = own_(t, 'whoosh'); add(n, c ? t.at : t.at - .08, 0, c); }
-  (storyboard.layouts ?? []).filter(l => l.at > .2).forEach((l, i) => { const [n, c] = own_(l, ['swish', 'whoosh_low'][i % 2]); add(n, l.at, 0, c); });   // alternate, so a run of moves does not repeat one sound
-  for (const o of storyboard.overlays ?? []) {
+  // objectsOf: the check calls this before it has named a malformed entry, so such an entry gets no sound here.
+  for (const t of objectsOf(storyboard.transitions)) { const [n, c] = own_(t, 'whoosh'); add(n, c ? t.at : t.at - .08, 0, c); }
+  objectsOf(storyboard.layouts).filter(l => l.at > .2).forEach((l, i) => { const [n, c] = own_(l, ['swish', 'whoosh_low'][i % 2]); add(n, l.at, 0, c); });   // alternate, so a run of moves does not repeat one sound
+  for (const o of objectsOf(storyboard.overlays)) {
     if (o.end - o.start > 8 && !o.cutaway && o.sound === undefined) continue;      // furniture that stays up (corner labels, a frame): no sound
     const [n, c] = own_(o, o.cutaway ? 'whoosh' : soundFor(o.piece)); add(n, o.start, o.cutaway || c ? 0 : -2, c);
   }
-  for (const e of storyboard.effects ?? []) { const [n, c] = own_(e, /glitch|flash|shake|impact|tear|poster|fly|slice/.test(e.name) ? soundFor(e.name) : null); add(n, e.at, 0, c); }
+  for (const e of objectsOf(storyboard.effects)) { const [n, c] = own_(e, /glitch|flash|shake|impact|tear|poster|fly|slice/.test(e.name) ? soundFor(e.name) : null); add(n, e.at, 0, c); }
   const kept = [], last = {}, light = [], own_at = own.map(x => x.at);
   let lastAny = -9;
   for (const c of auto.sort((a, b) => a.at - b.at)) {
@@ -227,11 +255,14 @@ function checkTransition(transition, label, library) {
   return problems;
 }
 
+/** The lists whose entries are events a sound can follow, each with how its other messages name an entry. */
+const EVENT_LISTS = [['overlays', 'Overlay', ENTRY.overlay], ['effects', 'Effect', ENTRY.effect], ['transitions', 'Transition', ENTRY.transition], ['layouts', 'Layout', ENTRY.layout]];
 /** "sound" names on overlays, effects, transitions and layouts must be in library/_shared/sfx (or null for none). */
 function eventSoundProblems(storyboard, sfx) {
   const problems = [];
-  for (const kind of ['overlays', 'effects', 'transitions', 'layouts']) (storyboard[kind] ?? []).forEach((x, i) => {
-    if (x.sound && sfx && sfx.size && !sfx.has(x.sound)) problems.push(`${kind} ${i + 1}: "sound": "${x.sound}" is not in library/_shared/sfx. Options: ${[...sfx].join(', ')}, or null for none.`);
+  // An entry that is not an object, or a list that is not a list, is named where that list is checked.
+  for (const [kind] of EVENT_LISTS) (Array.isArray(storyboard[kind]) ? storyboard[kind] : []).forEach((x, i) => {
+    if (isObject(x) && x.sound && sfx && sfx.size && !sfx.has(x.sound)) problems.push(`${kind} ${i + 1}: "sound": "${x.sound}" is not in library/_shared/sfx. Options: ${[...sfx].join(', ')}, or null for none.`);
   });
   return problems;
 }
@@ -243,14 +274,16 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
   const problems = [];
   // Sound effects: the storyboard's ("at" in seconds into the video) and each shot's ("at" into the shot).
   const shots = (Array.isArray(storyboard.shots) ? storyboard.shots : []).filter(isObject);      // an entry that is not a shot is named below, once
-  const soundSets = [['', storyboard.sounds ?? []], ...shots.map(shot => [`Shot "${shot.id}": `, shot.sounds ?? []])];
-  for (const [where, list] of soundSets) list.forEach((x, i) => {
+  const soundSets = [['', storyboard.sounds], ...shots.map(shot => [`Shot "${shot.id}": `, shot.sounds])];
+  for (const [where, list] of soundSets) for (const [x, i] of entriesOf(list, problems, `${where}"sounds"`, i => `${where}sound ${i + 1}`, ENTRY.sound)) {
     if (sfx && sfx.size && !sfx.has(x.name)) problems.push(`${where}sound ${i + 1}: "${x.name}" is not in library/_shared/sfx. Options: ${[...sfx].join(', ')}.`);
     if (!(x.at >= (where ? -1 : 0))) problems.push(`${where}sound ${i + 1} (${x.name}): needs "at" in seconds.`);
     if (x.gain != null && !(x.gain <= 0 && x.gain >= -60)) problems.push(`${where}sound ${i + 1} (${x.name}): "gain" is in dB, between -60 and 0.`);
-  });
+  }
   problems.push(...eventSoundProblems(storyboard, sfx));
-  for (const shot of shots) for (const k of shot.camera?.kicks ?? []) if (!(k.at >= 0)) problems.push(`Shot "${shot.id}": camera kick needs "at" in seconds into the shot.`);
+  // A shot video does not draw these lists, but their entries still bring sounds (soundCues): each must be an object.
+  for (const [kind, label, entry] of EVENT_LISTS) entriesOf(storyboard[kind], problems, `"${kind}"`, i => `${label} ${i + 1}`, entry);
+  for (const shot of shots) for (const [k] of entriesOf(shot.camera?.kicks, problems, `Shot "${shot.id}": camera "kicks"`, i => `Shot "${shot.id}": camera kick ${i + 1}`, ENTRY.kick)) if (!(k.at >= 0)) problems.push(`Shot "${shot.id}": camera kick needs "at" in seconds into the shot.`);
   if (!storyboard.title) problems.push('Missing "title".');
   if (!Array.isArray(storyboard.shots) || storyboard.shots.length === 0) return [...problems, 'A storyboard needs at least one shot in "shots".'];
   if (storyboard.captions && !library.captions.has(storyboard.captions)) problems.push(`Unknown caption style "${storyboard.captions}". Options: ${[...library.captions].join(', ')}.`);
@@ -262,7 +295,9 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
     else if (seen.has(shot.id)) problems.push(`${name}: duplicate id.`);
     seen.add(shot.id);
     if (!shot.narration && !shot.duration) problems.push(`${name}: needs "narration" (to estimate its length) or an explicit "duration".`);
-    if (shot.transition) problems.push(...(i === 0 ? [`${name}: the first shot has no shot before it to transition from.`] : checkTransition(shot.transition, name, libFor(shot.transition.theme))));
+    if (shot.transition) problems.push(...(i === 0 ? [`${name}: the first shot has no shot before it to transition from.`]
+      : !isObject(shot.transition) ? [`${name}: "transition" is ${whatIs(shot.transition)}, not a transition. A shot's "transition" is an object with "name" (and "seconds"): ${like('name', shot.transition)}.`]
+      : checkTransition(shot.transition, name, libFor(shot.transition.theme))));
     if (!Array.isArray(shot.candidates) || shot.candidates.length === 0) { problems.push(`${name}: needs "candidates", a list of one or more pieces to try for this line.`); return; }
     if (shot.pick != null && !(Number.isInteger(shot.pick) && shot.pick >= 0 && shot.pick < shot.candidates.length)) problems.push(`${name}: "pick" must be the position of one of its candidates (0 is the first).`);
     shot.candidates.forEach((candidate, n) => {
@@ -275,20 +310,29 @@ export function checkStoryboard(storyboard, library, sfx = null, libraryOf = nul
         problems.push(`${label}: "${key}" is not a candidate field, so it would not be drawn.${near ? ` Did you mean "${near}"?` : ''} A candidate has ${CANDIDATE_FIELDS.map(f => `"${f}"`).join(', ')}.`);
       }
       if (candidate.status && !STATUSES.includes(candidate.status)) problems.push(`${label}: status must be one of ${STATUSES.join(', ')}.`);
-      if (candidate.effect) {
+      if (candidate.effect && !isObject(candidate.effect)) problems.push(`${label}: "effect" is ${whatIs(candidate.effect)}, not an effect. An "effect" is an object with "name" (and "amount", "where"): ${like('name', candidate.effect)}.`);
+      else if (candidate.effect) {
         if (!library.effects.has(candidate.effect.name)) problems.push(`${label}: effect "${candidate.effect.name}" cannot be used in a storyboard. Options: ${[...library.effects].join(', ')}.`);
         if (candidate.effect.amount != null && !(candidate.effect.amount >= 0 && candidate.effect.amount <= 1)) problems.push(`${label}: effect amount must be between 0 and 1.`);
         if (candidate.effect.where && !EFFECT_PLACES.includes(candidate.effect.where)) problems.push(`${label}: effect "where" must be one of ${EFFECT_PLACES.join(', ')}.`);
       }
+      // A slot holds {"piece": …} ("overlay" may also hold a list of them); null or absent is empty. Anything else (a piece
+      // id on its own, a number, a list) would draw nothing there without a word: one problem, with what to write instead.
+      const notAPiece = (where, value, what) => `${label}: ${where} is ${whatIs(value)}, not a piece, so nothing would be drawn there. ${what} is an object with a "piece" id from the library: ${like('piece', value)}.`;
+      const malformed = slot => candidate[slot] != null && !isObject(candidate[slot]) && !(slot === 'overlay' && Array.isArray(candidate[slot]));
       for (const slot of ['visual', 'overlay', 'background']) {
+        if (malformed(slot)) { problems.push(notAPiece(`"${slot}"`, candidate[slot], slot === 'overlay' ? 'An "overlay" (or each entry of a list of them)' : `A "${slot}"`)); continue; }
         // "overlay" may be a list of full-frame graphics, drawn in order
         if (slot === 'overlay' && Array.isArray(candidate.overlay)) {
-          for (const o of candidate.overlay) if (!o?.piece || !libFor(o.theme).pieces.has(o.piece)) problems.push(`${label}: overlay piece "${o?.piece}" is not in the ${o?.theme ?? 'storyboard'} theme.`);
+          candidate.overlay.forEach((o, k) => {
+            if (!isObject(o)) problems.push(notAPiece(`overlay ${k + 1}`, o, 'Each entry of "overlay"'));
+            else if (!o.piece || !libFor(o.theme).pieces.has(o.piece)) problems.push(`${label}: overlay piece "${o.piece}" is not in the ${o.theme ?? 'storyboard'} theme.`);
+          });
           continue;
         }
         const piece = candidate[slot]?.piece;
-        // A full-frame background card can stand on its own; otherwise the shot needs a visual.
-        if (slot === 'visual' && !piece && !candidate.background?.piece) problems.push(`${label}: needs a "visual" (or a full-frame "background") with a "piece" id from the library.`);
+        // A full-frame background card can stand on its own; otherwise the shot needs a visual. A malformed background is named above instead.
+        if (slot === 'visual' && !piece && !candidate.background?.piece && !malformed('background')) problems.push(`${label}: needs a "visual" (or a full-frame "background") with a "piece" id from the library.`);
         if (piece && !libFor(candidate[slot].theme).pieces.has(piece)) problems.push(`${label}: ${slot} piece "${piece}" is not in the ${candidate[slot].theme ?? 'storyboard'} theme.`);
       }
     });
@@ -472,7 +516,9 @@ export function checkFootageStoryboard(storyboard, library, libraryOf = () => li
   if (!storyboard.footage?.file || !(duration > 0)) return ['"footage" needs "file" and "duration". Start footage projects with: npm run footage <project> <video>'];
   const lib = (item, label) => { if (!item.theme) return library; try { return libraryOf(item.theme); } catch (error) { problems.push(`${label}: ${error.message.split('\n')[0]}`); return null; } };
   if (storyboard.captions && !library.captions.has(storyboard.captions)) problems.push(`Unknown caption style "${storyboard.captions}". Options: ${[...library.captions].join(', ')}.`);
-  (storyboard.overlays ?? []).forEach((o, i) => {
+  // Each list: a list that is not a list, or an entry that is not an object, is one problem and the rest is still checked.
+  const entries = (key, label, entry) => entriesOf(storyboard[key], problems, `"${key}"`, i => `${label} ${i + 1}`, entry);
+  entries('overlays', 'Overlay', ENTRY.overlay).forEach(([o, i]) => {
     const name = `Overlay ${i + 1} (${o.piece})`, from = lib(o, name);
     if (from && !from.pieces.has(o.piece)) problems.push(`${name}: not in the ${o.theme ?? 'storyboard'} theme. Pieces: ${[...from.pieces].join(', ')}.`);
     if (!(o.start >= 0 && o.end > o.start)) problems.push(`${name}: needs "start" and a later "end", in seconds.`);
@@ -492,13 +538,13 @@ export function checkFootageStoryboard(storyboard, library, libraryOf = () => li
       }
     }
   });
-  for (const e of [...(storyboard.effects ?? []), ...(storyboard.footage.look ? [storyboard.footage.look] : [])]) { const from = lib(e, `Effect "${e.name}"`); if (from && !from.effects.has(e.name)) problems.push(`Effect "${e.name}" is not in the ${e.theme ?? 'storyboard'} theme. Options: ${[...from.effects].join(', ')}.`); if (e.where !== undefined && !EFFECT_PLACES.includes(e.where)) problems.push(`Effect "${e.name}" at ${e.at}s: "where" must be one of ${EFFECT_PLACES.join(', ')} (got "${e.where}").`); }
-  (storyboard.transitions ?? []).forEach((t, i) => {
+  for (const e of [...entries('effects', 'Effect', ENTRY.effect).map(([e]) => e), ...(storyboard.footage.look ? [storyboard.footage.look] : [])]) { const from = lib(e, `Effect "${e.name}"`); if (from && !from.effects.has(e.name)) problems.push(`Effect "${e.name}" is not in the ${e.theme ?? 'storyboard'} theme. Options: ${[...from.effects].join(', ')}.`); if (e.where !== undefined && !EFFECT_PLACES.includes(e.where)) problems.push(`Effect "${e.name}" at ${e.at}s: "where" must be one of ${EFFECT_PLACES.join(', ')} (got "${e.where}").`); }
+  entries('transitions', 'Transition', ENTRY.transition).forEach(([t, i]) => {
     const from = lib(t, `Transition ${i + 1}`); if (from) problems.push(...checkTransition(t, `Transition ${i + 1}`, from));
     if (!(t.at > 0 && t.at < duration)) problems.push(`Transition ${i + 1}: needs "at", the cut it sits on, in seconds inside the footage (${duration}s).`);
   });
-  for (const z of storyboard.zooms ?? []) if (!(z.end > z.start && z.scale >= 1 && z.scale <= 2)) problems.push('Each zoom needs start < end and a scale between 1 and 2.');
-  (storyboard.layouts ?? []).forEach((k, i) => {
+  for (const [z] of entries('zooms', 'Zoom', ENTRY.zoom)) if (!(z.end > z.start && z.scale >= 1 && z.scale <= 2)) problems.push('Each zoom needs start < end and a scale between 1 and 2.');
+  entries('layouts', 'Layout', ENTRY.layout).forEach(([k, i]) => {
     const name = `Layout ${i + 1}`;
     if (!(k.at >= 0 && k.at < duration)) problems.push(`${name}: needs "at", in seconds inside the footage.`);
     if (k.to != null && !LAYOUT_PRESETS[k.to]) problems.push(`${name}: unknown layout "${k.to}". Options: ${Object.keys(LAYOUT_PRESETS).join(', ')}.`);
@@ -506,12 +552,12 @@ export function checkFootageStoryboard(storyboard, library, libraryOf = () => li
     if (k.backdrop && k.backdrop !== 'blur' && !/^#[0-9a-fA-F]{6}$/.test(k.backdrop)) problems.push(`${name}: "backdrop" is "blur" or a "#rrggbb" colour.`);
     const t = layoutTarget(k); for (const r of [t, t.second].filter(Boolean)) if (!(r.width >= 40 && r.height >= 40)) problems.push(`${name}: the window needs a width and height of at least 40.`);
   });
-  (storyboard.captionTrack ?? []).forEach((c, i) => {
+  entries('captionTrack', 'Caption track', ENTRY.caption).forEach(([c, i]) => {
     const name = `Caption track ${i + 1}`, from = lib(c, name);
     if (!(c.start >= 0 && c.end > c.start)) problems.push(`${name}: needs "start" and a later "end".`);
     if (c.style && from && !from.captions.has(c.style)) problems.push(`${name}: unknown caption style "${c.style}". Options: ${[...from.captions].join(', ')}.`);
   });
-  (storyboard.sounds ?? []).forEach((s, i) => {
+  entries('sounds', 'Sound', ENTRY.sound).forEach(([s, i]) => {
     if (sfx && !sfx.has(s.name)) problems.push(`Sound ${i + 1}: "${s.name}" is not in library/_shared/sfx. Options: ${[...sfx].join(', ')}.`);
     if (!(s.at >= 0 && s.at < duration)) problems.push(`Sound ${i + 1} (${s.name}): needs "at", in seconds inside the footage.`);
     if (s.gain != null && !(s.gain <= 0 && s.gain >= -60)) problems.push(`Sound ${i + 1} (${s.name}): "gain" is in dB, between -60 and 0.`);
