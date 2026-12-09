@@ -51,6 +51,10 @@ export function mountCaptions(el, style, words) {
       const phrase = list.find(p => t >= p.start && t < p.end);
       const html = phrase ? style.render(phrase, t) : '';
       if (html !== shown) { box.innerHTML = html; shown = html; }
+      // A word alone never breaks inside itself (a style that draws each letter as its own box lets the browser break
+      // between letters): a long one stays on one line, and the player fits it into the app safe zone.
+      const wrap = phrase?.words.length === 1 ? 'nowrap' : '';
+      if (box.style.whiteSpace !== wrap) box.style.whiteSpace = wrap;
     },
   };
 }

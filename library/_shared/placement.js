@@ -53,16 +53,39 @@ export function captionCost(rect, {face, covered, W = 1080, H = 1920}) {
 }
 
 /**
+ * Across the lane lo..hi: how far to move a caption centred at cx, half `hw` wide, so it sits inside. 0 when it already
+ * does; otherwise only as far as it needs, `m` px clear of the edge (the lane's middle when it is still wider).
+ */
+const sideways = (cx, hw, lo, hi, m) => cx - hw >= lo && cx + hw <= hi ? 0 : (hi - lo - 2 * m <= 2 * hw ? (lo + hi) / 2 : Math.max(lo + m + hw, Math.min(cx, hi - m - hw))) - cx;
+/** The largest scale at which a caption `w` wide fits the lane lo..hi with `m` px clear each side (1 when it fits as it is). */
+const laneScale = (w, lo, hi, m) => w <= hi - lo ? 1 : Math.min(1, (hi - lo - 2 * m) / Math.max(1, w));
+const EDGE = 20;      // px (of 1080) a caption that had to be fitted keeps clear of the safe zone's side
+
+/**
+ * A caption kept at its style's own spot ("captionPlacement": "fixed") but too wide for the app safe zone there, such
+ * as a very long word: shrunk about its own centre to the lane's width (x 35-1045, or 35-945 beside the buttons
+ * below y 1160) and moved sideways only as far as it needs, never up or down. Returns {dx, scale}; {0, 1} when it fits.
+ */
+export function fitCaption(rect, {W = 1080, H = 1920} = {}) {
+  const z = safeFor(W, H), m = EDGE * W / 1080, right = rect[3] > z.split ? z.rightLow : z.right, w = rect[2] - rect[0];
+  const scale = laneScale(w, z.left, right, m);
+  return {dx: sideways((rect[0] + rect[2]) / 2, w * scale / 2, z.left, right, m), scale};
+}
+
+/**
  * Pick a spot for a caption whose natural box is `rect`. Tries, at full size then smaller: the bottom of the safe zone,
  * just under the chin, above the head, then every height up the frame; the first clear spot wins, else the least bad one
- * (which may sit below the safe zone: never on the face if anywhere else is free).
- * Returns {dy, scale, cost}: move the caption down by dy pixels and scale it about its centre.
+ * (which may sit below the safe zone: never on the face if anywhere else is free). A caption wider than the safe zone
+ * (a very long word) starts at the size that fits it, beside the buttons first (the usual low spot), then above them.
+ * Returns {dx, dy, scale, cost}: move the caption by dx, dy pixels and scale it about its centre.
  */
 export function placeCaption(rect, {face, covered, W = 1080, H = 1920}) {
-  const z = safeFor(W, H), cx = (rect[0] + rect[2]) / 2, cy = (rect[1] + rect[3]) / 2, w = rect[2] - rect[0], h = rect[3] - rect[1], gap = 24 * H / 1920;
-  let best = null;
-  for (const scale of [1, .85, .72]) {
-    const hw = w * scale / 2, hh = h * scale / 2, at = y => [cx - hw, y - hh, cx + hw, y + hh];
+  const z = safeFor(W, H), cx = (rect[0] + rect[2]) / 2, cy = (rect[1] + rect[3]) / 2, w = rect[2] - rect[0], h = rect[3] - rect[1], gap = 24 * H / 1920, m = EDGE * W / 1080;
+  let best = null; const tried = new Set();
+  for (const step of [1, .85, .72]) for (const right of [z.rightLow, z.right]) {
+    const scale = step * laneScale(w, z.left, right, m), hw = w * scale / 2, hh = h * scale / 2, dx = sideways(cx, hw, z.left, right, m);
+    if (tried.has(`${scale} ${dx}`)) continue; tried.add(`${scale} ${dx}`);
+    const at = y => [cx + dx - hw, y - hh, cx + dx + hw, y + hh];
     const bottom = z.captionBottom;
     const ys = [Math.min(cy, bottom - hh)];
     if (face) ys.push(face[3] + gap + hh, face[1] - gap - hh);
@@ -71,9 +94,9 @@ export function placeCaption(rect, {face, covered, W = 1080, H = 1920}) {
     for (const y of ys) {
       if (y - hh < z.top || y + hh > .93 * H) continue;
       const cost = captionCost(at(y), {face, covered, W, H});
-      if (cost <= .01) return {dy: y - cy, scale, cost};
-      if (!best || cost < best.cost) best = {dy: y - cy, scale, cost};
+      if (cost <= .01) return {dx, dy: y - cy, scale, cost};
+      if (!best || cost < best.cost) best = {dx, dy: y - cy, scale, cost};
     }
   }
-  return best ?? {dy: 0, scale: 1, cost: captionCost(rect, {face, covered, W, H})};
+  return best ?? {dx: 0, dy: 0, scale: 1, cost: captionCost(rect, {face, covered, W, H})};
 }

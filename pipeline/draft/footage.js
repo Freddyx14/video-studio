@@ -5,7 +5,7 @@ import {loadPiece, loadTheme, loadThemeFonts} from '/library/_shared/loader.js';
 import {themePath} from '/library/_shared/themes.js';
 import {mountCaptions, back} from '/library/_shared/captions.js';
 import {resolveStyle, captionStyle, loadStyleFonts} from '/library/_shared/style.js';
-import {faceKeep, readOccupancy, placeCaption, captionCost, overlap, area} from '/library/_shared/placement.js';
+import {faceKeep, readOccupancy, placeCaption, fitCaption, captionCost, overlap, area} from '/library/_shared/placement.js';
 import {measureCaption, measureTexts} from '/library/_shared/inspect.js';
 import {buildFootageTimeline, zoomAt, panesAt, faceInFrame, faceSeen, projectStats, DEFAULT_THEME, VISUAL_REGION} from '/pipeline/timeline.js';
 
@@ -157,23 +157,26 @@ export async function run({project, storyboard, renderMode, embed = false}) {
       return {face, W: width, H: height,
               covered: r => Math.max(occupancy.covered(u, r), occupancy.covered(u + step, r), nextFace ? overlap(r, nextFace) / Math.max(1, area(r)) * 2 : 0)};
     };
-    const moved = p => { const cx = (rect[0] + rect[2]) / 2, cy = (rect[1] + rect[3]) / 2 + p.dy, hw = (rect[2] - rect[0]) * p.scale / 2, hh = (rect[3] - rect[1]) * p.scale / 2; return [cx - hw, cy - hh, cx + hw, cy + hh]; };
+    const moved = p => { const cx = (rect[0] + rect[2]) / 2 + p.dx, cy = (rect[1] + rect[3]) / 2 + p.dy, hw = (rect[2] - rect[0]) * p.scale / 2, hh = (rect[3] - rect[1]) * p.scale / 2; return [cx - hw, cy - hh, cx + hw, cy + hh]; };
     let spot = null;
     for (let n = 0, u = phrase.start; u <= t + 1e-6; u = phrase.start + ++n * step) {
       const ctx = ctxAt(u);
       if (!spot) spot = placeCaption(rect, ctx);
-      else if (captionCost(moved(spot), ctx) > .01) { const next = placeCaption(rect, ctx); if (Math.abs(next.dy - spot.dy) > 2 || next.scale !== spot.scale) spot = {...next, pop: u}; }
+      else if (captionCost(moved(spot), ctx) > .01) { const next = placeCaption(rect, ctx); if (Math.abs(next.dy - spot.dy) > 2 || Math.abs(next.dx - spot.dx) > 2 || next.scale !== spot.scale) spot = {...next, pop: u}; }
     }
     return spot ?? placeCaption(rect, ctxAt(t));
   }
-  function placeCaptions(set, t, shifted) {
+  // `shift`: how far a captionTrack "dy" moves the whole caption layer now. Then, and with "captionPlacement": "fixed", the
+  // caption keeps its own spot, only fitted into the safe zone's width when it is wider there (a very long word).
+  function placeCaptions(set, t, shift) {
     set.host.style.transform = '';
-    const phrase = set.phraseAt?.(t), rect = phrase && autoPlace && !shifted ? textRect(set.box) : null;
+    const phrase = set.phraseAt?.(t), rect = phrase ? textRect(set.box) : null;
     if (!rect) return;
-    const spot = spotAt(phrase, rect, t), pop = spot.pop != null ? .6 + .4 * back((t - spot.pop) / .14) : 1;
-    if (Math.abs(spot.dy) < .5 && spot.scale === 1 && pop === 1) return;
-    set.host.style.transformOrigin = `${(rect[0] + rect[2]) / 2}px ${(rect[1] + rect[3]) / 2}px`;
-    set.host.style.transform = `translateY(${spot.dy.toFixed(1)}px) scale(${(spot.scale * pop).toFixed(3)})`;
+    const placed = autoPlace && Math.abs(shift) <= .5, spot = placed ? spotAt(phrase, rect, t) : {...fitCaption(rect, {W: width, H: height}), dy: 0};
+    const pop = spot.pop != null ? .6 + .4 * back((t - spot.pop) / .14) : 1;
+    if (Math.abs(spot.dx) < .5 && Math.abs(spot.dy) < .5 && spot.scale === 1 && pop === 1) return;
+    set.host.style.transformOrigin = `${(rect[0] + rect[2]) / 2}px ${(rect[1] + rect[3]) / 2 - shift}px`;      // the host's own coordinates: the layer above it is moved by `shift`
+    set.host.style.transform = `translate(${spot.dx.toFixed(1)}px, ${spot.dy.toFixed(1)}px) scale(${(spot.scale * pop).toFixed(3)})`;
   }
 
   let time = 0;
@@ -199,7 +202,7 @@ export async function run({project, storyboard, renderMode, embed = false}) {
     active?.seek(time);
     let dy = 0; for (const s of spans) if (s.dy) { const q = Math.min(s.start <= 0 ? 1 : ramp(time, s.start, Infinity), s.end >= timeline.duration ? 1 : ramp(time, -Infinity, s.end)); dy += s.dy * q * q * (3 - 2 * q); }   // a span that covers the clip's start or end is already in place there (no slide)
     layer.style.transform = dy ? `translateY(${dy.toFixed(1)}px)` : '';
-    if (active?.host) placeCaptions(active, time, Math.abs(dy) > .5);
+    if (active?.host) placeCaptions(active, time, dy);
     if (!video) return;
     if (!layouts) { const zoom = zoomAt(storyboard, track, time); video.style.transformOrigin = `${zoom.cx * 100}% ${zoom.cy * 100}%`; video.style.transform = `scale(${zoom.scale})`; return; }
     const {panes, backdrop: back, full} = panesAt(storyboard, track, time, timeline.format);
