@@ -1,5 +1,13 @@
 // Grunge theme caption styles. See /library/_shared/captions.js for the engine.
 // Everything is a pure function of (phrase, t); the wobble is a seeded step at 8 fps, like the rest of the theme.
+// Where a style sits: the engine centres the caption on its "bottom" line (.cap has translateY(50%)), so "bottom" is
+// where the MIDDLE of the caption goes. Each style wraps in a lane inside x 35-945 (left of the app's buttons), narrower
+// than the frame by what its tilt and landing add, and sits high enough that a two-line phrase ends above y 1660,
+// where the app safe zone ends for captions, so a storyboard with "captionPlacement": "fixed" shows it there.
+// stamp-word stamps down 1.1x (not 1.9x) and sets a long word smaller, for the same reason.
+// Each also starts below y 1470, as low as a graphic's words may reach (the text safe zone), so a caption does not run
+// into a title card: big type stays on one line, two lines only in smaller type, and an entrance or an emphasised word
+// grows inside that band (y 1470-1660).
 import {esc, bare, clamp, eachWord} from '/library/_shared/captions.js';
 
 const h = (n, s = 0) => { const x = Math.sin(n * 127.1 + s * 311.7 + 74.7) * 43758.5453; return x - Math.floor(x); };
@@ -12,8 +20,8 @@ export const styles = [
   {
     id: 'torn-word', name: 'Torn word', font: 'Montserrat',
     description: 'Heavy bone capitals; the spoken word sits on a scrap of red paper torn at both edges, tilted a little differently each time. The theme default.',
-    group: {maxWords: 3, maxChars: 16},
-    css: `.cap-torn-word{bottom:17%;font:900 7.2cqw/1.45 Montserrat;color:#ece6d8;text-transform:uppercase;letter-spacing:-.01em;text-shadow:${shadow}}
+    group: {maxWords: 3, maxChars: 10},
+    css: `.cap-torn-word{bottom:18.5%;left:13%;right:13%;font:900 7.2cqw/1.45 Montserrat;color:#ece6d8;text-transform:uppercase;letter-spacing:-.01em;text-shadow:${shadow}}
           .cap-torn-word span{display:inline-block;padding:.02em .2em}
           .cap-torn-word span.on{background:#f2440f;color:#0b0a09;text-shadow:none;filter:drop-shadow(.3cqw .4cqw 0 #0b0a09)}`,
     render: (p, t) => eachWord(p, t, (w, i, on) => on ? `<span class="on" style="clip-path:${torn(i + w.start * 10)};transform:rotate(${((h(i, w.start) - .5) * 5 + (h(boil(t), i) - .5) * 1.4).toFixed(2)}deg)">${esc(bare(w.text))}</span>` : `<span>${esc(bare(w.text))}</span>`),
@@ -21,8 +29,8 @@ export const styles = [
   {
     id: 'highlighter', name: 'Highlighter', font: 'Montserrat',
     description: 'Bone capitals; a lime marker stroke is dragged behind each word as it is spoken and the word turns black.',
-    group: {maxWords: 3, maxChars: 16},
-    css: `.cap-highlighter{bottom:17%;font:900 7cqw/1.45 Montserrat;color:#ece6d8;text-transform:uppercase;text-shadow:${shadow}}
+    group: {maxWords: 3, maxChars: 11},
+    css: `.cap-highlighter{bottom:18.5%;left:13%;right:13%;font:900 7cqw/1.45 Montserrat;color:#ece6d8;text-transform:uppercase;text-shadow:${shadow}}
           .cap-highlighter span{display:inline-block;padding:0 .16em;position:relative}
           .cap-highlighter span.on{color:#0b0a09;text-shadow:none}
           .cap-highlighter span.on i{position:absolute;left:0;top:.12em;bottom:.1em;background:#b9f227;z-index:-1;border-radius:.1em .3em .12em .25em;transform:skewX(-8deg) rotate(-1.2deg)}`,
@@ -45,15 +53,15 @@ export const styles = [
     id: 'stamp-word', name: 'Stamp word', font: 'Anton',
     description: 'One tall condensed word at a time, stamped down oversized and crooked in red, then settling; the shout style.',
     group: {maxWords: 1, maxChars: 14},
-    css: `.cap-stamp-word{bottom:18%;font:400 13cqw/1.1 Anton;color:#f2440f;text-transform:uppercase;letter-spacing:.01em;text-shadow:.5cqw .6cqw 0 #0b0a09,0 0 1.4cqw #000}
+    css: `.cap-stamp-word{bottom:18.5%;font:400 10cqw/1.1 Anton;color:#f2440f;text-transform:uppercase;letter-spacing:.01em;text-shadow:.5cqw .6cqw 0 #0b0a09,0 0 1.4cqw #000}
           .cap-stamp-word span{display:inline-block}`,
-    render: (p, t) => eachWord(p, t, (w, i, on) => { const d = Math.floor((t - w.start) * 24) / 24, s = d < .04 ? 1.9 : d < .08 ? 1.3 : d < .12 ? .94 : 1, r = (h(w.start * 7, 1) - .5) * 7 + (h(boil(t), 2) - .5) * 1.2; return `<span style="transform:scale(${s}) rotate(${r.toFixed(2)}deg);opacity:${d < .04 ? .7 : 1}">${esc(bare(w.text))}</span>`; }),
+    render: (p, t) => eachWord(p, t, (w, i, on) => { const d = Math.floor((t - w.start) * 24) / 24, s = d < .04 ? 1.1 : d < .08 ? 1.04 : d < .12 ? .98 : 1, fit = Math.min(1, 7.5 / Math.max(1, [...bare(w.text)].length)), r = (h(w.start * 7, 1) - .5) * 7 + (h(boil(t), 2) - .5) * 1.2; return `<span style="font-size:${fit.toFixed(3)}em;transform:scale(${s}) rotate(${r.toFixed(2)}deg);opacity:${d < .04 ? .7 : 1}">${esc(bare(w.text))}</span>`; }),
   },
   {
     id: 'ransom', name: 'Ransom', font: 'Montserrat',
     description: 'Every word on its own cut-out scrap (bone, black or red, in three different faces) stuck down as it is spoken and left jittering.',
-    group: {maxWords: 3, maxChars: 16},
-    css: `.cap-ransom{bottom:17%;font:900 6.2cqw/1.7 Montserrat;text-transform:uppercase}
+    group: {maxWords: 3, maxChars: 12},
+    css: `.cap-ransom{bottom:18.5%;left:15%;right:15%;font:900 6.2cqw/1.5 Montserrat;text-transform:uppercase}
           .cap-ransom span{display:inline-block;padding:.12em .28em .06em;margin:0 .06em;box-shadow:.3cqw .4cqw 0 #0b0a09}
           .cap-ransom .a{background:#ece6d8;color:#0b0a09}.cap-ransom .b{background:#0b0a09;color:#ece6d8;font-family:Anton;font-weight:400;font-size:1.2em;outline:.08em solid #ece6d8}
           .cap-ransom .c{background:#f2440f;color:#0b0a09;font-family:"Special Elite";font-weight:400}.cap-ransom .d{background:#d6cdb9;color:#f2440f;font-family:Unbounded;font-size:.8em}`,
@@ -62,8 +70,8 @@ export const styles = [
   {
     id: 'marker', name: 'Marker', font: 'Permanent Marker',
     description: 'Handwritten in fat marker; the spoken word is red and gets a scratchy double underline.',
-    group: {maxWords: 4, maxChars: 20},
-    css: `.cap-marker{bottom:17%;font:400 7cqw/1.4 "Permanent Marker";color:#ece6d8;text-shadow:${shadow}}
+    group: {maxWords: 4, maxChars: 16},
+    css: `.cap-marker{bottom:18.4%;left:13%;right:13%;font:400 7cqw/1.4 "Permanent Marker";color:#ece6d8;text-shadow:${shadow}}
           .cap-marker span{display:inline-block}
           .cap-marker span.on{color:#f2440f;border-bottom:.09em solid #f2440f;box-shadow:0 .16em 0 -.05em #f2440f;border-radius:0 0 40% 12%/0 0 .14em .1em}`,
     render: (p, t) => eachWord(p, t, (w, i, on) => `<span class="${on ? 'on' : ''}" style="transform:rotate(${((h(i, p.start) - .5) * 4 + (h(boil(t), i) - .5) * 1.2).toFixed(2)}deg)">${esc(bare(w.text))}</span>`),

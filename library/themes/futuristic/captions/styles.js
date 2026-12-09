@@ -1,12 +1,19 @@
 // Futuristic theme caption styles. See /library/_shared/captions.js for the engine.
+// Where a style sits: the engine centres the caption on its "bottom" line (.cap has translateY(50%)), so "bottom" is
+// where the MIDDLE of the caption goes. hud-box and bracket wrap inside x 135-945 (left and right 12.5%), left of the
+// app's buttons, and sit high enough that a two-line phrase ends above y 1660, where the app safe zone ends for
+// captions, so a storyboard with "captionPlacement": "fixed" shows them there.
+// Each also starts below y 1470, as low as a graphic's words may reach (the text safe zone), so a caption does not run
+// into a title card: big type stays on one line, two lines only in smaller type, and an entrance or an emphasised word
+// grows inside that band (y 1470-1660).
 import {esc, bare, clamp, eachWord} from '/library/_shared/captions.js';
 
 export const styles = [
   {
     id: 'hud-box', name: 'HUD box', font: 'Rajdhani',
     description: 'Uppercase technical caps; the spoken word sits in a notched cyan block. The theme default — reads cleanly over any footage.',
-    group: {maxWords: 3, maxChars: 18},
-    css: `.cap-hud-box{bottom:17%;font:700 7.6cqw/1.4 Rajdhani;color:#e9fcff;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 0 1.2cqw #000,0 .3cqw .6cqw #000}
+    group: {maxWords: 3, maxChars: 13},
+    css: `.cap-hud-box{bottom:18.5%;left:12.5%;right:12.5%;font:700 7.6cqw/1.4 Rajdhani;color:#e9fcff;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 0 1.2cqw #000,0 .3cqw .6cqw #000}
           .cap-hud-box span{padding:.02em .2em}
           .cap-hud-box span.on{background:#3ef0ff;color:#04070c;text-shadow:none;clip-path:polygon(.22em 0,100% 0,100% calc(100% - .22em),calc(100% - .22em) 100%,0 100%,0 .22em);filter:drop-shadow(0 0 1.5cqw #3ef0ff)}`,
     render: (p, t) => eachWord(p, t, (w, i, on) => `<span class="${on ? 'on' : ''}">${esc(bare(w.text))}</span>`),
@@ -24,7 +31,7 @@ export const styles = [
     id: 'bracket', name: 'Bracket lock', font: 'Rajdhani',
     description: 'Amber brackets snap around the spoken word, like a target lock moving through the sentence.',
     group: {maxWords: 4, maxChars: 20},
-    css: `.cap-bracket{bottom:17%;font:700 7.2cqw/1.4 Rajdhani;color:#e9fcff;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 0 1.2cqw #000,0 .3cqw .6cqw #000}
+    css: `.cap-bracket{bottom:18.5%;left:12.5%;right:12.5%;font:700 6.44cqw/1.4 Rajdhani;color:#e9fcff;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 0 1.2cqw #000,0 .3cqw .6cqw #000}
           .cap-bracket span{padding:0 .12em;border:.07em solid transparent;border-top:0;border-bottom:0}
           .cap-bracket span.on{color:#ffb300;border-color:#ffb300;box-shadow:inset .25em 0 0 -.18em #ffb300;background:linear-gradient(#ffb300,#ffb300) left top/.3em .07em no-repeat,linear-gradient(#ffb300,#ffb300) left bottom/.3em .07em no-repeat,linear-gradient(#ffb300,#ffb300) right top/.3em .07em no-repeat,linear-gradient(#ffb300,#ffb300) right bottom/.3em .07em no-repeat}`,
     render: (p, t) => eachWord(p, t, (w, i, on) => `<span class="${on ? 'on' : ''}">${esc(bare(w.text))}</span>`),

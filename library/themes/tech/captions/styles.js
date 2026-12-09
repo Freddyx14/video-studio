@@ -1,6 +1,10 @@
 // Tech caption styles. See /library/_shared/captions.js for the engine.
 // Each style is a pure function of (phrase, time). Heavy white Montserrat capitals, letters that build through a
 // translucent ghost in a seeded scattered order (the kit's word build, redone here without a DOM), charcoal blocks.
+// Where a style sits: the engine centres the caption on its "bottom" line (.cap has translateY(50%)), so "bottom" is
+// where the MIDDLE of the caption goes. Each style keeps its lower edge above y 1660 of 1920, where the app safe zone
+// ends for captions, and inside x 135-945, left of the app's buttons, so a storyboard with "captionPlacement": "fixed"
+// shows it there. A long word in one-word is set smaller to fit that lane; credit wraps inside it (left and right 12.5%).
 import {esc, bare, clamp, eachWord, activeIndex} from '/library/_shared/captions.js';
 
 import TOKENS from '../theme.json' with {type: 'json'};
@@ -29,9 +33,9 @@ export const styles = [
     id: 'one-word', name: 'One word', font: 'Montserrat',
     description: 'One huge word at a time, centred low, its letters building in a scattered order through a ghost to solid as it is spoken — the theme\'s big-word move as captions. For fast, punchy speech.',
     group: {maxWords: 1, maxChars: 12},
-    css: `.cap-one-word{bottom:18%;font:800 13cqw/1.1 Montserrat;color:${WHITE};text-transform:uppercase;letter-spacing:.02em;text-shadow:${lift}}
+    css: `.cap-one-word{bottom:18.5%;font:800 13cqw/1.1 Montserrat;color:${WHITE};text-transform:uppercase;letter-spacing:.02em;text-shadow:${lift}}
           .cap-one-word i{font-style:normal}`,
-    render: (p, t) => { const w = p.words[0]; return build(bare(w.text), t, w.start, .03, .05, seedOf(w)); },
+    render: (p, t) => { const w = p.words[0], fit = Math.min(1, 6.4 / Math.max(1, [...bare(w.text)].length)); return `<span style="font-size:${fit.toFixed(3)}em">${build(bare(w.text), t, w.start, .03, .05, seedOf(w))}</span>`; },
   },
   {
     id: 'letter-stagger', name: 'Letter stagger', font: 'Montserrat',
@@ -54,7 +58,7 @@ export const styles = [
     id: 'credit', name: 'Credit line', font: 'Inter Tight',
     description: 'Quiet subtitles like an opening credit: small widely tracked Inter Tight capitals, typed on with the voice, a short white rule above. For long explanations under busy graphics.',
     group: {maxWords: 6, maxChars: 34},
-    css: `.cap-credit{bottom:15%;left:10%;right:10%;font:700 3.6cqw/1.6 "Inter Tight";color:${WHITE};text-transform:uppercase;letter-spacing:.22em;text-shadow:${lift}}
+    css: `.cap-credit{bottom:18.5%;left:12.5%;right:12.5%;font:700 3.6cqw/1.6 "Inter Tight";color:${WHITE};text-transform:uppercase;letter-spacing:.22em;text-shadow:${lift}}
           .cap-credit b{display:block;width:8%;height:.7cqw;margin:0 auto .9em;border-radius:1cqw;background:linear-gradient(90deg,${ACCENT},#a78bfa);box-shadow:0 0 1.6cqw rgba(106,165,255,.6)}`,
     render: (p, t) => {
       const text = p.words.map((w, i) => { const s = bare(w.text), q = clamp((t - w.start) / Math.max(.08, Math.min(.25, w.end - w.start))); return t < w.start ? '' : (i ? ' ' : '') + s.slice(0, Math.max(1, Math.round(s.length * q))); }).join('');
