@@ -141,8 +141,11 @@ not read `.env` (the web app does, when the file is there).
 - Set `MCP_CONNECTION_NAME` to a name of your site's own, such as `videos-example` (letters, digits, `-` and `_`). It is
   the name the connect command on the settings page gives the connection. Left empty it is `contentskills`, which is
   also what this repository's agent files call the service on a person's own computer: an agent keeps one connection
-  per name, so anyone who runs your command inside a checkout would lose the local one there. Like `MCP_URL`, it is
-  read when the web app is built, and the build stops if the value could not name a connection.
+  per name, so anyone who runs your command inside a checkout would lose the local one there.
+- The web app reads `MCP_URL` and `MCP_CONNECTION_NAME` when the settings page is opened, not when it is built, so set
+  them where the web app runs (on Vercel, the project's environment variables, which may be Secrets). If `MCP_URL` is
+  not an `http(s)` address, the settings page says so instead of showing a connect command; a value that could not
+  name a connection stops the page with a message saying why.
 - Never set `NEXT_PUBLIC_LOCAL_TOKEN`. It belongs to the one-computer mode, where there are no accounts.
 - Keep `SUPABASE_DB_SECRET_KEY` and `SUPABASE_DB_POSTGRES_URL` out of the web app and out of anything a browser loads.
 
@@ -157,7 +160,8 @@ npm run start -w @contentskills/preview
 npm run start -w @contentskills/web
 ```
 
-The web app reads its `NEXT_PUBLIC_…` settings while it is built, so set them before `npm run build`.
+The web app reads its `NEXT_PUBLIC_…` settings while it is built, so set them before `npm run build`. `MCP_URL` and
+`MCP_CONNECTION_NAME` are read while it runs.
 
 The preview serves the draft player and the library from a copy of this repository's `library/`, `pipeline/` and
 `gallery/` folders. Make that copy where the preview runs with `npm run pipeline:sync` (it writes `.pipeline/`), or

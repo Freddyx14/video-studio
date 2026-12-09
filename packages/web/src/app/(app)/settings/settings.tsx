@@ -181,7 +181,15 @@ function ApiKeys() {
   );
 }
 
-export function Settings({ mcpUrl, connectionName }: { mcpUrl: string; connectionName: string | null }) {
+export function Settings({
+  mcpUrl,
+  mcpProblem,
+  connectionName,
+}: {
+  mcpUrl: string | null;
+  mcpProblem: string | null;
+  connectionName: string | null;
+}) {
   // "contentskills" unless this site has a name of its own (see page.tsx): then the agent is told the name as well,
   // or it would pick one itself, and the one it picks is "contentskills".
   const command = `claude mcp add --transport http ${connectionName ?? 'contentskills'} ${mcpUrl}`;
@@ -194,26 +202,33 @@ export function Settings({ mcpUrl, connectionName }: { mcpUrl: string; connectio
         <Text c="dimmed">Connect your coding agent, then ask it for a video.</Text>
       </div>
       <Card>
-        <Stack gap="sm">
-          <div>
-            <Text fw={700}>Connect your agent</Text>
-            <Text size="sm">Tell your agent: “{ask}”. Then ask it for a video.</Text>
+        {mcpUrl === null ? (
+          // A wrong setting on the site: no address is better than a command that cannot connect.
+          <Alert color="red" title="The address to connect your agent is not set up on this site">
+            Whoever runs this site needs to fix one setting. {mcpProblem}
+          </Alert>
+        ) : (
+          <Stack gap="sm">
+            <div>
+              <Text fw={700}>Connect your agent</Text>
+              <Text size="sm">Tell your agent: “{ask}”. Then ask it for a video.</Text>
+              <Text size="sm" c="dimmed">
+                {local ? 'Or add this address to any MCP client yourself. On this computer no key or sign-in is needed.' : 'Or add this address to any MCP client yourself. It will open this site to sign you in.'}
+              </Text>
+            </div>
+            <Group gap="xs">
+              <Code style={{ overflowWrap: 'anywhere' }}>{mcpUrl}</Code>
+              <Copy value={mcpUrl} />
+            </Group>
             <Text size="sm" c="dimmed">
-              {local ? 'Or add this address to any MCP client yourself. On this computer no key or sign-in is needed.' : 'Or add this address to any MCP client yourself. It will open this site to sign you in.'}
+              In Claude Code:
             </Text>
-          </div>
-          <Group gap="xs">
-            <Code style={{ overflowWrap: 'anywhere' }}>{mcpUrl}</Code>
-            <Copy value={mcpUrl} />
-          </Group>
-          <Text size="sm" c="dimmed">
-            In Claude Code:
-          </Text>
-          <Group gap="xs">
-            <Code style={{ overflowWrap: 'anywhere' }}>{command}</Code>
-            <Copy value={command} />
-          </Group>
-        </Stack>
+            <Group gap="xs">
+              <Code style={{ overflowWrap: 'anywhere' }}>{command}</Code>
+              <Copy value={command} />
+            </Group>
+          </Stack>
+        )}
       </Card>
       {/* A key is for an agent that cannot sign in through the browser; on the user's own computer none is needed. */}
       {!local && <ApiKeys />}
