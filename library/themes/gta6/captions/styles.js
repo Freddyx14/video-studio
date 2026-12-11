@@ -3,7 +3,9 @@
 // where the MIDDLE of the caption goes. Each style wraps in a lane inside x 35-945 (left of the app's buttons), narrower
 // than the frame by what its tilt, skew and pop add, and sits high enough that a two-line phrase ends above y 1660,
 // where the app safe zone ends for captions, so a storyboard with "captionPlacement": "fixed" shows it there.
-// slam-word slams in from 1.06x (not 2.2x) and sets a long word smaller, for the same reason.
+// slam-word slams in from 1.06x (not 2.2x) and sets a long word smaller, for the same reason, but never under .28 of
+// its size (29 px, above the 28 px the quality check asks of captions); the shared placement (fitCaption in
+// /library/_shared/placement.js) shrinks a word still too wide just enough to fit.
 // Each also starts below y 1470, as low as a graphic's words may reach (the text safe zone), so a caption does not run
 // into a title card: big type stays on one line, two lines only in smaller type, and an entrance or an emphasised word
 // grows inside that band (y 1470-1660).
@@ -62,7 +64,7 @@ export const styles = [
           .cap-slam-word b{font-weight:400;display:inline-block;color:transparent;background:linear-gradient(#fff09a 15%,${YELLOW} 40%,${ORANGE} 62%,${PINK} 88%);-webkit-background-clip:text;background-clip:text;filter:${outlineFilter(.05)}}
           .cap-slam-word b.alt{background:linear-gradient(#d5fff8 15%,${AQUA} 50%,#4aa3ff 90%);-webkit-background-clip:text;background-clip:text}`,
     render: (p, t) => {
-      const w = p.words[Math.max(0, activeIndex(p, t))], q = clamp((t - w.start) / .16), n = Math.round(w.start * 10), size = Math.min(1, 5 / Math.max(1, bare(w.text).length));
+      const w = p.words[Math.max(0, activeIndex(p, t))], q = clamp((t - w.start) / .16), n = Math.round(w.start * 10), size = Math.min(1, Math.max(.28, 5 / Math.max(1, bare(w.text).length)));
       return `<b class="${n % 2 ? 'alt' : ''}" style="font-size:${size}em;transform:scale(${(1.06 - .06 * back(q)).toFixed(3)}) rotate(${n % 2 ? 2 : -2.5}deg)">${esc(bare(w.text))}</b>`;
     },
   },

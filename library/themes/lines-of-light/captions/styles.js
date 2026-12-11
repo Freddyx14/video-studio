@@ -4,7 +4,8 @@
 // Where a style sits: the engine centres the caption on its "bottom" line (.cap has translateY(50%)), so "bottom" is
 // where the MIDDLE of the caption goes. Each style keeps inside x 35-945 (left of the app's buttons) and sits high
 // enough that its longest phrase ends above y 1660, where the app safe zone ends for captions, so a storyboard with
-// "captionPlacement": "fixed" shows it there. A long word, alone or landing with wide tracking, is set smaller to fit.
+// "captionPlacement": "fixed" shows it there. A word too long for that width is not set smaller here: the shared
+// placement (fitCaption in /library/_shared/placement.js) shrinks the caption just enough to fit, so it stays readable.
 // Each also starts below y 1470, as low as a graphic's words may reach (the text safe zone), so a caption does not run
 // into a title card: big type stays on one line, two lines only in smaller type, and an entrance or an emphasised word
 // grows inside that band (y 1470-1660).
@@ -27,8 +28,8 @@ export const styles = [
     css: `.cap-landing{bottom:18.5%;left:20%;right:20%;font:400 5cqw/1.6 Michroma;color:${CORE};text-transform:uppercase}
           .cap-landing span{display:inline-block;padding:0 .14em}`,
     render: (p, t) => eachWord(p, t, (w, i, on, said) => {
-      const a = said ? ease((t - w.start) / .55) : 0, k = clamp((a - .2) / .8), col = land(k), fit = Math.min(1, 8 / Math.max(1, [...bare(w.text)].length));
-      return `<span style="font-size:${fit.toFixed(3)}em;opacity:${said ? Math.min(1, a * 5) : 0};color:${col};letter-spacing:${(.22 + (1 - a) * .1).toFixed(3)}em;text-shadow:${edge(col.replace('rgb', 'rgba').replace(')', `,${(.25 + .5 * (1 - k)).toFixed(2)})`))}">${esc(bare(w.text))}</span>`;
+      const a = said ? ease((t - w.start) / .55) : 0, k = clamp((a - .2) / .8), col = land(k);
+      return `<span style="opacity:${said ? Math.min(1, a * 5) : 0};color:${col};letter-spacing:${(.22 + (1 - a) * .1).toFixed(3)}em;text-shadow:${edge(col.replace('rgb', 'rgba').replace(')', `,${(.25 + .5 * (1 - k)).toFixed(2)})`))}">${esc(bare(w.text))}</span>`;
     }),
   },
   {
@@ -55,8 +56,8 @@ export const styles = [
     group: {maxWords: 1, maxChars: 14},
     css: `.cap-one-word{bottom:18%;font:400 9cqw/1.3 Michroma;text-transform:uppercase}`,
     render: (p, t) => {
-      const w = p.words[0], a = ease((t - w.start) / .5), k = clamp((a - .15) / .85), e = (1 - k) * .06, fit = Math.min(1, 5.2 / Math.max(1, [...bare(w.text)].length));
-      return `<span style="display:inline-block;font-size:${fit.toFixed(3)}em;color:${land(k)};letter-spacing:${(.2 + (1 - a) * .12).toFixed(3)}em;opacity:${Math.min(1, a * 5)};text-shadow:-${e.toFixed(3)}em 0 0 rgba(255,46,64,.8),${e.toFixed(3)}em 0 0 rgba(40,110,255,.8),${edge()}">${esc(bare(w.text))}</span>`;
+      const w = p.words[0], a = ease((t - w.start) / .5), k = clamp((a - .15) / .85), e = (1 - k) * .06;
+      return `<span style="display:inline-block;color:${land(k)};letter-spacing:${(.2 + (1 - a) * .12).toFixed(3)}em;opacity:${Math.min(1, a * 5)};text-shadow:-${e.toFixed(3)}em 0 0 rgba(255,46,64,.8),${e.toFixed(3)}em 0 0 rgba(40,110,255,.8),${edge()}">${esc(bare(w.text))}</span>`;
     },
   },
   {
