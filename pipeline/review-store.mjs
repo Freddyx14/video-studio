@@ -5,8 +5,8 @@
 //     "video": "cut.mp4", "stage": "video", "created": "2026-…Z", "updated": "2026-…Z"}]}
 // "stage" is "video" (a mark on the finished video, the review page) or "storyboard" (a note on one scene of the
 // storyboard before the video is made, the storyboard page; "section" is then the shot or section id).
-// The review page writes it through the local server (dashboard/serve.mjs) and agents through `npm run review`
-// (pipeline/review.mjs); both use this module, so there is one set of rules and every write is atomic.
+// Agents write it through `npm run review` (pipeline/review.mjs), which uses this module, so there is one set of rules
+// and every write is atomic. (The local page server, dashboard/serve.mjs, only reads: notes come from the web app.)
 // Ids are never reused ("lastId"), so a mark can be referred to for good.
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';

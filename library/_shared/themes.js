@@ -4,8 +4,13 @@
 // A UI kit is on-screen app UI that templates need (library/ui/<name>/), with the same folder layout;
 // a storyboard names one as "ui/<name>", e.g. {"piece": "overlays/composer", "theme": "ui/claude"}.
 
-/** Folder of a theme or UI kit, relative to library/: "futuristic" -> "themes/futuristic", "ui/claude" -> "ui/claude". */
-export const themePath = name => String(name).startsWith('ui/') ? String(name) : `themes/${name}`;
+/** Folder of a theme or UI kit, relative to library/: "futuristic" -> "themes/futuristic", "ui/claude" -> "ui/claude".
+ *  Only a plain name is a theme: anything else (a "..", a slash, a query) could point a page at a folder that is not a theme. */
+export const themePath = name => {
+  const value = String(name);
+  if (!/^(ui\/)?[a-z0-9][a-z0-9-]*$/.test(value)) throw Error(`"${value.slice(0, 60)}" is not a theme name: a theme is named in lowercase letters, digits and hyphens, e.g. "minimal" or "ui/claude".`);
+  return value.startsWith('ui/') ? value : `themes/${value}`;
+};
 
 
 // Shared pieces (library/_shared/common/<category>/pieces/<name>.js, same layout as a theme) are drawn once and worn by

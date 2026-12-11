@@ -17,7 +17,7 @@
 // 6. The user's notes (review.json) and the undo history move onto the new timeline too.
 // The CLI waits for sections being drawn or spliced (their frames are on the old timeline), then takes the render lock;
 // edit/.trimming tells a patch starting meanwhile to wait for it. Only the trimmed sections are busy (dashboard jobs).
-// The review page's trim buttons (cut a scene's start to the playhead, or the playhead to its end) call this through POST /api/projects/<name>/trim (dashboard/serve.mjs).
+// The web app's trim buttons (cut a scene's start to the playhead, or the playhead to its end) start it as a "trim" job.
 import {spawnSync} from 'node:child_process';
 import {copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';

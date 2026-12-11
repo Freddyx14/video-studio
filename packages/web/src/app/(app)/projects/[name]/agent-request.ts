@@ -2,10 +2,10 @@ import type { Mark } from '@contentskills/api-schema';
 
 /**
  * What the open-source editor hands an agent for "Fix Now", "Apply now" and
- * "Make a new version" (dashboard/serve.mjs: segmentPrompt, applyPrompt), in
- * the hosted service's terms. There the editor can start an agent on the
- * user's machine; here the agent is whichever one the user has connected, so
- * the request is copied for them to paste into its chat.
+ * "Make a new version" (once segmentPrompt and applyPrompt in dashboard/serve.mjs),
+ * in the hosted service's terms. The agent is whichever one the user has
+ * connected, so the request is copied for them to paste into its chat: nothing
+ * here starts an agent.
  */
 export function noteRequest(project: string, mark: Pick<Mark, 'id' | 'section' | 'start' | 'end' | 'note' | 'shots'>, footage: boolean): string {
   const where = mark.section ? `section "${mark.section}" (${mark.start.toFixed(2)}–${mark.end.toFixed(2)} s)` : `${mark.start.toFixed(2)}–${mark.end.toFixed(2)} s`;

@@ -58,7 +58,7 @@ export function mount(el, props = defaults) {
       popIn(svg, t, p.popAt, `translate(-50%,-50%) translateX(${st ? k : 0}px)`, {d: .5, from: .85});
       val.setAttribute('stroke-dasharray', arc(f));
       popIn(cmp, t, p.popAt + .1, 'translate(-50%,-50%)');
-      num.innerHTML = t < p.fillAt ? '' : `${tick(t, p.fillAt, p.fillFor, p.value).toFixed(1)}<span style="font-size:.32em;color:${M.fieldDim};letter-spacing:0;font-weight:600">/${p.max}</span>`;
+      num.innerHTML = t < p.fillAt ? '' : `${tick(t, p.fillAt, p.fillFor, p.value).toFixed(1)}<span style="font-size:.32em;color:${M.fieldDim};letter-spacing:0;font-weight:600">/${esc(p.max)}</span>`;
       popIn(num, t, p.fillAt, 'translate(-50%,-50%)', {d: .3, from: .9});
       popIn(lab, t, p.fillAt + .1, 'translate(-50%,-50%)');
       if (note) popIn(note, t, p.fillAt + .3, 'translate(-50%,-50%)');

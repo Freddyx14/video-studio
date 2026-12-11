@@ -249,8 +249,12 @@ export const jolt = (t, at, amount = 12) => t < at + .14 ? 0 : amount * Math.exp
 export const loadImage = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.onload = () => im.decode().then(() => ok(im), () => ok(im)); im.onerror = () => ok(null); im.src = src.startsWith('/') || /^(https?:|data:)/.test(src) ? src : '/' + src; });
 export const url = src => !src ? '' : src.startsWith('/') || /^(https?:|data:)/.test(src) ? src : '/' + src;
 
+/** A colour from props, safe to put in markup: a hex, rgb()/hsl(), a colour name or a var(); anything else is currentColor. */
+export const colour = c => /^(#[0-9a-fA-F]{3,8}|(rgb|hsl)a?\([\d\s.,%a-z/+-]*\)|[a-zA-Z]+|var\(--[\w-]+\))$/.test(String(c ?? '').trim()) ? String(c).trim() : 'currentColor';
+/** A size in px from props, safe to put in markup. */
+const sizeOf = n => Number.isFinite(Number(n)) ? Number(n) : 0;
 /** A GitHub-like octocat mark as inline SVG (simple, drawn from primitives; no logo file). */
-export const MARK_GITHUB = (size, color) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="${color}"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
+export const MARK_GITHUB = (size, color) => `<svg width="${sizeOf(size)}" height="${sizeOf(size)}" viewBox="0 0 16 16" fill="${colour(color)}"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
 /** Small line icons for rows and labels, drawn in currentColor. */
 export const ICONS = {
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 7l7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -267,14 +271,14 @@ export const ICONS = {
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   search: '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 };
-export const icon = (name, size = 32, color = 'currentColor') => ICONS[name] ? `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="display:block;color:${color}">${ICONS[name]}</svg>` : '';
+export const icon = (name, size = 32, color = 'currentColor') => Object.hasOwn(ICONS, name) ? `<svg width="${sizeOf(size)}" height="${sizeOf(size)}" viewBox="0 0 24 24" style="display:block;color:${colour(color)}">${ICONS[name]}</svg>` : '';
 /** Content for a tile or row: an image path, an icon name ("icon:check"), or text / emoji / glyph. */
 export function content(value, size, color) {
   const v = String(value ?? '');
-  if (/\.(png|jpe?g|webp|svg|gif)$/i.test(v)) return `<img src="${esc(url(v))}" style="width:${size}px;height:${size}px;object-fit:contain;display:block">`;
+  if (/\.(png|jpe?g|webp|svg|gif)$/i.test(v)) return `<img src="${esc(url(v))}" style="width:${sizeOf(size)}px;height:${sizeOf(size)}px;object-fit:contain;display:block">`;
   if (v.startsWith('icon:')) return icon(v.slice(5), size, color);
   if (v === 'github') return MARK_GITHUB(size, color);
-  return `<span style="font:800 ${size * ([...v].length > 2 ? .42 : .8)}px/1 Inter;color:${color};letter-spacing:-.02em">${esc(v)}</span>`;
+  return `<span style="font:800 ${sizeOf(size) * ([...v].length > 2 ? .42 : .8)}px/1 Inter;color:${colour(color)};letter-spacing:-.02em">${esc(v)}</span>`;
 }
 
 // ---------------------------------------------------------------- shorthands for pieces
@@ -283,7 +287,7 @@ export const popIn = (node, t, at, base = '', o = {}) => set(node, popStyle(pop(
 /** A number counting up from `from` to `to` between at and at + d (fast start, soft landing). */
 export const tick = (t, at, d, to, from = 0) => from + (to - from) * expo(span(t, at, d));
 /** A status ring that spins until `at`, for a row that is "working". */
-export const SPIN = color => `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="${color}" stroke-opacity=".2" stroke-width="4"/><path d="M17 4a13 13 0 0113 13" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/></svg>`;
+export const SPIN = color => `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="${colour(color)}" stroke-opacity=".2" stroke-width="4"/><path d="M17 4a13 13 0 0113 13" fill="none" stroke="${colour(color)}" stroke-width="4" stroke-linecap="round"/></svg>`;
 
 /**
  * A small vertical video (a 9:16 card) of someone talking to camera that can be shown raw or edited.
