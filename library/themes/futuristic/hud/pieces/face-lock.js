@@ -24,7 +24,7 @@ export function mount(el, props = defaults) {
   return {
     seek(t) {
       // `at` is the video time this overlay started, so the reticle follows the face in footage time.
-      const b = props.locate ? props.locate(t + (props.at ?? 0)) : boxAt(props, t + (props.at ?? 0)), W = FRAME.width, H = FRAME.height, lockIn = span(t, 0, .45), grow = mix(1.5, 1, lockIn);
+      const b = props.locate ? props.locate(t + (props.origin ?? 0)) : boxAt(props, t + (props.origin ?? 0)), W = FRAME.width, H = FRAME.height, lockIn = span(t, 0, .45), grow = mix(1.5, 1, lockIn);
       // Sized from the face width, and capped so a close-up face does not fill the frame with rings.
       const w = Math.min(b.w * W * 1.1, W * .62) * grow, h = Math.min(b.h * H * 1.02, w * 1.3), cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, r = w * .62;
       root.attr('opacity', presence(t, props.life));

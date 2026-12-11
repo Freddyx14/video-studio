@@ -64,7 +64,9 @@ export async function run({project, storyboard, renderMode, embed = false}) {
       }
     } else if (overlay.region) box(host, overlay.region); else Object.assign(host.style, {position: 'absolute', inset: '0'});
     outer.style.visibility = 'hidden'; parent.append(outer);
-    const props = {...overlay.props, life: overlay.life + (overlay.offset ?? 0), at: overlay.start - (overlay.offset ?? 0), locate, project: stats};
+    // "origin": the video's time at the piece's own 0, so a face-following piece asks locate(origin + t). "at" stays the
+    // piece's own (a delay before it animates), never the overlay's start.
+    const props = {...overlay.props, life: overlay.life + (overlay.offset ?? 0), origin: overlay.start - (overlay.offset ?? 0), locate, project: stats};
     if (overlay.region && !overlay.cutaway) props.clear ??= true;      // a card floating over footage is see-through
     const piece = await loadPiece(host, overlay.piece, props, from, from === themeName ? style : null);      // an accent theme keeps its own look
     for (const child of host.children) Object.assign(child.style, {display: 'block', width: '100%', height: '100%'});

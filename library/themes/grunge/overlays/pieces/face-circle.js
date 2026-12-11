@@ -21,7 +21,7 @@ export function mount(el, props = defaults) {
   const tag = root.append('g'); const c = chip(tag.append('g'), up(props.label), {size: 54, fill: C.bone, seedv: 3, tape: true});
   let len = 0, lastD = '';
   return {seek(t) {
-    const s = st.tick(t), h = hold(t), ft = Math.floor((t + (props.at ?? 0)) * 8) / 8, b = props.locate ? props.locate(ft) : boxAt(props, ft), x = leave(t, props.life), o = presence(t, props.life) * (x > .5 ? 0 : 1);
+    const s = st.tick(t), h = hold(t), ft = Math.floor((t + (props.origin ?? 0)) * 8) / 8, b = props.locate ? props.locate(ft) : boxAt(props, ft), x = leave(t, props.life), o = presence(t, props.life) * (x > .5 ? 0 : 1);
     const cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, rx = b.w * W * .68, ry = b.h * H * .66, d = scribble.circle(cx, cy, rx, ry, 3 + (s % 3) * 5.3);
     ring.attr('d', d); ringShade.attr('d', d); if (d !== lastD) { len = ring.node().getTotalLength(); lastD = d; }
     const q = span(h, .05, .4), dash = q >= 1 ? null : `${len * q} ${len}`; ring.attr('stroke-dasharray', dash).attr('opacity', q > 0 ? o : 0); ringShade.attr('stroke-dasharray', dash).attr('opacity', q > 0 ? o * .5 : 0);

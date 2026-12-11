@@ -21,7 +21,7 @@ export function mount(el, props = defaults) {
   return {
     seek(t) {
       // `at` is the video time this overlay started, so the tag follows the face in footage time.
-      const b = props.locate ? props.locate(t + (props.at ?? 0)) : boxAt(props, t + (props.at ?? 0)), W = FRAME.width, H = FRAME.height;
+      const b = props.locate ? props.locate(t + (props.origin ?? 0)) : boxAt(props, t + (props.origin ?? 0)), W = FRAME.width, H = FRAME.height;
       const x0 = Math.max(30, b.x * W - 20), x1 = Math.min(W - 30, (b.x + b.w) * W + 20), y0 = Math.max(260, b.y * H - 40), y1 = Math.min(H - 300, (b.y + b.h) * H + 30), cx = (x0 + x1) / 2;
       root.attr('opacity', presence(t, props.life) * (1 - leave(t, props.life)));
       marks.forEach((m, i) => { const k = pop(t, .1 + i * .05) * (props.corners ? 1 : 0), grow = (1 - span(t, .1, .3)) * 60; place(m, i % 2 ? x1 + grow : x0 - grow, i < 2 ? y0 - grow : y1 + grow, k, [0, 90, 270, 180][i]); });

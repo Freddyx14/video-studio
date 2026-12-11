@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   const lineSets = [0, 1, 2].map(k => zoomLinesPath(0, 0, 900, 4200, {n: 64, seed: k * 7 + 1, thick: 1.4}));
   return {
     seek(t) {
-      const at = t + (props.at ?? 0), b = props.locate ? props.locate(at) : props.box, cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, k = boil(t, 3, 12);
+      const at = t + (props.origin ?? 0), b = props.locate ? props.locate(at) : props.box, cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, k = boil(t, 3, 12);
       const open = easeIn(span(t, props.hold, meta.duration - props.hold - .1)), r = (Math.max(b.w * W, b.h * H * .8) * .78) * (1.25 - .25 * easeOut(span(t, .04, .16))) * (1 + open * 5.5), m = `matrix(${r / 1000} 0 0 ${r / 1000 * 1.12} ${cx} ${cy})`;
       // The hole is the burst path transformed by hand into frame space so one path can hold both outlines.
       const hole = holes[k].replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, px, py) => `${(px * r / 1000 + cx).toFixed(1)} ${(py * r / 1000 * 1.12 + cy).toFixed(1)}`);

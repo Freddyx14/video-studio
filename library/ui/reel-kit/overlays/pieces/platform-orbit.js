@@ -57,7 +57,7 @@ export function mount(el, props = defaults) {
   const boxAt = t => (p.locate ? p.locate(t) : p.box);
   return {
     seek(t) {
-      const f = boxAt((p.at ?? 0) + t), head = p.around === 'head', cx = (f.x + f.w / 2) * W;
+      const f = boxAt((p.origin ?? 0) + t), head = p.around === 'head', cx = (f.x + f.w / 2) * W;
       // a tilted ring. Default (around "chin"): centred about the chin, the back arc behind the head, the front arc below the chin.
       // around "head": a flatter ring at the crown, like a halo: the back arc rises above the hair, the front arc dips across the hairline, the sides beside the temples
       const cy = (head ? (f.y - f.h * .26) * H : (f.y + f.h * .85) * H) - (+p.rise || 0);      // rise: px to lift the ring (keep the badges off a forehead)

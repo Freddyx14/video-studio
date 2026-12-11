@@ -16,7 +16,7 @@ export function mount(el, props = defaults) {
   const star = spark(root, 0, 0, 40, C.white);
   return {
     seek(t) {
-      const x = leave(t, props.life), at = t + (props.at ?? 0), b = props.locate ? props.locate(at) : boxAt(props, at), cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, rx = Math.min(b.w * W * .76, W * .5), ry = b.h * H * .72, q = span(t, 0, .35), s = spring(q) * (1 - x);
+      const x = leave(t, props.life), at = t + (props.origin ?? 0), b = props.locate ? props.locate(at) : boxAt(props, at), cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, rx = Math.min(b.w * W * .76, W * .5), ry = b.h * H * .72, q = span(t, 0, .35), s = spring(q) * (1 - x);
       marks.attr('d', sets[boil(t, 3, 9)]);
       ring.attr('transform', `translate(${cx} ${cy}) scale(${rx / 1000 * (1.5 - .5 * s)} ${ry / 1000 * (1.5 - .5 * s)})`).attr('opacity', q > 0 && x < 1 ? 1 : 0);
       // The balloon sits above the head, pushed inside the frame; its tail drops to the top of the head.

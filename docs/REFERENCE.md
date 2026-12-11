@@ -290,7 +290,9 @@ Each entry holds until the next one:
   long settle — the default), `smooth`, `linear` or `back` (a small overshoot).
 - `backdrop` is what shows around the window: `"blur"` (a blurred, enlarged, dimmed copy of the clip — the default) or a
   `"#rrggbb"` colour. Graphics sit on it like on footage; an overlay with `"behind": true` is drawn under the window instead.
-- `props.locate` (what face-following pieces use) reports the face where it ends up after zooms and layouts.
+- `props.locate` (what face-following pieces use) reports the face where it ends up after zooms and layouts. It takes the
+  video's time: a piece asks `props.locate(props.origin + t)`, where `props.origin` is the video's time at the piece's own
+  0. `props.at` is never overwritten: it stays the piece's own (a delay before it animates).
 - The draft player and the combiner both place the picture with `panesAt()` in the pipeline's `timeline.js`, so they agree.
   Storyboards without `"layouts"` are composited exactly as before.
 

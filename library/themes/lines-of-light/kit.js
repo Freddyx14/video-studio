@@ -385,7 +385,7 @@ export const band = (lg, y0, y1, a = 1) => plate(lg, 40, y0, layersOf(lg).st.W -
 export const presence = (t, life, fade = .3) => clamp(t / fade) * (life ? 1 - span(t, life - fade, fade) : 1);
 export const leave = (t, life, len = .6) => life ? span(t, life - len, len) : 0;
 export function faceAt(props, t) {
-  if (props.locate) return props.locate(t + (props.at ?? 0));
+  if (props.locate) return props.locate(t + (props.origin ?? 0));
   const track = props.track; if (!track?.length) return props.box ?? {x: .3, y: .3, w: .4, h: .22};
   let i = track.findIndex(s => s[0] > t); if (i < 0) i = track.length - 1;
   const a = track[Math.max(0, i - 1)], b = track[i], q = b[0] > a[0] ? clamp((t - a[0]) / (b[0] - a[0])) : 0;

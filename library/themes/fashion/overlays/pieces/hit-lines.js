@@ -7,7 +7,7 @@ export const meta = {duration: .7, live: true};
 export const defaults = {n: 26, seconds: .45, reach: 1, accent: 'poppy', colors: null, hot: .2, seed: 3};
 
 export function mount(el, props = defaults) {
-  const st = stage(el, {mode: 'overlay', accent: props.accent}), g = st.root.append('g').attr('filter', st.soft).append('g'), locate = props.locate ?? (() => ({x: .3, y: .36, w: .4, h: .26})), at = props.at ?? 0;
+  const st = stage(el, {mode: 'overlay', accent: props.accent}), g = st.root.append('g').attr('filter', st.soft).append('g'), locate = props.locate ?? (() => ({x: .3, y: .36, w: .4, h: .26})), at = props.origin ?? 0;
   const lines = Array.from({length: props.n}, (_, i) => ({a: (i + hash(i, props.seed) * .7) / props.n * Math.PI * 2, len: .5 + hash(i, props.seed + 1), delay: hash(i, props.seed + 2) * .08, hot: hash(i, props.seed + 4) < props.hot, tint: props.colors ? tone(props.colors[Math.floor(hash(i, props.seed + 6) * props.colors.length)]) : null, node: g.append('line').attr('stroke-linecap', 'butt')}));
   const ring = g.append('ellipse').attr('fill', 'none').attr('stroke', C.white).attr('stroke-width', 3);
   return {

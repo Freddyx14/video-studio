@@ -28,7 +28,7 @@ export function mount(el, props = defaults) {
     return g;
   });
   return {seek(t) {
-    const f = (p.locate ? p.locate(t + (p.at ?? 0)) : null) ?? p.box;
+    const f = (p.locate ? p.locate(t + (p.origin ?? 0)) : null) ?? p.box;
     const row = Math.min(p.gap, (W - 2 * SIDE - s) / Math.max(1, n - 1)), span = row * (n - 1);
     const cx = clamp((f.x + f.w / 2) * W, SIDE + s / 2 + span / 2, W - SIDE - s / 2 - span / 2);
     const floor = Math.max(TOP + s + p.hop, (f.y - p.clear * f.h) * H);                // where their feet stand: on the hair, below the top bar

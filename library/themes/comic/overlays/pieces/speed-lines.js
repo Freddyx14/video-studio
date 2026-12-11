@@ -14,7 +14,7 @@ export function mount(el, props = defaults) {
   const lines = g.append('path').attr('fill', tone(props.color));
   return {
     seek(t) {
-      const x = leave(t, props.life), at = t + (props.at ?? 0), b = props.locate ? props.locate(at) : props.box, cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, q = span(t, 0, .3);
+      const x = leave(t, props.life), at = t + (props.origin ?? 0), b = props.locate ? props.locate(at) : props.box, cx = (b.x + b.w / 2) * W, cy = (b.y + b.h / 2) * H, q = span(t, 0, .3);
       lines.attr('d', sets[boil(t, 3, 10)]);
       g.attr('transform', `translate(${cx} ${cy}) scale(${.82 * (1.9 - .9 * easeOut(q) + x * 1.2)} ${1.22 * (1.9 - .9 * easeOut(q) + x * 1.2)})`).attr('opacity', q > 0 ? 1 : 0);
     },

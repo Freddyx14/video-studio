@@ -8,7 +8,7 @@ export const meta = {duration: 3, live: true};
 export const defaults = {word: 'Watch', kicker: '', side: 'above', gap: .16, width: 1.25, face: 'wide', maxSize: 190, speed: 1.6, accent: 'poppy', color: 'white'};
 
 export function mount(el, props = defaults) {
-  const st = stage(el, {mode: 'overlay', accent: props.accent}), tall = props.face === 'tall', role = tall ? 'tall' : 'wide', locate = props.locate ?? (() => ({x: .3, y: .36, w: .4, h: .26})), at = props.at ?? 0;
+  const st = stage(el, {mode: 'overlay', accent: props.accent}), tall = props.face === 'tall', role = tall ? 'tall' : 'wide', locate = props.locate ?? (() => ({x: .3, y: .36, w: .4, h: .26})), at = props.origin ?? 0;
   const f0 = locate(at), base = f0.w * 1080 * props.width, size = Math.min(props.maxSize, wordFit(props.word, base, props.maxSize * 2, props.face)), cap = capH(size, {role});
   const g = st.root.append('g').attr('filter', st.soft).append('g'), w = word(g, props.word, 0, cap / 2, size, {face: props.face, color: props.color === 'accent' ? st.ink.accent : C.white}), kicker = label(g, 0, -cap / 2 - 30, props.kicker, {size: 24, anchor: 'middle'});
   return {
