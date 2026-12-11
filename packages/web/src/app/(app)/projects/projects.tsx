@@ -85,7 +85,7 @@ export function Projects() {
         </Group>
         {shown.length === 0 && (
           <Text size="sm" c="dimmed">
-            {filter === 'archived' ? 'Nothing is archived.' : filter === 'all' && live.length === 0 ? 'All your videos are archived. See “Archived”.' : filter === 'final' ? 'No finished videos yet. Press “Finish video” on a video you are happy with.' : 'Every video here is finished.'}
+            {filter === 'archived' ? 'Nothing is archived.' : filter === 'all' && live.length === 0 ? 'All your videos are archived. See “Archived”.' : filter === 'final' ? 'No finished videos yet. Press “Finish video” on a video you are happy with.' : 'No videos in progress.'}
           </Text>
         )}
         <SimpleGrid cols={{ base: 1, xs: 2, sm: 3, lg: 4, xl: 5 }}>

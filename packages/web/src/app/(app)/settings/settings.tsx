@@ -221,7 +221,8 @@ export function Settings({
               <Copy value={mcpUrl} />
             </Group>
             <Text size="sm" c="dimmed">
-              In Claude Code:
+              {/* The repository carries .mcp.json, so Claude Code opened in that folder offers the connection itself. */}
+              {local ? 'In Claude Code, open the ContentSkills folder and approve the server it offers: the folder carries the connection (.mcp.json). Anywhere else:' : 'In Claude Code:'}
             </Text>
             <Group gap="xs">
               <Code style={{ overflowWrap: 'anywhere' }}>{command}</Code>
