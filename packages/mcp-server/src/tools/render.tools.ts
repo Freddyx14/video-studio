@@ -123,6 +123,7 @@ const startJob = defineTool({
       fps: Type.Optional(Type.Integer({ description: 'For "frames" mode "run": frames per second (default 6).' })),
       noCheck: Type.Optional(Type.Boolean({ description: 'For "frames": true skips the preview quality check afterwards.' })),
       noSound: Type.Optional(Type.Boolean({ description: 'For "lean": true leaves the sound out.' })),
+      captions: Type.Optional(Type.Union([Type.Literal('browser'), Type.Literal('ass'), Type.Literal('off')], { description: 'For "lean": how the captions are drawn. "browser" (default) draws them in the page; "ass" burns the storyboard’s caption style in with ffmpeg (quicker; the same font and colours, no motion, and a style built by a helper falls back to plain captions); "off" renders with no captions.' })),
       replaceWords: Type.Optional(Type.Boolean({ description: 'For "transcribe": true makes the transcript the project’s word timings (re-transcribe after a cut).' })),
       preview: Type.Optional(Type.Boolean({ description: 'For "qa": true checks placement, captions and text before the video is made (npm run qa -- --preview).' })),
       qaWarn: Type.Optional(Type.Boolean({ description: 'For "make": true finishes successfully even when the quality check has findings (they are still reported in the log). Use only when the user accepts the findings.' })),

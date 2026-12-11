@@ -28,7 +28,7 @@ if (!project) {
 } else {
   if (renderMode) document.body.classList.add('render');
   const storyboard = await (await fetch(`/projects/${project}/storyboard.json`, {cache: 'no-store'})).json();
-  if (storyboard.footage) await (await import('./footage.js')).run({project, storyboard, renderMode, embed});   // recorded clip + graphics
+  if (storyboard.footage) await (await import('./footage.js')).run({project, storyboard, renderMode, embed, captionsOff: params.get('captions') === 'off'});   // recorded clip + graphics
   else {
   const voiceResponse = await fetch(`/projects/${project}/voice/voice.json`, {cache: 'no-store'});
   const voice = voiceResponse.ok ? await voiceResponse.json() : null;

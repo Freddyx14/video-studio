@@ -49,7 +49,7 @@ export function commandsFor(kind: JobKind, context: { project: string; input: Re
       // Drawn from the brand workspace by carousel.ts, never through a project.
       return [];
     case 'lean':
-      return [{ label: 'Making a quick draft', script: 'lean-make.mjs', args: [project, ...(context.input.scale === 0.5 ? ['--scale', '0.5'] : []), ...flag('--from', context.input.from), ...flag('--to', context.input.to), ...(context.input.noSound === true ? ['--no-sound'] : [])] }];
+      return [{ label: 'Making a quick draft', script: 'lean-make.mjs', args: [project, ...(context.input.scale === 0.5 ? ['--scale', '0.5'] : []), ...flag('--from', context.input.from), ...flag('--to', context.input.to), ...(context.input.noSound === true ? ['--no-sound'] : []), ...(typeof context.input.captions === 'string' && context.input.captions !== 'browser' ? ['--captions', context.input.captions] : [])] }];
     case 'combine':
       return [{ label: 'Combining the video', script: 'combine.mjs', args: [project, '--scale', context.input.scale === 0.5 ? '0.5' : '1', ...(context.input.partial === true ? ['--partial'] : []), ...(context.input.all === true ? ['--all'] : []), ...(context.input.noCache === true ? ['--no-cache'] : [])] }];
     case 'trial':

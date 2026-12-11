@@ -128,6 +128,8 @@ export const jobs = {
         /** For `frames`: skip the preview quality check afterwards. For `lean`: no sound. */
         noCheck: Type.Optional(Type.Boolean()),
         noSound: Type.Optional(Type.Boolean()),
+        /** For `lean`: how the captions are drawn. `browser` (default) draws them in the page; `ass` burns the storyboard's caption style in with ffmpeg from a subtitle file (same look, no motion); `off` renders with no captions. */
+        captions: Type.Optional(Type.Union([Type.Literal('browser'), Type.Literal('ass'), Type.Literal('off')])),
         /** For `combine`: leave out shots with no usable piece (`partial`), or include every shot with its first candidate that is not rejected (`all`). */
         partial: Type.Optional(Type.Boolean()),
         all: Type.Optional(Type.Boolean()),
