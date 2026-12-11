@@ -7,6 +7,7 @@ keep their own licences. Each licence text sits beside the file it covers.
 | --- | --- | --- |
 | D3 7.9.2 | `library/_shared/vendor/d3-7.9.2.min.js` | `library/_shared/vendor/D3-LICENSE` |
 | three.js 0.160.1 | `library/_shared/vendor/three-0.160.1.min.js` | `library/_shared/vendor/three-LICENSE.txt` |
+| GSAP 3.12.5 | `library/_shared/vendor/gsap-3.12.5.min.js` | `library/_shared/vendor/gsap-LICENSE.md` |
 | lottie-web 5.12.2 | `library/_shared/vendor/lottie-5.12.2.min.js` | `library/_shared/vendor/lottie-LICENSE.md` |
 | YuNet face detector | `library/models/yunet/` | `library/models/yunet/YUNET-LICENSE` |
 | PP-HumanSeg person segmentation | `library/models/pphumanseg/` | `library/models/pphumanseg/LICENSE` |

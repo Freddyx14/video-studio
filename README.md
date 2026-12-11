@@ -198,6 +198,7 @@ agent ("make me a theme from minimal with my colours and the Sora font").
 | <img src="docs/readme/effects/app-strike.jpg" width="110" alt="app-strike"> | `app-strike` | Editing-app tiles pop in and get red crosses. |
 | <img src="docs/readme/effects/screen-scroll.jpg" width="110" alt="screen-scroll"> | `screen-scroll` | A browser window scrolls down a tall screenshot with a cursor, like a screen recording. |
 | <img src="docs/readme/effects/proof-deck.jpg" width="110" alt="proof-deck"> | `proof-deck` | Stills from the finished edit are dealt like tilted cards behind you. |
+| <img src="docs/readme/effects/edit-looks.jpg" width="110" alt="edit looks"> | `myth_marker`, `poll_glass` and 28 more | Thirty designed edit effects: a huge word behind your head and a card, chart or panel under your face (a myth slashed, a poll, a streak grid, a split-flap countdown, a podcast player, a chalk cheat sheet), every piece entering with overshoot. Ask for one by name with `/make-video`, like the other edit effects ("put the poll look at 4 seconds"). |
 | <img src="docs/readme/effects/backdrop.jpg" width="110" alt="backdrop"> | `backdrop` | An accent-colour background with soft top-light and a drifting grid. |
 
 **Everything else**

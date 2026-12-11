@@ -20,27 +20,29 @@ import lighting as _L
 from element_fx import chip as _chip
 
 HERE = Path(__file__).resolve().parent / 'edit-fx' / '3d'
+WEB = HERE.parent / 'web'                    # the web edit effects (HTML, SVG and GSAP): same bridge, their own page
 W, H = 1080, 1920
 
 
-def stamp(name):
+def stamp(name, web=False):
     """A fingerprint of every file the browser runs for `name` (the cache re-makes its chunks when one changes)."""
     h = hashlib.sha1()
-    for f in ('stage3d.js', 'page.html', 'server.mjs', f'{name}.js', '../../vendor/three-0.160.1.min.js'):
-        p = HERE / f
-        h.update(f.encode()); h.update(p.read_bytes() if p.exists() else b'missing')
+    files = ([WEB / 'stage.js', WEB / 'page.html', WEB / 'base.css', WEB / f'{name}.js', HERE.parent.parent / 'vendor' / 'gsap-3.12.5.min.js'] if web else
+             [HERE / 'stage3d.js', HERE / 'page.html', HERE / f'{name}.js', HERE.parent.parent / 'vendor' / 'three-0.160.1.min.js']) + [HERE / 'server.mjs']
+    for p in files:
+        h.update(p.name.encode()); h.update(p.read_bytes() if p.exists() else b'missing')
     return h.hexdigest()
 
 
 class _Browser:
     """One headless page for this process, opened on first use and closed at exit."""
-    def __init__(self):
-        self.proc, self.dir, self.n, self.loaded, self.lock = None, None, 0, None, threading.Lock()
+    def __init__(self, page='_shared/edit-fx/3d/page.html'):
+        self.page, self.proc, self.dir, self.n, self.loaded, self.lock = page, None, None, 0, None, threading.Lock()
 
     def _start(self):
         node = shutil.which('node') or 'node'
         self.dir = tempfile.mkdtemp(prefix='edit3d-')
-        self.proc = subprocess.Popen([node, str(HERE / 'server.mjs'), self.dir], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.proc = subprocess.Popen([node, str(HERE / 'server.mjs'), self.dir, self.page], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, text=True, encoding='utf-8', bufsize=1)
         self._read()
         atexit.register(self.close)
@@ -65,7 +67,7 @@ class _Browser:
         self.proc = None
 
 
-_B = _Browser()
+_B3, _BW = _Browser(), _Browser('_shared/edit-fx/web/page.html')
 
 
 def _plate(img, M2):
@@ -105,9 +107,12 @@ def _options(o):
     return V
 
 
-def make(name):
-    """The effect function for edit-fx/3d/<name>.js. Every prop except SKIP goes to the page (unknown ones are ignored there)."""
-    code = stamp(name)
+def make(name, web=False):
+    """The effect function for edit-fx/3d/<name>.js (web: edit-fx/web/<name>.js). Every prop except SKIP goes to the page
+    (unknown ones are ignored there)."""
+    code = stamp(name, web)
+    _B = _BW if web else _B3
+    kind = 'web' if web else '3D'
 
     def ask(V, q):
         """One request to the page. When the page itself answers with an error, say which effect and which options: its own
@@ -116,7 +121,7 @@ def make(name):
         except RuntimeError as err:
             if not str(err).startswith('3D effect: '): raise          # the page is gone: that message says what to install
             said = str(err)[len('3D effect: '):].splitlines()[0][:200]
-            raise RuntimeError(f'3D edit effect {name}: these options could not be drawn: {json.dumps(V)} ({said}). Its options are short lines of text '
+            raise RuntimeError(f'{kind} edit effect {name}: these options could not be drawn: {json.dumps(V)} ({said}). Its options are short lines of text '
                                f'(a word or two each) and colours such as "#D8321C"; library/_shared/edit-fx/catalog.json has an example.') from None
 
     def fx(img, progress, amount, frame, seed, props=None):

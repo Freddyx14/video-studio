@@ -1,5 +1,5 @@
 // Draws the 3D edit effects (page.html) in the headless browser, one frame at a time, for edit3d.py.
-//   node server.mjs <input dir>
+//   node server.mjs <input dir> [page]   (page: under library/, default _shared/edit-fx/3d/page.html; the web effects use ../web/page.html)
 // Reads one JSON request per line on stdin, answers one JSON line on stdout:
 //   {"op":"load","name":"claw_machine","props":{...}}            -> {"ok":true,"duration":3.7}
 //   {"op":"frame","t":1.2,"n":7,"head":{...},"out":"<jpg path>"} -> {"ok":true}  (reads frame.jpg, person.png, plate.jpg, mask.png from <input dir>)
@@ -16,7 +16,8 @@ import {browserBinary} from '../../../../pipeline/tools.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url)), ROOT = realpathSync(resolve(HERE, '../../..'));      // ROOT = library/
 const INPUT = realpathSync(resolve(process.argv[2] ?? '.'));
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml'};
+const PAGE = ['_shared/edit-fx/3d/page.html', '_shared/edit-fx/web/page.html'].find(p => p === process.argv[3]) ?? '_shared/edit-fx/3d/page.html';
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml'};
 
 // files: /__in/<name> from the input dir, everything else from library/. Only the page this process opens is answered:
 // its requests carry KEY (set on the page below), so another program on this computer cannot read the frames of the
@@ -82,7 +83,7 @@ await page('Network.enable');
 await page('Network.setExtraHTTPHeaders', {headers: {'x-edit3d': KEY}});
 let loaded = null;
 const open = async () => {
-  await page('Page.navigate', {url: `http://127.0.0.1:${port}/_shared/edit-fx/3d/page.html`});
+  await page('Page.navigate', {url: `http://127.0.0.1:${port}/${PAGE}`});
   for (let i = 0; !(await evaluate('!!(window.edit3d && document.readyState === "complete")').catch(() => false)); i++) {
     if (i > 150) throw Error('The 3D page did not load within 30s' + (errors.length ? ': ' + errors[0] : ''));
     await new Promise(r => setTimeout(r, 200));

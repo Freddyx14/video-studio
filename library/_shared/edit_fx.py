@@ -8,6 +8,10 @@
   giant_city       she towers over a miniature night city; the tower windows spell a word
   schedule_week    her clips land in a week calendar and nine platform badges get their checks (Blotato)
 
+Web ones (edit3d.py with web=True, one file each in edit-fx/web/; the list is NAMESWEB below, how to write one in edit-fx/web/README.md):
+  thirty designed looks: huge type, charts, cards and panels behind her head and under her face, every piece entering with
+  overshoot (myth_marker, roadmap_metro, poll_glass, streak_grid, coming_soon_splitflap, ...)
+
 3D ones (edit3d.py, one file each in edit-fx/3d/: real three.js objects in front of and behind her, with shadows on both):
   claw_machine     the shot becomes a claw machine full of capsules; the claw grabs her head, lifts her, then slips
   foil_inflate     limp foil balloon letters fill with air, pop to full size, then foil confetti
@@ -124,3 +128,20 @@ EDIT = {n: _Later(n) for n in NAMES}
 NAMES3D = ('claw_machine', 'foil_inflate', 'gift_unbox', 'glass_shatter', 'block_castle', 'origami_flock', 'domino_platforms')
 
 EDIT.update({n: _make3d(n) for n in NAMES3D})
+
+# Web ones (edit3d.py with web=True, one file each in edit-fx/web/, how to write one in its README): designed type, cards and
+# charts in HTML and SVG, behind her head and under her face, every piece entering with overshoot.
+NAMESWEB = ('myth_marker', 'roadmap_metro', 'proof_glass', 'do_dont_cards', 'launch_shipping',
+            'podcast_wave', 'hot_take_fire', 'cheat_sheet_chalk', 'series_part_rail', 'gauge_dial',
+            'chapter_cinema', 'poll_glass', 'unpopular_acid', 'live_onair', 'pros_cons_split',
+            'checklist_notebook', 'newsletter_airmail', 'routine_sunpath', 'stop_doing_tape', 'streak_grid',
+            'top_3_podium', 'toolkit_dock', 'notes_app_phone', 'bts_film', 'secret_redacted',
+            'hook_bigtype', 'steps_numeral', 'coming_soon_splitflap', 'milestone_chrome', 'collab_venn')
+
+
+def _makeweb(name):
+    import edit3d
+    return edit3d.make(name, web=True)
+
+
+EDIT.update({n: _makeweb(n) for n in NAMESWEB})

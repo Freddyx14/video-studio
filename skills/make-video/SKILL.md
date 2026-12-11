@@ -228,6 +228,11 @@ kind "make"                                     # check + voice + combine -> out
    captions (`dy`) or hides them under a busy card. `emphasis` marks the words that matter; level 2 puts a word alone.
 8. **Effects** change the footage only, so type stays sharp. Add `"layer": "all"` only when the whole picture,
    captions included, should be hit (a strobe, a grade the script calls for).
+   **Edit effects** are full-frame looks with the person kept in front (`giant_city`, `claw_machine`, `poll_glass`,
+   `myth_marker` and the rest: `contentskills_list_library_items` `{"slug": "shared", "category": "edit-fx"}`, the
+   names in `docs/REFERENCE.md`, "Edit effects"). Users ask for one by name or in plain words ("put the poll look at
+   4 seconds"). Find it in that list, then add it as one entry spanning the moment, every word on screen in
+   `"props"`: `{"name": "poll_glass", "at": 4, "seconds": 3.4, "where": "all", "amount": 1, "props": {...}}`.
 9. **Transitions** sit exactly on a cut in the picture (`at` = the cut). Put a punch-in change or an effect on every
    jump cut in `edit/edl.json` (its link: `contentskills_list_files` `{"name", "prefix": "edit/"}`) so the cuts read as
    intended.

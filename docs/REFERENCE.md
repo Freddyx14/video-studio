@@ -738,7 +738,14 @@ What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minim
   `giant_city`, `schedule_week`; and seven in real 3D (three.js objects in front of and behind the person, with
   shadows on both; `library/_shared/edit3d.py`, one file each in `library/_shared/edit-fx/3d/`, how to write one in its
   README) — `claw_machine`, `foil_inflate`, `gift_unbox`, `glass_shatter`, `block_castle`, `origami_flock`,
-  `domino_platforms`. Every word on screen is an option in `"props"` (see the catalog), e.g.
+  `domino_platforms`; and thirty designed in HTML and SVG (`library/_shared/edit-fx/web/`, one file each, how to write one in
+  its README; the same browser bridge, `edit3d.py`): huge type, charts, cards and panels behind the head and under the face,
+  every piece entering with overshoot, in the groups Type (`myth_marker`, `hot_take_fire`, `unpopular_acid`, `stop_doing_tape`,
+  `secret_redacted`, `hook_bigtype`), List (`steps_numeral`, `checklist_notebook`, `cheat_sheet_chalk`, `toolkit_dock`,
+  `do_dont_cards`, `pros_cons_split`), Data (`proof_glass`, `gauge_dial`, `poll_glass`, `milestone_chrome`, `streak_grid`,
+  `top_3_podium`), Object (`launch_shipping`, `podcast_wave`, `newsletter_airmail`, `live_onair`, `bts_film`, `collab_venn`)
+  and Story (`roadmap_metro`, `routine_sunpath`, `series_part_rail`, `chapter_cinema`, `coming_soon_splitflap`,
+  `notes_app_phone`); 3.4 s each, laid out for a medium shot (the front layer slides under the chin in a closer one). Every word on screen is an option in `"props"` (see the catalog), e.g.
   `{"name": "giant_city", "at": 2, "seconds": 3, "where": "all", "amount": 1, "props": {"word": "EDIT"}}`.
   Ask for them in plain words ("put the city effect at 2 seconds with the word LAUNCH").
 - **Shared by all themes:** the `shared` collection (`contentskills_list_themes` lists it; its categories include

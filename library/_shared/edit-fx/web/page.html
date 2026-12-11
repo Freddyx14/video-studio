@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>edit-fx web</title>
+<!-- One web edit effect (type, cards, charts built in HTML and SVG), drawn frame by frame for edit3d.py (through
+     ../3d/server.mjs). Layers, back to front: room (the shot) -> grade -> behind (the look's back layer) -> the person's soft
+     shadow -> the person -> front (the look's front layer) -> grain. How to write one: README.md here. -->
+<script src="../../vendor/gsap-3.12.5.min.js"></script>
+<link rel="stylesheet" href="base.css">
+<script src="stage.js"></script>
+<style id="fxcss"></style>
+</head>
+<body>
+<div id="root" class="frame">
+  <img id="room" class="full room" alt="">
+  <div id="grade" class="full"></div>
+  <div id="behind" class="full"></div>
+  <img id="shadow" class="full castshadow" alt="">
+  <img id="person" class="full" alt="">
+  <div id="lift" class="full"><div id="front" class="full"></div></div>
+  <svg class="full grain" width="1080" height="1920"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
+</div>
+</body>
+</html>
