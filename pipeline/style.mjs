@@ -59,7 +59,10 @@ function from(input, opts) {
   const dir = join(STYLE, 'references', name); mkdirSync(dir, {recursive: true});
   let video = url ? join(dir, 'reel.mp4') : resolve(input);
   if (url && !existsSync(video)) {
-    const cookies = opts.cookies || settings().style?.cookiesBrowser || '';   // --cookies <browser>, or the user's standing choice in settings (style.cookiesBrowser)
+    // --cookies <browser>, or the user's standing choice in settings (style.cookiesBrowser). A browser's logins go only to
+    // the sites a reel comes from: yt-dlp sends the cookies of whatever site it is given, so any other address gets none.
+    const social = /(^|\.)(instagram\.com|tiktok\.com|youtube\.com|youtu\.be|facebook\.com|x\.com|twitter\.com)$/i.test(new URL(input).hostname);
+    const cookies = social ? opts.cookies || settings().style?.cookiesBrowser || '' : '';
     const args = ['-q', '--no-warnings', '--no-playlist', '-f', 'mp4/best', '-o', join(dir, 'reel.%(ext)s'), ...(cookies ? ['--cookies-from-browser', cookies] : []), input];
     const r = spawnSync('yt-dlp', args, {stdio: 'inherit'});
     if (r.status !== 0 || !existsSync(video)) throw Error(`Could not download ${input}.${cookies ? '' : ' Instagram usually needs a login: ask the user, then add --cookies <their browser> (or set style.cookiesBrowser in settings/user.json).'} Or save the reel yourself and run: npm run style -- from <file> --name ${name}`);
