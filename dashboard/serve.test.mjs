@@ -4,7 +4,8 @@ import {test, before, after} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {request} from 'node:http';
-import {readFileSync, readdirSync, existsSync} from 'node:fs';
+import {readFileSync, readdirSync, existsSync, mkdirSync, symlinkSync, rmSync, mkdtempSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {start} from './serve.mjs';
@@ -68,6 +69,23 @@ test('files outside the served folders and dotfiles stay forbidden; another host
   // fetch() keeps its own Host header, so ask the way a rebound DNS name would reach it
   const status = await new Promise((ok, bad) => request(`${base}/api/whoami`, {headers: {host: 'evil.example'}}, response => { response.resume(); ok(response.statusCode); }).on('error', bad).end());
   assert.equal(status, 403);
+});
+
+test('a link inside a served folder that leads out of it is not followed', async () => {
+  const outside = mkdtempSync(join(tmpdir(), 'serve-outside-')), dir = join(root, 'projects', 'zz-link-test');
+  writeFileSync(join(outside, 'secret.txt'), 'not for pages');
+  mkdirSync(dir, {recursive: true});
+  try {
+    symlinkSync(join(outside, 'secret.txt'), join(dir, 'secret.txt'));
+    symlinkSync(outside, join(dir, 'out'));
+    for (const path of ['/projects/zz-link-test/secret.txt', '/projects/zz-link-test/out/secret.txt']) {
+      const response = await fetch(base + path);
+      assert.equal(response.status, 403, path);
+      assert.ok(!(await response.text()).includes('not for pages'), path);
+    }
+  } finally {
+    rmSync(dir, {recursive: true, force: true}); rmSync(outside, {recursive: true, force: true});
+  }
 });
 
 test('a theme is only a plain name, so a page cannot be pointed at another folder', () => {

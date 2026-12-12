@@ -17,7 +17,7 @@
 // folders (projects/, style/, gallery/) are served sandboxed, with no script at all.
 import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
-import {createReadStream, statSync, readdirSync, existsSync, readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {createReadStream, statSync, readdirSync, existsSync, readFileSync, writeFileSync, mkdirSync, realpathSync} from 'node:fs';
 import {dirname, extname, join, normalize, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readSettingsSafe} from '../pipeline/settings.mjs';
@@ -87,8 +87,10 @@ function handle(req, res) {
   const hidden = asked.slice(root.length).split(sep).some(part => part.startsWith('.'));
   if (!asked.startsWith(root + sep) || !allowed.includes(top) || hidden) { res.writeHead(403).end('Forbidden'); return; }
   const file = themeFile(asked);      // a theme that extends another serves the parent's piece at its own address (pipeline/tools.mjs)
-  let stat;
-  try { stat = statSync(file); } catch { res.writeHead(404).end('Not found'); return; }
+  let stat, real;
+  try { stat = statSync(file); real = realpathSync(file); } catch { res.writeHead(404).end('Not found'); return; }
+  // A link inside a served folder must not lead out of it (a project's files may hold one someone else made).
+  if (!real.startsWith(realpathSync(join(root, top)) + sep)) { res.writeHead(403).end('Forbidden'); return; }
   if (stat.isDirectory()) { res.writeHead(302, {location: path + '/'}).end(); return; }
   const ext = extname(file).toLowerCase();
   const headers = {'content-type': types[ext] || 'application/octet-stream', 'accept-ranges': 'bytes', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff'};
