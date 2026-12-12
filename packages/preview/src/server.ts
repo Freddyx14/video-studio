@@ -3,6 +3,7 @@ import { mergedSettings } from '@contentskills/engine';
 import { isLocalHost, themeFileEntry, themeFilePath, verifyToken } from '@contentskills/shared';
 import type { ObjectStorage } from '@contentskills/storage';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 
@@ -58,6 +59,36 @@ const TYPES: Record<string, string> = {
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 
+/**
+ * What a page here may run: scripts from this origin and a page's own inline scripts (by hash), nothing a link or a
+ * storyboard adds to it. A piece writes text it is given into the page, so a crafted link could otherwise run script
+ * here, where the browser sends the project's cookie. Libraries the pieces use need eval (Lottie, d3) and
+ * WebAssembly: eval runs only what a script of this origin hands it. Pictures, clips, fonts, styles and data a piece
+ * asks for may come from anywhere on the web, as before. The same policy as the pipeline's own page server
+ * (`dashboard/serve.mjs`), plus who may frame the preview.
+ */
+export const pagePolicy = (hashes: string[], frameAncestors: string[]) =>
+  [
+    "default-src 'self'",
+    `script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'${hashes.map((hash) => ` 'sha256-${hash}'`).join('')}`,
+    "style-src 'self' 'unsafe-inline' https:",
+    "img-src 'self' data: blob: https: http:",
+    "media-src 'self' data: blob: https: http:",
+    "font-src 'self' data: https:",
+    "connect-src 'self' data: blob: https:",
+    "frame-src 'self' https:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+    // 'self': the storyboard preview page here frames the draft player, also here.
+    `frame-ancestors 'self' ${frameAncestors.join(' ')}`.trim(),
+  ].join('; ');
+
+/** A page's inline <script> blocks, as CSP hashes: the page's own script runs, and nothing added to it does. */
+export const inlineHashes = (html: string) =>
+  [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => createHash('sha256').update(match[1] ?? '', 'utf8').digest('base64'));
+
 const cookieOf = (request: FastifyRequest, cookie = COOKIE) =>
   (request.headers.cookie ?? '')
     .split(';')
@@ -86,9 +117,10 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
     });
   }
 
+  const policy = (hashes: string[] = []) => pagePolicy(hashes, options.webOrigins);
   app.addHook('onSend', async (_request, reply) => {
-    // 'self': the storyboard preview page here frames the draft player, also here.
-    reply.header('content-security-policy', `frame-ancestors 'self' ${options.webOrigins.join(' ')}`);
+    // A page sets its own, with the hashes of its inline scripts; anything else gets the policy with none.
+    if (!reply.hasHeader('content-security-policy')) reply.header('content-security-policy', policy());
     reply.header('x-content-type-options', 'nosniff');
     reply.header('referrer-policy', 'no-referrer');
   });
@@ -114,14 +146,17 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
     }
   };
 
+  /** One of this service's pages, allowed to run its own inline scripts and nothing else. */
+  const page = (reply: FastifyReply, html: string) => reply.type(TYPES['.html']!).header('content-security-policy', policy(inlineHashes(html))).send(html);
+
   function send(reply: FastifyReply, file: string) {
     if (!existsSync(file) || !statSync(file).isFile()) return notFound(reply);
-    return reply
-      .type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream')
+    reply
       .header('cache-control', 'public, max-age=300')
       // The open-source library and gallery are public files; the web app reads their indexes.
-      .header('access-control-allow-origin', '*')
-      .send(createReadStream(file));
+      .header('access-control-allow-origin', '*');
+    if (extname(file).toLowerCase() === '.html') return page(reply, readFileSync(file, 'utf8'));
+    return reply.type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream').send(createReadStream(file));
   }
 
   /** One of the viewer's own files, from this disk: never kept by the browser, and in parts when a video asks for a part. */
@@ -167,11 +202,11 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
 
   // Small pages of our own that draw one library item live, for the web app's cards.
   app.get('/embed/caption.html', async (_request, reply) =>
-    reply.type(TYPES['.html']!).header('cache-control', 'public, max-age=300').send(readFileSync(join(options.staticDir ?? join(import.meta.dirname, '../static'), 'caption.html'), 'utf8')),
+    page(reply.header('cache-control', 'public, max-age=300'), readFileSync(join(options.staticDir ?? join(import.meta.dirname, '../static'), 'caption.html'), 'utf8')),
   );
 
   app.get('/embed/storyboard-player.html', async (_request, reply) =>
-    reply.type(TYPES['.html']!).header('cache-control', 'no-store').send(readFileSync(join(options.staticDir ?? join(import.meta.dirname, '../static'), 'storyboard-player.html'), 'utf8')),
+    page(reply.header('cache-control', 'no-store'), readFileSync(join(options.staticDir ?? join(import.meta.dirname, '../static'), 'storyboard-player.html'), 'utf8')),
   );
 
   // A music bed is the user's own (none ship): the storyboard names it, and the preview plays it from their storage.

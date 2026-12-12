@@ -3,6 +3,7 @@ import { startTestDatabase } from '@contentskills/db/testing';
 import { signToken } from '@contentskills/shared';
 import { createMemoryStorage, storageKey } from '@contentskills/storage';
 import type { FastifyInstance } from 'fastify';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -21,6 +22,9 @@ let cookie: string;
 const get = (url: string, headers: Record<string, string> = {}) => app.inject({ method: 'GET', url, headers });
 const signedIn = () => ({ cookie });
 
+/** The stage's own inline script: a piece writes a prop it is given into the page. */
+const STAGE_SCRIPT = "document.getElementById('stage').innerHTML = new URLSearchParams(location.search).get('props');";
+
 beforeAll(async () => {
   ({ db } = await startTestDatabase());
   const storage = createMemoryStorage();
@@ -31,6 +35,7 @@ beforeAll(async () => {
   };
   write('pipeline/draft/index.html', '<!doctype html><head><title>Rough draft</title></head>');
   write('pipeline/timeline.js', 'export const x = 1;');
+  write('library/_shared/stage.html', `<!doctype html><div id=stage></div><script type="module">${STAGE_SCRIPT}</script>`);
   write('pipeline/make.mjs', 'secret build script');
   write('library/themes/fashion/theme.json', JSON.stringify({ id: 'fashion', colors: { ink: '#111111', paper: '#eeeeee' }, look: { accent: '#ff0000' } }));
   write('library/themes/fashion/overlays/pieces/card.js', 'export const from = "fashion";');
@@ -97,7 +102,31 @@ describe('the preview origin', () => {
   });
 
   it('may only be framed by the web app', async () => {
-    expect((await get('/pipeline/timeline.js')).headers['content-security-policy']).toBe("frame-ancestors 'self' http://localhost:3000");
+    expect((await get('/pipeline/timeline.js')).headers['content-security-policy']).toContain("frame-ancestors 'self' http://localhost:3000");
+  });
+
+  it('runs a page’s own inline script and nothing a link adds to it', async () => {
+    const hash = createHash('sha256').update(STAGE_SCRIPT, 'utf8').digest('base64');
+    const stage = await get('/library/_shared/stage.html?theme=minimal&props=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E');
+    const policy = String(stage.headers['content-security-policy']);
+    const scriptSrc = policy.split(';').map((part) => part.trim()).find((part) => part.startsWith('script-src')) ?? '';
+    // The page's own script is allowed by its hash; an event handler or a script the props add is not.
+    expect(scriptSrc).toContain(`'sha256-${hash}'`);
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(scriptSrc).not.toMatch(/(^|\s)(https?:|\*)(\s|$)/);
+    expect(policy).toContain("object-src 'none'");
+    expect(policy).toContain("base-uri 'self'");
+    expect(stage.headers['x-content-type-options']).toBe('nosniff');
+    // The service's own embed pages, and every other answer, get the same rule for script.
+    for (const url of ['/embed/caption.html?theme=fashion&style=box', '/embed/storyboard-player.html?project=video', '/pipeline/draft/index.html', '/pipeline/timeline.js']) {
+      const other = String((await get(url)).headers['content-security-policy']);
+      expect(other, url).toMatch(/script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'/);
+      expect(other, url).not.toContain("'unsafe-inline' 'self'");
+    }
+    // The embed pages' own inline scripts are allowed by hash, so they still run.
+    const caption = await get('/embed/caption.html?theme=fashion&style=box');
+    const inline = /<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/i.exec(caption.body)?.[1] ?? '';
+    expect(String(caption.headers['content-security-policy'])).toContain(`'sha256-${createHash('sha256').update(inline, 'utf8').digest('base64')}'`);
   });
 
   it('gives a built-in theme its parent’s piece at its own address', async () => {
