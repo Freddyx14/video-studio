@@ -22,7 +22,8 @@ import cv2
 import numpy as np
 import signature as S
 from signature import (clamp, ease_out, ease_inout, ease_back, rgb, _rgbf, _out, _secs, safe_box, person, camera, place,
-                       shadowed, rounded, grid_bg, _grid_base, _grid, _frames, _image, _cover, K_ACC, REELS, FONTS, RF_VIDEO, RF_IMAGE)
+                       shadowed, rounded, grid_bg, _grid_base, _grid, _frames, _image, _cover, K_ACC, REELS, FONTS, RF_VIDEO, RF_IMAGE,
+                       font_file, media_path)
 
 K_HI, K_INK, K_PAPER, K_MUTED = (255, 224, 60), (22, 24, 29), (255, 255, 255), (112, 118, 130)
 KB, KXB, KS, KM = 'Inter-Bold.ttf', 'Inter-ExtraBold.ttf', 'Inter-SemiBold.ttf', 'Inter-Medium.ttf'
@@ -108,7 +109,7 @@ def _kglyphs(s, font, size):
     Wc, Hc = int(size * (len(s) * .95 + 1)) + 2 * pad, int(size * 1.7) + 2 * pad
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as t: t.write(s); name = t.name
     try:
-        vf = f"drawtext=fontfile='{FONTS / font}':textfile='{name}':fontsize={size}:fontcolor=white:expansion=none:x={pad}:y={pad}:y_align=font"
+        vf = f"drawtext=fontfile='{font_file(font)}':textfile='{name}':fontsize={size}:fontcolor=white:expansion=none:x={pad}:y={pad}:y_align=font"
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f'color=c=black:s={Wc}x{Hc}', '-vf', vf, '-frames:v', '1',
                               '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True, check=True).stdout
     finally: os.unlink(name)
@@ -177,9 +178,9 @@ def _media(o, key='clips'):
     elif v and '|' in str(v): paths = [x.strip() for x in str(v).split('|') if x.strip()]
     elif v and os.path.isfile(str(v)): paths = [str(v)]
     else:
-        folder = str(v) if v else str(REELS)
+        folder = (media_path(v, key) or '') if v else str(REELS)
         paths = sorted(os.path.join(folder, n) for n in os.listdir(folder) if n.lower().rsplit('.', 1)[-1] in RF_VIDEO + RF_IMAGE) if os.path.isdir(folder) else []
-    return [p for p in paths if os.path.isfile(p)]
+    return [p for p in paths if media_path(p, key) and os.path.isfile(p)]
 
 
 def _still(path, t=1.0):
@@ -259,7 +260,7 @@ def edit_preview(img, progress, amount, frame, seed, props=None):
     Full-screen cutaway: the shot shrinks into the card on the brand background and grows back at the end. amount does not fade it."""
     o = props or {}; d = _secs(o, 3.0); lt = progress * d
     live = _rgbf(img); H, W = live.shape[:2]; l, t, ru, rl, b, _ = safe_box(W, H); T = _theme(o); u = W / 1080
-    src = o.get('video'); speed = float(o.get('speed', 3))
+    src = media_path(o.get('video'), 'video'); speed = float(o.get('speed', 3))
     cw = W * .56; ch = cw * 16 / 9; cx, cy = W / 2, t + H * .06 + ch / 2
     tin, tout = ease_inout(lt / .4), ease_inout((lt - (d - .4)) / .4)
     k = tin * (1 - tout)
@@ -429,7 +430,7 @@ def storyboard_pages(img, progress, amount, frame, seed, props=None):
     o = props or {}; d = _secs(o, 3.0); lt = progress * d
     f = _rgbf(img); H, W = f.shape[:2]; l, t, ru, rl, b, _ = safe_box(W, H); T = _theme(o); u = W / 1080
     rows = tuple(tuple(x.split('::')) for x in str(o.get('text', "I didn't make a single cut::hook card, wipe on \"cut\"|No editing apps::tiles struck through|One message::prompt types, sends")).split('|'))
-    src = o.get('video'); src = str(src) if src and os.path.isfile(str(src)) else None
+    src = media_path(o.get('video'), 'video'); src = str(src) if src and os.path.isfile(str(src)) else None
     shots = [float(x) for x in str(o.get('shots', '')).split('|') if x.strip()] or [1.0 + i * 1.3 for i in range(len(rows))]
     pages = max(1, math.ceil(len(rows) / 3))
     w = int(ru - l); rh, hh = W * .125, W * .075; h = int(hh + rh * 3 + W * .02)

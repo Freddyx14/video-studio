@@ -24,7 +24,7 @@ Text is drawn with FFmpeg's drawtext (fonts in signature/fonts: Anton, Barlow Co
 Serif and Michroma, all OFL).
 Names are snake_case and registered for every theme in effects_engine.py, group "Signature" in each theme's catalog.
 """
-import json, math, os, random, re, subprocess, tempfile
+import json, math, os, random, re, subprocess, sys, tempfile
 from collections import namedtuple
 from functools import lru_cache
 from pathlib import Path
@@ -35,6 +35,33 @@ import lighting as _L
 HERE = Path(__file__).resolve().parent / 'signature'
 FONTS = HERE / 'fonts'
 REELS = HERE / 'reels'
+DEFAULT_FONT = 'Inter-ExtraBold.ttf'
+
+
+# ---------- what a storyboard may name: a font of this folder, and files of the project ----------
+# A storyboard may be someone else's. A font name goes into an FFmpeg filter and a media path is opened, so neither may
+# reach outside: a font is a file in signature/fonts, a picture or clip a file in the run folder or the sample reels.
+@lru_cache(maxsize=64)
+def font_file(font):
+    """The font file a name stands for, in signature/fonts; the default font (and a note) for anything else."""
+    name = str(font or DEFAULT_FONT)
+    path = FONTS / name
+    if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 _.-]{0,80}', name) and '..' not in name and path.is_file() \
+            and os.path.realpath(path).startswith(os.path.realpath(FONTS) + os.sep):
+        return path
+    print(f'signature effects: there is no font "{name[:80]}" in signature/fonts; {DEFAULT_FONT} is used instead.', file=sys.stderr)
+    return FONTS / DEFAULT_FONT
+
+
+def media_path(value, prop='clips'):
+    """A file or folder a storyboard names, if it is inside the run folder or the sample reels; None (and a note) if not."""
+    path = str(value or '').strip()
+    if not path: return None
+    real = os.path.realpath(path)
+    if any(real == base or real.startswith(base + os.sep) for base in (os.path.realpath(os.getcwd()), os.path.realpath(HERE))):
+        return path
+    print(f'signature effects: "{prop}" names {path[:120]!r}, which is outside the project; it is left out.', file=sys.stderr)
+    return None
 
 
 # ---------- maths, colour and the safe box ----------
@@ -129,7 +156,7 @@ def _glyphs(s, font, size, border):
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as t: t.write(s); name = t.name
     try:
         _e = lambda p: str(p).replace(chr(92), '/').replace(':', chr(92) + ':')   # Windows: drive-letter colons break drawtext paths
-        vf = (f"drawtext=fontfile='{_e(FONTS / font)}':textfile='{_e(name)}':fontsize={size}:fontcolor=white"
+        vf = (f"drawtext=fontfile='{_e(font_file(font))}':textfile='{_e(name)}':fontsize={size}:fontcolor=white"
               f":borderw={border}:bordercolor=white:x={pad}:y={pad}")
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f'color=c=black:s={Wc}x{Hc}', '-vf', vf, '-frames:v', '1',
                               '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True, check=True).stdout
@@ -852,7 +879,7 @@ def reel_flythrough(img, progress, amount, frame, seed, props=None):
     live = _rgbf(img); H, W = live.shape[:2]
     gta = str(o.get('look', '')).lower() in ('gta6', 'gta', 'gta6-poster', 'gta6_poster', 'poster')
     font = str(o['font']) if o.get('font') else None                        # card titles in another face (a file in signature/fonts)
-    S = _rf_setup(W, H, str(o.get('clips') or REELS), str(o.get('text') or ''), str(o.get('sub', '')), int(o.get('seed', 3)), int(o.get('count', 16)),
+    S = _rf_setup(W, H, (media_path(o.get('clips'), 'clips') or str(REELS)), str(o.get('text') or ''), str(o.get('sub', '')), int(o.get('seed', 3)), int(o.get('count', 16)),
                   rgb(o.get('bg'), (176, 171, 165)), rgb(o.get('bg2'), (8, 8, 10)), gta)
     for key, prop in (('bg1', 'grid'), ('bg2', 'grid2')):                   # drifting graph paper instead of a flat background
         if o.get(prop): S = dict(S, **{key: grid_bg(W, H, rgb(o[prop], K_ACC), lt).astype(np.float32)})
