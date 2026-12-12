@@ -15,7 +15,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {browserBinary, root} from './tools.mjs';
 import {quoteMarks} from '../library/_shared/quote-marks.js';
-import {guardPage, refusal} from './net-guard.mjs';
+import {guardBrowser, guardPage, refusal} from './net-guard.mjs';
 
 const args = process.argv.slice(2), flags = {quote: []}, rest = [];
 for (let i = 0; i < args.length; i++) {
@@ -89,10 +89,10 @@ const inPage = `(async (selector, maxHeight, post) => {
   return {x, y, width: w, height: h, words, title: document.title};
 })(${JSON.stringify(flags.selector ?? null)}, ${maxHeight}, ${Boolean(post)})`;
 
-const profile = mkdtempSync(join(tmpdir(), 'contentskills-clip-'));
-const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0', '--hide-scrollbars', '--no-first-run', `--user-data-dir=${profile}`,
+const profile = mkdtempSync(join(tmpdir(), 'contentskills-clip-')), guard = await guardBrowser();
+const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0', '--hide-scrollbars', '--no-first-run', ...guard.flags, `--user-data-dir=${profile}`,
   '--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
-const close = async () => { chrome.kill(); await new Promise(r => chrome.exitCode === null ? chrome.once('exit', r) : r()); try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch {} };
+const close = async () => { chrome.kill(); await new Promise(r => chrome.exitCode === null ? chrome.once('exit', r) : r()); guard.close(); try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch {} };
 try {
   let late;      // cleared once Chrome answers, so the timer does not keep the script alive after a short capture
   const wsUrl = await new Promise((ok, bad) => {

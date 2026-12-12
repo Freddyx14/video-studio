@@ -12,7 +12,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve, extname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createInterface} from 'node:readline';
-import {guardPage} from '../../../../pipeline/net-guard.mjs';
+import {guardBrowser, guardPage} from '../../../../pipeline/net-guard.mjs';
 import {browserBinary} from '../../../../pipeline/tools.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url)), ROOT = realpathSync(resolve(HERE, '../../..'));      // ROOT = library/
@@ -39,14 +39,14 @@ const server = createServer((req, res) => {
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const port = server.address().port;
+const port = server.address().port, guard = await guardBrowser({ownPort: port});
 
 // the browser: the real GPU when there is one (EDIT3D_GL=swiftshader forces the software renderer, EDIT3D_GL="<flags>" sets the flags)
 const profile = mkdtempSync(join(tmpdir(), 'edit3d-chrome-'));
 const ANGLE = {win32: 'd3d11', darwin: 'metal'}[process.platform] ?? 'vulkan';
 const gl = process.env.EDIT3D_GL === 'swiftshader' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
   : process.env.EDIT3D_GL ? process.env.EDIT3D_GL.split(' ') : [`--use-angle=${ANGLE}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'];
-const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0', '--hide-scrollbars', ...gl, '--no-first-run', '--disable-background-timer-throttling',
+const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0', '--hide-scrollbars', ...gl, '--no-first-run', ...guard.flags, '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding', `--user-data-dir=${profile}`, 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
 const quit = () => { try { chrome.kill(); } catch {} server.close(); setTimeout(() => { try { rmSync(profile, {recursive: true, force: true}); } catch {} process.exit(0); }, 300); };
 // however this process ends (an error nothing caught, a signal), the browser goes with it: left alone it keeps drawing

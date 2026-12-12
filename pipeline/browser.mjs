@@ -5,7 +5,7 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {start} from '../dashboard/serve.mjs';
-import {guardPage} from './net-guard.mjs';
+import {guardBrowser, guardPage} from './net-guard.mjs';
 import {browserBinary} from './tools.mjs';
 
 /**
@@ -13,12 +13,13 @@ import {browserBinary} from './tools.mjs';
  * The page is the draft player in render mode: window.draft.seek(t) and window.draft.view(shot, n).
  */
 export async function openDraft(project, {width, height, scale = 1, cut = 'all', transparent = false, captions = undefined}) {
-  const {server, port} = await start(0);
+  const {server, port} = await start(0), guard = await guardBrowser({ownPort: port});
   const profile = mkdtempSync(join(tmpdir(), 'faceless-chrome-'));
-  const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-first-run', `--user-data-dir=${profile}`, 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
+  const chrome = spawn(browserBinary(), ['--headless', '--remote-debugging-port=0', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-first-run', ...guard.flags, `--user-data-dir=${profile}`, 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
   const close = async () => {
     server.close(); server.closeAllConnections?.();      // do not wait for the browser's idle connections to time out
     chrome.kill(); await new Promise(r => chrome.exitCode === null ? chrome.once('exit', r) : r());
+    guard.close();
     try {
       rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
     } catch (error) {
