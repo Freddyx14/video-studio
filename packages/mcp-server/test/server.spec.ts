@@ -151,4 +151,20 @@ describe('MCP server on a person’s own computer', () => {
     expect((await local.inject({ method: 'GET', url: '/health', headers: { host: 'evil.example' } })).statusCode).toBe(403);
     expect(seen.length).toBe(before);
   });
+
+  it('refuses a call a web page could send without asking first, from any port of this computer', async () => {
+    const before = seen.length;
+    // A browser sends these without a preflight: plain text, or a type whose parameters merely mention JSON.
+    for (const type of ['text/plain', 'text/plain; charset=application/json', 'application/x-www-form-urlencoded', 'multipart/form-data; boundary=application/json']) {
+      for (const origin of [undefined, 'http://localhost:9999', 'http://127.0.0.1:4100']) {
+        const response = await fetch(localUrl, { method: 'POST', headers: { ...headers, 'content-type': type, ...(origin ? { origin } : {}) }, body: whoami });
+        expect(response.status, `${type} from ${origin}`).not.toBe(200);
+        expect(JSON.stringify(await response.json().catch(() => ({}))), `${type} from ${origin}`).not.toContain(USER_ID);
+      }
+    }
+    // And it never tells a browser that a page on another port may send JSON (no answer to the preflight).
+    const preflight = await fetch(localUrl, { method: 'OPTIONS', headers: { origin: 'http://localhost:9999', 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' } });
+    expect(preflight.headers.get('access-control-allow-origin')).toBeNull();
+    expect(seen.length).toBe(before);
+  });
 });
