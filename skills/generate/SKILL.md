@@ -56,7 +56,7 @@ Every recipe ends the same way: the file it makes is on the user's machine, and 
 ## Provider routing
 
 1. Default to the LOWEST COST provider that runs the model well. kie.ai first.
-2. If the cheapest route lacks the model, fails auth, or errors, fall back to fal.ai, then WaveSpeed AI.
+2. If the cheapest route lacks the model, fails auth, or errors, stop and ask before falling back to fal.ai, then WaveSpeed AI: name the provider, the model and its price, and wait for a yes. Each is a separate account billed to the user.
 3. Never hide a provider swap. Say which route ran and why.
 
 ## Presets (channel consistency)

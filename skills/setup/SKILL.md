@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Set up ContentSkills by Blotato on this computer and connect an agent to it. Triggers on "setup blotato contentskills", "set up contentskills", "install contentskills", "connect contentskills", "connect my agent", "set me up" (when the user means Blotato's ContentSkills).
-allowed-tools: Bash, Read, Glob
+allowed-tools: Read, Glob, Bash(node --version), Bash(ffmpeg -version), Bash(uv --version), Bash(npm run setup:*), Bash(npm start:*)
 ---
 
 # Set up ContentSkills

@@ -9,8 +9,9 @@ The skill `reference` is the reference (every storyboard field): `contentskills_
 skill `video-rules` holds the standing rules: `contentskills_get_skill` `{"id": "video-rules"}`. Both were written for
 the local command line: where they name a command or a file, section 10 here gives the tool.
 The person you are working for is described by `contentskills_get_settings`: `settings` (name, handle, loudness, caption
-line) and `style` (their look and learnt tastes). Read both before writing a storyboard, and write lasting preferences
-there (`contentskills_update_settings`, `contentskills_save_style` with a new entry in `prefs`), never into a
+line) and `style` (their look and learnt tastes). Read both before writing a storyboard. When the user states a
+preference that would last beyond this video, ask in one line whether to keep it for every video, and only on a yes write
+it there (`contentskills_update_settings`, `contentskills_save_style` with a new entry in `prefs`), never into a
 storyboard or a piece (`video-rules`, "The user's settings").
 This file is how to get a good video out quickly and change it without wasting the user's time.
 
