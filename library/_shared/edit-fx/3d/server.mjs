@@ -12,6 +12,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve, extname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createInterface} from 'node:readline';
+import {guardPage} from '../../../../pipeline/net-guard.mjs';
 import {browserBinary} from '../../../../pipeline/tools.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url)), ROOT = realpathSync(resolve(HERE, '../../..'));      // ROOT = library/
@@ -58,13 +59,14 @@ const wsUrl = await new Promise((ok, bad) => {
   chrome.on('exit', () => bad(Error('Chrome exited before it was ready:\n' + log)));
   setTimeout(() => bad(Error('Chrome did not start within 20s')), 20000);
 });
-const socket = new WebSocket(wsUrl), pending = new Map(), errors = [];
+const socket = new WebSocket(wsUrl), pending = new Map(), errors = [], listeners = [];
 let nextId = 0;
 await new Promise((ok, bad) => { socket.onopen = ok; socket.onerror = () => bad(Error('Could not connect to Chrome')); });
 socket.onmessage = event => {
   const m = JSON.parse(event.data), w = pending.get(m.id);
   if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails; errors.push(d.exception?.description ?? d.text); }
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
+  if (m.method) for (const listener of listeners) listener(m);
   if (!w) return;
   pending.delete(m.id); m.error ? w.bad(Error(m.error.message)) : w.ok(m.result);
 };
@@ -81,6 +83,8 @@ await page('Emulation.setDeviceMetricsOverride', {width: 1080, height: 1920, dev
 await page('Runtime.enable');
 await page('Network.enable');
 await page('Network.setExtraHTTPHeaders', {headers: {'x-edit3d': KEY}});
+// A scene's props may name addresses: the page reaches this server and the internet, never this computer or its network.
+await guardPage(page, listener => listeners.push(listener), {allow: [`http://127.0.0.1:${port}`]});
 let loaded = null;
 const open = async () => {
   await page('Page.navigate', {url: `http://127.0.0.1:${port}/${PAGE}`});

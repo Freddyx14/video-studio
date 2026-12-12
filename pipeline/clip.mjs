@@ -15,6 +15,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {browserBinary, root} from './tools.mjs';
 import {quoteMarks} from '../library/_shared/quote-marks.js';
+import {guardPage, refusal} from './net-guard.mjs';
 
 const args = process.argv.slice(2), flags = {quote: []}, rest = [];
 for (let i = 0; i < args.length; i++) {
@@ -29,6 +30,7 @@ if (!project || !address) fail('Usage: npm run clip <project> <url> [-- --name <
 if (!/^[a-z0-9-]+$/.test(project) || !existsSync(join(root, 'projects', project))) fail(`No project "${project}" in projects/.`);
 let url; try { url = new URL(address); } catch { fail(`Not a web address: ${address}`); }
 if (!/^https?:$/.test(url.protocol)) fail('Only http and https addresses can be captured.');
+{ const why = await refusal(url.href); if (why) fail(`${url.host} cannot be captured: ${why}. Only pages on the internet can.`); }
 const post = /^(?:www\.|mobile\.)?(?:x|twitter)\.com$/.test(url.hostname) && /\/status\/(\d+)/.exec(url.pathname);
 const open = post ? `https://platform.twitter.com/embed/Tweet.html?id=${post[1]}&theme=light&dnt=true` : url.href;
 const site = url.hostname.replace(/^www\./, ''), name = (flags.name ?? (post ? `x-${url.pathname.split('/')[1]}` : site.split('.').slice(-2, -1)[0])).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
@@ -101,12 +103,15 @@ try {
   }).finally(() => clearTimeout(late));
   const socket = new WebSocket(wsUrl), pending = new Map(); let nextId = 0;
   await new Promise((ok, bad) => { socket.onopen = ok; socket.onerror = () => bad(Error('Could not connect to Chrome')); });
-  socket.onmessage = event => { const message = JSON.parse(event.data), waiter = pending.get(message.id); if (!waiter) return; pending.delete(message.id); message.error ? waiter.bad(Error(message.error.message)) : waiter.ok(message.result); };
+  const listeners = [];
+  socket.onmessage = event => { const message = JSON.parse(event.data), waiter = pending.get(message.id); if (message.method) for (const listener of listeners) listener(message); if (!waiter) return; pending.delete(message.id); message.error ? waiter.bad(Error(message.error.message)) : waiter.ok(message.result); };
   const send = (method, params = {}, sessionId) => new Promise((ok, bad) => { const id = ++nextId; pending.set(id, {ok, bad}); socket.send(JSON.stringify({id, method, params, sessionId})); });
   const {targetId} = await send('Target.createTarget', {url: 'about:blank'}), {sessionId} = await send('Target.attachToTarget', {targetId, flatten: true});
   const page = (method, params) => send(method, params, sessionId);
   await page('Emulation.setDeviceMetricsOverride', {width, height: 1400, deviceScaleFactor: scale, mobile: false});
   await page('Page.enable');
+  // The address was checked once above; a redirect, or anything the page loads, is checked again on the way.
+  await guardPage(page, listener => listeners.push(listener), {log: message => console.error(message)});
   await page('Page.navigate', {url: open});
   await new Promise(r => setTimeout(r, wait));
   const {result, exceptionDetails} = await page('Runtime.evaluate', {expression: inPage, awaitPromise: true, returnByValue: true});
