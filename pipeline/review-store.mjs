@@ -24,7 +24,9 @@ export function readReview(root, project) {
   const file = reviewFile(root, project);
   if (!existsSync(file)) return {project, lastId: 0, marks: []};
   let data; try { data = JSON.parse(readFileSync(file, 'utf8')); } catch (error) { throw Error(`projects/${project}/review.json is not valid JSON (${error.message}). Fix or delete it.`); }
-  const marks = Array.isArray(data.marks) ? data.marks.filter(m => m && typeof m.id === 'string') : [];
+  // The file may have been written by anything that ran in the project, so each mark is checked again as it is read, by
+  // the same rules as a write: a mark that breaks them is left out, and a screenshot that is not in review-shots/ is dropped.
+  const marks = Array.isArray(data.marks) ? data.marks.map(checked).filter(Boolean) : [];
   return {project, lastId: Math.max(Number(data.lastId) || 0, ...marks.map(m => Number(/^m(\d+)$/.exec(m.id)?.[1]) || 0)), marks};
 }
 /** Write the whole file in one step (a temporary file, then a rename), so a reader never sees half of it. */
@@ -53,6 +55,24 @@ export function saveShot(root, project, image, at = 0) {
   const name = `${seconds}s-${new Date().toISOString().replace(/[:.]/g, '-')}.${match[1] === 'png' ? 'png' : 'jpg'}`;
   writeFileSync(join(dir, name), bytes);
   return `review-shots/${name}`;
+}
+
+/** A mark read from the file, as a write would have made it; null if it cannot be one. */
+function checked(mark) {
+  if (!mark || typeof mark !== 'object' || typeof mark.id !== 'string' || !/^m[1-9][0-9]{0,8}$/.test(mark.id)) return null;
+  try {
+    const start = time(mark.start, 'start'), end = time(mark.end, 'end');
+    if (!(end > start)) return null;
+    const note = text(mark.note, 2000, 'note');
+    if (!note) return null;
+    const out = {id: mark.id, ref: text(mark.ref, 200, 'ref'), section: text(mark.section, 80, 'section'), start, end,
+      kind: pick(mark.kind ?? 'change', KINDS, 'kind'), status: pick(mark.status ?? 'open', STATUSES, 'status'), note, reply: text(mark.reply, 4000, 'reply'),
+      video: text(mark.video, 60, 'video') || 'cut.mp4', stage: pick(mark.stage ?? 'video', STAGES, 'stage'),
+      created: text(mark.created, 40, 'created'), updated: text(mark.updated, 40, 'updated')};
+    const shots = Array.isArray(mark.shots) ? mark.shots.filter(v => typeof v === 'string' && SHOT.test(v)).slice(0, 8) : [];
+    if (shots.length) out.shots = shots;
+    return out;
+  } catch { return null; }
 }
 
 /** Add a mark. `input` = {start, end, note, kind?, status?, section?, ref?, video?, reply?, stage?, shots?}. Returns the new mark. */
