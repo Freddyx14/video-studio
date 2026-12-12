@@ -16,7 +16,22 @@ MODEL_KEY="${3:-pro}"
 DUR="${4:-10}"   # Seedance 1.0 default is 10s
 RES="1080p"   # hard floor — do not change
 
-set -a; source "$SKILL_DIR/.env"; set +a
+# .env is read as plain NAME=value lines, never run as shell: a line in it cannot run a command.
+env_value() {
+  [ -f "$SKILL_DIR/.env" ] || return 0
+  sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1[[:space:]]*=[[:space:]]*//p" "$SKILL_DIR/.env" | tail -n 1 | tr -d '\r' | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+for NAME in KIE_API_KEY GENERATIONS_DIR SEEDANCE25_CPS; do
+  VALUE=$(env_value "$NAME")
+  if [ -n "$VALUE" ]; then export "$NAME=$VALUE"; fi
+done
+# The key reaches curl through a file descriptor, never its command line, where any user of this computer could read it (ps).
+kie_curl() { curl -H @<(printf 'Authorization: Bearer %s\n' "$KIE_API_KEY") "$@"; }
+# A result is fetched only over https, redirects included, and only up to 2 GB.
+fetch_result() {
+  case "$1" in https://*) ;; *) echo "kie.ai named a result address that is not https: $1" >&2; return 1 ;; esac
+  curl -sS --fail -L --proto =https --proto-redir =https --max-filesize 2000000000 "$1" -o "$2"
+}
 if [ -z "${KIE_API_KEY:-}" ] || [ "$KIE_API_KEY" = "your_kie_key_here" ]; then
   echo "ERROR: KIE_API_KEY missing/placeholder in .env"; exit 1
 fi
@@ -46,17 +61,22 @@ case "$MODEL_KEY" in
   *) echo "STOP: unknown model key '$MODEL_KEY' (use pro | lite | 2.5)"; exit 1 ;;
 esac
 
+# --- numbers are checked before any arithmetic: shell arithmetic would run a command hidden in one ---
+if ! [[ $DUR =~ ^[0-9]{1,3}([.][0-9]{1,3})?$ ]]; then echo "STOP: duration must be a number of seconds, like 5 or 10 (got '$DUR'). Nothing was spent."; exit 1; fi
+if ! [[ $CPS =~ ^[0-9]{1,4}$ ]]; then echo "STOP: the credit rate must be a whole number of credits per second (got '$CPS'). Nothing was spent."; exit 1; fi
+
 # --- duration: Seedance 1.0 accepts 5 or 10 only. Round (don't fail) and say so. ---
 if [ "$FAMILY" = "v1" ]; then
   if [ "$DUR" != "5" ] && [ "$DUR" != "10" ]; then
-    NEWDUR=$(python3 -c "d=float('$DUR'); print(10 if d>=7.5 else 5)" 2>/dev/null || echo 10)
+    NEWDUR=$(python3 -c 'import sys; print(10 if float(sys.argv[1]) >= 7.5 else 5)' "$DUR" 2>/dev/null || echo 10)
     echo "NOTE: Seedance 1.0 supports only 5s or 10s. Requested ${DUR}s -> rounded to ${NEWDUR}s."
     DUR="$NEWDUR"
   fi
 fi
 
+if ! [[ $DUR =~ ^[0-9]{1,3}$ ]]; then echo "STOP: Seedance 2.5 takes a whole number of seconds (got '$DUR'). Nothing was spent."; exit 1; fi
 COST_CREDITS=$((CPS * DUR))
-COST_USD=$(python3 -c "print(f'{$COST_CREDITS/1000*5:.2f}')")
+COST_USD=$(python3 -c 'import sys; print(f"{int(sys.argv[1])/1000*5:.2f}")' "$COST_CREDITS")
 
 # The video model gets the still exactly as checked below: it is uploaded just before the job is sent (see "approved still").
 
@@ -98,7 +118,7 @@ PY
 gate_1080x1920 "$STILL" "still"
 
 # --- pre-flight balance gate: refuse if you can't afford the clip ---
-BAL_RESP=$(curl -s -m 15 -H "Authorization: Bearer ${KIE_API_KEY}" "https://api.kie.ai/api/v1/chat/credit")
+BAL_RESP=$(kie_curl -s -m 15 "https://api.kie.ai/api/v1/chat/credit")
 BALANCE=$(printf '%s' "$BAL_RESP" | python3 -c 'import json,sys;print(int(float(json.load(sys.stdin).get("data",0))))' 2>/dev/null || echo "")
 if [ -n "$BALANCE" ]; then
   echo "Balance: ${BALANCE} credits  |  this clip needs ${COST_CREDITS}"
@@ -120,7 +140,7 @@ fi
 STILL_HASH=$(python3 -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:12])' "$STILL")
 STILL_Q=${STILL//\\/\\\\}; STILL_Q=${STILL_Q//\"/\\\"}
 UPLOAD_NAME="$(basename "${STILL%.png}" | tr -c 'A-Za-z0-9._\n-' '_')-${STILL_HASH}.png"
-UPLOAD=$(curl -sS -w '\n%{http_code}' -X POST "https://kieai.redpandaai.co/api/file-stream-upload" -H "Authorization: Bearer ${KIE_API_KEY}" \
+UPLOAD=$(kie_curl -sS -w '\n%{http_code}' -X POST "https://kieai.redpandaai.co/api/file-stream-upload" \
   -F "file=@\"${STILL_Q}\";type=image/png" --form-string "uploadPath=contentskills/stills" --form-string "fileName=${UPLOAD_NAME}") || UPLOAD=""
 UPLOAD_HTTP=${UPLOAD##*$'\n'}; UPLOAD_BODY=${UPLOAD%$'\n'*}
 STILL_URL=$(printf '%s' "$UPLOAD_BODY" | python3 -c 'import json,sys
@@ -152,8 +172,8 @@ PY
 )
 fi
 
-CREATE=$(curl -s -X POST "https://api.kie.ai/api/v1/jobs/createTask" \
-  -H "Authorization: Bearer ${KIE_API_KEY}" -H "Content-Type: application/json" -d "$REQ")
+CREATE=$(kie_curl -s -X POST "https://api.kie.ai/api/v1/jobs/createTask" \
+  -H "Content-Type: application/json" -d "$REQ")
 TASK_ID=$(printf '%s' "$CREATE" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("taskId",""))' 2>/dev/null || true)
 if [ -z "$TASK_ID" ]; then echo "Create failed:"; echo "$CREATE"; exit 1; fi
 # kie.ai takes the credits once it accepts the job: record it now, at the quote, so the budget gate counts it even if this
@@ -170,12 +190,13 @@ echo "taskId: $TASK_ID  — polling every 15s (video takes longer) ..."
 URL=""; ACTUAL=""
 for i in $(seq 1 40); do
   sleep 15
-  Q=$(curl -s "https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${TASK_ID}" -H "Authorization: Bearer ${KIE_API_KEY}")
+  Q=$(kie_curl -s "https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${TASK_ID}")
   STATE=$(printf '%s' "$Q" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("state",""))' 2>/dev/null || true)
   echo "  [$i] state=$STATE"
   if [ "$STATE" = "success" ]; then
     URL=$(printf '%s' "$Q" | python3 -c 'import json,sys;d=json.load(sys.stdin);rj=d["data"].get("resultJson") or "{}";import json as j;r=j.loads(rj) if isinstance(rj,str) else rj;u=r.get("resultUrls") or r.get("resultUrl") or [];print(u[0] if isinstance(u,list) and u else (u if isinstance(u,str) else ""))' 2>/dev/null || true)
     ACTUAL=$(printf '%s' "$Q" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("creditsConsumed",""))' 2>/dev/null || true)
+    [[ $ACTUAL =~ ^[0-9]{1,7}([.][0-9]{1,6})?$ ]] || ACTUAL=""      # not a number: the quote stands
     ledger settle "$LEDGER" "$TASK_ID" done "$ACTUAL"
     break
   fi
@@ -185,12 +206,13 @@ if [ -z "$URL" ] && [ "$STATE" = "success" ]; then echo "The clip is made and pa
 if [ -z "$URL" ]; then echo "No result yet (stopped polling). Until it is settled the job counts at its quoted cost: look up task $TASK_ID at https://kie.ai/logs."; lost; fi
 
 echo "Downloading -> $MP4_PATH"
-curl -s -L "$URL" -o "$MP4_PATH" || { echo "The download failed. The clip is made and paid for: download it from $URL"; lost; }
+fetch_result "$URL" "$MP4_PATH" || { echo "The download failed. The clip is made and paid for: download it from $URL"; lost; }
 
 # actual billed credits if kie reported them, else the quote
 BILLED="$COST_CREDITS"
-if [ -n "${ACTUAL:-}" ]; then BILLED=$(python3 -c "print(int(round(float('${ACTUAL}'))))" 2>/dev/null || echo "$COST_CREDITS"); fi
-BILLED_USD=$(python3 -c "print(f'{$BILLED/1000*5:.2f}')")
+# What kie.ai reports is read as a number, never as code: a reply cannot run anything here.
+if [ -n "${ACTUAL:-}" ]; then BILLED=$(python3 -c 'import sys,math; v=float(sys.argv[1]); assert math.isfinite(v) and 0 <= v < 1e6; print(int(round(v)))' "$ACTUAL" 2>/dev/null || echo "$COST_CREDITS"); fi
+BILLED_USD=$(python3 -c 'import sys; print(f"{int(sys.argv[1])/1000*5:.2f}")' "$BILLED")
 
 ISO="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; LEDGER="${OUT_DIR}/ledger.json"
 python3 - "$MP4_PATH" "$BASENAME" "$MOTION" "$URL" "$BILLED" "$BILLED_USD" "$ISO" "$LEDGER" "$STILL_URL" "$MODEL" "$RES" "$DUR" <<'PY'

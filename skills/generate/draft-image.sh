@@ -5,7 +5,22 @@ set -euo pipefail
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 MODEL="${1:?model}"; RES="${2:?resolution}"; BASE="${3:?basename}"; PROMPT="${4:?prompt}"
-set -a; source "$SKILL_DIR/.env"; set +a
+# .env is read as plain NAME=value lines, never run as shell: a line in it cannot run a command.
+env_value() {
+  [ -f "$SKILL_DIR/.env" ] || return 0
+  sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1[[:space:]]*=[[:space:]]*//p" "$SKILL_DIR/.env" | tail -n 1 | tr -d '\r' | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+for NAME in KIE_API_KEY GENERATIONS_DIR SEEDANCE25_CPS; do
+  VALUE=$(env_value "$NAME")
+  if [ -n "$VALUE" ]; then export "$NAME=$VALUE"; fi
+done
+# The key reaches curl through a file descriptor, never its command line, where any user of this computer could read it (ps).
+kie_curl() { curl -H @<(printf 'Authorization: Bearer %s\n' "$KIE_API_KEY") "$@"; }
+# A result is fetched only over https, redirects included, and only up to 2 GB.
+fetch_result() {
+  case "$1" in https://*) ;; *) echo "kie.ai named a result address that is not https: $1" >&2; return 1 ;; esac
+  curl -sS --fail -L --proto =https --proto-redir =https --max-filesize 2000000000 "$1" -o "$2"
+}
 if [ -z "${KIE_API_KEY:-}" ] || [ "$KIE_API_KEY" = "your_kie_key_here" ]; then
   echo "ERROR: KIE_API_KEY missing/placeholder in .env"; exit 1
 fi
@@ -25,8 +40,8 @@ print(json.dumps({"model":model,"input":{
   "prompt":prompt,"aspect_ratio":"9:16","resolution":res}}))
 PY
 )
-CREATE=$(curl -s -X POST "https://api.kie.ai/api/v1/jobs/createTask" \
-  -H "Authorization: Bearer ${KIE_API_KEY}" -H "Content-Type: application/json" -d "$REQ")
+CREATE=$(kie_curl -s -X POST "https://api.kie.ai/api/v1/jobs/createTask" \
+  -H "Content-Type: application/json" -d "$REQ")
 TASK_ID=$(printf '%s' "$CREATE" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("taskId",""))' 2>/dev/null || true)
 if [ -z "$TASK_ID" ]; then echo "Create failed:"; echo "$CREATE"; exit 1; fi
 # kie.ai takes the credits once it accepts the job: record it now, at the usual 10 credits a still costs, so the budget
@@ -43,7 +58,7 @@ echo "taskId: $TASK_ID  — polling every 12s ..."
 URL=""; CREDITS=""
 for i in $(seq 1 30); do
   sleep 12
-  Q=$(curl -s "https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${TASK_ID}" -H "Authorization: Bearer ${KIE_API_KEY}")
+  Q=$(kie_curl -s "https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${TASK_ID}")
   STATE=$(printf '%s' "$Q" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("state",""))' 2>/dev/null || true)
   echo "  [$i] state=$STATE"
   if [ "$STATE" = "success" ]; then
@@ -58,7 +73,7 @@ if [ -z "$URL" ] && [ "$STATE" = "success" ]; then echo "The job finished, but i
 if [ -z "$URL" ]; then echo "No result yet (stopped polling). Until it is settled the job counts at its quoted cost: look up task $TASK_ID at https://kie.ai/logs."; lost; fi
 
 echo "Downloading -> $IMG_PATH"
-curl -s -L "$URL" -o "$IMG_PATH" || { echo "The download failed. The still is made and paid for: download it from $URL"; lost; }
+fetch_result "$URL" "$IMG_PATH" || { echo "The download failed. The still is made and paid for: download it from $URL"; lost; }
 
 # Draft at 2K for detail, then fit to EXACTLY 1080x1920 (9:16) with scale-to-cover + centre crop
 # (no distortion; non-9:16 sources are cropped, never squashed). Cross-platform: ffmpeg, else sips,
