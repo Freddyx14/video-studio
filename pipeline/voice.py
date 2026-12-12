@@ -2,7 +2,7 @@
 Writes projects/<name>/voice/<shot>.wav and voice/voice.json (durations + word timings).
 Run through `npm run voice <project>`; no network or paid call is made.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -33,6 +33,9 @@ def spread(tokens, duration):
 
 shots = {}
 for shot in storyboard['shots']:
+    # A shot id becomes a file name here: the same rule as the check (pipeline/timeline.js), so it cannot name a path.
+    if not re.fullmatch(r'[a-z0-9-]+', str(shot.get('id') or '')):
+        sys.exit(f"Shot {str(shot.get('id'))[:40]!r} needs an \"id\" made of lowercase letters, digits and dashes. Run the check on the storyboard first.")
     text = (shot.get('narration') or '').strip()
     if not text: continue
     old = previous.get('shots', {}).get(shot['id'])

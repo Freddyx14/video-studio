@@ -9,7 +9,7 @@ Storyboard: "voice": {"provider": "elevenlabs", "voice": "<voice id>", "speed": 
 "speed" is applied afterwards with ffmpeg atempo (pitch kept), so any speed works; word timings are scaled to match.
 Key: ELEVENLABS_API_KEY in the environment, or in .env.local at the repository root (ELEVENLABS_API_KEY=...). It is never printed.
 """
-import base64, json, os, subprocess, sys, tempfile, urllib.error, urllib.request
+import base64, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +68,9 @@ def main():
     speed = float(s['speed'])
     shots, paid = {}, 0
     for shot in storyboard['shots']:
+        # A shot id becomes a file name here: the same rule as the check (pipeline/timeline.js), so it cannot name a path.
+        if not re.fullmatch(r'[a-z0-9-]+', str(shot.get('id') or '')):
+            sys.exit(f"Shot {str(shot.get('id'))[:40]!r} needs an \"id\" made of lowercase letters, digits and dashes. Run the check on the storyboard first.")
         text = (shot.get('narration') or '').strip()
         if not text: continue
         raw = out / f"{shot['id']}.raw.json"
