@@ -13,6 +13,7 @@ Before any Blotato step, check whether Blotato MCP tools are available (start wi
 ### If Blotato MCP IS NOT connected
 Never show a scary error or stack trace, and **never ask the user to paste an API key into chat**. Deliver the work first (`calendar.md`, `post.md`, rendered slides/video, all visible in the Brand Studio), then guide them through the one-time connection matching their agent (full step-by-step instructions also live in the `post-scheduler` skill: `contentskills_get_skill {id: "post-scheduler"}`):
 
+- **No Blotato account yet:** give them https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=personal-brand-os exactly as written (it tells Blotato they came from ContentSkills), then continue below.
 - **Claude.ai / Claude Desktop / Claude Cowork (OAuth):** Customize → Connectors → `+` → Add custom connector → `https://mcp.blotato.com/mcp` → Connect.
 - **Claude Code (Terminal):** `claude mcp add --transport http Blotato https://mcp.blotato.com/mcp`, then `/mcp` → `Blotato > Authenticate`.
 - **Antigravity, Cursor, Codex, Gemini CLI & API-key clients:** Grab your API key from **my.blotato.com → Settings → API** (include any trailing `=`), add it in your client's MCP settings (`https://help.blotato.com/api/mcp/setup`), and restart if prompted.

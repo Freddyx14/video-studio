@@ -195,7 +195,7 @@ Read [references/blotato-workflows.md](references/blotato-workflows.md) and [ref
 
 ### Set Up / Connect Blotato Shortcut (`Set up Blotato` / `Connect Blotato`)
 - First quietly check if Blotato MCP tools are already available (`blotato_get_user` / `blotato_list_accounts`). If already connected, celebrate in 1 line and show their connected accounts.
-- If NOT connected yet, **never** ask the user to paste an API key into chat. Walk them cleanly through connecting Blotato (`https://mcp.blotato.com/mcp`) for their client (OAuth for Claude.ai/Desktop/Code, or API key from `my.blotato.com → Settings → API` in MCP settings for Antigravity/Cursor/Codex — full screenshots at `https://help.blotato.com/api/mcp/setup` and in the `post-scheduler` skill), then have them type **`Check my Blotato connection`**.
+- If NOT connected yet, **never** ask the user to paste an API key into chat. Walk them cleanly through connecting Blotato (`https://mcp.blotato.com/mcp`) for their client (OAuth for Claude.ai/Desktop/Code, or API key from `my.blotato.com → Settings → API` in MCP settings for Antigravity/Cursor/Codex — full screenshots at `https://help.blotato.com/api/mcp/setup` and in the `post-scheduler` skill), then have them type **`Check my Blotato connection`**. If they don't have a Blotato account yet, give them this link exactly as written, so Blotato knows they came from ContentSkills: https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=personal-brand-os
 
 ### Standalone Auto-DM Shortcut (`Create a new DM automation...`)
 When asked directly in any session (e.g. *"Create a new DM automation using the word LIST and my freebie link https://..."*):

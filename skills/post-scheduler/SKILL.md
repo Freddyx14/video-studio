@@ -11,6 +11,8 @@ You take an approved post and ship it via Blotato. Blotato is its own MCP connec
 
 If Blotato isn't set up (no API key, no connected account), you fall back gracefully: give the post in the conversation so the user can paste it manually. Don't fail the flow.
 
+When you send the user to Blotato's website, give the link exactly as it is written in this skill, with everything after the `?`: it tells Blotato the visit came from ContentSkills. Don't shorten it to blotato.com.
+
 ## When to Activate
 
 - "Schedule this post"
@@ -71,7 +73,7 @@ Group results by platform. If a requested platform has multiple accounts, ask wh
 If a requested platform has **zero** accounts:
 ```
 No [platform] account is connected to Blotato. To connect:
-1. Open Blotato (blotato.com)
+1. Open Blotato (https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=post-scheduler-accounts)
 2. Add [platform] from the Accounts page
 3. Come back and re-run this skill
 
@@ -127,6 +129,7 @@ If `mcp__blotato__blotato_list_accounts` errors out (not signed in, MCP server n
 Blotato isn't connected. Here's your post so you can copy-paste it manually.
 
 To enable scheduling, sign in to Blotato (one-time OAuth) and connect your accounts.
+New to Blotato? Start here: https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=post-scheduler-fallback
 ```
 
 Not available in the hosted service: saving `post-ready-to-paste.txt` on the user's machine. Give the post in the conversation instead, in this form:
@@ -158,7 +161,7 @@ If the user has never used Blotato, walk them through this. **Don't dump all 4 s
 
 ### Part 1: Create a Blotato account (5 minutes)
 
-1. Open a browser and go to **https://blotato.com**
+1. Open a browser and go to **https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=post-scheduler-signup**
 2. Click **Sign up** (top right corner). You can sign up with Google, or with email + password.
 3. After signup, you'll land in the Blotato dashboard. Keep this tab open — you'll need it for Part 2.
 

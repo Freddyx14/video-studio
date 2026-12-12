@@ -147,7 +147,7 @@ After the mp4 is saved, write a publish sidecar next to it on the user's machine
 
 Then hand off to publishing:
 - If the Blotato MCP tools are available in this agent, offer to schedule through Blotato. Confirm the target account is warmed up first (see the warmup playbook). Blotato handles per-platform formatting and scheduling. Blotato is publishing only, it does not generate.
-- If Blotato is not connected, tell me the publish-ready file path and the sidecar so I can upload it, and remind me I can add the Blotato connector (`https://mcp.blotato.com/mcp`; the post-scheduler playbook has the steps for each client: `contentskills_get_skill {id: "post-scheduler"}`).
+- If Blotato is not connected, tell me the publish-ready file path and the sidecar so I can upload it, and remind me I can add the Blotato connector (`https://mcp.blotato.com/mcp`; the post-scheduler playbook has the steps for each client: `contentskills_get_skill {id: "post-scheduler"}`). If I don't have a Blotato account yet, give me https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=generate exactly as written.
 
 ## Rules
 

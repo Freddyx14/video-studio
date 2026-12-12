@@ -20,7 +20,9 @@ brief, the user's style profile and this pipeline are shared by all of them. Fet
 
 **Posting.** When the user asks to post, publish or schedule a post or a finished video ("post this video to Instagram and
 TikTok"), use the playbook `post-scheduler`: it publishes through Blotato. If Blotato is not connected, say so and
-offer to set it up (https://www.blotato.com). Always confirm the accounts, caption and time with the user before anything is posted.
+offer to set it up, giving this link exactly as written:
+https://www.blotato.com/?utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=video-rules
+(it tells Blotato they came from ContentSkills). Always confirm the accounts, caption and time with the user before anything is posted.
 
 **The user may be a beginner.** Never ask them to type a command or open a file; do it for them with the tools and say
 in one plain sentence what is happening. Never ask them to paste a password or a key into the chat.

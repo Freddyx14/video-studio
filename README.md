@@ -109,7 +109,7 @@ Give your agent a file's path, or drag the video into the chat, when a prompt ne
 | Pick a whole look | `make it in the gta6 theme` |
 | Plan a week of posts and carousels | `plan my week` or `create a carousel style from these screenshots` |
 | Open the web app | `open my studio` |
-| Post to social media | `post this video to Instagram and TikTok` (through [Blotato](https://www.blotato.com)) |
+| Post to social media | `post this video to Instagram and TikTok` (through [Blotato](https://www.blotato.com/?utm_source=contentskills&utm_medium=readme&utm_campaign=contentskills&utm_content=readme)) |
 
 > [!IMPORTANT]
 > **Your videos live in the web app: http://localhost:3000**
