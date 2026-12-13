@@ -4,7 +4,7 @@ import type { LibraryItem } from '@contentskills/api-schema';
 import { Anchor, Button, Card, Code, CopyButton, Group, Modal, SimpleGrid, Skeleton, Spoiler, Stack, Tabs, Text, TextInput, Title, Slider } from '@mantine/core';
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -187,16 +187,30 @@ function FontCard({ item, sample }: { item: LibraryItem; sample: string }) {
 const SHARED_PREVIEW_THEME = 'editorial';
 
 /** How many items of a category match the filter: the number on its tab while something is typed. */
-function MatchCount({ slug, category, search, total }: { slug: string; category: string; search: string; total: number }) {
-  const items = useQuery({ ...itemsQuery(slug, category, search), enabled: search !== '' });
+function MatchCount({ slug, categories, search, total }: { slug: string; categories: string[]; search: string; total: number }) {
+  const items = useQueries({ queries: categories.map((category) => ({ ...itemsQuery(slug, category, search), enabled: search !== '' })) });
   // When the count cannot be had, the total is truer than a "…" that never ends.
-  const count = search === '' || items.isError ? total : items.data?.items.length;
+  const count =
+    search === '' || items.some((one) => one.isError)
+      ? total
+      : items.every((one) => one.data)
+        ? items.reduce((sum, one) => sum + (one.data?.items.length ?? 0), 0)
+        : undefined;
   return (
-    <Text size="xs" c="dimmed" fw={search !== '' && count ? 700 : undefined}>
+    <Text size="xs" className="cs-tab-count" fw={search !== '' && count ? 700 : undefined}>
       {count ?? '…'}
     </Text>
   );
 }
+
+/**
+ * Categories shown inside another one's tab. The shared collection keeps its effects in three categories (the scripted
+ * set pieces, the element effects and the edit effects), each with its own id for agents and the checker; on this page
+ * they are one "Effects" tab, with the set pieces' own text and every group as a filter.
+ */
+const MERGED: Record<string, Record<string, string[]>> = { shared: { signature: ['element-fx', 'edit-fx'] } };
+const hostOf = (slug: string, category: string) =>
+  Object.entries(MERGED[slug] ?? {}).find(([, guests]) => guests.includes(category))?.[0];
 
 function Items({ slug, previewTheme, category, search }: { slug: string; previewTheme: string; category: string; search: string }) {
   const page = useLivePage();
@@ -204,8 +218,11 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
   const [open, setOpen] = useState<LibraryItem | null>(null);
   const [sample, setSample] = useState('The quick brown fox');
   const items = useQuery(itemsQuery(slug, category, search));
-  const groups = [...new Set((items.data?.items ?? []).map((item) => item.group).filter((name): name is string => Boolean(name)))];
-  const shown = (items.data?.items ?? []).filter((item) => !group || item.group === group);
+  // The merged categories are all clips with the same storyboard snippet, so they are drawn as the host's items.
+  const guests = useQueries({ queries: (MERGED[slug]?.[category] ?? []).map((guest) => itemsQuery(slug, guest, search)) });
+  const all = [...(items.data?.items ?? []), ...guests.flatMap((guest) => guest.data?.items ?? [])];
+  const groups = [...new Set(all.map((item) => item.group).filter((name): name is string => Boolean(name)))];
+  const shown = all.filter((item) => !group || item.group === group);
 
   return (
     <Stack>
@@ -233,14 +250,21 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
             );
           })}
       </Group>
-      {items.isPending ? (
+      {items.isPending || guests.some((guest) => guest.isPending) ? (
         <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}>
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} h={140} />
           ))}
         </SimpleGrid>
-      ) : items.isError ? (
-        <LoadError title="Could not load these items" error={items.error} onRetry={() => items.refetch()} />
+      ) : items.isError || guests.some((guest) => guest.isError) ? (
+        <LoadError
+          title="Could not load these items"
+          error={items.error ?? guests.find((guest) => guest.isError)?.error ?? new Error('Some of these items did not load.')}
+          onRetry={() => {
+            void items.refetch();
+            for (const guest of guests) void guest.refetch();
+          }}
+        />
       ) : shown.length === 0 ? (
         <Text c="dimmed" size="sm">
           {search ? `Nothing here matches "${search}".` : 'Nothing in this category yet.'}
@@ -353,7 +377,21 @@ export function ThemeView({ slug }: { slug: string }) {
   }
 
   const data = theme.data;
-  const category = data.categories.find((candidate) => candidate.id === asked)?.id ?? data.categories[0]?.id;
+  // One tab per category, except those shown inside another's tab (MERGED): that tab takes the place of the first of
+  // them and counts all their items.
+  const merged = MERGED[slug] ?? {};
+  const present = (id: string) => data.categories.some((candidate) => candidate.id === id);
+  const tabs = data.categories.flatMap((entry) => {
+    const host = hostOf(slug, entry.id) ?? (merged[entry.id] ? entry.id : undefined);
+    if (!host || !present(host)) return [{ ...entry, members: [entry.id] }];
+    const members = [host, ...(merged[host] ?? []).filter(present)];
+    if (data.categories.find((candidate) => members.includes(candidate.id))?.id !== entry.id) return [];
+    const own = data.categories.find((candidate) => candidate.id === host)!;
+    const total = data.categories.filter((candidate) => members.includes(candidate.id)).reduce((sum, candidate) => sum + candidate.count, 0);
+    return [{ ...own, count: total, members }];
+  });
+  const wanted = asked ? (hostOf(slug, asked) ?? asked) : null;
+  const category = tabs.find((candidate) => candidate.id === wanted)?.id ?? tabs[0]?.id;
   const custom = data.source === 'custom';
 
   return (
@@ -421,13 +459,13 @@ export function ThemeView({ slug }: { slug: string }) {
           keepMounted={false}
         >
           <Tabs.List mb="md">
-            {data.categories.map((entry) => (
-              <Tabs.Tab key={entry.id} value={entry.id} rightSection={<MatchCount slug={slug} category={entry.id} search={debounced} total={entry.count} />}>
+            {tabs.map((entry) => (
+              <Tabs.Tab key={entry.id} value={entry.id} rightSection={<MatchCount slug={slug} categories={entry.members} search={debounced} total={entry.count} />}>
                 {entry.title}
               </Tabs.Tab>
             ))}
           </Tabs.List>
-          {data.categories.map((entry) => (
+          {tabs.map((entry) => (
             <Tabs.Panel key={entry.id} value={entry.id}>
               {custom && link.isPending ? (
                 <Skeleton h={220} radius="md" />

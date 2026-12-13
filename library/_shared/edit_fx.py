@@ -21,6 +21,21 @@ Web ones (edit3d.py with web=True, one file each in edit-fx/web/; the list is NA
   origami_flock    a paper sheet folds into a crane, a flock bursts out, one lands on her shoulder
   domino_platforms one "clip" domino tips a ring of dominoes; nine platform tiles slam down and get check pins (Blotato)
 
+More 3D ones, from the "Living Screens" and "Living Art" showcases (same runner):
+  inbox_bury       toy chat bubbles rain down and bury the person to the chin; a gust blows them away, "Done." lands
+  voice_wall       the wall becomes soft blocks rippling like a voice meter; words punch out in relief
+  keys_spell       a chunky keyboard plays itself, the keycaps blast off and spell the line behind the head
+  windows_snap     a messy desktop of windows snaps into a grid that becomes one poster
+  focus_lens       a lens hunts for focus, the iris fires, black-and-white copies of the person fan out
+  route_map        the room becomes a miniature town, a route draws round the person and a pin drops
+  relay_slab       a slab above the head flips comment > DM > post > SCHEDULED while light runs along a cable
+  marble_statue    stone climbs up the person with a burning edge in a sunlit colonnade; gold cracks spread
+  popart_print     a silk-screen print pulled colour by colour by a squeegee, then 2x2 and 3x3 panels
+  mosaic_flood     the shot breaks into thousands of tiles that flip to stone, glass and gold; water floods over it
+  woodblock_print  a carved block is inked by a roller and printed block by block; a seal stamps; leaves blow out
+  oil_portrait     sketch, big then fine oil strokes; the camera pulls back to a gilded frame with a brass plate
+  stained_glass    lead lines close, panes turn to glass, the sun rises behind; glass butterflies fly out
+
 Each effect lives in its own file in edit-fx/ (one class `Effect`, its options in `OPTS`) and uses the drawing helpers of
 element_fx.py. Contract (same as signature.py and element_fx.py): fn(img, progress, amount, frame, seed, props=None) -> img
 (BGR uint8, source never modified, deterministic, no state carried between frames). `props` is the storyboard effect entry's
@@ -125,7 +140,9 @@ class _Later:
 
 
 EDIT = {n: _Later(n) for n in NAMES}
-NAMES3D = ('claw_machine', 'foil_inflate', 'gift_unbox', 'glass_shatter', 'block_castle', 'origami_flock', 'domino_platforms')
+NAMES3D = ('claw_machine', 'foil_inflate', 'gift_unbox', 'glass_shatter', 'block_castle', 'origami_flock', 'domino_platforms',
+            'inbox_bury', 'voice_wall', 'keys_spell', 'windows_snap', 'focus_lens', 'route_map', 'relay_slab',
+            'marble_statue', 'popart_print', 'mosaic_flood', 'woodblock_print', 'oil_portrait', 'stained_glass')
 
 EDIT.update({n: _make3d(n) for n in NAMES3D})
 

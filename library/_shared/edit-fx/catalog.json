@@ -1,11 +1,13 @@
 {
   "id": "edit",
   "title": "Edit effects",
-  "summary": "Forty-four full-frame \"/edit\" looks from the \"Claude edited this\" showcase, not part of any theme: they look the same in every video. Each keeps her cut-out in front and builds a designed scene around her: 3D layers, a sunset, a paper collage, a light-drawn storyboard, a sliced title card, a miniature night city and a Blotato week calendar; and seven in real 3D (three.js objects in front of and behind her, with shadows): a claw machine, foil balloon letters, a gift box, shattering glass, a toy-block castle, an origami flock and a ring of dominoes. All the words are options. Previews: the sample clip (Sabrina), 3 s each (3D: 3.7 s). And thirty designed looks in HTML and SVG (groups Type, List, Data, Object and Story): huge type, charts, cards and panels behind her head and under her face, every piece entering with overshoot (myth_marker, poll_glass, streak_grid, coming_soon_splitflap, ...). 3.4 s each, about 1 s a frame; code: library/_shared/edit-fx/web/ (how to write one in its README).",
+  "summary": "Fifty-seven full-frame \"/edit\" looks from the \"Claude edited this\" showcase, not part of any theme: they look the same in every video. Each keeps her cut-out in front and builds a designed scene around her: 3D layers, a sunset, a paper collage, a light-drawn storyboard, a sliced title card, a miniature night city and a Blotato week calendar; and seven in real 3D (three.js objects in front of and behind her, with shadows): a claw machine, foil balloon letters, a gift box, shattering glass, a toy-block castle, an origami flock and a ring of dominoes. All the words are options. Previews: the sample clip (Sabrina), 3 s each (3D: 3.7 s). And thirty designed looks in HTML and SVG (groups Type, List, Data, Object and Story): huge type, charts, cards and panels behind her head and under her face, every piece entering with overshoot (myth_marker, poll_glass, streak_grid, coming_soon_splitflap, ...). 3.4 s each, about 1 s a frame; code: library/_shared/edit-fx/web/ (how to write one in its README). Thirteen more in 3D (groups Screens and Art): chat bubbles, a voice wall, a self-typing keyboard, snapping windows, a focusing lens, a miniature route map and a relay slab; a marble statue, a pop-art print, a mosaic, a woodblock print, an oil portrait and stained glass.",
   "usage": "{\"name\": \"giant_city\", \"at\": 2, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EDIT\", \"label\": \"/edit city\"}}. Common prop: label (a chip at the foot, empty = none). Every option is a line of text or a list of lines, at most 80 characters a line and 8 lines: more is cut. Something changes within 0.3 s, the payoff lands by about 1.2 s, and the motion keeps going, so any length from about 2 to 5 s works (3 s is the default). Framing: drawn for a head in the upper-middle of a 9:16 frame; words stay above and around her and never on her face. Each takes about 1.5-3 s a frame at 1080x1920 (3D: about 1 s on a GPU; the animation always plays its full 3.7 s over the chosen length). Code: library/_shared/edit_fx.py and one file per effect in library/_shared/edit-fx/; 3D: library/_shared/edit3d.py and library/_shared/edit-fx/3d/.",
   "groups": [
     "Edit",
     "3D",
+    "Screens",
+    "Art",
     "Type",
     "List",
     "Data",
@@ -408,6 +410,123 @@
       "portrait": true,
       "description": "Two cobalt circles slide in from both sides and lock into a Venn behind her while YOU × BRAND whips in above her head; under her face a glass card rises out of a blur, its mark draws on, the brand name rises and a signature writes itself in. Options: kicker, sub, creator, brand, detail, signature, signed. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
       "usage": "{\"name\": \"collab_venn\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"creator\": \"YOU\", \"brand\": \"BRAND\", \"signature\": \"You\", \"detail\": \"6 PIECES · DEC 14\", \"label\": \"/edit collab-venn\"}}"
+    },
+    {
+      "id": "inbox_bury",
+      "name": "inbox",
+      "group": "Screens",
+      "src": "clips/inbox_bury.mp4",
+      "portrait": true,
+      "description": "Toy chat bubbles rain down with real physics and bury the person to the chin; \"can you edit this?\" thuds onto the head, a gust blows everything away on the hit and a calm \"Done.\" bubble with a check lands on the head. Options: ask, pile, chatter (split with |), done. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"inbox_bury\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"ask\": \"can you edit this?\", \"done\": \"Done.\", \"label\": \"/edit inbox\"}}"
+    },
+    {
+      "id": "voice_wall",
+      "name": "voice",
+      "group": "Screens",
+      "src": "clips/voice_wall.mp4",
+      "portrait": true,
+      "description": "The room behind the person becomes a wall of soft blocks rippling out from the mouth like a voice meter (a speech-like rhythm, not the real sound); \"SAY IT\" punches out in relief, then the wall flips colour and \"LOUD\" stands out. Options: line1, line2, line3. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"voice_wall\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"SAY\", \"line2\": \"IT\", \"line3\": \"LOUD\", \"label\": \"/edit voice\"}}"
+    },
+    {
+      "id": "keys_spell",
+      "name": "keys",
+      "group": "Screens",
+      "src": "clips/keys_spell.mp4",
+      "portrait": true,
+      "description": "Studio paper rolls down, a chunky keyboard plays itself, every keycap blasts off on the hit and the line flies round the person and slams in as two rows of big caps behind the head. Options: word1, word2 (up to 4 letters each). Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"keys_spell\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"JUST\", \"word2\": \"TYPE\", \"label\": \"/edit keys\"}}"
+    },
+    {
+      "id": "windows_snap",
+      "name": "windows",
+      "group": "Screens",
+      "src": "clips/windows_snap.mp4",
+      "portrait": true,
+      "description": "A desktop opens behind the person and messy app windows pile up; on the click they snap into a grid that becomes one poster, a colour wave flips them and a \"reel_done\" window playing this very shot pops up. Options: line1, line2, done, names (split with |). Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"windows_snap\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"JUST ONE\", \"line2\": \"PROMPT.\", \"label\": \"/edit windows\"}}"
+    },
+    {
+      "id": "focus_lens",
+      "name": "focus",
+      "group": "Screens",
+      "src": "clips/focus_lens.mp4",
+      "portrait": true,
+      "description": "A lens hunts for focus: a focus ring with a distance scale turns at the foot of the frame, the iris blades snap shut and fire open, then black-and-white copies of the person fan out on a yellow wall under a heavy word. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"focus_lens\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"IN FOCUS\", \"label\": \"/edit focus\"}}"
+    },
+    {
+      "id": "route_map",
+      "name": "route",
+      "group": "Screens",
+      "src": "clips/route_map.mp4",
+      "portrait": true,
+      "description": "The room becomes a miniature town: turf tiles flip up, trees and houses pop up, a route draws itself round the person, a map pin drops beside the head and signposts and a tag spring up. Options: word, sign1, sign2, tag. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"route_map\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"YOU ARE HERE\", \"sign1\": \"idea\", \"sign2\": \"edit\", \"tag\": \"posted\", \"label\": \"/edit route\"}}"
+    },
+    {
+      "id": "relay_slab",
+      "name": "relay",
+      "group": "Screens",
+      "src": "clips/relay_slab.mp4",
+      "portrait": true,
+      "description": "Planks turn in like a blind; a slab above the head flips like a split-flap sign (comment, DM, post with the live picture, then \"SCHEDULED with Blotato\") while light pulses run along a cable looped round the person. Options: step1, step2, step3, done, by. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"relay_slab\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"step1\": \"comment\", \"step2\": \"DM\", \"step3\": \"post\", \"done\": \"SCHEDULED\", \"by\": \"with Blotato\", \"label\": \"/edit relay\"}}"
+    },
+    {
+      "id": "marble_statue",
+      "name": "marble",
+      "group": "Art",
+      "src": "clips/marble_statue.mp4",
+      "portrait": true,
+      "description": "Stone climbs up the person with a burning edge as the room burns away into a sunlit colonnade with a carved frieze; the person becomes a living marble statue, then gold-filled cracks spread and the letters gild. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"marble_statue\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"SET IN STONE\", \"label\": \"/edit marble\"}}"
+    },
+    {
+      "id": "popart_print",
+      "name": "popart",
+      "group": "Art",
+      "src": "clips/popart_print.mp4",
+      "portrait": true,
+      "description": "A silk-screen print pulled colour by colour by a real squeegee; a comic burst with the words pops behind the head, the palette swaps, then the print multiplies into framed panels, 2x2 then 3x3. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"popart_print\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"ONE PROMPT!\", \"label\": \"/edit popart\"}}"
+    },
+    {
+      "id": "mosaic_flood",
+      "name": "mosaic",
+      "group": "Art",
+      "src": "clips/mosaic_flood.mp4",
+      "portrait": true,
+      "description": "The shot breaks into thousands of real 3D tiles laid in rings that flip to stone, glass and gold; the words slam down in raised glass tiles, then clear water floods over it with caustics and drifting petals. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"mosaic_flood\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"BIT BY BIT\", \"label\": \"/edit mosaic\"}}"
+    },
+    {
+      "id": "woodblock_print",
+      "name": "woodblock",
+      "group": "Art",
+      "src": "clips/woodblock_print.mp4",
+      "portrait": true,
+      "description": "The shot becomes a carved wooden block that a roller inks; paper swings down and lands as the print, colour blocks go on one by one and a seal stamps, then the print opens into paper layers and leaves blow out. Options: line1, line2, seal. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"woodblock_print\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"FRESH OFF\", \"line2\": \"THE BLOCK\", \"seal\": \"EDIT\", \"label\": \"/edit woodblock\"}}"
+    },
+    {
+      "id": "oil_portrait",
+      "name": "oilpaint",
+      "group": "Art",
+      "src": "clips/oil_portrait.mp4",
+      "portrait": true,
+      "description": "A sketch, then big, mid and fine oil strokes from the live picture; the camera pulls back to a gilded frame on a damask wall with a picture light, velvet rope and brass plate, then the portrait grows out of the frame. Options: title, subtitle. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"oil_portrait\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"UNTITLED\", \"subtitle\": \"OIL ON PROMPT\", \"label\": \"/edit oilpaint\"}}"
+    },
+    {
+      "id": "stained_glass",
+      "name": "stainedglass",
+      "group": "Art",
+      "src": "clips/stained_glass.mp4",
+      "portrait": true,
+      "description": "A stone arch closes around the shot, lead lines grow and panes turn to glass (the person cut along their own shapes, the room a sunburst); the sun rises behind on the hit with coloured light on the wall, and glass butterflies fly out. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
+      "usage": "{\"name\": \"stained_glass\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"LIGHT IT UP\", \"label\": \"/edit stainedglass\"}}"
     }
   ]
 }

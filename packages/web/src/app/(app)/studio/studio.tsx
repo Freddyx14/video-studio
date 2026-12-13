@@ -565,13 +565,13 @@ export function Studio() {
       ) : (
         <Tabs value={tab} onChange={(value) => value && setTab(value as Tab)} keepMounted={false}>
           <Tabs.List mb="lg">
-            <Tabs.Tab value="week" rightSection={<Text size="xs" c="dimmed">{studio.data.weeks.at(-1)?.posts.length ?? 0}</Text>}>
+            <Tabs.Tab value="week" rightSection={<Text size="xs" className="cs-tab-count">{studio.data.weeks.at(-1)?.posts.length ?? 0}</Text>}>
               Weekly board
             </Tabs.Tab>
-            <Tabs.Tab value="carousels" rightSection={<Text size="xs" c="dimmed">{studio.data.carouselStyles.custom.length + studio.data.carouselStyles.builtin.length}</Text>}>
+            <Tabs.Tab value="carousels" rightSection={<Text size="xs" className="cs-tab-count">{studio.data.carouselStyles.custom.length + studio.data.carouselStyles.builtin.length}</Text>}>
               Carousel styles
             </Tabs.Tab>
-            <Tabs.Tab value="videos" rightSection={<Text size="xs" c="dimmed">{studio.data.videoStyles.custom.length + studio.data.videoStyles.themes.length}</Text>}>
+            <Tabs.Tab value="videos" rightSection={<Text size="xs" className="cs-tab-count">{studio.data.videoStyles.custom.length + studio.data.videoStyles.themes.length}</Text>}>
               Video styles
             </Tabs.Tab>
           </Tabs.List>

@@ -738,7 +738,9 @@ What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minim
   `giant_city`, `schedule_week`; and seven in real 3D (three.js objects in front of and behind the person, with
   shadows on both; `library/_shared/edit3d.py`, one file each in `library/_shared/edit-fx/3d/`, how to write one in its
   README) — `claw_machine`, `foil_inflate`, `gift_unbox`, `glass_shatter`, `block_castle`, `origami_flock`,
-  `domino_platforms`; and thirty designed in HTML and SVG (`library/_shared/edit-fx/web/`, one file each, how to write one in
+  `domino_platforms`, plus thirteen more in the groups Screens (`inbox_bury`, `voice_wall`, `keys_spell`, `windows_snap`,
+  `focus_lens`, `route_map`, `relay_slab`) and Art (`marble_statue`, `popart_print`, `mosaic_flood`, `woodblock_print`,
+  `oil_portrait`, `stained_glass`); and thirty designed in HTML and SVG (`library/_shared/edit-fx/web/`, one file each, how to write one in
   its README; the same browser bridge, `edit3d.py`): huge type, charts, cards and panels behind the head and under the face,
   every piece entering with overshoot, in the groups Type (`myth_marker`, `hot_take_fire`, `unpopular_acid`, `stop_doing_tape`,
   `secret_redacted`, `hook_bigtype`), List (`steps_numeral`, `checklist_notebook`, `cheat_sheet_chalk`, `toolkit_dock`,

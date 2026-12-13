@@ -14,6 +14,9 @@ START = {'layers_3d': 0, 'sunset_rise': 100, 'scrapbook_cutout': 200, 'neon_stor
 LABELS3D = {'claw_machine': '/edit claw', 'foil_inflate': '/edit inflate', 'gift_unbox': '/edit unbox', 'glass_shatter': '/edit shatter',
             'block_castle': '/edit castle', 'origami_flock': '/edit origami', 'domino_platforms': '/edit domino'}
 START.update({'claw_machine': 175, 'foil_inflate': 195, 'gift_unbox': 160, 'glass_shatter': 180, 'block_castle': 175, 'origami_flock': 175, 'domino_platforms': 175})
+NEW3D = {'inbox_bury': '/edit inbox', 'voice_wall': '/edit voice', 'keys_spell': '/edit keys', 'windows_snap': '/edit windows', 'focus_lens': '/edit focus', 'route_map': '/edit route', 'relay_slab': '/edit relay', 'marble_statue': '/edit marble', 'popart_print': '/edit popart', 'mosaic_flood': '/edit mosaic', 'woodblock_print': '/edit woodblock', 'oil_portrait': '/edit oilpaint', 'stained_glass': '/edit stainedglass'}
+START.update({'inbox_bury': 170, 'voice_wall': 170, 'keys_spell': 170, 'windows_snap': 170, 'focus_lens': 170, 'route_map': 170, 'relay_slab': 170, 'marble_statue': 170, 'popart_print': 170, 'mosaic_flood': 170, 'woodblock_print': 170, 'oil_portrait': 170, 'stained_glass': 170})
+LABELS3D.update(NEW3D)
 LABELS.update(LABELS3D)
 # the web looks (edit-fx/web/): 3.4 s each, from a stretch of the clip where her head is still
 import edit_fx
@@ -34,5 +37,6 @@ for name in names:
         r = effect(name, image, i / (N - 1), 1, START[name] + i, 1, props=props); r = cv2.resize(r, (540, 960), interpolation=cv2.INTER_AREA); out.stdin.write(r.tobytes())
         if i in ((9, 51, 90) if name in LABELS3D else (12, 36, 70) if name in LABELSWEB else (9, 36, 80)): shots.append(cv2.resize(r, (270, 480)))
     out.stdin.close(); out.wait(); sheet[name] = np.hstack(shots); print(name, flush=True)
-for file, group in (('sheet.jpg', [n for n in LABELS if n not in LABELS3D and n not in LABELSWEB]), ('sheet-3d.jpg', list(LABELS3D)), ('web/sheet.jpg', list(LABELSWEB))):
+for file, group in (('sheet.jpg', [n for n in LABELS if n not in LABELS3D and n not in LABELSWEB]), ('web/sheet.jpg', list(LABELSWEB)), ('sheet-3d.jpg', [n for n in LABELS3D if n not in NEW3D]),
+                    ('sheet-screens.jpg', ['inbox_bury', 'voice_wall', 'keys_spell', 'windows_snap', 'focus_lens', 'route_map', 'relay_slab']), ('sheet-art.jpg', ['marble_statue', 'popart_print', 'mosaic_flood', 'woodblock_print', 'oil_portrait', 'stained_glass'])):
     if all(n in sheet for n in group): cv2.imwrite(str(here / file), np.vstack([sheet[n] for n in group]))

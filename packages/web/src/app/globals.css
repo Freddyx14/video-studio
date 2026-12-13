@@ -182,6 +182,13 @@ button.mantine-Card-root:hover {
 .mantine-Tabs-tab[data-active] .mantine-Text-root {
   color: rgba(255, 255, 255, 0.7);
 }
+/* The number on a tab: grey, and white on the chosen (black) tab. */
+.cs-tab-count {
+  color: var(--cs-muted);
+}
+.mantine-Tabs-tab[data-active] .cs-tab-count {
+  color: #fff;
+}
 
 .mantine-Code-root {
   background: var(--cs-panel-2);
