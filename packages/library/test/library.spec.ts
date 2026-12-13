@@ -55,6 +55,25 @@ describe('skills', () => {
       expect(field('description').length, `${id}: description length`).toBeLessThanOrEqual(1024);
     }
   });
+
+  // An automate walkthrough does nothing itself: it sends the agent to other playbooks, step by step. One that was
+  // renamed or is not served would leave a beginner stranded in the middle of a step.
+  it('sends an agent only to playbooks that are served, from each automate walkthrough', () => {
+    const dir = fileURLToPath(new URL('../../../skills', import.meta.url));
+    const served = new Set(builtinCatalog.skills.map((skill) => skill.id));
+    const walkthroughs = readdirSync(dir).filter((id) => id.startsWith('automate-')).sort();
+    expect(walkthroughs).toEqual(['automate-facebook', 'automate-instagram', 'automate-linkedin', 'automate-twitter', 'automate-youtube']);
+    for (const id of walkthroughs) {
+      expect(served.has(id), `${id} is served`).toBe(true);
+      const text = readFileSync(join(dir, id, 'SKILL.md'), 'utf8');
+      // The steps table: | step | what the user gets | the playbook |
+      const playbooks = [...text.matchAll(/^\| \d \|[^|]*\|([^|]*)\|$/gm)].flatMap((row) => [...row[1]!.matchAll(/`([a-z-]+)`/g)].map((name) => name[1]!));
+      expect(playbooks.length, `${id}: playbooks in its steps table`).toBeGreaterThanOrEqual(4);
+      for (const playbook of playbooks) expect(served.has(playbook), `${id} names ${playbook}`).toBe(true);
+      // The other walkthroughs it offers when the user asks for another platform.
+      for (const other of text.match(/automate-[a-z]+/g) ?? []) expect(walkthroughs, `${id} names ${other}`).toContain(other);
+    }
+  });
 });
 
 describe('custom themes', () => {

@@ -196,6 +196,9 @@ Your agent has these skills. You do not install anything; just say something lik
 
 | Skill | Say something like |
 | --- | --- |
+| automate-instagram, automate-facebook | "Automate my Instagram." The easiest start if this is all new to you: your agent walks you through it one small step at a time and does the work. Your brand brief, an opening line, the video, the caption, scheduling it through Blotato, and an automatic message to everyone who comments your keyword. |
+| automate-youtube, automate-linkedin | "Automate my YouTube." The same walk, ending with the video scheduled. |
+| automate-twitter | "Automate my Twitter." The same walk for written posts: no video. |
 | content-coach | "I don't know what to post." The front door: runs the others. |
 | brand-brief | "Set up my brand." One-time: your business, customer, call to action and voice. |
 | post-writer | "Write me a post about X for Instagram." |

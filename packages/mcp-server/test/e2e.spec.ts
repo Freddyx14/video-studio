@@ -116,6 +116,12 @@ describe('writing skills through MCP', () => {
   it('offers the playbooks as prompts and as tools, adapted to the hosted app', async () => {
     const { prompts } = await client.listPrompts();
     expect(prompts.map((prompt) => prompt.name)).toContain('post-writer');
+    // The beginner walkthroughs come the same way, one per platform, with Blotato's link still tagged.
+    expect(prompts.map((prompt) => prompt.name)).toEqual(expect.arrayContaining(['automate-instagram', 'automate-youtube', 'automate-linkedin', 'automate-facebook', 'automate-twitter']));
+    const walkthrough = (await call('contentskills_get_skill', { id: 'automate-facebook' })).json().playbook;
+    expect(walkthrough).toContain('blotato_create_automation');
+    expect(walkthrough).toContain('utm_source=contentskills&utm_medium=agent&utm_campaign=contentskills&utm_content=automate-facebook');
+    expect((await call('contentskills_get_skill', { id: 'automate-twitter' })).json().playbook).not.toContain('blotato_create_automation');
 
     const prompt = await client.getPrompt({ name: 'viral-hooks', arguments: { request: 'a hook about anvils for LinkedIn' } });
     const text = (prompt.messages[0]!.content as { text: string }).text;
