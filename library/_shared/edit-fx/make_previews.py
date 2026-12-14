@@ -1,4 +1,4 @@
-"""Renders the edit effects' previews (over the sample clip, Sabrina: 3 s each, the 3D ones their full 3.7 s, the web ones 3.4 s) and contact sheets.
+"""Renders the edit effects' previews (over the sample clip: 3 s each, the 3D ones their full 3.7 s, the web ones 3.4 s) and contact sheets.
   .tools/venv-effects/Scripts/python library/_shared/edit-fx/make_previews.py [name ...]
 """
 import subprocess, sys
