@@ -192,6 +192,31 @@ describe('the preview origin', () => {
     }
   });
 
+  it('answers a music bed from its own address when it is on this disk, so the page can measure and mix it', async () => {
+    await db.insertInto('music_beds').values({ owner_id: USER, slug: 'techno', name: 'Techno', file_name: 'techno.mp3', storage_key: 'bed-key', status: 'ready' }).execute();
+    const stored = join(pipelineDir, 'stored-bed.mp3');
+    writeFileSync(stored, '0123456789');
+    const local = buildPreviewServer({ db, storage: createMemoryStorage(), pipelineDir, secret: SECRET, webOrigins: ['http://localhost:3000'], localFile: () => stored, logLevel: 'silent' });
+    await local.ready();
+    const bed = (headers: Record<string, string> = {}) => local.inject({ method: 'GET', url: '/library/_shared/music/techno.mp3', headers });
+    try {
+      // Not sent on to storage: the page's own policy does not let it read another address over http, so the bed stayed silent.
+      const whole = await bed(signedIn());
+      expect(whole.statusCode).toBe(200);
+      expect(whole.headers.location).toBeUndefined();
+      expect(whole.headers['content-type']).toBe('audio/mpeg');
+      expect(whole.body).toBe('0123456789');
+      expect((await bed({ ...signedIn(), range: 'bytes=2-5' })).body).toBe('2345');
+      // Still only its owner's: nobody signed in, or someone else, is told there is no such bed.
+      expect((await bed()).statusCode).toBe(404);
+      expect((await bed({ cookie: `cs_preview=${signToken({ userId: OTHER, projectId, project: 'video' }, SECRET, 3600)}` })).statusCode).toBe(404);
+    } finally {
+      await local.close();
+    }
+    // Hosted, the bed is read from object storage by a signed link.
+    expect((await get('/library/_shared/music/techno.mp3', signedIn())).statusCode).toBe(302);
+  });
+
   it('serves the viewer’s own theme as its parent with their settings and fonts laid over', async () => {
     expect((await get('/library/themes/my-brand/theme.json', signedIn())).json()).toEqual({ id: 'my-brand', title: 'Mine', colors: { ink: '#00ff00', paper: '#eeeeee' }, look: { accent: '#ff0000' } });
     expect((await get('/library/themes/my-brand/overlays/pieces/card.js', signedIn())).body).toBe('export const from = "fashion";');

@@ -216,6 +216,8 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
     if (!session || !name) return notFound(reply);
     const bed = await db.selectFrom('music_beds').select('storage_key').where('owner_id', '=', session.userId).where('slug', '=', name).where('status', '=', 'ready').executeTakeFirst();
     if (!bed) return notFound(reply);
+    // From this address, like the project's files: the page measures how loud the bed is, and may not read another address over http.
+    if (options.localFile) return sendOwn(request, reply, options.localFile(bed.storage_key));
     return reply.header('cache-control', 'no-store').redirect(await storage.createDownloadUrl(bed.storage_key, 3600));
   });
 
