@@ -249,9 +249,14 @@ JavaScript module, up to 300 KB. Saving again replaces it; until one is saved th
   parent's list as a whole, so keep the entries the user's storyboards name: `import {styles as parent}
   from "/library/themes/<parent>/captions/styles.js"` and `[...parent, {…}]` keeps them all. The ids are
   read from the text when the file is saved (it is not run for that), so write each as plain text: in
-  the style, or as what a helper is called with (`boxed("my-box", …)`). A style that draws its own box
-  or outline says `backed: true`, as in a built-in theme's catalog, so it is allowed over a bright
-  picture. The save returns the ids it read, and `contentskills_list_library_items {category:
+  the style, or as what a helper is called with (`boxed("my-box", …)`). What the text does not settle
+  is refused, with the line: a style added in a loop, a condition or a function (add one with
+  `styles.push({…})` as a line of its own), an id held by a name that is given a new value later, an
+  id written before a `...spread` that cannot be read, a helper that returns in more than one place.
+  A style that draws its own box or outline says `backed: true`, as in a built-in theme's catalog, so
+  it is allowed over a bright picture. A style that keeps an id of the parent's keeps the parent's
+  `backed` (a copy of the parent's file loses nothing); if you take its box away, say `backed: false`.
+  The save returns the ids it read, and `contentskills_list_library_items {category:
   "captions"}` lists them. Unlike the kit, this file is also read on the machine that makes the
   video (to learn which phrase is on screen), not only in the browser: it is taken when ContentSkills
   runs on the user's own computer, and a shared service refuses it with the reason, as it does the

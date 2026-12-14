@@ -247,6 +247,43 @@ describe('a theme’s own caption styles', () => {
     await h.close();
   });
 
+  // A built-in theme's catalog says which of its styles have a box of their own; its styles.js does not. A file that
+  // starts as a copy of it must not lose that, or the check warns about a boxed style over a bright picture.
+  it('keep the box of a parent’s style the file writes again, and refuse a file whose list the text does not settle', async () => {
+    const h = await startHarness({ allowCustomCode: true, allowThemePython: true });
+    h.as(await sign(USER_A));
+    await h.api.library.createTheme({ body: { slug: 'my-board', extends: 'chalkboard', title: 'Board' } });
+    const board = { slug: 'my-board' };
+    const save = (code: string) => h.api.library.saveThemeCode({ params: board, body: { kind: 'captions', itemId: 'styles', name: 'Captions', code } });
+    const listed = async () => {
+      const items = await h.api.library.listItems({ params: { slug: 'my-board', category: 'captions' }, query: {} });
+      return items.ok && items.data.items.map(({ id, extra }) => ({ id, backed: extra?.backed === true }));
+    };
+
+    const style = (id: string, more = '') => `{id: '${id}', name: '${id}', font: 'Caveat', css: '', render: () => ''${more}}`;
+    expect((await save(`export const styles = [${style('chalk-slate')}, ${style('chalk-line')}, ${style('chalk-note', ', backed: false')}, ${style('mine')}];`)).ok).toBe(true);
+    expect(await listed()).toEqual([
+      { id: 'chalk-slate', backed: true },
+      { id: 'chalk-line', backed: false },
+      { id: 'chalk-note', backed: false },
+      { id: 'mine', backed: false },
+    ]);
+
+    // Refused, and what was saved before stands.
+    const looped = await save(`export const styles = [${style('chalk-slate')}];\nfor (const id of ['late']) styles.push({id, font: 'Caveat', css: '', render: () => ''});`);
+    expect(looped).toMatchObject({ status: 422, error: { message: expect.stringMatching(/^Line 2: the list of caption styles is changed here/) } });
+    expect(await listed()).toHaveLength(4);
+
+    // A list exported after it is written is a list all the same: the video imports `styles` either way.
+    expect(await save(`const styles = [${style('chalk-word')}, ${style('mine')}];\nexport {styles};`)).toMatchObject({ ok: true, data: { defines: ['chalk-word', 'mine'] } });
+    expect(await listed()).toEqual([
+      { id: 'chalk-word', backed: true },
+      { id: 'mine', backed: false },
+    ]);
+    expect(await save(`const styles = [${style('mine')}];`)).toMatchObject({ status: 422, error: { message: expect.stringContaining('Caption styles export a list: export const styles = [{id: "marker-slip"') } });
+    await h.close();
+  });
+
   it('are refused where the service does not run each job in isolation, with the reason, while a kit is still taken', async () => {
     const h = await startHarness({ allowCustomCode: true });
     h.as(await sign(USER_A));

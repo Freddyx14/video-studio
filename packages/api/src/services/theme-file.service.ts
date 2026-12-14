@@ -42,7 +42,7 @@ const SINGLE: Record<string, { category: string; itemId: string; file: string }>
 export function codeProblem(kind: CodeInput['kind'], code: string): string | null {
   if (kind === 'kit' || kind === 'captions') {
     if (Buffer.byteLength(code) > MAX_PIECE_BYTES) return 'This file can be up to 300 KB.';
-    if (kind === 'captions' && !/export\s+(?:const|let)\s+styles\b/.test(code)) return 'Caption styles export a list: export const styles = [{id, name, font, css, …}];';
+    // Whether caption styles export their list is for the reader to say (readCaptionStyles): it knows every way to write it.
     if (kind === 'kit' && !/\bexport\b/.test(code)) return 'A kit exports what the theme’s pieces import from it (colours, type and drawing helpers).';
     return null;
   }
@@ -119,7 +119,7 @@ const toFile = (row: Selectable<ThemeFilesTable>): ThemeFile => ({
  */
 export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; catalog: CatalogIndex; allowCode: boolean; allowPython?: boolean }): ThemeFileService {
   const { db, storage } = deps;
-  const themeOf = (userId: string, slug: string) => db.selectFrom('themes').select('id').where('owner_id', '=', userId).where('slug', '=', slug).executeTakeFirst();
+  const themeOf = (userId: string, slug: string) => db.selectFrom('themes').select(['id', 'extends']).where('owner_id', '=', userId).where('slug', '=', slug).executeTakeFirst();
   const fileOf = async (userId: string, slug: string, id: string) => {
     const theme = await themeOf(userId, slug);
     return theme ? ((await db.selectFrom('theme_files').selectAll().where('theme_id', '=', theme.id).where('id', '=', id).executeTakeFirst()) ?? null) : null;
@@ -166,16 +166,17 @@ export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; cat
       if (!input.name.trim()) return { t: 'invalid', message: 'Give it a name.' };
       const problem = codeProblem(input.kind, input.code);
       if (problem) return { t: 'invalid', message: problem };
+      const theme = await themeOf(userId, slug);
+      if (!theme) return { t: 'theme_not_found' };
       // The names the file defines, kept beside it so the checks know them without running it. Python lists its own;
-      // caption styles are read from the text.
+      // caption styles are read from the text, beside the theme this one is made from: a style that keeps one of its
+      // ids keeps what its catalog says of it.
       let items: { id: string }[] | null = isPython ? (input.items ?? []) : null;
       if (input.kind === 'captions') {
-        const read = readCaptionStyles(input.code, stylesOfTheme);
+        const read = readCaptionStyles(input.code, stylesOfTheme, theme.extends);
         if (read.t === 'invalid') return read;
         items = read.items;
       }
-      const theme = await themeOf(userId, slug);
-      if (!theme) return { t: 'theme_not_found' };
 
       const existing = await db.selectFrom('theme_files').select(['id', 'kind']).where('theme_id', '=', theme.id).where('category', '=', category).where('item_id', '=', input.itemId).executeTakeFirst();
       if (existing && existing.kind !== input.kind) return { t: 'invalid', message: 'This theme already has another kind of item with that id.' };
