@@ -5,7 +5,7 @@
 Stage3D.define("woodblock_print", {
   duration: 3.7,
   css: "#clip{display:none}",
-  fonts: [["Alfa Slab One", "../../../themes/gta6/fonts/files/AlfaSlabOne-Regular.ttf"]],
+  fonts: [["Alfa Slab One", "../../fonts/AlfaSlabOne-Regular.ttf"]],
   defaults: { line1: "FRESH OFF", line2: "THE BLOCK", seal: "EDIT", wordColor: "#E2512A", sealColor: "#C42B22", sky: "#284A72", skyLow: "#A9C3C6",
     moon: "#F1E3B4", hills: "#3F7474", paper: "#EFE6D1", wood: "#D7AE78", leaf1: "#C8321E", leaf2: "#E08A2A" },
   setup(V, M) {

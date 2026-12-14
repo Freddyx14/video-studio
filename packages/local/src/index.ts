@@ -12,6 +12,7 @@
 // Everything listens on this computer only (127.0.0.1).
 import { makeDeps } from '@contentskills/api/deps';
 import { buildServer } from '@contentskills/api/server';
+import { PRODUCT_NAME } from '@contentskills/api-schema';
 import { openLocalDatabase } from '@contentskills/db/local';
 import { buildMcpHttpServer } from '@contentskills/mcp-server/server';
 import { tools } from '@contentskills/mcp-server/tools';
@@ -44,7 +45,7 @@ const log = pino({ level: process.env.LOG_LEVEL ?? 'warn', transport: { target: 
 const say = (text: string) => console.log(text);
 
 if (!existsSync(join(pipelineDir, '.tools'))) {
-  console.error('The video pipeline is not installed yet. Run:  npm run setup');
+  console.error('El motor de video aún no está instalado. Ejecuta:  npm run setup');
   process.exit(1);
 }
 // The pipeline runs from a copy of this repository's library/, pipeline/ and templates/: bring it up to date, so a
@@ -67,7 +68,7 @@ if (process.env.PIPELINE_DIR === undefined) {
   // A junction on Windows needs no special rights; elsewhere this is an ordinary link.
   if (!linked) symlinkSync(join(pipelineDir, '.tools'), join(quickDir, '.tools'), 'junction');
   const changed = synced.copied + synced.removed + quick.removed;
-  if (changed > 0) say(`Updated the pipeline from this folder (${synced.copied} files copied, ${synced.removed + quick.removed} removed).`);
+  if (changed > 0) say(`Motor de video actualizado desde esta carpeta (${synced.copied} archivos copiados, ${synced.removed + quick.removed} eliminados).`);
 }
 
 // --- What makes this install this install: made once, kept in .data/local.json
@@ -98,10 +99,10 @@ const verifier: TokenVerifier = {
   },
 };
 
-say('Starting ContentSkills on this computer…');
+say(`Iniciando ${PRODUCT_NAME} en esta computadora…`);
 const database = await openLocalDatabase(join(dataDir, 'db'));
 const { db } = database;
-if (database.applied.length > 0) say(`  database brought up to date (${database.applied.length} change${database.applied.length === 1 ? '' : 's'})`);
+if (database.applied.length > 0) say(`  base de datos actualizada (${database.applied.length} ${database.applied.length === 1 ? 'cambio' : 'cambios'})`);
 const storage = createFileStorage({ dir: join(dataDir, 'storage'), baseUrl: `${url('api')}/local-storage`, secret: identity.storageSecret });
 
 // --- The render worker: jobs run here as the queue hands them over, long ones in one line and short ones in another
@@ -137,7 +138,7 @@ const queue = createLocalLanes(
   (error) => log.error({ err: error }, 'a job could not be run'),
 );
 // A job that was running when this was last stopped never finished: say so, rather than leave it looking busy.
-await db.updateTable('jobs').set({ status: 'failed', finished_at: new Date(), step: null, error: 'ContentSkills was stopped before this finished. Start it again.' }).where('status', 'in', ['queued', 'running']).execute();
+await db.updateTable('jobs').set({ status: 'failed', finished_at: new Date(), step: null, error: `${PRODUCT_NAME} se detuvo antes de terminar esto. Inícialo de nuevo.` }).where('status', 'in', ['queued', 'running']).execute();
 
 // --- The API, with the storage links it hands out served by itself
 const api = await buildServer(
@@ -166,16 +167,16 @@ const TYPES: Record<string, string> = {
 // here; `npm run theme:export -- <name>` calls it.
 api.post('/local/themes/:slug/export', async (request, reply) => {
   const token = /^Bearer (.+)$/.exec(request.headers.authorization ?? '')?.[1];
-  if (token !== identity.userToken && token !== identity.agentToken) return reply.status(401).send({ message: 'This is only for this computer’s own user.' });
+  if (token !== identity.userToken && token !== identity.agentToken) return reply.status(401).send({ message: 'Esto es solo para el usuario de esta computadora.' });
   const { slug } = request.params as { slug: string };
-  if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) return reply.status(400).send({ message: 'A theme name uses lowercase letters, digits and hyphens.' });
+  if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) return reply.status(400).send({ message: 'El nombre de un tema usa letras minúsculas, dígitos y guiones.' });
   const row = await db.selectFrom('themes').select(['id', 'slug', 'title', 'extends', 'manifest']).where('owner_id', '=', identity.userId).where('slug', '=', slug).executeTakeFirst();
-  if (!row) return reply.status(404).send({ message: `You have no theme called "${slug}". Your own themes are on the Library page.` });
+  if (!row) return reply.status(404).send({ message: `No tienes ningún tema llamado "${slug}". Tus temas propios están en la página Biblioteca.` });
   const themes = join(root, 'library/themes');
   const target = join(themes, slug);
-  if (existsSync(target)) return reply.status(409).send({ message: `library/themes/${slug} already exists. Rename your theme, or remove that folder first.` });
+  if (existsSync(target)) return reply.status(409).send({ message: `library/themes/${slug} ya existe. Cámbiale el nombre a tu tema o elimina esa carpeta primero.` });
   const parent = join(themes, row.extends);
-  if (!existsSync(join(parent, 'theme.json'))) return reply.status(409).send({ message: `Its parent theme "${row.extends}" is not in library/themes.` });
+  if (!existsSync(join(parent, 'theme.json'))) return reply.status(409).send({ message: `Su tema base "${row.extends}" no está en library/themes.` });
   await writeThemeFolder({ db, storage, allowThemePython: true }, row, parent, target);
   // In a private theme its own pieces are grouped as "Yours"; in a base theme they are simply the theme's.
   for (const entry of readdirSync(target, { withFileTypes: true })) {
@@ -204,7 +205,7 @@ await api.register(async (files) => {
   files.put('/local-storage/*', { bodyLimit: 4 * 1024 * 1024 * 1024, config: { rateLimit: false } }, async (request, reply) => {
     const key = keyOf(request);
     const { expires, signature } = query(request);
-    if (!storage.allows('PUT', key, expires, signature)) return reply.status(403).send({ message: 'This upload link has expired. Ask for a new one.' });
+    if (!storage.allows('PUT', key, expires, signature)) return reply.status(403).send({ message: 'Este enlace de subida venció. Pide uno nuevo.' });
     const file = storage.fileOf(key);
     await mkdir(dirname(file), { recursive: true });
     // Written beside itself first, so a broken upload never looks like a finished file.
@@ -217,9 +218,9 @@ await api.register(async (files) => {
   files.get('/local-storage/*', { config: { rateLimit: false } }, async (request, reply) => {
     const key = keyOf(request);
     const { expires, signature } = query(request);
-    if (!storage.allows('GET', key, expires, signature)) return reply.status(403).send({ message: 'This link has expired. Reload the page.' });
+    if (!storage.allows('GET', key, expires, signature)) return reply.status(403).send({ message: 'Este enlace venció. Recarga la página.' });
     const file = storage.fileOf(key);
-    if (!existsSync(file) || !statSync(file).isFile()) return reply.status(404).send({ message: 'Not found' });
+    if (!existsSync(file) || !statSync(file).isFile()) return reply.status(404).send({ message: 'No encontrado' });
     const { size } = statSync(file);
     // The link is signed, so the signature is what lets a reader in: any page may read the file it names, as with hosted
     // object storage. The storyboard's live picture (on the preview's own address) reads the voice and the words this way.
@@ -268,7 +269,7 @@ const listen = async (app: { listen(options: { port: number; host: string }): Pr
     await app.listen({ port: PORTS[name], host: HOST });
   } catch (error) {
     if ((error as { code?: string }).code === 'EADDRINUSE') {
-      console.error(`\nPort ${PORTS[name]} is already in use (is ContentSkills already running in another window?). Close that one, or set ${name.toUpperCase()}_PORT to another number.`);
+      console.error(`\nEl puerto ${PORTS[name]} ya está en uso (¿${PRODUCT_NAME} ya está abierto en otra ventana?). Cierra esa ventana o define ${name.toUpperCase()}_PORT con otro número.`);
       process.exit(1);
     }
     throw error;
@@ -299,19 +300,19 @@ const onWeb = (chunk: Buffer) => {
   if (!ready && /Ready in|ready started|started server/i.test(text)) {
     ready = true;
     say(`
-ContentSkills is running.
+${PRODUCT_NAME} está funcionando.
 
-  Open            ${url('web')}
-  Connect Claude  claude mcp add --transport http contentskills ${url('mcp')}/mcp
-  Other agents    add an MCP server at ${url('mcp')}/mcp  (no key needed on this computer)
+  Abrir            ${url('web')}
+  Conectar Claude  claude mcp add --transport http contentskills ${url('mcp')}/mcp
+  Otros agentes    agrega un servidor MCP en ${url('mcp')}/mcp  (no hace falta clave en esta computadora)
 
-Leave this window open while you work. Press Ctrl+C to stop.`);
+Deja esta ventana abierta mientras trabajas. Pulsa Ctrl+C para detenerlo.`);
   } else if (/error/i.test(text) && !/warn/i.test(text)) process.stderr.write(text);
 };
 web.stdout.on('data', onWeb);
 web.stderr.on('data', onWeb);
 web.on('exit', (code) => {
-  if (code !== null && code !== 0) console.error('The web app stopped. Run npm start again; if it keeps stopping, run npm run setup.');
+  if (code !== null && code !== 0) console.error('La app web se detuvo. Ejecuta npm start de nuevo; si sigue deteniéndose, ejecuta npm run setup.');
 });
 
 let stopping = false;
@@ -319,7 +320,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     if (stopping) return;
     stopping = true;
-    say('\nStopping…');
+    say('\nDeteniendo…');
     web.kill();
     void Promise.allSettled([api.close(), preview.close(), mcp.close(), egress.close()])
       .then(() => database.close())

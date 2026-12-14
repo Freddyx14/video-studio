@@ -33,7 +33,7 @@ describe('library: built-in', () => {
     const result = await api.library.listThemes();
     if (!result.ok) throw new Error(result.error.message);
     const themes = result.data.themes;
-    expect(themes.filter((theme) => theme.kind === 'theme')).toHaveLength(20);
+    expect(themes.filter((theme) => theme.kind === 'theme')).toHaveLength(19);
     expect(themes.map((theme) => theme.slug)).toEqual(expect.arrayContaining(['glass', 'blank', 'ui/claude', 'shared']));
     expect(themes.every((theme) => theme.source === 'builtin')).toBe(true);
   });
@@ -76,8 +76,8 @@ describe('library: built-in', () => {
     const overlays = await api.library.listItems({ params: { slug: 'modern', category: 'overlays' }, query: {} });
     expect(overlays.ok && overlays.data.items.some((item) => item.extra?.shared === true)).toBe(true);
     expect(overlays.ok && overlays.data.items[0]?.extra?.shared).toBeUndefined();
-    const moments = await api.library.listItems({ params: { slug: 'modern', category: 'moments' }, query: { search: 'gta6_poster' } });
-    expect(moments.ok && moments.data.items[0]?.previewUrl).toContain('_shared/signature/clips/gta6_poster.mp4');
+    const moments = await api.library.listItems({ params: { slug: 'modern', category: 'moments' }, query: { search: 'cel_poster' } });
+    expect(moments.ok && moments.data.items[0]?.previewUrl).toContain('_shared/signature/clips/cel_poster.mp4');
   });
 
   it('lists and searches the items of a category, with hosted preview links', async () => {

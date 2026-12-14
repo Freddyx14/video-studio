@@ -1,7 +1,7 @@
 """Signature effects: footage effects available in every theme. Original OpenCV work.
 
   cop_lights         the room drops dark; red and blue police lights strobe across the person from both sides
-  gta6_poster        a game-cover poster of the person: cel shading on a sunset, hook in bold type, loading spinner, snaps live
+  cel_poster        a comic-cover poster of the person: cel shading on a sunset, hook in bold type, loading spinner, snaps live
   text_behind_slice  a colour card with a big title behind the person; on a cue it is sliced and the halves slide apart
   reel_flythrough    full-screen cutaway: the shot shrinks to a card, the camera flies through playing reels, lands back on the shot
   color_grade        the look changes on a word: moody, warm, cool, bw or pop fades in (or ripples out from a point)
@@ -296,7 +296,7 @@ def cop_lights(img, progress, amount, frame, seed, props=None):
     return _out(np.clip(f, 0, 1))
 
 
-# ---------- gta6 poster ----------
+# ---------- cel poster ----------
 def _cel_ink(small, w, h):
     """Ink lines for the cel look, 0..1 at (w, h): outlines of shapes found on a much smoother, half-size copy, specks dropped."""
     half = cv2.resize(small, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
@@ -438,7 +438,7 @@ def _slides(c, live, LT, o):
     return c
 
 
-def gta6_poster(img, progress, amount, frame, seed, props=None):
+def cel_poster(img, progress, amount, frame, seed, props=None):
     """text: the hook, lines split with | (default FIVE WAYS|TO GET PAID). text2 + switchAt: a second hook that replaces it
     switchAt seconds into the effect (pops in the same way). label: next to the spinner (LOADING; '' = none). labelY: the
     label's centre in frame pixels (default just above the safe zone's bottom). exitFlash: false = end on a hard cut, no white flash.
@@ -545,7 +545,7 @@ def gta6_poster(img, progress, amount, frame, seed, props=None):
         fade = 1 - clamp((lt - R) / .25)
         c = np.clip(c + glow * fade * np.float32([1.0, .86, .55]), 0, 1)
     # footage whips in and out over the poster. It carries the `before` hook when set (m17 on
-    # craziest-claude-gta6: the plain stretches show the modern title, the poster the same title in GTA6 type)
+    # the plain stretches show the modern title, the poster the same title in poster type)
     if o.get('slides'): c = _slides(c, live, LT, o)
     return _out(c)
 
@@ -739,7 +739,7 @@ def _rf_setup(W, H, folder, titles_text, sub, seed, count, bg, bg2, gta):
 
 _cel_cache = {}
 def _cel(f):
-    """The gta6_poster cel shading on one card-sized picture."""
+    """The cel_poster cel shading on one card-sized picture."""
     return gta_cel(f, np.ones(f.shape[:2], np.float32), RF_BW * 3)
 
 
@@ -832,7 +832,7 @@ def _rf_fly(S, u, lt, live, gta, font, W, H):
     return canvas
 
 def _rf_grow(canvas, live, y, card_w, grow, gta, W, H):
-    """The live shot growing from its card back to the full frame (cel-shaded until the last fifth, in the gta6 look)."""
+    """The live shot growing from its card back to the full frame (cel-shaded until the last fifth, in the cel look)."""
     width = card_w + (W - card_w) * grow
     shot = _cover(live, int(width), int(width * H / W))
     if gta and grow < 1:
@@ -870,14 +870,14 @@ def _rf_column(S, u, lt, live, gta, font, W, H, extra):
 def reel_flythrough(img, progress, amount, frame, seed, props=None):
     """clips: a folder of reel videos or images (default the sample reels in signature/reels; titles from file names).
     text: card titles 'Title::sub|...'. sub: a line under every title (your handle). column: cards in the column (3).
-    count: background cards (16). bg, bg2: fly-through and column backgrounds. look: gta6 = cel-shaded poster cards on the
+    count: background cards (16). bg, bg2: fly-through and column backgrounds. look: cel = cel-shaded poster cards on the
     sunset. font: the card titles' font file in signature/fonts (Montserrat-ExtraBold.ttf for the modern look). seed: the field layout (3).
     grid: a colour (e.g. #1A2FA0) to fly through text_behind_slice's drifting graph-paper card instead of the flat bg.
     grid2: the same for the column (instead of the flat bg2).
     Full-screen cutaway; give it 4-6 s. amount does not fade it."""
     o = props or {}; u = clamp(progress); lt = u * _secs(o, 5.0)
     live = _rgbf(img); H, W = live.shape[:2]
-    gta = str(o.get('look', '')).lower() in ('gta6', 'gta', 'gta6-poster', 'gta6_poster', 'poster')
+    gta = str(o.get('look', '')).lower() in ('cel', 'cel-poster', 'cel_poster', 'poster')
     font = str(o['font']) if o.get('font') else None                        # card titles in another face (a file in signature/fonts)
     S = _rf_setup(W, H, (media_path(o.get('clips'), 'clips') or str(REELS)), str(o.get('text') or ''), str(o.get('sub', '')), int(o.get('seed', 3)), int(o.get('count', 16)),
                   rgb(o.get('bg'), (176, 171, 165)), rgb(o.get('bg2'), (8, 8, 10)), gta)
@@ -890,7 +890,7 @@ def reel_flythrough(img, progress, amount, frame, seed, props=None):
 # name -> (fn, title, description) ; every fn takes props
 EFFECTS = {
     'cop_lights': (cop_lights, 'Cop lights', 'The room drops dark and red and blue police lights strobe across the person from both sides.'),
-    'gta6_poster': (gta6_poster, 'GTA6 poster', 'A game-cover poster of the person: cel shading on a sunset with a heavy outline, the hook in bold type and a loading spinner, then it snaps live.'),
+    'cel_poster': (cel_poster, 'Cel poster', 'A game-cover poster of the person: cel shading on a sunset with a heavy outline, the hook in bold type and a loading spinner, then it snaps live.'),
     'text_behind_slice': (text_behind_slice, 'Text behind, slice', 'A colour card with a big title behind the person; on the cue a cut line slices it and the halves slide apart to reveal the shot (a fixed look, the same in every theme). Prefer a title in the storyboard theme: a text overlay with "behind": "person" and "exit": "slice" (README: Behind the person, and the slice exit).'),
     'reel_flythrough': (reel_flythrough, 'Reel fly-through', 'Full-screen cutaway: the shot shrinks into a card, the camera flies through playing reels, they stack into a column and the last card grows back to full screen.'),
     'color_grade': (color_grade, 'Colour grade', 'The look changes on a word: moody, warm, cool, black and white or pop fades in (or ripples out from a point).'),

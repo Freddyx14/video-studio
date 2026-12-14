@@ -4,7 +4,7 @@
    clock, and finally the scheduled line. Original work. */
 Stage3D.define("relay_slab", {
   duration: 3.7,
-  fonts: [["Poppins", "../../../themes/gta6/fonts/files/Poppins-Bold.ttf"]],
+  fonts: [["Poppins", "../../../themes/psychedelic/fonts/files/Poppins-Bold.ttf"]],
   defaults: { step1: "comment", step2: "DM", step3: "post", done: "SCHEDULED", by: "with Blotato", wall: "#1E4A33", slab: "#F4EDDA", cable: "#F2B521", ink: "#2A2622", accent: "#E9A91B" },
   setup(V, M) {
     const T = THREE, { roundedBox, canvasTex } = Stage3D;

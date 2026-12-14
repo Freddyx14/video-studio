@@ -6,6 +6,7 @@ import {
   ListToolsRequestSchema,
   type CallToolResult,
 } from '@modelcontextprotocol/sdk/types.js';
+import { PRODUCT_NAME } from '@contentskills/api-schema';
 import { Value } from 'typebox/value';
 import { prefaceFor } from './tools/skill.tools';
 import { ToolError, type Tool, type ToolContext } from './tools/tool';
@@ -13,7 +14,9 @@ import { ToolError, type Tool, type ToolContext } from './tools/tool';
 export const SERVER_INFO = { name: 'contentskills', version: '0.0.0' };
 
 /** Sent to every client on connect: how the tools fit together. */
-export const INSTRUCTIONS = `ContentSkills makes short vertical videos (1080x1920) from a storyboard.
+export const INSTRUCTIONS = `${PRODUCT_NAME} makes short vertical videos (1080x1920) from a storyboard. The product is called ${PRODUCT_NAME}: use that name with the user. (The tools are named contentskills_… and keep those names.)
+
+Language: talk to the user in their language, Spanish by default (neutral Latin American Spanish, plain words, "tú"). Write the storyboard's captions, narration and on-screen text in the language of the user's footage or script. Tool names, ids, file paths and the values the tools take (kinds, statuses, theme and piece names) stay exactly as the tools define them.
 
 Before the first video in a conversation, read the playbooks "make-video" and "video-rules" with contentskills_get_skill: they hold the method (the visual plan, pacing, variety, the safe zone) that the checks below enforce.
 

@@ -1,7 +1,7 @@
 {
- "title": "The craziest Claude use case (in and out of GTA6)",
- "theme": "gta6",
- "captions": "panel-pop",
+ "title": "The craziest Claude use case (in and out of a cel-shaded world)",
+ "theme": "comic",
+ "captions": "ink-pop",
  "footage": {
   "file": "footage.mp4",
   "duration": 36.167
@@ -160,7 +160,7 @@
  ],
  "effects": [
   {
-   "name": "gta6_poster",
+   "name": "cel_poster",
    "at": 0,
    "seconds": 2.397,
    "amount": 1,
@@ -197,63 +197,63 @@
    }
   },
   {
-   "name": "cel_shade",
+   "name": "inked_print",
    "at": 5.29,
    "seconds": 1.112,
    "amount": 0.85,
    "where": "all"
   },
   {
-   "name": "sunset_grade",
+   "name": "pop_duotone",
    "at": 5.29,
    "seconds": 1.112,
    "amount": 0.7,
    "where": "all"
   },
   {
-   "name": "pop_flash",
+   "name": "flash",
    "at": 5.29,
    "seconds": 0.25,
    "amount": 0.6,
    "where": "pulse"
   },
   {
-   "name": "cel_shade",
+   "name": "inked_print",
    "at": 6.45,
    "seconds": 3.445,
    "amount": 0.85,
    "where": "all"
   },
   {
-   "name": "sunset_grade",
+   "name": "pop_duotone",
    "at": 6.45,
    "seconds": 3.445,
    "amount": 0.7,
    "where": "all"
   },
   {
-   "name": "pop_flash",
+   "name": "flash",
    "at": 6.45,
    "seconds": 0.25,
    "amount": 0.6,
    "where": "pulse"
   },
   {
-   "name": "cel_shade",
+   "name": "inked_print",
    "at": 15.57,
    "seconds": 1.04,
    "amount": 0.85,
    "where": "all"
   },
   {
-   "name": "sunset_grade",
+   "name": "pop_duotone",
    "at": 15.57,
    "seconds": 1.04,
    "amount": 0.7,
    "where": "all"
   },
   {
-   "name": "pop_flash",
+   "name": "flash",
    "at": 15.57,
    "seconds": 0.25,
    "amount": 0.6,
@@ -267,35 +267,35 @@
    "where": "all"
   },
   {
-   "name": "pop_flash",
+   "name": "flash",
    "at": 18.5,
    "seconds": 0.25,
    "amount": 0.6,
    "where": "pulse"
   },
   {
-   "name": "pop_flash",
+   "name": "flash",
    "at": 21.531,
    "seconds": 0.25,
    "amount": 0.6,
    "where": "pulse"
   },
   {
-   "name": "cel_shade",
+   "name": "inked_print",
    "at": 32.05,
    "seconds": 2.282,
    "amount": 0.85,
    "where": "all"
   },
   {
-   "name": "sunset_grade",
+   "name": "pop_duotone",
    "at": 32.05,
    "seconds": 2.282,
    "amount": 0.7,
    "where": "all"
   },
   {
-   "name": "pop_flash",
+   "name": "flash",
    "at": 32.05,
    "seconds": 0.25,
    "amount": 0.6,
@@ -324,13 +324,6 @@
    }
   },
   {
-   "piece": "three/palm-horizon",
-   "start": 5.29,
-   "end": 6.402,
-   "behind": "person",
-   "props": {}
-  },
-  {
    "piece": "text/sticker",
    "start": 5.29,
    "end": 6.402,
@@ -345,41 +338,12 @@
    }
   },
   {
-   "piece": "three/reel-billboards",
-   "start": 6.45,
-   "end": 9.895,
-   "behind": "person",
-   "props": {
-    "images": [
-     "/projects/talking-head/assets/reels/01.jpg",
-     "/projects/talking-head/assets/reels/02.jpg",
-     "/projects/talking-head/assets/reels/03.jpg",
-     "/projects/talking-head/assets/reels/04.jpg",
-     "/projects/talking-head/assets/reels/05.jpg"
-    ],
-    "speed": 30
-   }
-  },
-  {
-   "piece": "panels/stamp",
-   "start": 8.83,
-   "end": 9.895,
-   "props": {
-    "text": "STYLE LEARNED",
-    "sub": "FROM EVERY REEL",
-    "x": 540,
-    "y": 400,
-    "tilt": -8,
-    "color": "pink"
-   }
-  },
-  {
    "piece": "overlays/screen-scroll",
    "start": 9.895,
    "end": 13.168,
    "theme": "ui/reel-kit",
    "props": {
-    "src": "/projects/talking-head/assets/storyboard-page-gta6.png",
+    "src": "/projects/talking-head/assets/storyboard-page-cel.png",
     "imgWidth": 1080,
     "imgHeight": 5200,
     "from": 0,
@@ -415,56 +379,6 @@
    }
   },
   {
-   "piece": "panels/water-shootout",
-   "start": 13.2,
-   "end": 14.333,
-   "props": {
-    "y": 430,
-    "gunX": 115,
-    "signs": [
-     {
-      "text": "NO APPS",
-      "color": "pink",
-      "tilt": -9,
-      "at": 0.07000000000000028,
-      "shots": [
-       0.33,
-       0.45,
-       0.57
-      ],
-      "boom": 0.72
-     },
-     {
-      "text": "NO EDITING",
-      "color": "yellow",
-      "tilt": 7,
-      "at": 0.8399999999999999,
-      "shots": [
-       1.08,
-       1.2,
-       1.32
-      ],
-      "boom": 1.45
-     }
-    ]
-   }
-  },
-  {
-   "piece": "three/cop-chase",
-   "start": 15.57,
-   "end": 16.61,
-   "behind": "person",
-   "props": {}
-  },
-  {
-   "piece": "three/drone-city",
-   "start": 16.61,
-   "end": 17.75,
-   "props": {
-    "seconds": 1.14
-   }
-  },
-  {
    "piece": "text/keyword-slam",
    "start": 16.61,
    "end": 17.05,
@@ -475,32 +389,6 @@
     "color": "hot",
     "band": "candy"
    }
-  },
-  {
-   "piece": "three/screen-city",
-   "start": 18.5,
-   "end": 21.531,
-   "behind": true,
-   "props": {
-    "times": [
-     0.95,
-     1.16,
-     1.37,
-     1.58,
-     1.79,
-     2,
-     2.21,
-     2.42,
-     2.63
-    ]
-   }
-  },
-  {
-   "piece": "three/chopper-sweep",
-   "start": 21.531,
-   "end": 24.778,
-   "behind": true,
-   "props": {}
   },
   {
    "piece": "overlays/comment-dm",
@@ -537,13 +425,6 @@
    }
   },
   {
-   "piece": "three/sunset-drive",
-   "start": 32.05,
-   "end": 34.332,
-   "behind": "person",
-   "props": {}
-  },
-  {
    "piece": "text/sticker",
    "start": 32.15,
    "end": 34.332,
@@ -555,19 +436,6 @@
     "r": 160,
     "color": "hot",
     "tilt": -8
-   }
-  },
-  {
-   "piece": "text/follow-card",
-   "start": 34.332,
-   "end": 35,
-   "props": {
-    "handle": "sabrina_ramonov",
-    "sub": "AI + CONTENT",
-    "w": 950,
-    "initial": "S",
-    "pressAt": 0.08800000000000097,
-    "y": 270
    }
   },
   {

@@ -34,11 +34,11 @@ export function Consent() {
   const [deciding, setDeciding] = useState<'approve' | 'deny' | null>(null);
 
   useEffect(() => {
-    if (!authorizationId) return setError('This link is missing its authorization request. Start again from your app.');
+    if (!authorizationId) return setError('A este enlace le falta la solicitud de autorización. Empieza de nuevo desde tu app.');
     let current = true;
     void detailsOf(authorizationId).then(({ data, error: failure }) => {
       if (!current) return;
-      if (failure || !data) return setError(failure?.message ?? 'This request has expired. Start again from your app.');
+      if (failure || !data) return setError(failure?.message ?? 'Esta solicitud venció. Empieza de nuevo desde tu app.');
       // Already granted earlier: go straight back to the app.
       if (!('authorization_id' in data)) return window.location.assign(data.redirect_url);
       setRequest({ clientName: data.client.name, redirectUri: data.redirect_uri, email: data.user.email });
@@ -55,7 +55,7 @@ export function Consent() {
     const { data, error: failure } = await (choice === 'approve' ? oauth.approveAuthorization(authorizationId) : oauth.denyAuthorization(authorizationId));
     if (failure || !data) {
       setDeciding(null);
-      return setError(failure?.message ?? 'That did not work. Start again from your app.');
+      return setError(failure?.message ?? 'No funcionó. Empieza de nuevo desde tu app.');
     }
     window.location.assign(data.redirect_url);
   }
@@ -64,7 +64,7 @@ export function Consent() {
     <Center mih="100dvh" p="md">
       <Paper p="xl" w="100%" maw={460}>
         {error ? (
-          <Alert color="red" title="Could not connect the app">
+          <Alert color="red" title="No se pudo conectar la app">
             {error}
           </Alert>
         ) : !request ? (
@@ -75,24 +75,24 @@ export function Consent() {
           <Stack>
             <div>
               <Title order={2} style={{ overflowWrap: 'anywhere' }}>
-                Connect {request.clientName}?
+                ¿Conectar {request.clientName}?
               </Title>
               <Text c="dimmed" size="sm">
-                Signed in as {request.email}
+                Sesión iniciada como {request.email}
               </Text>
             </div>
             <Text size="sm">
-              It will be able to read and change your videos, storyboards and themes. It cannot approve a storyboard for you or create API keys.
+              Podrá leer y cambiar tus videos, storyboards y temas. No puede aprobar un storyboard por ti ni crear claves de API.
             </Text>
             <Text size="sm" c="dimmed">
-              You will be sent back to <Code style={{ overflowWrap: 'anywhere' }}>{request.redirectUri}</Code>
+              Te enviaremos de vuelta a <Code style={{ overflowWrap: 'anywhere' }}>{request.redirectUri}</Code>
             </Text>
             <Group justify="flex-end">
               <Button variant="default" loading={deciding === 'deny'} disabled={deciding === 'approve'} onClick={() => decide('deny')}>
-                Cancel
+                Cancelar
               </Button>
               <Button loading={deciding === 'approve'} disabled={deciding === 'deny'} onClick={() => decide('approve')}>
-                Connect
+                Conectar
               </Button>
             </Group>
           </Stack>

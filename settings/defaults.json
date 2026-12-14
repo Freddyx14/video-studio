@@ -27,7 +27,14 @@
     "bottom": 1650
   },
   "voice": {
-    "provider": "kokoro"
+    "provider": "kokoro",
+    "language": "es",
+    "voice": "ef_dora",
+    "speed": 1.0
+  },
+  "transcribe": {
+    "model": "small",
+    "language": "es"
   },
   "style": {
     "cookiesBrowser": ""

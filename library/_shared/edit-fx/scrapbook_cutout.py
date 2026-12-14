@@ -17,9 +17,10 @@ from element_fx import W, H, xx, yy, hx, over, clamp, chip, paste_tile, scaled
 
 OPTS = ('first', 'second')
 THEMES = Path(__file__).resolve().parents[2] / 'themes'
-FONTS = [str(THEMES / p) for p in ('gta6/fonts/files/AlfaSlabOne-Regular.ttf', 'comic/fonts/files/Anton-Regular.ttf',
-                                   'lifestyle/fonts/files/DMSerifDisplay-Italic.ttf', 'gta6/fonts/files/BowlbyOne-Regular.ttf',
-                                   'grunge/fonts/files/SpecialElite-Regular.ttf')]
+SHARED_FONTS = Path(__file__).resolve().parents[1] / 'fonts'
+FONTS = [str(SHARED_FONTS / 'AlfaSlabOne-Regular.ttf'), str(THEMES / 'comic/fonts/files/Anton-Regular.ttf'),
+         str(THEMES / 'lifestyle/fonts/files/DMSerifDisplay-Italic.ttf'), str(SHARED_FONTS / 'BowlbyOne-Regular.ttf'),
+         str(THEMES / 'grunge/fonts/files/SpecialElite-Regular.ttf')]
 CREAM, RED, MUS, BLUE, SAGE, INKC, WHITE = '#F4E8CF', '#D53E26', '#E9AE2C', '#1F3E73', '#94AC86', '#17151A', '#FCF7EA'
 COL = dict(cream=CREAM, red=RED, mus=MUS, blue=BLUE, sage=SAGE, ink=INKC, white=WHITE)
 HIT1, HIT2 = 1.1, 1.8

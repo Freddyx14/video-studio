@@ -486,9 +486,9 @@ void displace(inout V v) {
 }
 ''')
 
-# ---------------------------------------------------------------- GTA6 theme (pixel family)
-# Comic-panel and sunset transitions for library/themes/gta6. All original. They carry their own
-# colours (that theme's ink, cream gutter and sunset run) in a prefix, so nothing above is touched.
+# ---------------------------------------------------------------- Coastal comic transitions (pixel family)
+# Comic-panel and sunset transitions. All original. They carry their own
+# colours (ink, cream gutter and sunset run) in a prefix, so nothing above is touched.
 COAST_GLSL = '''
 const vec3 INK = vec3(.098, .043, .2), CREAM = vec3(1., .957, .878), VIOLET = vec3(.353, .169, .816);
 const vec3 PINK = vec3(1., .247, .592), ORANGE = vec3(1., .541, .188), YELLOW = vec3(1., .831, .278);

@@ -17,18 +17,18 @@ export type EditState = 'todo' | 'sent' | 'editing' | 'saved' | 'ready' | 'faile
 
 // Each state has its own colour and mark, so the list reads at a glance: grey, blue and turning, green tick, red warning.
 const STATE: Record<EditState, { label: string; tone: string; mark: string | null }> = {
-  todo: { label: 'To do', tone: 'plain', mark: null },
-  sent: { label: 'Not picked up yet', tone: 'wait', mark: null },
-  editing: { label: 'Editing', tone: 'run', mark: null },
-  saved: { label: 'Not in the video yet', tone: 'wait', mark: null },
-  ready: { label: 'Ready to review', tone: 'ok', mark: '✓' },
-  failed: { label: 'Failed', tone: 'fail', mark: '⚠' },
+  todo: { label: 'Por hacer', tone: 'plain', mark: null },
+  sent: { label: 'Aún sin recoger', tone: 'wait', mark: null },
+  editing: { label: 'Editando', tone: 'run', mark: null },
+  saved: { label: 'Aún no está en el video', tone: 'wait', mark: null },
+  ready: { label: 'Listo para revisar', tone: 'ok', mark: '✓' },
+  failed: { label: 'Falló', tone: 'fail', mark: '⚠' },
 };
 
 /** A shot's short name: the part it plays ("Hook", "Demo") when the storyboard says, else its first words. */
 export function shotName(section: Section): string {
   const raw = (section.job ?? '').trim() || section.title.split(/\s+/).slice(0, 2).join(' ');
-  return raw ? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() : 'Shot';
+  return raw ? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() : 'Escena';
 }
 
 /**
@@ -82,7 +82,7 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
     mutationFn: () => unwrap(api.marks.update({ params: { name: project, id: mark.id }, body: { status: 'in-progress' } })),
     onSuccess: async (next) => {
       await refresh();
-      await handToAgent(noteRequest(project, next, footage), state === 'failed' ? 'Retry' : 'This note');
+      await handToAgent(noteRequest(project, next, footage), state === 'failed' ? 'Reintentar' : 'Esta nota');
     },
     onError: fail,
   });
@@ -111,7 +111,7 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
             </Text>
           ) : (
             <Group align="flex-end" gap="xs">
-              <Textarea aria-label="The instruction" autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
+              <Textarea aria-label="La instrucción" autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
               <Button
                 size="compact-sm"
                 variant="default"
@@ -119,10 +119,10 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
                 disabled={!editing.trim()}
                 onClick={() => update.mutate({ note: editing.trim() }, { onSuccess: () => setEditing(null) })}
               >
-                Save
+                Guardar
               </Button>
               <Button size="compact-sm" variant="default" onClick={() => setEditing(null)}>
-                Cancel
+                Cancelar
               </Button>
             </Group>
           )}
@@ -140,7 +140,7 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
             <Group gap={6} mt={4}>
             {mark.kind === 'cut' && (
               <span className="cs-pill" data-tone="plain">
-                Remove this part
+                Quitar esta parte
               </span>
             )}
             {narrower && (
@@ -154,46 +154,46 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
         <Group gap={6} wrap="nowrap" className="cs-edit-actions" data-keep={state !== 'todo' || undefined}>
           {showStatus && state !== 'todo' && <Status state={state} />}
           {state === 'failed' && !locked && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Copies the request for your agent again" onClick={() => run.mutate()}>
-              Retry
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Vuelve a copiar el pedido para tu agente" onClick={() => run.mutate()}>
+              Reintentar
             </Button>
           )}
           {state === 'sent' && !locked && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Nothing happens until your agent gets the request: copies it again to paste into your agent's chat" onClick={() => run.mutate()}>
-              Copy again
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="No pasa nada hasta que tu agente reciba el pedido: lo copia de nuevo para pegarlo en el chat de tu agente" onClick={() => run.mutate()}>
+              Copiar de nuevo
             </Button>
           )}
           {state === 'editing' && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" title="What is happening to this instruction right now" onClick={() => notifications.show({ id: `progress-${mark.id}`, message: progress })}>
-              Show progress
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" title="Qué está pasando ahora con esta instrucción" onClick={() => notifications.show({ id: `progress-${mark.id}`, message: progress })}>
+              Ver progreso
             </Button>
           )}
           {state === 'ready' && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" title="Play this part of the video to see the change" onClick={() => onReview(mark)}>
-              Review change
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" title="Reproduce esta parte del video para ver el cambio" onClick={() => onReview(mark)}>
+              Revisar el cambio
             </Button>
           )}
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
-              <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`More for the instruction “${mark.note.slice(0, 40)}”`}>
+              <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Más opciones para la instrucción «${mark.note.slice(0, 40)}»`}>
                 ⋯
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              {state === 'todo' && !locked && <Menu.Item onClick={() => run.mutate()}>Send only this one</Menu.Item>}
-              {state !== 'ready' && <Menu.Item onClick={() => setEditing(mark.note)}>Edit the text</Menu.Item>}
-              <Menu.Item onClick={() => duplicate.mutate()}>Duplicate</Menu.Item>
+              {state === 'todo' && !locked && <Menu.Item onClick={() => run.mutate()}>Enviar solo esta</Menu.Item>}
+              {state !== 'ready' && <Menu.Item onClick={() => setEditing(mark.note)}>Editar el texto</Menu.Item>}
+              <Menu.Item onClick={() => duplicate.mutate()}>Duplicar</Menu.Item>
               {state === 'ready' ? (
-                <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Not right yet: back to to-do</Menu.Item>
+                <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Aún no está bien: volver a por hacer</Menu.Item>
               ) : (
                 <>
-                  {state !== 'todo' && <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Back to to-do</Menu.Item>}
-                  <Menu.Item onClick={() => update.mutate({ status: 'done' })}>Mark as done</Menu.Item>
+                  {state !== 'todo' && <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Volver a por hacer</Menu.Item>}
+                  <Menu.Item onClick={() => update.mutate({ status: 'done' })}>Marcar como hecha</Menu.Item>
                 </>
               )}
               <Menu.Divider />
               <Menu.Item c="red" onClick={() => remove.mutate()}>
-                Delete
+                Eliminar
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
@@ -247,12 +247,12 @@ export function Edits({
   const count = (state: EditState) => marks.filter((mark) => states.get(mark.id) === state && mark.kind !== 'keep').length;
   const todo = count('todo');
   const summary = [
-    [count('editing'), 'editing'],
-    [count('sent'), 'not picked up yet'],
-    [todo, 'to do'],
-    [count('failed'), 'failed'],
-    [count('saved'), 'not in the video yet'],
-    [count('ready'), 'ready to review'],
+    [count('editing'), 'editando'],
+    [count('sent'), 'sin recoger'],
+    [todo, 'por hacer'],
+    [count('failed'), 'con error'],
+    [count('saved'), 'aún no en el video'],
+    [count('ready'), 'listas para revisar'],
   ]
     .filter(([n]) => Number(n) > 0)
     .map(([n, word]) => `${n} ${word}`)
@@ -266,7 +266,7 @@ export function Edits({
       await Promise.all(pending.filter((mark) => mark.status === 'open').map((mark) => unwrap(api.marks.update({ params: { name: project.name, id: mark.id }, body: { status: 'in-progress' } }))));
       return pending.map((mark) => mark.id);
     },
-    onSuccess: (ids) => handToAgent(allNotesRequest(project.name, ids, footage), `${ids.length} note${ids.length === 1 ? '' : 's'} for your agent`),
+    onSuccess: (ids) => handToAgent(allNotesRequest(project.name, ids, footage), `${ids.length} ${ids.length === 1 ? 'nota' : 'notas'} para tu agente`),
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey }),
   });
@@ -280,16 +280,16 @@ export function Edits({
       <div className="cs-edits-head">
         <Group justify="space-between" wrap="nowrap" align="flex-start" gap="xs">
           <div style={{ minWidth: 0 }}>
-            <Text fw={700}>Edits</Text>
+            <Text fw={700}>Ediciones</Text>
             <Text size="xs" c="dimmed">
-              {summary || 'No instructions yet'}
-              {todo > 0 && !locked && ' · Creates a new version.'}
+              {summary || 'Aún no hay instrucciones'}
+              {todo > 0 && !locked && ' · Crea una versión nueva.'}
             </Text>
           </div>
           {pending.length > 0 && !locked && (
-            <Tooltip label="Copies one request for all of these notes. Paste it into your agent’s chat: nothing starts until you do. The current video is kept." multiline w={260}>
+            <Tooltip label="Copia un solo pedido para todas estas notas. Pégalo en el chat de tu agente: no empieza nada hasta que lo hagas. El video actual se conserva." multiline w={260}>
               <Button size="compact-sm" variant={emphasis && todo > 0 ? 'filled' : 'default'} className="cs-go cs-b2 cs-ghost" loading={send.isPending} onClick={() => send.mutate()}>
-                {todo > 0 ? `Send ${pending.length} note${pending.length === 1 ? '' : 's'} to my agent` : 'Copy the request again'}
+                {todo > 0 ? `Enviar ${pending.length} ${pending.length === 1 ? 'nota' : 'notas'} a mi agente` : 'Copiar el pedido de nuevo'}
               </Button>
             </Tooltip>
           )}
@@ -301,19 +301,19 @@ export function Edits({
           </div>
         )}
       </div>
-      <div className="cs-edits-list" tabIndex={0} role="region" aria-label="Edits">
+      <div className="cs-edits-list" tabIndex={0} role="region" aria-label="Ediciones">
         {loading ? null : failed ? (
           <Group gap="sm" p="sm">
             <Text size="sm" c="red">
-              Your edits could not be loaded.
+              No se pudieron cargar tus ediciones.
             </Text>
             <Button size="compact-sm" variant="default" onClick={onRetry}>
-              Try again
+              Reintentar
             </Button>
           </Group>
         ) : groups.length === 0 ? (
           <Text size="sm" c="dimmed" p="sm">
-            Choose a shot, say what should change, then “Add note”. When your notes are in, send them all to your agent with one button here.
+            Elige una escena, di qué debe cambiar y pulsa «Agregar nota». Cuando tus notas estén listas, envíalas todas a tu agente con un solo botón aquí.
           </Text>
         ) : (
           groups.map(({ section, index, list }) => {
@@ -323,7 +323,7 @@ export function Edits({
               {section ? (
                 <button type="button" className="cs-edits-shot" onClick={() => onSelect(section)}>
                   <b>
-                    Shot {index + 1} · {shotName(section)}
+                    Escena {index + 1} · {shotName(section)}
                   </b>
                   {/* The header counts the to-dos, so a row only names a state that is not "to do": beside the shot's name when it has one instruction, beside each when several. */}
                   {only && states.get(only.id) !== 'todo' && <Status state={states.get(only.id) ?? 'todo'} />}
@@ -332,7 +332,7 @@ export function Edits({
                   </time>
                 </button>
               ) : (
-                <div className="cs-edits-shot">Whole video</div>
+                <div className="cs-edits-shot">Todo el video</div>
               )}
               {list.map((mark) => (
                 <EditRow
@@ -341,7 +341,7 @@ export function Edits({
                   mark={mark}
                   shot={section}
                   showStatus={!only}
-                  progress={working && section && shotState(section.id) === 'working' ? working : 'Your agent has this note. It turns to “Ready to review” here when the change is in. You can keep working on other shots.'}
+                  progress={working && section && shotState(section.id) === 'working' ? working : 'Tu agente tiene esta nota. Aquí pasará a «Listo para revisar» cuando el cambio esté hecho. Puedes seguir trabajando en otras escenas.'}
                   state={states.get(mark.id) ?? 'todo'} footage={footage} locked={locked} onReview={onReview} />
               ))}
             </div>

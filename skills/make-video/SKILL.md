@@ -93,13 +93,13 @@ before choosing a theme or writing a storyboard. Reading its script or notes is 
 
 ## 2. Themes
 
-- One **base theme** per video (`"theme": "gta6"`); every graphic, caption, effect and transition comes from it. The
+- One **base theme** per video (`"theme": "comic"`); every graphic, caption, effect and transition comes from it. The
   table of looks is in the skill `reference`; `contentskills_list_themes` lists every theme with a summary of its look,
   `contentskills_get_theme` `{"slug"}` gives its palette, rules and categories, and `contentskills_list_library_items`
   `{"slug", "category", "search"}` the pieces with the name a storyboard uses and the props each takes. For the user,
   the Library page of the web app (`/library`) shows the themes and their pieces.
 - A **second theme only as an accent**, only when the user asks, on a handful of beats: an overlay, effect, transition
-  or caption-track entry carries `"theme": "gta6"`. Two styles must never compete in one frame.
+  or caption-track entry carries `"theme": "comic"`. Two styles must never compete in one frame.
 - Build a new piece only when nothing in the library fits. It draws with the theme's kit and follows the piece contract
   (`seek(t)` depends only on `t`). Not available in the hosted service: adding a piece to a built-in theme or writing
   its `catalog.json` entry. Make the user's own theme on top of the built-in one (`contentskills_create_theme`

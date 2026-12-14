@@ -1,4 +1,4 @@
-import { ApiSpec, createApiClient } from '@contentskills/api-schema';
+import { ApiSpec, createApiClient, PRODUCT_NAME } from '@contentskills/api-schema';
 import { bearerToken, isLocalHost, isLocalOrigin, type TokenVerifier } from '@contentskills/shared';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -47,7 +47,7 @@ export function buildMcpHttpServer(options: McpHttpOptions): FastifyInstance {
       request.log.warn({ host: request.headers.host, origin: request.headers.origin }, 'refused a request that is not from this computer');
       return reply.status(403).send({
         jsonrpc: '2.0',
-        error: { code: -32003, message: `This ContentSkills runs on one computer and only answers at ${options.publicUrl}/mcp, from that computer.` },
+        error: { code: -32003, message: `Este ${PRODUCT_NAME} funciona en una sola computadora y solo responde en ${options.publicUrl}/mcp, desde esa computadora.` },
         id: null,
       });
     });
@@ -58,7 +58,7 @@ export function buildMcpHttpServer(options: McpHttpOptions): FastifyInstance {
     resource: `${options.publicUrl}/mcp`,
     authorization_servers: [options.authorizationServer],
     bearer_methods_supported: ['header'],
-    resource_name: 'ContentSkills',
+    resource_name: PRODUCT_NAME,
   };
   app.get(METADATA_PATH, async () => metadata);
   app.get(`${METADATA_PATH}/mcp`, async () => metadata);
@@ -78,7 +78,7 @@ export function buildMcpHttpServer(options: McpHttpOptions): FastifyInstance {
       if (me.ok) userId = me.data.id;
       else if (me.status !== 401) {
         request.log.error({ status: me.status, code: me.error.code }, 'could not check API key');
-        return reply.status(503).send({ jsonrpc: '2.0', error: { code: -32002, message: 'ContentSkills is unavailable. Try again shortly.' }, id: null });
+        return reply.status(503).send({ jsonrpc: '2.0', error: { code: -32002, message: `${PRODUCT_NAME} no está disponible. Inténtalo de nuevo en un momento.` }, id: null });
       }
     } else if (token) {
       const verified = await options.verifier.verify(token);
@@ -95,7 +95,7 @@ export function buildMcpHttpServer(options: McpHttpOptions): FastifyInstance {
         )
         .send({
           jsonrpc: '2.0',
-          error: { code: -32001, message: 'Sign in to ContentSkills to use this server.' },
+          error: { code: -32001, message: `Inicia sesión en ${PRODUCT_NAME} para usar este servidor.` },
           id: null,
         });
     }

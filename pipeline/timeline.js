@@ -508,7 +508,7 @@ export function projectStats(storyboard, edl = null) {
     edl: edl ? {before: edl.duration?.before, after: edl.duration?.after, cuts: (edl.cuts ?? []).length, segments: (edl.segments ?? []).map(s => ({in: s.in, out: s.out, at: s.at, length: s.length})), pauses: (edl.pauses ?? []).map(p => ({from: p.from, to: p.to}))} : null};
 }
 
-/** `library` = the storyboard theme's {pieces, captions, effects, transitions}; `libraryOf(theme)` reads another theme's, for overlays, effects and transitions that name their own ("theme": "gta6"); `sfx` = Set of sound names. */
+/** `library` = the storyboard theme's {pieces, captions, effects, transitions}; `libraryOf(theme)` reads another theme's, for overlays, effects and transitions that name their own ("theme": "comic"); `sfx` = Set of sound names. */
 export function checkFootageStoryboard(storyboard, library, libraryOf = () => library, sfx = null) {
   const problems = eventSoundProblems(storyboard, sfx), duration = storyboard.footage?.duration;
   if (!storyboard.footage?.file || !(duration > 0)) return ['"footage" needs "file" and "duration". Start footage projects with: npm run footage <project> <video>'];

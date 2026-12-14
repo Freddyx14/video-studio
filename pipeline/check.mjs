@@ -38,7 +38,7 @@ export function readLibrary(theme = DEFAULT_THEME) {
       if (category === 'transitions') transitions.add(item.id);      // shader transitions; a theme may have none
     }
   }
-  // Moments (gta6_poster, reel_flythrough, …) are effects shared by every theme, with their own catalog.
+  // Moments (cel_poster, reel_flythrough, …) are effects shared by every theme, with their own catalog.
   const moments = join(root, 'library', '_shared', 'signature', 'catalog.json');
   if (existsSync(moments)) for (const item of JSON.parse(readFileSync(moments, 'utf8')).items) effects.add(item.id);
   const overlayFx = join(root, 'library', '_shared', 'overlay-fx', 'catalog.json');       // overlay effects, shared by every theme

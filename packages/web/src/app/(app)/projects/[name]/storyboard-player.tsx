@@ -15,10 +15,10 @@ export interface PlayerHandle {
 }
 type Voice = 'none' | 'draft' | 'own' | 'recording';
 const VOICE: Record<Voice, string> = {
-  none: 'No voice yet · timing is estimated',
-  draft: '● Built-in voice (free)',
-  own: '● Your voice',
-  recording: '● Your recording',
+  none: 'Aún sin voz · los tiempos son estimados',
+  draft: '● Voz incluida (gratis)',
+  own: '● Tu voz',
+  recording: '● Tu grabación',
 };
 const SAFE_KEY = 'storyboard.safe';
 const secs = (seconds: number) => seconds.toFixed(1);
@@ -108,11 +108,11 @@ export function StoryboardPlayer({ project, fallback, onTime, ref }: { project: 
         {!unavailable && (
           <Group gap="xs">
             <Text size="xs" c="red">
-              {failed ?? 'The live preview could not be opened.'}
+              {failed ?? 'No se pudo abrir la vista previa en vivo.'}
             </Text>
             {/* Clearing the failure draws the live picture again, from the start. */}
             <Anchor component="button" type="button" size="xs" onClick={() => (failed ? setFailed(null) : void link.refetch())}>
-              Try again
+              Reintentar
             </Anchor>
           </Group>
         )}
@@ -130,27 +130,27 @@ export function StoryboardPlayer({ project, fallback, onTime, ref }: { project: 
             ref={frame}
             key={link.data.url}
             src={`${link.data.url}&view=storyboard`}
-            title="Live preview of the storyboard"
+            title="Vista previa en vivo del storyboard"
             allow="autoplay"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
           />
         )}
       </div>
       <Group gap="xs" wrap="nowrap">
-        <Button size="compact-sm" variant="default" w={86} disabled={!ready} onClick={toggle}>
-          {playing ? '❚❚ Pause' : '▶ Play'}
+        <Button size="compact-sm" variant="default" w={110} disabled={!ready} onClick={toggle}>
+          {playing ? '❚❚ Pausa' : '▶ Reproducir'}
         </Button>
-        <Slider aria-label="Move through the video" style={{ flex: 1 }} size="sm" min={0} max={Math.max(0.1, duration)} step={0.05} value={Math.min(time, duration)} label={null} disabled={!ready} onChange={(value) => tell({ seek: value })} />
+        <Slider aria-label="Moverte por el video" style={{ flex: 1 }} size="sm" min={0} max={Math.max(0.1, duration)} step={0.05} value={Math.min(time, duration)} label={null} disabled={!ready} onChange={(value) => tell({ seek: value })} />
       </Group>
       {ready && project.sections.length > 1 && (
-        <div className="cs-strip" role="group" aria-label="The scenes, in order">
+        <div className="cs-strip" role="group" aria-label="Las escenas, en orden">
           {project.sections.map((section, index) => (
             <button
               key={section.id}
               type="button"
               style={{ flex: `${Math.max(0.01, section.end - section.start)} 0 0` }}
               data-current={section.id === current?.id || undefined}
-              title={`Scene ${index + 1}: ${section.title}`}
+              title={`Escena ${index + 1}: ${section.title}`}
               onClick={() => tell({ seek: section.start, play: true })}
             >
               {index + 1}
@@ -171,7 +171,7 @@ export function StoryboardPlayer({ project, fallback, onTime, ref }: { project: 
       </Group>
       <Group gap="xs">
         <Text size="xs" c="dimmed" visibleFrom="sm">
-          Space plays · ← → step · click a scene to watch it
+          Espacio reproduce · ← → avanza un paso · haz clic en una escena para verla
         </Text>
         <Anchor
           component="button"
@@ -184,7 +184,7 @@ export function StoryboardPlayer({ project, fallback, onTime, ref }: { project: 
             setSafe(!safe);
           }}
         >
-          {safe ? 'Hide app overlays' : 'Show where apps cover the video'}
+          {safe ? 'Ocultar las capas de las apps' : 'Mostrar dónde las apps tapan el video'}
         </Anchor>
       </Group>
     </Stack>

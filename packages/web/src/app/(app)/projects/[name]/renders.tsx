@@ -12,28 +12,28 @@ import { projectKeys } from '@/lib/queries/projects';
 import { isActive, jobKeys, jobsQuery } from '@/lib/queries/jobs';
 
 const KIND: Record<JobKind, string> = {
-  stills: 'Scene pictures',
-  sketch: 'Storyboard sheet',
+  stills: 'Imágenes de las escenas',
+  sketch: 'Hoja del storyboard',
   make: 'Video',
-  cut: 'Clean-up of the take',
-  footage: 'Footage prepared',
-  patch: 'One scene re-made',
-  undo: 'Undo',
-  trim: 'Trim',
-  voice: 'Voiceover',
-  template: 'Built from a template',
-  clip: 'Picture of a web page',
-  style: 'Style from a reel',
-  preview: 'Scene preview',
-  frames: 'Scene pictures',
-  pace: 'Pacing',
-  lean: 'Quick draft',
-  carousel: 'Carousel',
-  transcribe: 'Transcript',
-  qa: 'Quality check',
-  combine: 'Video (combine only)',
-  trial: 'Theme trial',
-  example: 'Example copied in',
+  cut: 'Limpieza de la toma',
+  footage: 'Grabaciones preparadas',
+  patch: 'Una escena rehecha',
+  undo: 'Deshacer',
+  trim: 'Recorte',
+  voice: 'Locución',
+  template: 'Armado desde una plantilla',
+  clip: 'Imagen de una página web',
+  style: 'Estilo tomado de un reel',
+  preview: 'Vista previa de una escena',
+  frames: 'Imágenes de las escenas',
+  pace: 'Ritmo',
+  lean: 'Borrador rápido',
+  carousel: 'Carrusel',
+  transcribe: 'Transcripción',
+  qa: 'Control de calidad',
+  combine: 'Video (solo unir)',
+  trial: 'Prueba de tema',
+  example: 'Ejemplo copiado',
 };
 const took = (job: Job) => {
   if (!job.startedAt || !job.finishedAt) return '';
@@ -48,13 +48,13 @@ function Running({ job }: { job: Job }) {
         <Group gap="sm">
           <Loader size="xs" />
           <Text fw={700}>
-            {KIND[job.kind]}: {job.status === 'queued' ? 'waiting its turn' : (job.step ?? 'working')}
+            {KIND[job.kind]}: {job.status === 'queued' ? 'esperando su turno' : (job.step ?? 'trabajando')}
           </Text>
         </Group>
         {job.log && (
           <details>
             <Text component="summary" size="sm" c="dimmed" style={{ cursor: 'pointer' }}>
-              Details for your agent
+              Detalles para tu agente
             </Text>
             <ScrollArea.Autosize mah={160} mt={6}>
               <Code block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -76,14 +76,14 @@ function Outputs({ job }: { job: Job }) {
     <Stack gap="sm">
       {video?.url && (
         <Group align="flex-start" gap="lg">
-          <video src={video.url} controls playsInline preload="metadata" aria-label="The finished video" style={{ width: 'min(320px, 100%)', aspectRatio: '9 / 16', background: 'var(--cs-media)', borderRadius: 10, border: '1px solid var(--cs-line)' }} />
+          <video src={video.url} controls playsInline preload="metadata" aria-label="El video terminado" style={{ width: 'min(320px, 100%)', aspectRatio: '9 / 16', background: 'var(--cs-media)', borderRadius: 10, border: '1px solid var(--cs-line)' }} />
           <Stack gap="xs">
             <Anchor href={saveLink(video.url, 'video.mp4')} download="video.mp4">
-              Download the video
+              Descargar el video
             </Anchor>
             {sheet?.url && (
               <Anchor href={sheet.url} target="_blank" rel="noreferrer">
-                Open the quality check picture
+                Abrir la imagen del control de calidad
               </Anchor>
             )}
           </Stack>
@@ -112,18 +112,18 @@ function Finished({ job }: { job: Job }) {
           <Group gap="xs">
             <Text fw={700}>{KIND[job.kind]}</Text>
             <Badge variant="light" color={failed ? 'red' : 'green'}>
-              {failed ? 'Failed' : 'Done'}
+              {failed ? 'Falló' : 'Listo'}
             </Badge>
           </Group>
           <Text size="xs" c="dimmed">
-            {when(job.createdAt)} · storyboard version {job.revision}
+            {when(job.createdAt)} · versión {job.revision} del storyboard
             {took(job) ? ` · ${took(job)}` : ''}
           </Text>
         </Group>
         {failed && job.error && (
           <details>
             <Text component="summary" size="sm" c="dimmed" style={{ cursor: 'pointer' }}>
-              Details for your agent
+              Detalles para tu agente
             </Text>
             <ScrollArea.Autosize mah={220} mt={6}>
               <Code block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -150,12 +150,12 @@ export function Renders({ project }: { project: Project }) {
   });
 
   if (jobs.isPending) return <Skeleton h={160} />;
-  if (jobs.isError) return <LoadError title="Could not load what was made" error={jobs.error} onRetry={() => jobs.refetch()} />;
+  if (jobs.isError) return <LoadError title="No se pudo cargar lo que se hizo" error={jobs.error} onRetry={() => jobs.refetch()} />;
 
   const active = jobs.data.find(isActive);
   const valid = project.check.problems.length === 0;
   const busy = Boolean(active) || start.isPending;
-  const why = !valid ? 'Fix the storyboard’s problems first' : active ? 'Something is already being made' : null;
+  const why = !valid ? 'Primero corrige los problemas del storyboard' : active ? 'Ya se está haciendo algo' : null;
   // A disabled button fires no events, so its tooltip would never show: it is marked disabled and its click is guarded.
   const button = (kind: JobKind, label: string, blocked: string | null = why) => (
     <Tooltip label={blocked} disabled={!blocked}>
@@ -181,14 +181,14 @@ export function Renders({ project }: { project: Project }) {
   return (
     <Stack gap="md">
       <Group gap="xs">
-        {button('make', project.madeAt ? 'Make the video again' : 'Make the video', why ?? (project.approval.approved ? null : 'Approve the storyboard first'))}
-        {project.kind === 'shots' && button('stills', 'Draw the scenes')}
-        {button('sketch', 'Draw the storyboard sheet')}
+        {button('make', project.madeAt ? 'Hacer el video de nuevo' : 'Hacer el video', why ?? (project.approval.approved ? null : 'Primero aprueba el storyboard'))}
+        {project.kind === 'shots' && button('stills', 'Dibujar las escenas')}
+        {button('sketch', 'Dibujar la hoja del storyboard')}
       </Group>
       {active && <Running job={active} />}
       {latest.length === 0 && !active ? (
-        <Alert color="blue" title="Nothing rendered yet">
-          Stills and the storyboard sheet show how it will look and need no approval. The video is made once you approve the storyboard.
+        <Alert color="blue" title="Aún no se ha generado nada">
+          Las imágenes de las escenas y la hoja del storyboard muestran cómo se verá y no necesitan aprobación. El video se hace cuando apruebas el storyboard.
         </Alert>
       ) : (
         latest.map((job) => <Finished key={job.id} job={job} />)

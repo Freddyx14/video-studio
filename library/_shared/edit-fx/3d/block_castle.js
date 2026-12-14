@@ -6,7 +6,7 @@
 Stage3D.define("block_castle", {
   duration: 3.7,
   room: "plate",
-  fonts: [["Alfa Slab One", "../../../themes/gta6/fonts/files/AlfaSlabOne-Regular.ttf"]],
+  fonts: [["Alfa Slab One", "../../fonts/AlfaSlabOne-Regular.ttf"]],
   css: "#shake{transform-origin:0 0}",
   defaults: { word1: "BUILT", word2: "BY CLAUDE", navy: "#1E3F6B", mustard: "#E3A321", red: "#B93424", sage: "#86A883", cream: "#FBF0D8" },
   setup(V, M) {

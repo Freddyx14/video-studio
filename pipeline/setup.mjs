@@ -4,8 +4,8 @@
 // - Python environment for the local voice (Kokoro)      -> .tools/venv-voice
 // - Python environment for effects and transitions (OpenCV, moderngl, Pillow) -> .tools/venv-effects
 // - Python environment for transcribing footage (faster-whisper) -> .tools/venv-transcribe
-// - The Kokoro voice model (about 380 MB)                -> .tools/voice-models
-// - The Whisper small.en speech model (about 470 MB)     -> .tools/transcribe-models
+// - The Kokoro voice model, with Spanish and English voices (about 350 MB) -> .tools/voice-models
+// - The Whisper "small" speech model, Spanish and English (about 480 MB) -> .tools/transcribe-models
 // - A headless Chrome for combining video                -> .tools/browser
 // - The example and gallery videos, when the clone only has their Git LFS placeholders
 // Needs `uv` and FFmpeg on PATH. Safe to run again: finished steps are skipped.
@@ -22,6 +22,7 @@ import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {join} from 'node:path';
 import {root, tools, paths, voiceModelFiles, findFile, browserName} from './tools.mjs';
+import {settings} from './settings.mjs';
 
 const WIN = process.platform === 'win32';
 const LITE = process.argv.includes('--lite'), MEDIA_ONLY = process.argv.includes('--media');
@@ -134,11 +135,15 @@ try {
   if (!LITE) venv('transcribe', paths.transcribePython, 'requirements-transcribe.txt', 'import faster_whisper, av');
   else if (!existsSync(paths.transcribePython)) console.log('· footage tools left out (to edit your own clips later: npm run setup, about 600 MB more)');
 
-  // The speech model: faster-whisper downloads it the first time footage is transcribed.
+  // The speech model (settings: transcribe.model, "small" unless changed): fetched now, so the first transcription does not wait for a download.
   mkdirSync(paths.transcribeModels, {recursive: true});
-  const speech = join(paths.transcribeModels, 'faster-whisper-small.en');
-  if (existsSync(join(speech, 'model.bin'))) console.log('✓ speech model: small.en');
-  else if (!LITE) console.log('· speech model small.en will be downloaded the first time footage is transcribed');
+  const model = settings().transcribe?.model || 'small', speech = join(paths.transcribeModels, `faster-whisper-${model}`);
+  if (existsSync(join(speech, 'model.bin'))) console.log(`✓ speech model: ${model}`);
+  else if (existsSync(paths.transcribePython)) {
+    console.log(`… downloading the ${model} speech model`);
+    run(paths.transcribePython, ['-c', 'import sys; from faster_whisper.utils import download_model; download_model(sys.argv[1], output_dir=sys.argv[2])', model, speech]);
+    console.log(`✓ speech model: ${model}`);
+  }
 
   mkdirSync(paths.voiceModels, {recursive: true});
   for (const file of voiceModelFiles) {

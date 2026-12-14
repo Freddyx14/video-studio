@@ -155,10 +155,10 @@ small mushroom presenter talking along at the bottom.
 7. **Project page, approval, make.** The user watches the storyboard on `/projects/<name>`, leaves a note
    on any scene, then presses "Approve and make the video". The `make` job narrates, draws, mixes and runs the quality check.
 
-### Walkthrough: a talking-head video, in and out of GTA6 (`examples/talking-head/`)
+### Walkthrough: a talking-head video, in and out of a cel-shaded world (`examples/talking-head/`)
 
-One raw take of someone talking to their phone, 80 seconds long, edited down to 36 seconds in the GTA6 theme. The idea
-of the edit: the speaker keeps stepping into a GTA6 world (cel-shaded, sunset grade, a 3D scene behind them that shows
+One raw take of someone talking to their phone, 80 seconds long, edited down to 36 seconds. The idea
+of the edit: the speaker keeps stepping into a cel-shaded world (sunset grade, a 3D scene behind them that shows
 what they are saying) and back out to the real kitchen, where the real tools are the proof. It has 18 graphics, 16
 effects and 16 layout changes.
 
@@ -168,7 +168,7 @@ effects and 16 layout changes.
    normalised to the voice level in settings. It writes `edit/clean.mp4`, `edit/words.json` and `edit/edl.json`.
 2. **Prepare.** Job kind `footage` takes `edit/clean.mp4` and `edit/words.json`,
    finds the face at every moment (`faces.json`) and writes a starter storyboard in the theme the project's
-   storyboard names in `"theme"` (`gta6` here). The job takes no theme input of its own.
+   storyboard names in `"theme"` (`comic` here). The job takes no theme input of its own.
 3. **Storyboard from the words.** In the example `build-storyboard.py` writes the storyboard with every time taken from
    `words.json`; here, read the words with `contentskills_get_words {name}` and write the storyboard yourself.
    It has 14 sections, each with a job: hook, demo, proof, contrast, turn, payoff, ask.
@@ -180,7 +180,7 @@ effects and 16 layout changes.
    - **Out:** a hard cut back to plain footage, with the real thing on screen: the Claude Code terminal
      (`"theme": "ui/claude"`), a recording of this video's own storyboard page (`ui/reel-kit`, `overlays/screen-scroll`),
      the Instagram comment-to-DM card (`ui/instagram`).
-   - The video opens on `gta6_poster`: a game-cover poster of the speaker with the hook in bold type, which snaps live.
+   - The video opens on `cel_poster`: a comic-cover poster of the speaker with the hook in bold type, which snaps live.
    - `layouts` change the framing at every sentence, so no two neighbours look the same; `captions` (`panel-pop`) run
      throughout, and `captionTrack` moves them where a graphic needs the room.
    - Sounds are placed automatically from the cuts, layouts and graphics; there is no music bed.
@@ -255,7 +255,7 @@ giving `cut` a `words.json` of your own; it always transcribes the take. Correct
 ```
 
 An effect entry may carry `"props": {…}`, options for effects that take them (the Signature effects; others ignore it),
-e.g. `{"name": "gta6_poster", "at": 1.2, "seconds": 3, "where": "all", "amount": 1, "props": {"text": "FIVE WAYS|TO GET PAID"}}`
+e.g. `{"name": "cel_poster", "at": 1.2, "seconds": 3, "where": "all", "amount": 1, "props": {"text": "FIVE WAYS|TO GET PAID"}}`
 or `{"name": "color_grade", …, "props": {"grade": "warm"}}`; a footage `look` may carry `props` too. The pipeline adds the
 effect's `seconds` and `fps` to them. Every option has a default.
 Effects change the footage only, so captions and graphics are never reframed or distorted; add `"layer": "all"` to an effect to make it hit the whole picture (a glitch that should tear the captions too). Times are seconds into the clip. An overlay with `"offset": 0.4` is already that many seconds into its animation when it appears (a first frame that is fully formed); one whose `end` is past the clip's end is simply still up on the last frame. An overlay is full-frame by default; `"region": {x, y, width, height}`
@@ -317,7 +317,7 @@ Each entry holds until the next one:
 - The older `text_behind_slice` footage effect still works, but it has one fixed look whatever the theme.
 
 **A second theme as an accent.** An overlay, an effect, a transition or a caption-track entry may name its own theme —
-`{"piece": "text/keyword-slam", "theme": "gta6", …}` — and is then checked against, and loaded from, that theme.
+`{"piece": "text/keyword-slam", "theme": "comic", …}` — and is then checked against, and loaded from, that theme.
 Everything else stays in the storyboard's theme. Use it sparingly and on purpose (see the `video-rules` playbook).
 
 **Captions that change along the way.** `"captionTrack": [{"start": 7.8, "end": 11.6, "style": "kinetic-ink"}]` switches
@@ -407,7 +407,7 @@ may drop it; the next make then draws everything again):
 - `chunks/` — footage projects: the composited picture (clip, look, effects, layouts, graphics) in half-second chunks,
   each keyed by its frames' graphics, the clip's windows, the effects on them and the code of those effects only.
   The pipeline's `effect_stamps.py` fingerprints each effect by the code it actually runs (its function and every helper and
-  constant it reaches in the shared Python and the theme's `theme_effects.py`), so a change to the GTA poster re-makes
+  constant it reaches in the shared Python and the theme's `theme_effects.py`), so a change to the cel poster re-makes
   only the chunks the poster is on, and a change to a shared helper only the chunks of the effects that call it. The
   fingerprints are kept in `.cache/effect-stamps.json` until the Python changes. Only changed chunks are composited
   again, several at a time; the chunks are joined with the clip's audio, untouched.
@@ -673,12 +673,11 @@ How it fits together:
 A **theme** is one unified style, so different themes make different kinds of videos while every
 graphic inside a video matches. Each theme has one category per kind of item
 (`contentskills_get_theme {slug}` lists them with how to use each; `contentskills_list_library_items {slug, category}` lists the items). The Library page switches between themes, and a storyboard
-names its theme (`"theme": "gta6"`).
+names its theme (`"theme": "comic"`).
 
 | Theme | Look |
 | --- | --- |
 | `modern` | Fast editorial opener: near-black charcoal canvas around full-bleed vertical pictures, colour only from the footage; staggered strips, mosaics, slot reveals. The default. |
-| `gta6` | Comic-panel coastal sunset, inspired by GTA VI cover art: angled panels with pale gutters, pink-violet-orange skies, ink outlines, chunky gradient lettering. |
 | `minimal` | Quiet product-launch explainer: one hero object on near-black (or warm light grey), the caption is one line at the top revealed word by word (bold, italic-serif or blue-highlight emphasis), Apple-like cards, chips, gauges and ticking numbers. Full-frame `scenes/` timed to the voice. |
 | `editorial` | Magazine page: colours measured on the footage (daylight paper, aubergine ink, wine, blush), a condensed high-contrast serif with an italic accent word, Didone numerals, small tracked labels, hairline rules and folios; text rises behind a rule, cards glide, soft focus pulls and glides between pictures. Nothing bounces or flashes. |
 | `glass` | Polished frosted glass for fast, professional talking-head edits: milky or smoked glass cards with big rounded corners. Extends `fashion`, so it shares that theme's pieces. |
@@ -693,12 +692,11 @@ names its theme (`"theme": "gta6"`).
 | `psychedelic` | UV blacklight poster art: AI-painted grounds (space sky with a ringed planet, moonlit mushroom forest, jellyfish, sparkles) animated by code; Poppins Bold lettering with a dark navy body, thin cyan rim and magenta glow; highlighter yellow on the one emphasised word. Extends `fashion`; also ships Borumi compositions. |
 | `chalkboard` | A maths classroom blackboard: deep green slate with eraser smudges and chalk dust; fat chalk-marker capitals and Caveat handwriting in white chalk, yellow for emphasis, sky and pink for a second and third thing; printouts taped to the board and marked up in chalk; equations and graphs that draw themselves. Extends `fashion`. |
 
-What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minimal, `hud/` in futuristic, `overlays/` elsewhere; the Library page calls them all Overlays). The 11 Effects (set pieces) are shared by every theme and not counted here. `contentskills_list_themes` gives the live counts per category:
+What each theme contains (overlays live in `scenes/` in minimal, `hud/` in futuristic, `overlays/` elsewhere; the Library page calls them all Overlays). The 11 Effects (set pieces) are shared by every theme and not counted here. `contentskills_list_themes` gives the live counts per category:
 
 | Theme | Overlays | Text animations | Filters | Transitions | Fonts | Captions | D3 | Three.js | Lottie | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `modern` | 15 | 19 | 24 | 11 | 12 | 6 | 10 | 6 | 12 | 115 |
-| `gta6` | 14 | 19 | 29 | 11 | 23 | 6 | 12 | 8 | 13 | 135 |
 | `minimal` | 18 | – | – | 4 | 4 | 1 | – | – | – | 27 |
 | `editorial` | 32 | 19 | 26 | 14 | 17 | 7 | 18 | 6 | 13 | 152 |
 | `glass` | 33 | 19 | 34 | 18 | 12 | 12 | 16 | 7 | 12 | 163 |
@@ -724,7 +722,7 @@ What each theme contains (overlays live in `panels/` in gta6, `scenes/` in minim
   `{"footage": {"look": {"name": "light_rembrandt", "amount": 0.8}}}` or a timed effect per section.
   Previews: the Library page, or `contentskills_list_library_items {slug, category: "effects", search: "light"}`.
 - **Effects vs filters.** The **Effects** section (the same in every theme; `contentskills_list_library_items {slug: "shared", category: "signature"}`, catalog id `moments`) holds:
-  the signature set pieces — `text_behind_slice`, `gta6_poster`, `reel_flythrough`,
+  the signature set pieces — `text_behind_slice`, `cel_poster`, `reel_flythrough`,
   `ai_prompt`, `edit_preview`, `raw_vs_edit`, `feed_scroll`, `storyboard_pages`, `insights_zoom`, `catalog_grid`, `lines_of_light`.
   Each theme's own effects catalog is shown as **Filters**: a filter changes the shot's look (any length, an amount
   dial); an effect brings its own content (title, cards, reels, a background) and its own few-second timeline, and

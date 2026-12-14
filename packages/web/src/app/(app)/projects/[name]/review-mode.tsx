@@ -271,11 +271,11 @@ export function ReviewMode({ project }: { project: Project }) {
           await unwrap(api.files.completeUpload({ params: { name: project.name, id: file.id } }));
           pictures.push(path);
         } catch {
-          notifications.show({ color: 'yellow', message: 'The frame could not be attached, so this instruction was saved without its picture.' });
+          notifications.show({ color: 'yellow', message: 'No se pudo adjuntar el fotograma, así que la instrucción se guardó sin su imagen.' });
         }
         if (frame !== held.pin) URL.revokeObjectURL(frame.preview);
       }
-      const text = held.note.trim() || (kind === 'cut' ? 'Remove this part' : '');
+      const text = held.note.trim() || (kind === 'cut' ? 'Quitar esta parte' : '');
       const mark = await unwrap(api.marks.add({ params: { name: project.name }, body: { note: text, kind, stage: 'video', section: section?.id ?? '', start: where.start, end: where.end, shots: pictures } }));
       return { mark, id, sent: held.note };
     },
@@ -291,7 +291,7 @@ export function ReviewMode({ project }: { project: Project }) {
         return next;
       });
       await queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey });
-      notifications.show({ id: 'note-saved', message: 'Note saved. Add more, then send them all to your agent.' });
+      notifications.show({ id: 'note-saved', message: 'Nota guardada. Agrega más y luego envíalas todas a tu agente.' });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
@@ -299,7 +299,7 @@ export function ReviewMode({ project }: { project: Project }) {
     mutationFn: (finished: boolean) => unwrap(finished ? api.projects.finish({ params: { name: project.name }, body: earlier ? { file: earlier.path } : {} }) : api.projects.reopen({ params: { name: project.name } })),
     onSuccess: (next) => {
       queryClient.setQueryData(projectKeys.one(project.name), next);
-      notifications.show({ message: next.finishedAt ? 'Finished. This version is kept as it is.' : 'Reopened.' });
+      notifications.show({ message: next.finishedAt ? 'Terminado. Esta versión se conserva tal como está.' : 'Reabierto.' });
       setVersion('latest');
       void files.refetch();
     },
@@ -380,13 +380,13 @@ export function ReviewMode({ project }: { project: Project }) {
         <Group justify="flex-end" gap="xs" wrap="nowrap">
           {versions.length > 0 && !project.finishedAt && (
             <Select
-              aria-label="Which version to watch"
+              aria-label="Qué versión ver"
               size="xs"
               w={180}
               allowDeselect={false}
               value={version}
               onChange={(value) => value && setVersion(value)}
-              data={[{ value: 'latest', label: 'Watching: latest' }, ...versions.map((file) => ({ value: file.path, label: `Earlier: version ${file.path.match(/\d+/)?.[0]}` }))]}
+              data={[{ value: 'latest', label: 'Viendo: la más reciente' }, ...versions.map((file) => ({ value: file.path, label: `Anterior: versión ${file.path.match(/\d+/)?.[0]}` }))]}
             />
           )}
           <Button
@@ -394,15 +394,15 @@ export function ReviewMode({ project }: { project: Project }) {
             className="cs-b1"
             variant={project.finishedAt ? 'default' : 'filled'}
             loading={setFinal.isPending}
-            title={project.finishedAt ? undefined : 'Marks this version as the finished one. You can reopen it.'}
+            title={project.finishedAt ? undefined : 'Marca esta versión como la terminada. Puedes reabrirla.'}
             onClick={() => (project.finishedAt ? setFinal.mutate(false) : open.length > 0 || earlier ? finishModal.open() : setFinal.mutate(true))}
           >
-            {project.finishedAt ? 'Reopen video' : 'Finish video ✓'}
+            {project.finishedAt ? 'Reabrir video' : 'Terminar video ✓'}
           </Button>
           {/* In plain sight, not in the "more" menu: it is what people come here for. */}
           {source?.url && (
             <Button size="compact-md" className="cs-b1 cs-save" component="a" href={saveLink(source.url, downloadName)} download={downloadName}>
-              Download video
+              Descargar video
             </Button>
           )}
         </Group>
@@ -424,7 +424,7 @@ export function ReviewMode({ project }: { project: Project }) {
                 muted={muted}
                 loop={loop && !range}
                 preload="metadata"
-                aria-label="The video"
+                aria-label="El video"
                 onClick={(event) => {
                   if (!event.currentTarget.controls) toggle();
                 }}
@@ -444,43 +444,43 @@ export function ReviewMode({ project }: { project: Project }) {
             ) : (
               <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                 <Text c="var(--cs-on-stage)" size="sm" ta="center">
-                  {files.isError ? 'The video could not be loaded.' : 'The video could not be found. Make it again from the storyboard.'}
+                  {files.isError ? 'No se pudo cargar el video.' : 'No se encontró el video. Vuelve a hacerlo desde el storyboard.'}
                 </Text>
                 {files.isError && (
                   <Button size="compact-sm" variant="default" onClick={() => void files.refetch()}>
-                    Try again
+                    Reintentar
                   </Button>
                 )}
               </Stack>
             )}
           </div>
           {/* A thin line under the picture to see and move where the video is. */}
-          <Slider className="cs-scrub" aria-label="Position in the video" size={3} thumbSize={11} color="var(--cs-coral)" label={null} min={0} max={Math.max(0.1, duration)} step={0.01} value={Math.min(time, duration)} onChange={seek} disabled={!source?.url} />
+          <Slider className="cs-scrub" aria-label="Posición en el video" size={3} thumbSize={11} color="var(--cs-coral)" label={null} min={0} max={Math.max(0.1, duration)} step={0.01} value={Math.min(time, duration)} onChange={seek} disabled={!source?.url} />
           {/* One row of playback controls, and no second set drawn over the picture. */}
           <Group gap={2} className="cs-edit-controls">
-            <ActionIcon size="md" variant="subtle" color="dark" aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} disabled={!source?.url} onClick={toggle}>
+            <ActionIcon size="md" variant="subtle" color="dark" aria-label={playing ? 'Pausa' : 'Reproducir'} title={playing ? 'Pausa (Espacio)' : 'Reproducir (Espacio)'} disabled={!source?.url} onClick={toggle}>
               <Icon d={playing ? 'M8 5v14M16 5v14' : 'M8 5v14l11-7z'} />
             </ActionIcon>
-            <ActionIcon size="sm" variant="subtle" color="gray" className="cs-step" aria-label="Back one frame" title="Back one frame (←)" onClick={() => seek(Math.max(0, time - 1 / fps))}>
+            <ActionIcon size="sm" variant="subtle" color="gray" className="cs-step" aria-label="Retroceder un fotograma" title="Retroceder un fotograma (←)" onClick={() => seek(Math.max(0, time - 1 / fps))}>
               <Icon d="M15 6l-6 6 6 6" />
             </ActionIcon>
-            <ActionIcon size="sm" variant="subtle" color="gray" className="cs-step" aria-label="Forward one frame" title="Forward one frame (→)" onClick={() => seek(time + 1 / fps)}>
+            <ActionIcon size="sm" variant="subtle" color="gray" className="cs-step" aria-label="Avanzar un fotograma" title="Avanzar un fotograma (→)" onClick={() => seek(time + 1 / fps)}>
               <Icon d="M9 6l6 6-6 6" />
             </ActionIcon>
-            <ActionIcon size="sm" variant={loop ? 'light' : 'subtle'} color={loop ? 'dark' : 'gray'} aria-pressed={loop} aria-label={range ? 'Loop the marked range' : 'Loop the video'} title={range ? 'Play the marked range over and over (L)' : 'Play the video over and over (L)'} onClick={() => setLoop(!loop)}>
+            <ActionIcon size="sm" variant={loop ? 'light' : 'subtle'} color={loop ? 'dark' : 'gray'} aria-pressed={loop} aria-label={range ? 'Repetir el tramo marcado' : 'Repetir el video'} title={range ? 'Reproducir el tramo marcado una y otra vez (L)' : 'Reproducir el video una y otra vez (L)'} onClick={() => setLoop(!loop)}>
               ↻
             </ActionIcon>
             {/* One press moves to the next speed, so the control is a single small button. */}
-            <Button size="compact-xs" variant="subtle" color="gray" px={5} className="cs-speed" aria-label={`Playback speed ${speed}×. Press to change it.`} title="Playback speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? '1')}>
+            <Button size="compact-xs" variant="subtle" color="gray" px={5} className="cs-speed" aria-label={`Velocidad de reproducción ${speed}×. Púlsalo para cambiarla.`} title="Velocidad de reproducción" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? '1')}>
               {speed}×
             </Button>
-            <Text className="cs-count" size="xs" mx="auto" style={{ whiteSpace: 'nowrap' }} title={earlier ? 'An earlier version' : undefined}>
+            <Text className="cs-count" size="xs" mx="auto" style={{ whiteSpace: 'nowrap' }} title={earlier ? 'Una versión anterior' : undefined}>
               {clock(time)} / {clock(duration)}
             </Text>
-            <ActionIcon size="sm" variant="subtle" color="gray" aria-pressed={muted} aria-label={muted ? 'Turn the sound on' : 'Turn the sound off'} title={muted ? 'Turn the sound on' : 'Turn the sound off'} onClick={() => setMuted(!muted)}>
+            <ActionIcon size="sm" variant="subtle" color="gray" aria-pressed={muted} aria-label={muted ? 'Activar el sonido' : 'Silenciar el sonido'} title={muted ? 'Activar el sonido' : 'Silenciar el sonido'} onClick={() => setMuted(!muted)}>
               <Icon d={muted ? 'M5 10v4h3l4 4V6l-4 4zM16 9.5l5 5M21 9.5l-5 5' : 'M5 10v4h3l4 4V6l-4 4zM16 9a4 4 0 0 1 0 6'} />
             </ActionIcon>
-            <ActionIcon size="sm" variant="subtle" color="gray" aria-label="Full screen" title="Full screen" disabled={!source?.url} onClick={fullScreen}>
+            <ActionIcon size="sm" variant="subtle" color="gray" aria-label="Pantalla completa" title="Pantalla completa" disabled={!source?.url} onClick={fullScreen}>
               <Icon d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </ActionIcon>
           </Group>
@@ -489,19 +489,19 @@ export function ReviewMode({ project }: { project: Project }) {
         <div className="cs-edit-composer">
           <div>
             <Text fw={700} fz={18} lh={1.25}>
-              {section ? `Shot ${shotNumber} · ${shotName(section)}` : 'Whole video'}
+              {section ? `Escena ${shotNumber} · ${shotName(section)}` : 'Todo el video'}
             </Text>
             {/* When and, if anything is said there, what: the words tell the user which moment this is better than a label would. */}
             <Text size="xs" c="dimmed" className="cs-count" lineClamp={2} title={said || undefined}>
               {clock(span.start)} – {clock(span.end)}
-              {range ? ' · part of this shot' : ''}
+              {range ? ' · parte de esta escena' : ''}
               {said ? ` · “${said.trim().replace(/[,;:]$/, '')}”` : ''}
             </Text>
           </div>
           <Textarea
             ref={noteBox}
-            aria-label="What should change in this shot?"
-            placeholder="What should change here? e.g. make this chart bigger"
+            aria-label="¿Qué debería cambiar en esta escena?"
+            placeholder="¿Qué debería cambiar aquí? Por ejemplo: haz más grande este gráfico"
             autosize
             minRows={3}
             maxRows={8}
@@ -520,14 +520,14 @@ export function ReviewMode({ project }: { project: Project }) {
           {draft.pin ? (
             <div className="cs-pin">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={draft.pin.preview} alt={`The frame at ${clock(draft.pin.at)}, pinned to this edit`} />
+              <img src={draft.pin.preview} alt={`El fotograma en ${clock(draft.pin.at)}, fijado a esta edición`} />
               <div style={{ minWidth: 0 }}>
                 <Text size="xs" c="dimmed">
-                  Frame at {clock(draft.pin.at)} goes with this edit
+                  El fotograma en {clock(draft.pin.at)} va con esta edición
                 </Text>
                 <Group gap={4} mt={2}>
-                  <Button size="compact-xs" className="cs-ghost" variant="default" title="Pin the frame on screen now instead" onClick={() => void pinFrame()}>
-                    Replace
+                  <Button size="compact-xs" className="cs-ghost" variant="default" title="Fijar en su lugar el fotograma que se ve ahora" onClick={() => void pinFrame()}>
+                    Reemplazar
                   </Button>
                   <Button
                     size="compact-xs"
@@ -538,7 +538,7 @@ export function ReviewMode({ project }: { project: Project }) {
                       patch({ pin: null, pinOff: true });
                     }}
                   >
-                    Remove
+                    Quitar
                   </Button>
                 </Group>
               </div>
@@ -547,7 +547,7 @@ export function ReviewMode({ project }: { project: Project }) {
             note.trim() &&
             source?.url && (
               <Button size="compact-xs" variant="subtle" color="gray" w="fit-content" onClick={() => void pinFrame()}>
-                + Pin the frame on screen
+                + Fijar el fotograma que se ve
               </Button>
             )
           )}
@@ -560,28 +560,28 @@ export function ReviewMode({ project }: { project: Project }) {
               rightSection={note.trim() ? <kbd className="cs-keys">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'}</kbd> : undefined}
               loading={add.isPending && add.variables?.kind === 'change'}
               disabled={!note.trim() || add.isPending}
-              title="Saves this note. Add as many as you like, then send them to your agent together."
+              title="Guarda esta nota. Agrega las que quieras y luego envíalas juntas a tu agente."
               onClick={() => submit('change')}
             >
-              Add note
+              Agregar nota
             </Button>
           </Group>
 
           <details className="cs-more">
-            <summary>Adjust range</summary>
+            <summary>Ajustar el tramo</summary>
             <Text size="xs" c="dimmed" mb={6}>
-              Feedback is about the whole shot unless you mark a part: play to a moment and set where it starts or ends.
+              Tus comentarios se aplican a toda la escena, salvo que marques una parte: reproduce hasta un momento y fija dónde empieza o termina.
             </Text>
             <Group gap={6}>
               <Button size="compact-sm" variant="default" onClick={() => setRange({ start: Math.max(0, Math.min(time, span.end - 0.1)), end: range?.end ?? span.end })}>
-                Start at {clock(time)}
+                Empieza en {clock(time)}
               </Button>
               <Button size="compact-sm" variant="default" onClick={() => setRange({ start: range?.start ?? span.start, end: Math.max(time, span.start + 0.1) })}>
-                End at {clock(time)}
+                Termina en {clock(time)}
               </Button>
               {range && (
                 <Button size="compact-sm" variant="subtle" color="gray" onClick={() => setRange(null)}>
-                  Whole shot
+                  Toda la escena
                 </Button>
               )}
             </Group>
@@ -595,24 +595,24 @@ export function ReviewMode({ project }: { project: Project }) {
               leftSection={<Icon d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5" />}
               loading={add.isPending && add.variables?.kind === 'cut'}
               disabled={span.end <= span.start || add.isPending}
-              title="Saves a note to remove this stretch. Nothing is cut until your agent has the notes."
+              title="Guarda una nota para quitar este tramo. No se corta nada hasta que tu agente reciba las notas."
               onClick={() => submit('cut')}
             >
-              Remove {clock(span.start)} – {clock(span.end)}
+              Quitar {clock(span.start)} – {clock(span.end)}
             </Button>
           </details>
           {section && (
             <details className="cs-more">
-              <summary>Transcript and details</summary>
+              <summary>Transcripción y detalles</summary>
               <Text size="sm">{section.title}</Text>
               {said && (
                 <Text size="sm" c="dimmed" mt={4}>
-                  <b>What was said:</b> {said}
+                  <b>Lo que se dijo:</b> {said}
                 </Text>
               )}
               {onScreen.length > 0 && (
                 <Text size="sm" c="dimmed" mt={4}>
-                  <b>On screen:</b> {onScreen.join(', ')}
+                  <b>En pantalla:</b> {onScreen.join(', ')}
                 </Text>
               )}
             </details>
@@ -645,7 +645,7 @@ export function ReviewMode({ project }: { project: Project }) {
         <div>
           <Group justify="space-between" mb={6} mt={-6} className="cs-shots-head">
             <Group gap={8} align="baseline">
-              <Text fw={700}>Shots</Text>
+              <Text fw={700}>Escenas</Text>
               <Text size="xs" c="dimmed" className="cs-count">
                 {project.sections.length} · {clock(duration)}
               </Text>
@@ -654,11 +654,11 @@ export function ReviewMode({ project }: { project: Project }) {
               {/* Trimming a shot to where the video is paused is always one click away; zoom comes with the detail rows. */}
               {project.kind === 'footage' && (
                 <>
-                  <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" disabled={!canTrim || !playingShot || time - playingShot.start < 0.1} title="Cut the shot that is playing from its start to where the video is now" onClick={() => playingShot && markCut(playingShot.start, time)}>
-                    ✂ Cut up to here
+                  <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" disabled={!canTrim || !playingShot || time - playingShot.start < 0.1} title="Corta la escena que se está reproduciendo desde su inicio hasta donde está el video ahora" onClick={() => playingShot && markCut(playingShot.start, time)}>
+                    ✂ Cortar hasta aquí
                   </Button>
-                  <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" disabled={!canTrim || !playingShot || playingShot.end - time < 0.1} title="Cut the shot that is playing from where the video is now to its end" onClick={() => playingShot && markCut(time, playingShot.end)}>
-                    ✂ Cut from here
+                  <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" disabled={!canTrim || !playingShot || playingShot.end - time < 0.1} title="Corta la escena que se está reproduciendo desde donde está el video ahora hasta su final" onClick={() => playingShot && markCut(time, playingShot.end)}>
+                    ✂ Cortar desde aquí
                   </Button>
                 </>
               )}
@@ -667,7 +667,7 @@ export function ReviewMode({ project }: { project: Project }) {
                   <Text size="xs" c="dimmed">
                     Zoom
                   </Text>
-                  <Slider aria-label="Zoom the timeline" w={110} size="sm" min={1} max={8} step={0.5} value={zoom} onChange={setZoom} label={(value) => `${value}×`} />
+                  <Slider aria-label="Acercar la línea de tiempo" w={110} size="sm" min={1} max={8} step={0.5} value={zoom} onChange={setZoom} label={(value) => `${value}×`} />
                 </>
               )}
               <Tooltip
@@ -675,21 +675,21 @@ export function ReviewMode({ project }: { project: Project }) {
                 w={300}
                 label={
                   <>
-                    Space: play or pause · ← →: one frame (Shift: one second)
+                    Espacio: reproducir o pausar · ← →: un fotograma (Mayús: un segundo)
                     <br />
-                    ↑ ↓: shots (on the strip) · M: write · L: loop · Esc: whole shot
+                    ↑ ↓: escenas (en la tira) · M: escribir · L: repetir · Esc: toda la escena
                     <br />
-                    Drag on the ruler to mark a part of the video.
-                    <br />“Send notes to my agent” copies one request to paste into your agent’s chat.
+                    Arrastra sobre la regla para marcar una parte del video.
+                    <br />«Enviar notas a mi agente» copia un pedido para pegarlo en el chat de tu agente.
                   </>
                 }
               >
-                <ActionIcon size="sm" variant="default" aria-label="Keyboard shortcuts" visibleFrom="sm">
+                <ActionIcon size="sm" variant="default" aria-label="Atajos de teclado" visibleFrom="sm">
                   ?
                 </ActionIcon>
               </Tooltip>
-              <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" aria-pressed={rows} title="Show or hide zoom and the graphics, captions and sound under each shot" onClick={() => setRows(!rows)}>
-                {rows ? 'Less detail' : 'More detail'}
+              <Button size="compact-sm" className="cs-b3 cs-ghost" variant="default" aria-pressed={rows} title="Muestra u oculta el zoom y los gráficos, subtítulos y sonido de cada escena" onClick={() => setRows(!rows)}>
+                {rows ? 'Menos detalle' : 'Más detalle'}
               </Button>
             </Group>
           </Group>
@@ -701,7 +701,7 @@ export function ReviewMode({ project }: { project: Project }) {
                   className="cs-ruler"
                   role="slider"
                   tabIndex={0}
-                  aria-label="Timeline: drag to mark a range for a note, arrow keys to move"
+                  aria-label="Línea de tiempo: arrastra para marcar un tramo para una nota, usa las flechas para moverte"
                   aria-valuemin={0}
                   aria-valuemax={Math.round(duration)}
                   aria-valuenow={Math.round(time)}
@@ -738,14 +738,14 @@ export function ReviewMode({ project }: { project: Project }) {
                 </div>
               </Row>
               {rows && videoMarks.length > 0 && (
-                <Row label="Edits">
+                <Row label="Ediciones">
                   <div className="cs-marks">
                     {videoMarks.map((mark) => (
                       <button
                         key={mark.id}
                         type="button"
                         data-done={mark.status === 'done' || undefined}
-                        aria-label={`${mark.note} (${mark.status === 'done' ? 'done' : 'open'})`}
+                        aria-label={`${mark.note} (${mark.status === 'done' ? 'hecha' : 'abierta'})`}
                         title={`${mark.note} (${clock(mark.start)} – ${clock(mark.end)})`}
                         style={{ left: pct(mark.start), width: `max(6px, ${pct(Math.max(0, mark.end - mark.start))})` }}
                         onClick={() => {
@@ -780,11 +780,11 @@ export function ReviewMode({ project }: { project: Project }) {
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {thumb && <img src={thumb} alt="" loading="lazy" />}
-                        {state && <span>{state === 'working' ? 'Editing…' : 'Failed'}</span>}
+                        {state && <span>{state === 'working' ? 'Editando…' : 'Falló'}</span>}
                         <b>
                           {project.sections.indexOf(entry) + 1} · {shotName(entry)}
                         </b>
-                        {waiting > 0 && <u title={`${waiting} edit${waiting === 1 ? '' : 's'} waiting on this shot`}>{waiting}</u>}
+                        {waiting > 0 && <u title={`${waiting} ${waiting === 1 ? 'edición espera' : 'ediciones esperan'} en esta escena`}>{waiting}</u>}
                       </button>
                     );
                   })}
@@ -801,7 +801,7 @@ export function ReviewMode({ project }: { project: Project }) {
                           <button
                             key={index}
                             type="button"
-                            title={`${item.label}${item.detail ? ` · ${item.detail}` : ''} (${clock(item.start)} – ${clock(item.end)}) · double-click to mark it`}
+                            title={`${item.label}${item.detail ? ` · ${item.detail}` : ''} (${clock(item.start)} – ${clock(item.end)}) · doble clic para marcarlo`}
                             style={{ left: pct(item.start), width: `max(3px, ${pct(item.end - item.start)})`, top: 2 + item.row * 22 }}
                             onClick={() => seek(item.start)}
                             onDoubleClick={() => setRange({ start: item.start, end: Math.max(item.end, item.start + 0.1) })}
@@ -818,13 +818,13 @@ export function ReviewMode({ project }: { project: Project }) {
           {cuts.length > 0 && (
             <Group gap="xs" mt={8}>
               <Text size="sm">
-                {cuts.length} cut{cuts.length === 1 ? '' : 's'} marked ({cutSeconds.toFixed(1)} s). The video plays without them.
+                {cuts.length} {cuts.length === 1 ? 'corte marcado' : 'cortes marcados'} ({cutSeconds.toFixed(1)} s). El video se reproduce sin ellos.
               </Text>
               <Button size="compact-sm" disabled={jobs.busy} onClick={trimModal.open}>
-                Make the cut{cuts.length === 1 ? '' : 's'}
+                Hacer {cuts.length === 1 ? 'el corte' : 'los cortes'}
               </Button>
               <Button size="compact-sm" variant="default" onClick={() => setCuts([])}>
-                Clear
+                Borrar
               </Button>
             </Group>
           )}
@@ -834,7 +834,7 @@ export function ReviewMode({ project }: { project: Project }) {
       {project.kind === 'footage' && history.data && (history.data.changes.length > 0 || history.data.versions.length > 0) && (
         <Card>
           <Stack gap="sm">
-            <div className="cs-kicker">Changes made</div>
+            <div className="cs-kicker">Cambios hechos</div>
             {history.data.changes.map((change, index) => (
               <Group key={change.id} justify="space-between" wrap="nowrap">
                 <Text size="sm" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
@@ -844,29 +844,29 @@ export function ReviewMode({ project }: { project: Project }) {
                   </Text>
                 </Text>
                 <Button size="compact-sm" variant="default" disabled={jobs.busy || Boolean(project.finishedAt)} onClick={() => jobs.start.mutate({ kind: 'undo', change: index === 0 ? 'last' : change.id })}>
-                  Undo
+                  Deshacer
                 </Button>
               </Group>
             ))}
             {versions.length > 0 && (
               <Text size="sm" c="dimmed">
-                {versions.length} earlier version{versions.length === 1 ? ' is' : 's are'} kept. Choose one under “Watching” at the top to see it again.
+                {versions.length === 1 ? 'Se conserva 1 versión anterior' : `Se conservan ${versions.length} versiones anteriores`}. Elige una en «Viendo» arriba para verla de nuevo.
               </Text>
             )}
           </Stack>
         </Card>
       )}
 
-      <Modal opened={confirmingFinish} onClose={finishModal.close} title="Finish this video?">
+      <Modal opened={confirmingFinish} onClose={finishModal.close} title="¿Terminar este video?">
         <Stack>
           <Text size="sm">
-            {earlier ? `You are watching version ${earlier.path.match(/\d+/)?.[0]}, not the latest: this is the one that will be kept as the finished video. ` : ''}
-            {open.length > 0 ? `${open.length} edit${open.length === 1 ? ' is' : 's are'} still waiting and will not be applied. ` : ''}
-            You can reopen it later.
+            {earlier ? `Estás viendo la versión ${earlier.path.match(/\d+/)?.[0]}, no la más reciente: esta es la que se conservará como video terminado. ` : ''}
+            {open.length > 0 ? `${open.length === 1 ? 'Queda 1 edición pendiente y no se aplicará' : `Quedan ${open.length} ediciones pendientes y no se aplicarán`}. ` : ''}
+            Puedes reabrirlo más tarde.
           </Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={finishModal.close}>
-              Keep reviewing
+              Seguir revisando
             </Button>
             <Button
               loading={setFinal.isPending}
@@ -875,20 +875,20 @@ export function ReviewMode({ project }: { project: Project }) {
                 finishModal.close();
               }}
             >
-              Finish video ✓
+              Terminar video ✓
             </Button>
           </Group>
         </Stack>
       </Modal>
 
-      <Modal opened={confirmingTrim} onClose={trimModal.close} title={cuts.length === 1 ? 'Cut this stretch out?' : `Cut these ${cuts.length} stretches out?`}>
+      <Modal opened={confirmingTrim} onClose={trimModal.close} title={cuts.length === 1 ? '¿Cortar este tramo?' : `¿Cortar estos ${cuts.length} tramos?`}>
         <Stack>
           <Text size="sm">
-            {cuts.map((cut) => `${clock(cut.start)} to ${clock(cut.end)}`).join(', ')} ({cutSeconds.toFixed(1)} seconds in all) will be removed from the video. Graphics, captions and your notes move with it. The video before the cut is kept.
+            {cuts.map((cut) => `${clock(cut.start)} a ${clock(cut.end)}`).join(', ')} ({cutSeconds.toFixed(1)} segundos en total) se quitarán del video. Los gráficos, los subtítulos y tus notas se mueven con él. Se conserva el video anterior al corte.
           </Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={trimModal.close}>
-              Keep it
+              Conservarlo
             </Button>
             <Button
               loading={jobs.start.isPending}
@@ -897,7 +897,7 @@ export function ReviewMode({ project }: { project: Project }) {
                 trimModal.close();
               }}
             >
-              Cut it out
+              Cortar
             </Button>
           </Group>
         </Stack>

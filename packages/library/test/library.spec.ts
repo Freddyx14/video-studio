@@ -17,7 +17,7 @@ const theme = (changes: Partial<CustomTheme> = {}): CustomTheme => ({
 describe('built-in catalog', () => {
   it('carries every theme of the library, each look with pieces to use, and the empty starter', () => {
     const themes = catalog.all().filter((collection) => collection.kind === 'theme');
-    expect(themes).toHaveLength(20);
+    expect(themes).toHaveLength(19);
     // Blank is the empty theme a from-scratch theme starts as: no scenes of its own, by design.
     expect(catalog.get('blank')?.categories.find((category) => category.id === 'scenes')?.items).toHaveLength(0);
     for (const collection of themes.filter((theme) => theme.slug !== 'blank')) {

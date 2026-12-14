@@ -61,7 +61,7 @@ for (const t of themes) {
   const caps = fs.existsSync(path.join(tdir, 'captions/catalog.json')) ? rd(path.join(tdir, 'captions/catalog.json')).map(x => x.id) : [];
   const shots = lines.map((line, i) => ({id: `s${i + 1}`, narration: line, ...(i && trans.length ? {transition: {name: trans[(i - 1) % Math.min(4, trans.length)], seconds: .6}} : {}), candidates: candidates(line, i, lines.length, has)}));
   // The trial is title cards only, on purpose (it tries the theme's text pieces): "visuals": "minimal" says so to the check.
-  const sb = {title: `Theme test: ${t}`, theme: t, visuals: 'minimal', format: {width: 1080, height: 1920, fps: 30}, captions: SHOT_CAPTIONS[t] || caps[0] || 'subtitle', captionPlacement: 'fixed', voice: {provider: 'kokoro', voice: 'af_maple', speed: 1.0}, shots};
+  const sb = {title: `Theme test: ${t}`, theme: t, visuals: 'minimal', format: {width: 1080, height: 1920, fps: 30}, captions: SHOT_CAPTIONS[t] || caps[0] || 'subtitle', captionPlacement: 'fixed', voice: opt('script') ? {provider: 'kokoro', speed: 1.0} : {provider: 'kokoro', language: 'en', voice: 'af_heart', speed: 1.0}, shots};
   const name = `trial-${t}`, pdir = path.join(here, 'projects', name);
   fs.mkdirSync(pdir, {recursive: true}); fs.writeFileSync(path.join(pdir, 'storyboard.json'), JSON.stringify(sb, null, 2) + '\n');
   const steps = [];

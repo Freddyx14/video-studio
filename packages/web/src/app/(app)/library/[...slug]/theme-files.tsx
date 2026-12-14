@@ -32,7 +32,7 @@ export function ThemeFiles({ slug }: { slug: string }) {
 
   const add = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error('Choose a file first.');
+      if (!file) throw new Error('Primero elige un archivo.');
       const fileName = safeName(file.name);
       const { file: record, upload } = await unwrap(
         api.library.addThemeFile({
@@ -46,14 +46,14 @@ export function ThemeFiles({ slug }: { slug: string }) {
       const sent = await fetch(upload.url, { method: upload.method, headers: upload.headers, body: file });
       if (!sent.ok) {
         await api.library.deleteThemeFile({ params: { slug, id: record.id } });
-        throw new Error('The upload did not go through. Try again.');
+        throw new Error('No se pudo completar la subida. Inténtalo de nuevo.');
       }
       return unwrap(api.library.completeThemeFile({ params: { slug, id: record.id } }));
     },
     onSuccess: async () => {
       setFile(null);
       setName('');
-      notifications.show({ message: 'Added to the theme.' });
+      notifications.show({ message: 'Agregado al tema.' });
       await refresh();
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
@@ -69,10 +69,10 @@ export function ThemeFiles({ slug }: { slug: string }) {
     return (
       <Group gap="sm">
         <Text size="sm" c="red">
-          Your fonts and pieces could not be loaded.
+          No se pudieron cargar tus fuentes y piezas.
         </Text>
         <Button size="compact-sm" variant="default" onClick={() => void files.refetch()}>
-          Try again
+          Reintentar
         </Button>
       </Group>
     );
@@ -87,33 +87,33 @@ export function ThemeFiles({ slug }: { slug: string }) {
     <Card>
       <Stack gap="sm">
         <div>
-          <Text fw={700}>{piecesAllowed ? 'What this theme adds' : 'Your fonts'}</Text>
+          <Text fw={700}>{piecesAllowed ? 'Lo que agrega este tema' : 'Tus fuentes'}</Text>
           <Text size="sm" c="dimmed">
-            Add a font, then name its family in the theme’s look. {piecesAllowed && 'A piece is a .js file that draws one graphic. Your agent adds the rest: transitions, effects, animations, a kit.'}
+            Agrega una fuente y luego escribe el nombre de su familia en el estilo del tema. {piecesAllowed && 'Una pieza es un archivo .js que dibuja un gráfico. Tu agente agrega el resto: transiciones, efectos, animaciones y un kit.'}
           </Text>
         </div>
         {files.data.files.map((entry) => (
           <Group key={entry.id} justify="space-between" wrap="nowrap">
             <Group gap="xs" style={{ minWidth: 0 }}>
               <Badge variant="default">{entry.kind}</Badge>
-              <Text truncate>{entry.kind === 'piece' || entry.kind === 'lottie' ? `${entry.category}/${entry.itemId}` : entry.kind === 'kit' ? 'Its own kit' : entry.kind === 'captions' ? 'Its own caption styles' : entry.kind === 'effects' ? 'Its own effects' : entry.kind === 'transitions' ? 'Its own transitions' : entry.name}</Text>
+              <Text truncate>{entry.kind === 'piece' || entry.kind === 'lottie' ? `${entry.category}/${entry.itemId}` : entry.kind === 'kit' ? 'Su propio kit' : entry.kind === 'captions' ? 'Sus propios estilos de subtítulos' : entry.kind === 'effects' ? 'Sus propios efectos' : entry.kind === 'transitions' ? 'Sus propias transiciones' : entry.name}</Text>
               <Text size="xs" c="dimmed" truncate>
                 {entry.fileName}
-                {entry.status === 'pending' ? ' · not uploaded' : ''}
+                {entry.status === 'pending' ? ' · sin subir' : ''}
               </Text>
             </Group>
             {asking === entry.id ? (
               <Group gap={4} wrap="nowrap">
                 <Button size="compact-sm" color="red" data-danger loading={remove.isPending && remove.variables === entry.id} onClick={() => remove.mutate(entry.id)}>
-                  Remove
+                  Eliminar
                 </Button>
                 <Button size="compact-sm" variant="default" onClick={() => setAsking(null)}>
-                  Keep
+                  Conservar
                 </Button>
               </Group>
             ) : (
               <Button size="compact-sm" variant="default" c="red" onClick={() => setAsking(entry.id)}>
-                Remove
+                Eliminar
               </Button>
             )}
           </Group>
@@ -121,18 +121,18 @@ export function ThemeFiles({ slug }: { slug: string }) {
         <form onSubmit={submit}>
           <Group align="flex-end">
             <FileInput
-              label="File"
-              placeholder={piecesAllowed ? '.ttf, .otf, .woff2 or .js' : '.ttf, .otf or .woff2'}
+              label="Archivo"
+              placeholder={piecesAllowed ? '.ttf, .otf, .woff2 o .js' : '.ttf, .otf o .woff2'}
               accept={piecesAllowed ? '.ttf,.otf,.woff2,.js' : '.ttf,.otf,.woff2'}
               value={file}
               onChange={setFile}
               clearable
               w={260}
             />
-            <TextInput label={isPiece ? 'Name' : 'Font family'} placeholder={isPiece ? 'My card' : 'Sora'} required={!isPiece} maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} w={200} />
-            {isPiece && <Select label="Category" data={PIECE_CATEGORIES} value={category} onChange={setCategory} allowDeselect={false} w={150} />}
+            <TextInput label={isPiece ? 'Nombre' : 'Familia de la fuente'} placeholder={isPiece ? 'Mi tarjeta' : 'Sora'} required={!isPiece} maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} w={200} />
+            {isPiece && <Select label="Categoría" data={PIECE_CATEGORIES} value={category} onChange={setCategory} allowDeselect={false} w={150} />}
             <Button type="submit" variant="default" loading={add.isPending} disabled={!file || (!isPiece && !name.trim())}>
-              Add
+              Agregar
             </Button>
           </Group>
         </form>

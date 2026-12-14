@@ -1,23 +1,8 @@
-# ContentSkills
+# Video Studio
 
 Make short vertical videos with your AI agent, and review them in a web app. Your agent writes a storyboard and sends
 you a link; you watch the live preview, leave notes, and approve; the video is made for you. Plus the writing skills:
 brand brief, post writer, grader, hooks, repurpose and scheduling.
-
-![100 looks from one take: effects, themes, filters, captions, text, 3D, charts, app UI, transitions and finished reels](gallery/showcase/showcase-16x9.jpg)
-
-<table>
-<tr>
-<td><video src="https://github.com/user-attachments/assets/149e3696-3a25-4556-acd2-c43e0c1fb3ca" controls></video></td>
-<td><video src="https://github.com/user-attachments/assets/f262ba4e-1462-467f-b69c-c5422015d6f6" controls></video></td>
-<td><video src="https://github.com/user-attachments/assets/91ab3a73-bae9-485a-a6c3-ada4370a9d89" controls></video></td>
-</tr>
-<tr>
-<td>One raw take, edited by Claude</td>
-<td>20 effects from the library</td>
-<td>Faceless: a script, a free voice and a narrator</td>
-</tr>
-</table>
 
 Everything is in this repository: the library (themes, pieces, effects, transitions and sounds), the pipeline that
 makes the video, the storyboard format and its checks, the templates and the skills, with a web app and a server your
@@ -41,7 +26,7 @@ it runs on your computer.
 Already have the folder? Open it in your agent and say `set me up`.
 
 **Lite install** (about 1 GB instead of about 2.5 GB), for videos from a topic or script in the built-in voice. It
-leaves out the gallery and example videos and the tools for editing your own clips or using your own voice recording; a
+leaves out the tools for editing your own clips or using your own voice recording; a
 normal setup adds them later:
 
 ```text
@@ -77,8 +62,8 @@ Setup tells you if it is missing and carries on without it.
 > [Host it or make it your own](#host-it-or-make-it-your-own).
 
 > [!NOTE]
-> Until setup has run, the videos in `gallery/` and `examples/` are small Git LFS placeholder files and will not play.
-> You do not need git-lfs installed: setup downloads the real files.
+> The theme art, library preview clips and sounds are stored with Git LFS. You do not need git-lfs installed: setup
+> downloads the real files.
 
 Without an AI agent, run these in the folder instead:
 
@@ -106,10 +91,10 @@ Give your agent a file's path, or drag the video into the chat, when a prompt ne
 | Edit a video | `edit this video: ~/Downloads/take1.mov` |
 | Edit a video in a style you like | `edit this video in the style of ~/Downloads/reel.mp4` (or paste a public reel link) |
 | Add an effect | `add the spatial windows effect behind me` |
-| Pick a whole look | `make it in the gta6 theme` |
+| Pick a whole look | `make it in the comic theme` |
 | Plan a week of posts and carousels | `plan my week` or `create a carousel style from these screenshots` |
 | Open the web app | `open my studio` |
-| Post to social media | `post this video to Instagram and TikTok` (through [Blotato](https://www.blotato.com/?utm_source=contentskills&utm_medium=readme&utm_campaign=contentskills&utm_content=readme)) |
+| Post to social media | `post this video to Instagram and TikTok` (optional, through [Blotato](https://www.blotato.com/?utm_source=contentskills&utm_medium=readme&utm_campaign=contentskills&utm_content=readme)) |
 
 > [!IMPORTANT]
 > **Your videos live in the web app: http://localhost:3000**
@@ -145,7 +130,6 @@ The full guide, with more prompts, is [docs/GUIDE.md](docs/GUIDE.md). The storyb
 | <img src="docs/readme/themes/newsprint.jpg" width="110" alt="newsprint"> | `newsprint` | Paper look, faceless or on footage: warm paper with grain, one signal red, a mono header strip and a grotesk headline with a red italic-serif key word, springy white cards (phones, receipts, calendars, polls), rubber stamps and red marker circles. 19 text pieces, 34 overlays, 14 transitions and 26 picture effects. |
 | <img src="docs/readme/themes/phosphor.jpg" width="110" alt="phosphor"> | `phosphor` | Night terminal look, faceless or on footage: near-black ground with a dot grid and scanlines, one acid-lime accent, typed headlines with a block cursor, outline line art, mono readouts, flicker-in and CRT exits. 19 text pieces, 34 overlays, 14 transitions and 26 picture effects. |
 | <img src="docs/readme/themes/minimal.jpg" width="110" alt="minimal"> | `minimal` | Quiet product-launch explainer: one object centred on a near-black canvas, one line of text. |
-| <img src="docs/readme/themes/gta6.jpg" width="110" alt="gta6"> | `gta6` | Comic-panel coastal sunset: angled panels, pink-to-orange skies, inked outlines. |
 | <img src="docs/readme/themes/editorial.jpg" width="110" alt="editorial"> | `editorial` (default) | Merlot and cream talking-head reel look: loud grotesk stacks, one huge serif word behind the head, an italic payoff with a single gold word, tight merlot caption boxes. |
 | <img src="docs/readme/themes/glass.jpg" width="110" alt="glass"> | `glass` | Frosted glass for fast, professional edits: milky or smoked glass cards with big rounded corners. |
 | <img src="docs/readme/themes/fashion.jpg" width="110" alt="fashion"> | `fashion` | Fashion film: the footage carries everything, one short white word at a time. |
@@ -166,7 +150,6 @@ agent ("make me a theme from minimal with my colours and the Sora font").
 
 | Preview | Effect | What it does |
 | --- | --- | --- |
-| <img src="docs/readme/effects/gta6_poster.jpg" width="110" alt="gta6_poster"> | `gta6_poster` | Turns you into a game-cover poster with the hook in bold type, then snaps back to live. |
 | <img src="docs/readme/effects/text_behind_slice.jpg" width="110" alt="text_behind_slice"> | `text_behind_slice` | Big title behind you on a colour card; a cut line slices it and the halves slide apart. |
 | <img src="docs/readme/effects/reel_flythrough.jpg" width="110" alt="reel_flythrough"> | `reel_flythrough` | The shot shrinks into a card and the camera flies through playing reels. |
 | <img src="docs/readme/effects/ai_prompt.jpg" width="110" alt="ai_prompt"> | `ai_prompt` | A chat box above your head types the ask as you say it, then sends it. |
@@ -217,7 +200,7 @@ agent ("make me a theme from minimal with my colours and the Sora font").
 | **Automate a platform** | automate-instagram, automate-youtube, automate-linkedin, automate-facebook, automate-twitter: say "automate my Instagram" and be walked through it step by step |
 | **Writing and posting** | content-coach, brand-brief, post-writer, post-grader, viral-hooks, repurpose, post-scheduler, personal-brand-os |
 
-Browse it all playing live on the **Library** page of the web app. The **Gallery** page shows finished videos.
+Browse it all playing live on the **Library** page of the web app. The **Gallery** page shows your own finished videos once you add them (see [gallery/README.md](gallery/README.md)).
 
 ## Host it or make it your own
 
@@ -259,6 +242,8 @@ How the code is organised, the rules it follows and how to test it are in [CONTR
 working on the code read [AGENTS.md](AGENTS.md).
 
 ## License
+
+Based on [ContentSkills](https://github.com/blotato/contentskills) by Blotato (MIT).
 
 MIT, see [LICENSE](LICENSE). What it uses from other projects is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Fonts, models and other third-party files keep their own licences. The licence covers the code, not the videos you make

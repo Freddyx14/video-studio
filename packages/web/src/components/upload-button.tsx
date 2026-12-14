@@ -15,7 +15,7 @@ interface Target {
 export const safeName = (name: string) => {
   const dot = name.lastIndexOf('.');
   const [stem, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot + 1).toLowerCase()] : [name, ''];
-  const clean = stem.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'file';
+  const clean = stem.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'archivo';
   return extension ? `${clean}.${extension.replace(/[^a-z0-9]/g, '')}` : clean;
 };
 
@@ -43,16 +43,16 @@ export function UploadButton({
   const send = useMutation({
     mutationFn: async (files: File[]) => {
       for (const file of files) {
-        if (file.size > maxMegabytes * 1024 * 1024) throw new Error(`${file.name} is too large: the limit is ${maxMegabytes} MB.`);
+        if (file.size > maxMegabytes * 1024 * 1024) throw new Error(`${file.name} pesa demasiado: el límite es ${maxMegabytes} MB.`);
         const { id, upload } = await begin(file);
         const sent = await fetch(upload.url, { method: upload.method, headers: upload.headers, body: file });
-        if (!sent.ok) throw new Error(`${file.name} could not be uploaded. Try again.`);
+        if (!sent.ok) throw new Error(`No se pudo subir ${file.name}. Inténtalo de nuevo.`);
         await confirm(id);
       }
       return files.length;
     },
     onSuccess: (count) => {
-      notifications.show({ message: count === 1 ? 'Uploaded.' : `${count} files uploaded.` });
+      notifications.show({ message: count === 1 ? 'Archivo subido.' : `${count} archivos subidos.` });
       onDone?.();
     },
     onError: (error) => {

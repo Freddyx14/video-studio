@@ -21,15 +21,15 @@ export const marksQuery = (name: string) =>
   });
 
 const KINDS: { value: Mark['kind']; label: string }[] = [
-  { value: 'change', label: 'Change' },
-  { value: 'cut', label: 'Remove this part' },
-  { value: 'keep', label: 'Keep this' },
-  { value: 'question', label: 'Question' },
+  { value: 'change', label: 'Cambio' },
+  { value: 'cut', label: 'Quitar esta parte' },
+  { value: 'keep', label: 'Conservar esto' },
+  { value: 'question', label: 'Pregunta' },
 ];
 const STATUS: Record<Mark['status'], { label: string; color: string }> = {
-  open: { label: 'Open', color: 'pink' },
-  'in-progress': { label: 'Being worked on', color: 'yellow' },
-  done: { label: 'Done', color: 'green' },
+  open: { label: 'Abierta', color: 'pink' },
+  'in-progress': { label: 'En trabajo', color: 'yellow' },
+  done: { label: 'Hecha', color: 'green' },
 };
 
 /** The screenshots attached to a note, read through the project's files. */
@@ -46,14 +46,14 @@ export function Shots({ project, paths, height = 72 }: { project: string; paths:
       {shown.map((file) => (
         <a key={file.id} href={file.url!} target="_blank" rel="noreferrer">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={file.url!} alt="Screenshot attached to this note" style={{ height, borderRadius: 8, border: '1px solid var(--cs-line)', display: 'block' }} />
+          <img src={file.url!} alt="Captura adjunta a esta nota" style={{ height, borderRadius: 8, border: '1px solid var(--cs-line)', display: 'block' }} />
         </a>
       ))}
     </Group>
   );
 }
 
-const KIND_LABEL: Record<Mark['kind'], string> = { change: 'Change', cut: 'Remove this part', keep: 'Keep this', question: 'Question' };
+const KIND_LABEL: Record<Mark['kind'], string> = { change: 'Cambio', cut: 'Quitar esta parte', keep: 'Conservar esto', question: 'Pregunta' };
 
 export function NoteCard({ project, mark, footage, onJump }: { project: string; mark: Mark; footage?: boolean; onJump?: (seconds: number) => void }) {
   const queryClient = useQueryClient();
@@ -87,12 +87,12 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
         <Group justify="space-between" wrap="nowrap" gap={6}>
           <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
             {onJump && mark.stage === 'video' ? (
-              <Anchor component="button" type="button" size="xs" fw={600} className="cs-count" underline="hover" title="Show this moment in the video" onClick={() => onJump(mark.start)} style={{ whiteSpace: 'nowrap' }}>
+              <Anchor component="button" type="button" size="xs" fw={600} className="cs-count" underline="hover" title="Mostrar este momento en el video" onClick={() => onJump(mark.start)} style={{ whiteSpace: 'nowrap' }}>
                 {clock(mark.start)} – {clock(mark.end)}
               </Anchor>
             ) : (
               <Text size="xs" fw={600} className="cs-count" style={{ whiteSpace: 'nowrap' }}>
-                {mark.stage === 'storyboard' ? `Scene ${mark.section || '—'}` : `${clock(mark.start)} – ${clock(mark.end)}`}
+                {mark.stage === 'storyboard' ? `Escena ${mark.section || '—'}` : `${clock(mark.start)} – ${clock(mark.end)}`}
               </Text>
             )}
             {mark.status !== 'open' && (
@@ -106,50 +106,50 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
               </span>
             )}
             {/* The name the agent knows the note by, for when the user refers to it in chat. */}
-            <Text size="xs" c="dimmed" title="Your agent knows this note by this name">
+            <Text size="xs" c="dimmed" title="Tu agente conoce esta nota por este nombre">
               {mark.id}
             </Text>
           </Group>
           {confirming ? (
             <Group gap={4} wrap="nowrap">
               <Button size="compact-xs" color="red" data-danger loading={remove.isPending} onClick={() => remove.mutate()}>
-                Remove
+                Eliminar
               </Button>
               <Button size="compact-xs" variant="default" onClick={() => setConfirming(false)}>
-                Keep
+                Conservar
               </Button>
             </Group>
           ) : (
             <Group gap={0} wrap="nowrap">
               {mark.status === 'done' ? (
-                <Tooltip label="Not right yet: reopen">
-                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Reopen note ${mark.id}`} loading={setStatus.isPending} onClick={() => setStatus.mutate('open')}>
+                <Tooltip label="Aún no está bien: reabrir">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Reabrir la nota ${mark.id}`} loading={setStatus.isPending} onClick={() => setStatus.mutate('open')}>
                     ↺
                   </ActionIcon>
                 </Tooltip>
               ) : (
-                <Tooltip label="Mark as done">
-                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Mark note ${mark.id} as done`} loading={setStatus.isPending} onClick={() => setStatus.mutate('done')}>
+                <Tooltip label="Marcar como hecha">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Marcar la nota ${mark.id} como hecha`} loading={setStatus.isPending} onClick={() => setStatus.mutate('done')}>
                     ✓
                   </ActionIcon>
                 </Tooltip>
               )}
               {mark.status !== 'done' && mark.stage === 'video' && mark.kind !== 'keep' && (
-                <Tooltip label="Copies a request for your agent to change only this part">
-                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Copy a request for note ${mark.id}`} onClick={() => void handToAgent(noteRequest(project, mark, footage ?? false), 'This note')}>
+                <Tooltip label="Copia un pedido para que tu agente cambie solo esta parte">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Copiar un pedido para la nota ${mark.id}`} onClick={() => void handToAgent(noteRequest(project, mark, footage ?? false), 'Esta nota')}>
                     ⧉
                   </ActionIcon>
                 </Tooltip>
               )}
               {editing === null && mark.status !== 'done' && (
-                <Tooltip label="Edit the note">
-                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Edit note ${mark.id}`} onClick={() => setEditing(mark.note)}>
+                <Tooltip label="Editar la nota">
+                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Editar la nota ${mark.id}`} onClick={() => setEditing(mark.note)}>
                     ✎
                   </ActionIcon>
                 </Tooltip>
               )}
-              <Tooltip label="Remove the note">
-                <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Remove note ${mark.id}`} onClick={() => setConfirming(true)}>
+              <Tooltip label="Eliminar la nota">
+                <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Eliminar la nota ${mark.id}`} onClick={() => setConfirming(true)}>
                   ×
                 </ActionIcon>
               </Tooltip>
@@ -162,12 +162,12 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
           </Text>
         ) : (
           <Group align="flex-end" gap="xs">
-            <Textarea aria-label={`Note ${mark.id}`} autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
+            <Textarea aria-label={`Nota ${mark.id}`} autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
             <Button size="compact-sm" variant="default" loading={saveText.isPending} disabled={!editing.trim()} onClick={() => saveText.mutate(editing.trim())}>
-              Save
+              Guardar
             </Button>
             <Button size="compact-sm" variant="default" onClick={() => setEditing(null)}>
-              Cancel
+              Cancelar
             </Button>
           </Group>
         )}
@@ -234,40 +234,40 @@ export function Notes({ project }: { project: Project }) {
         <form onSubmit={submit}>
           <Stack gap="sm">
             <Group justify="space-between">
-              <Text fw={700}>Leave a note</Text>
+              <Text fw={700}>Deja una nota</Text>
               <SegmentedControl
                 size="xs"
                 value={stage}
                 onChange={(value) => setStage(value as Mark['stage'])}
                 data={[
-                  { value: 'storyboard', label: 'On a scene' },
-                  { value: 'video', label: 'On the video' },
+                  { value: 'storyboard', label: 'En una escena' },
+                  { value: 'video', label: 'En el video' },
                 ]}
               />
             </Group>
             <Group align="flex-end">
               {stage === 'storyboard' ? (
-                <Select label="Scene" placeholder="The whole storyboard" clearable searchable data={[...new Set(scenes)]} value={scene} onChange={setScene} w={220} />
+                <Select label="Escena" placeholder="Todo el storyboard" clearable searchable data={[...new Set(scenes)]} value={scene} onChange={setScene} w={220} />
               ) : (
                 <>
-                  <NumberInput label="From (seconds)" min={0} max={36000} decimalScale={1} step={0.5} value={start} onChange={setStart} w={140} />
-                  <NumberInput label="To (seconds)" min={0} max={36000} decimalScale={1} step={0.5} value={end} onChange={setEnd} w={140} error={rangeOk ? undefined : 'Must be after the start'} />
+                  <NumberInput label="Desde (segundos)" min={0} max={36000} decimalScale={1} step={0.5} value={start} onChange={setStart} w={140} />
+                  <NumberInput label="Hasta (segundos)" min={0} max={36000} decimalScale={1} step={0.5} value={end} onChange={setEnd} w={140} error={rangeOk ? undefined : 'Debe ser después del inicio'} />
                 </>
               )}
-              <Select label="Kind" data={KINDS} value={kind} onChange={(value) => value && setKind(value as Mark['kind'])} allowDeselect={false} w={140} />
+              <Select label="Tipo" data={KINDS} value={kind} onChange={(value) => value && setKind(value as Mark['kind'])} allowDeselect={false} w={140} />
             </Group>
-            <Textarea label="What should happen?" placeholder="Make this chart bigger" autosize minRows={2} maxLength={2000} value={note} onChange={(event) => setNote(event.currentTarget.value)} />
+            <Textarea label="¿Qué debería pasar?" placeholder="Haz más grande este gráfico" autosize minRows={2} maxLength={2000} value={note} onChange={(event) => setNote(event.currentTarget.value)} />
             <Group>
               <Button type="submit" loading={add.isPending} disabled={!note.trim() || !rangeOk}>
-                Add note
+                Agregar nota
               </Button>
               <Text size="xs" c="dimmed">
-                Your agent reads these, makes the changes and replies here.
+                Tu agente las lee, hace los cambios y responde aquí.
               </Text>
             </Group>
             {made && (
               <Text size="xs" c="dimmed">
-                Buttons marked ⧉ copy a request: paste it into your agent’s chat.
+                Los botones con ⧉ copian un pedido: pégalo en el chat de tu agente.
               </Text>
             )}
           </Stack>
@@ -277,10 +277,10 @@ export function Notes({ project }: { project: Project }) {
       {marks.isPending ? (
         <Skeleton h={100} />
       ) : marks.isError ? (
-        <LoadError title="Could not load the notes" error={marks.error} onRetry={() => marks.refetch()} />
+        <LoadError title="No se pudieron cargar las notas" error={marks.error} onRetry={() => marks.refetch()} />
       ) : marks.data.length === 0 ? (
         <Text size="sm" c="dimmed">
-          No notes yet.
+          Aún no hay notas.
         </Text>
       ) : (
         [...marks.data].reverse().map((mark) => <NoteCard key={mark.id} project={project.name} mark={mark} />)

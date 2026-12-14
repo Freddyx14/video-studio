@@ -1,13 +1,13 @@
 # Gallery
 
-Finished example videos, shown on the web app's **Gallery** page (http://localhost:3000/gallery once ContentSkills is running).
-`index.json` lists what is shown; add a section or an item there to show more.
+The web app's **Gallery** page reads `index.json` and shows what is listed there. It is empty in Video Studio: the example
+reels and showcase sheets of the upstream project show its author's face and voice, so they were removed.
 
-Only finished, approved work goes here. Drafts and test renders stay with their own project.
+To show your own finished videos, put them in this folder (videos are stored with Git LFS, see `.gitattributes`) and add
+a section to `index.json`:
 
-| Folder | What it is |
-|---|---|
-| `showcase/` | The 100-tile showcase sheet in two layouts: `showcase-16x9.jpg` (20 x 5, used in the README) and `showcase-10x10.jpg` (one category per row). One take through 90 library pieces, plus 10 frames from finished reels |
-| `reels/` | Finished reels: whole videos made with this pipeline |
+```json
+{ "sections": [ { "id": "reels", "title": "Finished reels", "summary": "...", "items": [ { "title": "...", "src": "reels/name.mp4", "description": "..." } ] } ] }
+```
 
-Videos are stored with Git LFS (see `.gitattributes`).
+Only media you own, or have the right to show, goes here.

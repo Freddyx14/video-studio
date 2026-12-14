@@ -126,7 +126,7 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
   });
 
   const sessionOf = (request: FastifyRequest): Session | null => verifyToken<Session & Record<string, unknown>>(cookieOf(request), options.secret);
-  const notFound = (reply: FastifyReply) => reply.status(404).type('text/plain').send('Not found');
+  const notFound = (reply: FastifyReply) => reply.status(404).type('text/plain').send('No encontrado');
 
   /** A file inside one of the public static folders, or null. Never a dotfile, never outside. */
   function staticFile(urlPath: string): string | null {
@@ -178,7 +178,7 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
   app.get('/start', async (request, reply) => {
     const token = (request.query as { token?: string }).token;
     const session = verifyToken<Session & Record<string, unknown>>(token, options.secret);
-    if (!session) return reply.status(403).type('text/plain').send('This preview link has expired. Open the preview again from the project page.');
+    if (!session) return reply.status(403).type('text/plain').send('Este enlace de vista previa venció. Abre la vista previa de nuevo desde la página del proyecto.');
     // The player runs in a frame of the web app, which may be another site: over https the cookie is
     // allowed there (and kept separate per embedding site); over plain http, on one machine, Lax is enough.
     const scope = request.protocol === 'https' ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
@@ -192,8 +192,8 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
   app.get('/library-start', async (request, reply) => {
     const { token, to } = request.query as { token?: string; to?: string };
     const viewer = verifyToken<{ userId: string; library?: boolean } & Record<string, unknown>>(token, options.secret);
-    if (!viewer || viewer.library !== true) return reply.status(403).type('text/plain').send('This preview link has expired. Reload the Library page.');
-    if (!to || !LIBRARY_PAGE.test(to)) return reply.status(400).type('text/plain').send('That is not a page of the library.');
+    if (!viewer || viewer.library !== true) return reply.status(403).type('text/plain').send('Este enlace de vista previa venció. Recarga la página de la Biblioteca.');
+    if (!to || !LIBRARY_PAGE.test(to)) return reply.status(400).type('text/plain').send('Esa no es una página de la biblioteca.');
     const scope = request.protocol === 'https' ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
     return reply.header('set-cookie', `${LIBRARY_COOKIE}=${token}; Path=/library/themes; HttpOnly; ${scope}; Max-Age=3600`).redirect(to);
   });
@@ -233,19 +233,19 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
   app.post('/api/projects/:project/shots/:shot/candidates/:index', async (request, reply) => {
     const session = sessionOf(request);
     const params = request.params as { project: string; shot: string; index: string };
-    if (!session || session.project !== params.project) return reply.status(403).send({ error: 'Open the preview again from the project page.' });
+    if (!session || session.project !== params.project) return reply.status(403).send({ error: 'Abre la vista previa de nuevo desde la página del proyecto.' });
     let body: { status?: unknown; pick?: unknown };
     try {
       body = JSON.parse(String(request.body ?? '{}')) as typeof body;
     } catch {
-      return reply.status(400).send({ error: 'Bad request.' });
+      return reply.status(400).send({ error: 'Solicitud no válida.' });
     }
     const row = await db.selectFrom('projects').select(['storyboard', 'revision', 'plan']).where('id', '=', session.projectId).where('owner_id', '=', session.userId).executeTakeFirst();
     const shots: unknown = row?.storyboard.shots;
     const shot = (Array.isArray(shots) ? shots : []).find((entry): entry is { id?: string; pick?: number; candidates?: unknown } => Boolean(entry) && typeof entry === 'object' && (entry as { id?: unknown }).id === params.shot);
     const index = Number(params.index);
     const found: unknown = Array.isArray(shot?.candidates) ? shot.candidates[index] : undefined;
-    if (!row || !shot || !found || typeof found !== 'object') return reply.status(404).send({ error: 'No such shot or candidate.' });
+    if (!row || !shot || !found || typeof found !== 'object') return reply.status(404).send({ error: 'No existe esa escena o esa opción.' });
     const candidate = found as { status?: string };
 
     if (body.pick === true) {
@@ -255,7 +255,7 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
       candidate.status = body.status;
       if (body.status !== 'usable' && shot.pick === index) delete shot.pick;
     } else {
-      return reply.status(400).send({ error: 'Status must be draft, usable or rejected.' });
+      return reply.status(400).send({ error: 'El estado debe ser draft, usable o rejected.' });
     }
 
     const saved = await db.transaction().execute(async (trx) => {
@@ -269,7 +269,7 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
       if (next) await trx.insertInto('project_revisions').values({ project_id: session.projectId, revision: next.revision, storyboard: json(row.storyboard), plan: row.plan ? json(row.plan) : null, source: 'web' }).execute();
       return next;
     });
-    if (!saved) return reply.status(409).send({ error: 'The storyboard changed meanwhile. Reload the preview.' });
+    if (!saved) return reply.status(409).send({ error: 'El storyboard cambió mientras tanto. Recarga la vista previa.' });
     return { status: candidate.status, pick: shot.pick ?? null };
   });
 
@@ -284,7 +284,7 @@ export function buildPreviewServer(options: PreviewOptions): FastifyInstance {
   app.get('/projects/:project/*', async (request, reply) => {
     const session = sessionOf(request);
     const params = request.params as { project: string; '*': string };
-    if (!session || session.project !== params.project) return reply.status(403).type('text/plain').send('Open the preview again from the project page.');
+    if (!session || session.project !== params.project) return reply.status(403).type('text/plain').send('Abre la vista previa de nuevo desde la página del proyecto.');
     const path = params['*'];
     if (path === 'storyboard.json') {
       const row = await db.selectFrom('projects').select('storyboard').where('id', '=', session.projectId).where('owner_id', '=', session.userId).executeTakeFirst();

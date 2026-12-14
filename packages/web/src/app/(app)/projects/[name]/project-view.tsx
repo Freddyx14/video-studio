@@ -31,39 +31,39 @@ function History({ name, revision }: { name: string; revision: number }) {
       setAsking(null);
       queryClient.setQueryData(projectKeys.one(name), project);
       await queryClient.invalidateQueries({ queryKey: projectKeys.revisions(name) });
-      notifications.show({ message: 'Storyboard restored.' });
+      notifications.show({ message: 'Storyboard restaurado.' });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
   // Restoring replaces the storyboard on the page: ask first, in place.
   const [asking, setAsking] = useState<number | null>(null);
   if (revisions.isPending) return <Skeleton h={120} />;
-  if (revisions.isError) return <LoadError title="Could not load the history" error={revisions.error} onRetry={() => revisions.refetch()} />;
-  const who = (source: string) => (source === 'mcp' ? 'your agent' : source === 'web' ? 'you' : source === 'worker' ? 'a change to the video' : 'your agent');
+  if (revisions.isError) return <LoadError title="No se pudo cargar el historial" error={revisions.error} onRetry={() => revisions.refetch()} />;
+  const who = (source: string) => (source === 'mcp' ? 'tu agente' : source === 'web' ? 'ti' : source === 'worker' ? 'un cambio al video' : 'tu agente');
   return (
     <Stack gap="xs" maw={640}>
       {revisions.data.map((entry) => (
         <Group key={entry.revision} justify="space-between">
           <Text size="sm">
-            <span className="cs-count">Version {entry.revision}</span> {when(entry.createdAt)} · by {who(entry.source)}
+            <span className="cs-count">Versión {entry.revision}</span> {when(entry.createdAt)} · por {who(entry.source)}
           </Text>
           {entry.revision === revision ? (
             <span className="cs-pill" data-tone="plain">
-              Current
+              Actual
             </span>
           ) : asking === entry.revision ? (
             <Group gap={6}>
-              <Text size="sm">Replace the current storyboard with version {entry.revision}?</Text>
+              <Text size="sm">¿Reemplazar el storyboard actual por la versión {entry.revision}?</Text>
               <Button size="compact-sm" loading={restore.isPending && restore.variables === entry.revision} onClick={() => restore.mutate(entry.revision)}>
-                Restore
+                Restaurar
               </Button>
               <Button size="compact-sm" variant="default" onClick={() => setAsking(null)}>
-                Keep
+                Conservar
               </Button>
             </Group>
           ) : (
             <Button size="compact-sm" variant="default" onClick={() => setAsking(entry.revision)}>
-              Restore
+              Restaurar
             </Button>
           )}
         </Group>
@@ -77,11 +77,11 @@ function Details({ project }: { project: Project }) {
   return (
     <Tabs defaultValue="renders" keepMounted={false}>
       <Tabs.List mb="md" className="cs-subtabs">
-        <Tabs.Tab value="files">Your files</Tabs.Tab>
-        <Tabs.Tab value="renders">What was made</Tabs.Tab>
-        <Tabs.Tab value="notes">All notes</Tabs.Tab>
-        <Tabs.Tab value="history">Earlier storyboards</Tabs.Tab>
-        <Tabs.Tab value="agent">For your agent</Tabs.Tab>
+        <Tabs.Tab value="files">Tus archivos</Tabs.Tab>
+        <Tabs.Tab value="renders">Lo que se hizo</Tabs.Tab>
+        <Tabs.Tab value="notes">Todas las notas</Tabs.Tab>
+        <Tabs.Tab value="history">Storyboards anteriores</Tabs.Tab>
+        <Tabs.Tab value="agent">Para tu agente</Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="renders">
         <Renders project={project} />
@@ -99,14 +99,14 @@ function Details({ project }: { project: Project }) {
         <Stack gap="md">
           {project.check.summary && (
             <div>
-              <div className="cs-kicker">Scene by scene</div>
+              <div className="cs-kicker">Escena por escena</div>
               <Code block mt={6}>
                 {project.check.summary}
               </Code>
             </div>
           )}
           <div>
-            <div className="cs-kicker">Storyboard file</div>
+            <div className="cs-kicker">Archivo del storyboard</div>
             <ScrollArea.Autosize mah={640} mt={6}>
               <Code block>{JSON.stringify(project.storyboard, null, 2)}</Code>
             </ScrollArea.Autosize>
@@ -132,7 +132,7 @@ export function ProjectView({ name }: { name: string }) {
   const remove = useMutation({
     mutationFn: () => unwrap(api.projects.delete({ params: { name } })),
     onSuccess: async () => {
-      notifications.show({ message: 'Video deleted.' });
+      notifications.show({ message: 'Video eliminado.' });
       router.replace('/');
       queryClient.removeQueries({ queryKey: projectKeys.one(name) });
       await queryClient.invalidateQueries({ queryKey: projectKeys.list });
@@ -153,12 +153,12 @@ export function ProjectView({ name }: { name: string }) {
   };
   const change = useMutation({
     mutationFn: (body: { name?: string; archived?: boolean }) => unwrap(api.projects.update({ params: { name }, body })),
-    onSuccess: (next, body) => done(next, body.name ? 'Renamed.' : next.archivedAt ? 'Put away. Find it under “Archived” in My videos.' : 'Back in My videos.'),
+    onSuccess: (next, body) => done(next, body.name ? 'Nombre cambiado.' : next.archivedAt ? 'Archivado. Lo encuentras en «Archivados», dentro de Mis videos.' : 'De vuelta en Mis videos.'),
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
   const copy = useMutation({
     mutationFn: () => unwrap(api.projects.duplicate({ params: { name }, body: { name: newName } })),
-    onSuccess: (next) => done(next, 'Copied. This is the copy: its storyboard and uploads, ready to change.'),
+    onSuccess: (next) => done(next, 'Copia hecha. Esta es la copia, con su storyboard y sus archivos, lista para cambiar.'),
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
 
@@ -166,9 +166,9 @@ export function ProjectView({ name }: { name: string }) {
   if (project.isError) {
     return (
       <Stack align="flex-start">
-        <LoadError title="Could not load this video" error={project.error} onRetry={() => project.refetch()} />
+        <LoadError title="No se pudo cargar este video" error={project.error} onRetry={() => project.refetch()} />
         <Anchor component={Link} href="/" size="sm">
-          Back to my videos
+          Volver a mis videos
         </Anchor>
       </Stack>
     );
@@ -185,18 +185,18 @@ export function ProjectView({ name }: { name: string }) {
           <Group gap="xs" wrap="nowrap">
             {data.finishedAt ? (
               <span className="cs-pill" data-tone="ok">
-                Finished
+                Terminado
               </span>
             ) : (
               <ApprovalBadge approval={data.approval} valid={valid} made={made} />
             )}
             <Text size="sm" c="dimmed">
-              {data.kind === 'footage' ? 'Talking head' : 'Faceless'}
+              {data.kind === 'footage' ? 'Hablando a cámara' : 'Sin rostro'}
               {data.duration ? ` · ${Math.round(data.duration)} s` : ''}
             </Text>
             {data.theme && (
               <Text size="sm" c="dimmed">
-                · theme{' '}
+                · tema{' '}
                 <Anchor component={Link} href={themeHref(data.theme)} c="dimmed" underline="always">
                   {data.theme}
                 </Anchor>
@@ -207,7 +207,7 @@ export function ProjectView({ name }: { name: string }) {
   const menu = (
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
-            <Button variant="default" aria-label="More">
+            <Button variant="default" aria-label="Más">
               ⋯
             </Button>
           </Menu.Target>
@@ -215,7 +215,7 @@ export function ProjectView({ name }: { name: string }) {
             {/* What the review editor offers for the whole video, kept out of its slim header. */}
             {focus?.sheet && (
               <Menu.Item component="a" href={focus.sheet} target="_blank" rel="noreferrer">
-                Quality check picture
+                Imagen del control de calidad
               </Menu.Item>
             )}
             {focus?.sheet && <Menu.Divider />}
@@ -225,7 +225,7 @@ export function ProjectView({ name }: { name: string }) {
                 setNaming('rename');
               }}
             >
-              Edit title
+              Cambiar el nombre
             </Menu.Item>
             <Menu.Item
               onClick={() => {
@@ -233,17 +233,17 @@ export function ProjectView({ name }: { name: string }) {
                 setNaming('copy');
               }}
             >
-              Make a copy
+              Hacer una copia
             </Menu.Item>
             {/* Putting a video away is offered on its Storyboard and Details views, not in the review editor's menu. One already put away can be brought back from anywhere. */}
             {project.data.archivedAt ? (
-              <Menu.Item onClick={() => change.mutate({ archived: false })}>Bring back from the archive</Menu.Item>
+              <Menu.Item onClick={() => change.mutate({ archived: false })}>Sacar del archivo</Menu.Item>
             ) : (
-              view !== 'review' && <Menu.Item onClick={() => change.mutate({ archived: true })}>Archive</Menu.Item>
+              view !== 'review' && <Menu.Item onClick={() => change.mutate({ archived: true })}>Archivar</Menu.Item>
             )}
             <Menu.Divider />
             <Menu.Item c="red" onClick={confirm.open}>
-              Delete this video
+              Eliminar este video
             </Menu.Item>
           </Menu.Dropdown>
         </Menu>
@@ -252,10 +252,10 @@ export function ProjectView({ name }: { name: string }) {
       <Tabs value={view} onChange={(value) => value && setChosen(value as View)} keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="storyboard">Storyboard</Tabs.Tab>
-          <Tabs.Tab value="review" disabled={!made} title={made ? undefined : 'Available once the video is made'}>
-            Review
+          <Tabs.Tab value="review" disabled={!made} title={made ? undefined : 'Disponible cuando el video esté hecho'}>
+            Revisión
           </Tabs.Tab>
-          <Tabs.Tab value="details">Details</Tabs.Tab>
+          <Tabs.Tab value="details">Detalles</Tabs.Tab>
         </Tabs.List>
       </Tabs>
   );
@@ -267,14 +267,14 @@ export function ProjectView({ name }: { name: string }) {
         // The review editor: one slim row, so the video gets the height.
         <Group gap="sm" wrap="nowrap" className="cs-slim-head">
           {sidebarHidden && (
-            <Tooltip label="Show the sidebar">
-              <ActionIcon variant="subtle" color="gray" visibleFrom="sm" aria-label="Show the sidebar" onClick={() => setSidebarHidden(false)} style={{ marginLeft: -6 }}>
+            <Tooltip label="Mostrar el menú lateral">
+              <ActionIcon variant="subtle" color="gray" visibleFrom="sm" aria-label="Mostrar el menú lateral" onClick={() => setSidebarHidden(false)} style={{ marginLeft: -6 }}>
                 <SidebarIcon />
               </ActionIcon>
             </Tooltip>
           )}
           <Anchor component={Link} href="/" size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-            ← My videos
+            ← Mis videos
           </Anchor>
           <Title order={1} fz={18} title={data.title ?? data.name} style={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {data.title ?? data.name}
@@ -308,7 +308,7 @@ export function ProjectView({ name }: { name: string }) {
       {view === 'review' && <ReviewMode project={data} />}
       {view === 'details' && <Details project={data} />}
 
-      <Modal opened={naming !== null} onClose={() => setNaming(null)} title={naming === 'copy' ? 'Make a copy of this video' : 'Rename this video'}>
+      <Modal opened={naming !== null} onClose={() => setNaming(null)} title={naming === 'copy' ? 'Hacer una copia de este video' : 'Cambiar el nombre de este video'}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -319,39 +319,39 @@ export function ProjectView({ name }: { name: string }) {
         >
           <Stack>
             <TextInput
-              label={naming === 'copy' ? 'Name of the copy' : 'New name'}
-              description="Lowercase letters, numbers and hyphens. Your agent refers to the video by this name; its title comes from the storyboard."
+              label={naming === 'copy' ? 'Nombre de la copia' : 'Nombre nuevo'}
+              description="Letras minúsculas, números y guiones. Tu agente se refiere al video por este nombre; el título sale del storyboard."
               value={newName}
               onChange={(event) => setNewName(event.currentTarget.value.toLowerCase())}
-              error={newName && !nameOk ? 'Use lowercase letters, numbers and hyphens, starting with a letter or number.' : undefined}
+              error={newName && !nameOk ? 'Usa letras minúsculas, números y guiones, empezando por una letra o un número.' : undefined}
               data-autofocus
             />
             {naming === 'copy' && (
               <Text size="sm" c="dimmed">
-                The copy gets the storyboard and the files you uploaded. Videos already made, notes and your approval stay with the original.
+                La copia recibe el storyboard y los archivos que subiste. Los videos ya hechos, las notas y tu aprobación se quedan con el original.
               </Text>
             )}
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setNaming(null)}>
-                Cancel
+                Cancelar
               </Button>
               <Button type="submit" disabled={!nameOk || (naming === 'rename' && newName === name)} loading={change.isPending || copy.isPending}>
-                {naming === 'copy' ? 'Make the copy' : 'Rename'}
+                {naming === 'copy' ? 'Hacer la copia' : 'Cambiar nombre'}
               </Button>
             </Group>
           </Stack>
         </form>
       </Modal>
 
-      <Modal opened={confirming} onClose={confirm.close} title={`Delete ${data.title ?? data.name}?`}>
+      <Modal opened={confirming} onClose={confirm.close} title={`¿Eliminar ${data.title ?? data.name}?`}>
         <Stack>
-          <Text size="sm">The storyboard, its history and its videos will be deleted. This cannot be undone.</Text>
+          <Text size="sm">Se eliminarán el storyboard, su historial y sus videos. Esto no se puede deshacer.</Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={confirm.close}>
-              Keep it
+              Conservarlo
             </Button>
             <Button color="red" data-danger loading={remove.isPending} onClick={() => remove.mutate()}>
-              Delete video
+              Eliminar video
             </Button>
           </Group>
         </Stack>

@@ -31,16 +31,16 @@ function ThemeCard({ theme }: { theme: ThemeSummary }) {
           </Text>
           {theme.source === 'custom' && (
             <span className="cs-pill" data-tone="todo" style={{ flexShrink: 0 }}>
-              Yours
+              Tuyo
             </span>
           )}
         </Group>
         <Swatches colors={theme.colors} />
         <Text size="sm" c="dimmed" lineClamp={3} style={{ flex: 1 }}>
-          {theme.summary ?? 'No description.'}
+          {theme.summary ?? 'Sin descripción.'}
         </Text>
         <Text size="xs" c="dimmed">
-          {total} items{theme.extends ? ` · based on ${theme.extends}` : ''}
+          {total} elementos{theme.extends ? ` · basado en ${theme.extends}` : ''}
         </Text>
       </Stack>
     </Card>
@@ -80,7 +80,7 @@ export function Library() {
     );
   }
   if (themes.isError) {
-    return <LoadError title="Could not load the library" error={themes.error} onRetry={() => themes.refetch()} />;
+    return <LoadError title="No se pudo cargar la biblioteca" error={themes.error} onRetry={() => themes.refetch()} />;
   }
 
   const of = (filter: (theme: ThemeSummary) => boolean) => themes.data.filter(filter);
@@ -90,24 +90,24 @@ export function Library() {
   return (
     <Stack gap="xl">
       <Group justify="space-between">
-        <Title order={1}>Library</Title>
-        <Button onClick={open}>New theme</Button>
+        <Title order={1}>Biblioteca</Title>
+        <Button onClick={open}>Nuevo tema</Button>
       </Group>
 
       {own.length === 0 ? (
         <Card>
-          <Text fw={600}>Make a theme of your own</Text>
+          <Text fw={600}>Crea un tema propio</Text>
           <Text size="sm" c="dimmed">
-            Start from a built-in theme and set your own colours and fonts. It keeps every piece and effect. Press “New theme” to begin.
+            Parte de un tema incluido y ponle tus propios colores y fuentes. Conserva todas las piezas y efectos. Pulsa «Nuevo tema» para empezar.
           </Text>
         </Card>
       ) : (
-        <Section title="Your themes" hint="Built-in themes with your colours and fonts." themes={own} />
+        <Section title="Tus temas" hint="Temas incluidos con tus colores y fuentes." themes={own} />
       )}
 
-      <Section title="Themes" hint="Complete looks: overlays, text, effects, transitions, fonts and captions." themes={builtin} />
-      <Section title="UI kits" hint="App interfaces to show on screen, usable in any theme." themes={of((theme) => theme.kind === 'kit')} />
-      <Section title="Shared" hint="Pieces, effects, sounds and voices every theme can use." themes={of((theme) => theme.kind === 'shared')} />
+      <Section title="Temas" hint="Estilos completos: capas, textos, efectos, transiciones, fuentes y subtítulos." themes={builtin} />
+      <Section title="Kits de interfaz" hint="Interfaces de apps para mostrar en pantalla, útiles en cualquier tema." themes={of((theme) => theme.kind === 'kit')} />
+      <Section title="Compartido" hint="Piezas, efectos, sonidos y voces que puede usar cualquier tema." themes={of((theme) => theme.kind === 'shared')} />
 
       <ThemeFormModal opened={creating} onClose={close} bases={builtin} />
     </Stack>

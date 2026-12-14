@@ -9,7 +9,7 @@ Writes qa.json (the report) and qa.png (a contact sheet: face box green, caption
 app safe zone grey) next to the video. Exit code 0 = PASS (warnings allowed), 1 = FAIL. Every problem has a `fix`.
 The checks and the loop around them are described in skills/quality-check/SKILL.md.
 """
-import argparse, difflib, json, os, re, subprocess, sys
+import argparse, difflib, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 import cv2
 import numpy as np
@@ -234,14 +234,14 @@ def check_layout(layout, issues, info):
 
 
 # ---------- captions against the words ----------
-FILLERS = {'um', 'uh', 'uhm', 'erm', 'er', 'ah', 'hmm', 'mm', 'mhm', 'okay', 'ok'}
+FILLERS = {'um', 'uh', 'uhm', 'erm', 'er', 'ah', 'hmm', 'mm', 'mhm', 'okay', 'ok', 'eh', 'ehh', 'em', 'mmm'}
 # A number can be said one way and written another ("eight" in the caption, "8" from the listener): compare them as the same word.
 NUMBER_WORDS = {w: str(i) for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 NUMBER_WORDS.update(thirty='30', forty='40', fifty='50', sixty='60', seventy='70', eighty='80', ninety='90', hundred='100', thousand='1000')
 
 
 def norm(w):
-    w = re.sub(r"[^a-z0-9']", '', w.lower()).strip("'")
+    w = re.sub(r"[^a-z0-9']", '', ''.join(c for c in unicodedata.normalize('NFD', w.lower()) if not unicodedata.combining(c))).strip("'")
     return NUMBER_WORDS.get(w, w)
 def tokens(text): return [x for x in (norm(w) for w in text.split()) if x]
 def similar(a, b): return a == b or (min(len(a), len(b)) >= 4 and difflib.SequenceMatcher(None, a, b).ratio() >= .8)

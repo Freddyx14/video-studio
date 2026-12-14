@@ -137,7 +137,7 @@ at the top as the storyboard: a grid of frames in order, each with its line and 
 video before sending the page, and again after a change. The strip (`mode: "strip"`: one small frame every few seconds,
 "Your video at a glance" further down the page) is optional.
 
-Effects that change the picture itself are rendered in Python (cut-outs, gta6_poster, reel_flythrough,
+Effects that change the picture itself are rendered in Python (cut-outs, cel_poster, reel_flythrough,
 text_behind_slice, 3D behind the person, grades). They cost minutes, and they belong to the `make` job, after the user
 approves. The project page plays the clip with the browser-drawn graphics live; say which scenes have a picture
 effect the page cannot play live.
@@ -388,7 +388,7 @@ a kit or caption styles of its own with `contentskills_save_theme_kit`, a Lottie
 **Where a new piece goes (one question each, in order):**
 1. A real product the viewer recognises (Claude Code, Instagram DMs, iMessage, a YouTube screen)? → a UI kit, `ui/<app>`.
    It looks exactly like the real app in every theme (named with `"theme": "ui/<app>"`). Never a made-up "some app" mockup.
-2. The theme's signature look (the GTA6 poster, a minimal card)? → that theme. Other videos borrow it by name.
+2. The theme's signature look (the cel poster, a minimal card)? → that theme. Other videos borrow it by name.
 3. Anything else (stat card, arrows and circles, diagrams, charts, tier lists, 3D explainers)? → the `shared` collection's common pieces.
    Drawn once with the shared kit and the theme's `look`, so it wears every theme. Never hard-code a colour or font.
    A theme's own piece of the same name wins, so a theme can still restyle one.

@@ -11,7 +11,7 @@ npm run template compare-videos compare.json my-compare    # -> projects/my-comp
   "videos": [
     {"file": "a.mp4", "label": "first cut"},
     {"file": "b.mp4", "label": "modern"},
-    {"file": "c.mp4", "label": "gta6"}
+    {"file": "c.mp4", "label": "comic"}
   ],
   "audio": 1
 }

@@ -10,9 +10,9 @@ import { api, unwrap } from '@/lib/api';
 
 const megabytes = (bytes: number | null) => (bytes === null ? '' : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 const FOLDERS: { folder: 'raw' | 'assets' | 'voice'; group: string; label: string; hint: string; accept: string; max: number }[] = [
-  { folder: 'raw', group: 'Recordings', label: 'Add a recording of you talking', hint: 'A raw take for a talking-head video', accept: 'video/*', max: 1500 },
-  { folder: 'assets', group: 'Pictures and clips', label: 'Add pictures or clips', hint: 'Photos, screenshots, logos, b-roll, a reference reel', accept: 'image/*,video/*', max: 500 },
-  { folder: 'voice', group: 'Voiceover', label: 'Add a voiceover', hint: 'Your own narration, for a video made from a script', accept: 'audio/*,video/*', max: 500 },
+  { folder: 'raw', group: 'Grabaciones', label: 'Agregar una grabación tuya hablando', hint: 'Una toma sin editar para un video hablando a cámara', accept: 'video/*', max: 1500 },
+  { folder: 'assets', group: 'Imágenes y clips', label: 'Agregar imágenes o clips', hint: 'Fotos, capturas, logos, b-roll, un reel de referencia', accept: 'image/*,video/*', max: 500 },
+  { folder: 'voice', group: 'Locución', label: 'Agregar una locución', hint: 'Tu propia narración, para un video hecho desde un guion', accept: 'audio/*,video/*', max: 500 },
 ];
 
 /**
@@ -37,7 +37,7 @@ export function ProjectFiles({ project }: { project: Project }) {
   return (
     <Stack gap="md">
       <Text size="sm" c="dimmed" maw={640}>
-        Recordings, pictures and clips for this video. Add them here, then tell your agent what they are (“the take is uploaded, cut it and make the video”).
+        Grabaciones, imágenes y clips para este video. Agrégalos aquí y luego dile a tu agente qué son («ya subí la toma, córtala y haz el video»).
       </Text>
       <Group gap="sm" align="flex-start">
         {FOLDERS.map(({ folder, label, hint, accept, max }) => (
@@ -64,14 +64,14 @@ export function ProjectFiles({ project }: { project: Project }) {
         <Skeleton h={80} />
       ) : files.isError ? (
         <Text size="sm" c="red">
-          The files could not be loaded.{' '}
+          No se pudieron cargar los archivos.{' '}
           <Anchor component="button" type="button" size="sm" onClick={() => void files.refetch()}>
-            Try again
+            Reintentar
           </Anchor>
         </Text>
       ) : files.data.length === 0 ? (
         <Text size="sm" c="dimmed">
-          Nothing uploaded yet.
+          Aún no has subido nada.
         </Text>
       ) : (
         // Grouped as they were added: recordings, pictures and clips, voiceover. A long group scrolls inside its card.
@@ -99,7 +99,7 @@ export function ProjectFiles({ project }: { project: Project }) {
                       )}
                       <div style={{ minWidth: 0 }}>
                         {file.url ? (
-                          <Anchor href={file.url} target="_blank" rel="noreferrer" size="sm" c="var(--cs-ink)" underline="hover" style={{ overflowWrap: 'anywhere' }} title={`Open ${file.path}`}>
+                          <Anchor href={file.url} target="_blank" rel="noreferrer" size="sm" c="var(--cs-ink)" underline="hover" style={{ overflowWrap: 'anywhere' }} title={`Abrir ${file.path}`}>
                             {file.path.slice(file.path.indexOf('/') + 1)}
                           </Anchor>
                         ) : (
@@ -108,7 +108,7 @@ export function ProjectFiles({ project }: { project: Project }) {
                           </Text>
                         )}
                         <Text size="xs" c="dimmed">
-                          {file.status === 'ready' ? megabytes(file.bytes) : 'Not finished uploading'}
+                          {file.status === 'ready' ? megabytes(file.bytes) : 'La subida no terminó'}
                         </Text>
                       </div>
                     </Group>
@@ -116,14 +116,14 @@ export function ProjectFiles({ project }: { project: Project }) {
                     {asking === file.id ? (
                       <Group gap={4} wrap="nowrap">
                         <Button size="compact-xs" color="red" data-danger loading={remove.isPending} onClick={() => remove.mutate(file.id)}>
-                          Remove
+                          Eliminar
                         </Button>
                         <Button size="compact-xs" variant="default" onClick={() => setAsking(null)}>
-                          Keep
+                          Conservar
                         </Button>
                       </Group>
                     ) : (
-                      <ActionIcon variant="subtle" color="gray" aria-label={`Remove ${file.path}`} onClick={() => setAsking(file.id)}>
+                      <ActionIcon variant="subtle" color="gray" aria-label={`Eliminar ${file.path}`} onClick={() => setAsking(file.id)}>
                         ×
                       </ActionIcon>
                     )}

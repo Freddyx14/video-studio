@@ -21,9 +21,9 @@ type VideoStyle = StudioData['videoStyles']['themes'][number];
 const TABS: Tab[] = ['week', 'carousels', 'videos'];
 /** What a user adds to the workspace by hand: where the open-source skill has them drop files into a folder. */
 const ADD: { folder: string; label: string; accept: string; max: number; name?: string }[] = [
-  { folder: 'references', label: 'Reference screenshots or reels', accept: 'image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm', max: 300 },
-  { folder: 'raw-videos', label: 'Raw clips of you', accept: 'video/mp4,video/quicktime,video/webm', max: 300 },
-  { folder: 'style/assets', label: 'Your avatar or logo', accept: 'image/png,image/jpeg,image/webp', max: 10, name: 'avatar' },
+  { folder: 'references', label: 'Capturas o reels de referencia', accept: 'image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm', max: 300 },
+  { folder: 'raw-videos', label: 'Clips tuyos sin editar', accept: 'video/mp4,video/quicktime,video/webm', max: 300 },
+  { folder: 'style/assets', label: 'Tu avatar o logo', accept: 'image/png,image/jpeg,image/webp', max: 10, name: 'avatar' },
 ];
 const tabOf = (hash: string): Tab => TABS.find((tab) => hash.replace('#', '').toLowerCase() === tab) ?? 'week';
 
@@ -34,8 +34,8 @@ function Ask({ request, what, children, primary, unfinished }: { request: string
       size="compact-sm"
       variant={primary ? 'filled' : 'default'}
       rightSection={<span aria-hidden>⧉</span>}
-      title={`Copies “${request}” to paste into your agent’s chat`}
-      onClick={() => void handToAgent(request, what, unfinished ? 'Paste it into your agent’s chat and finish the sentence.' : undefined)}
+      title={`Copia «${request}» para pegarlo en el chat de tu agente`}
+      onClick={() => void handToAgent(request, what, unfinished ? 'Pégalo en el chat de tu agente y termina la frase.' : undefined)}
     >
       {children}
     </Button>
@@ -53,7 +53,7 @@ function Slides({ slides, label }: { slides: string[]; label: string }) {
       <div
         className="cs-slides"
         role="group"
-        aria-label={`${label}: slide ${index + 1} of ${slides.length}`}
+        aria-label={`${label}: diapositiva ${index + 1} de ${slides.length}`}
         tabIndex={0}
         onKeyDown={(event) => {
           if (event.key === 'ArrowLeft') step(-1);
@@ -61,23 +61,23 @@ function Slides({ slides, label }: { slides: string[]; label: string }) {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={slides[index]} alt={`${label}, slide ${index + 1}`} />
+        <img src={slides[index]} alt={`${label}, diapositiva ${index + 1}`} />
       </div>
       {slides.length > 1 && (
         // The arrows sit under the slide, never on it: a slide's own words stay readable.
         <Group gap="sm" wrap="nowrap">
-          <ActionIcon variant="default" radius="xl" aria-label="Previous slide" onClick={() => step(-1)}>
+          <ActionIcon variant="default" radius="xl" aria-label="Diapositiva anterior" onClick={() => step(-1)}>
             ‹
           </ActionIcon>
           <Group gap={4} wrap="nowrap">
             {slides.map((_, dot) => (
-              <button key={dot} type="button" className="cs-dot" data-current={dot === index || undefined} aria-label={`Slide ${dot + 1}`} onClick={() => setAt(dot)} />
+              <button key={dot} type="button" className="cs-dot" data-current={dot === index || undefined} aria-label={`Diapositiva ${dot + 1}`} onClick={() => setAt(dot)} />
             ))}
           </Group>
           <Text size="xs" c="dimmed">
-            {index + 1} of {slides.length}
+            {index + 1} de {slides.length}
           </Text>
-          <ActionIcon variant="default" radius="xl" aria-label="Next slide" onClick={() => step(1)}>
+          <ActionIcon variant="default" radius="xl" aria-label="Diapositiva siguiente" onClick={() => step(1)}>
             ›
           </ActionIcon>
         </Group>
@@ -96,7 +96,7 @@ function Copy({ title, text }: { title: string; text: string }) {
         <CopyButton value={text}>
           {({ copied, copy }) => (
             <Button size="compact-xs" variant="default" onClick={copy}>
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? 'Copiado' : 'Copiar'}
             </Button>
           )}
         </CopyButton>
@@ -136,12 +136,12 @@ function WeekBoard({ data, onTab }: { data: StudioData; onTab: (tab: Tab) => voi
     return (
       <Card maw={640}>
         <Stack gap="xs" align="flex-start">
-          <Text fw={700}>No week planned yet</Text>
+          <Text fw={700}>Aún no hay una semana planificada</Text>
           <Text size="sm" c="dimmed">
-            Your agent plans a week of posts from your brand brief: a calendar, each post’s copy, the carousels and the videos. Ask it to schedule your week and it appears here as it writes.
+            Tu agente planifica una semana de publicaciones a partir del brief de tu marca: un calendario, el texto de cada publicación, los carruseles y los videos. Pídele que programe tu semana y aparecerá aquí a medida que escriba.
           </Text>
-          <Ask primary request="Schedule my week" what="Schedule my week">
-            Schedule my week
+          <Ask primary request="Programa mi semana" what="Programar mi semana">
+            Programar mi semana
           </Ask>
         </Stack>
       </Card>
@@ -152,14 +152,14 @@ function WeekBoard({ data, onTab }: { data: StudioData; onTab: (tab: Tab) => voi
   return (
     <Stack gap="md">
       <Group gap="sm">
-        <Select aria-label="Week" w={230} allowDeselect={false} value={week.id} onChange={(value) => value && (setWeekId(value), setFolder(null))} data={weeks.map((entry) => ({ value: entry.id, label: entry.label }))} />
+        <Select aria-label="Semana" w={230} allowDeselect={false} value={week.id} onChange={(value) => value && (setWeekId(value), setFolder(null))} data={weeks.map((entry) => ({ value: entry.id, label: entry.label }))} />
         <Text size="sm" c="dimmed">
-          {week.posts.length} post{week.posts.length === 1 ? '' : 's'} · {carousels} carousel{carousels === 1 ? '' : 's'} drawn · {videos} video{videos === 1 ? '' : 's'}
+          {week.posts.length} {week.posts.length === 1 ? 'publicación' : 'publicaciones'} · {carousels} {carousels === 1 ? 'carrusel dibujado' : 'carruseles dibujados'} · {videos} {videos === 1 ? 'video' : 'videos'}
         </Text>
       </Group>
       {week.posts.length === 0 ? (
         <Text size="sm" c="dimmed">
-          This week has no posts yet. Ask your agent to fill it.
+          Esta semana aún no tiene publicaciones. Pídele a tu agente que la llene.
         </Text>
       ) : (
         <div className="cs-board">
@@ -169,7 +169,7 @@ function WeekBoard({ data, onTab }: { data: StudioData; onTab: (tab: Tab) => voi
                 <Group justify="space-between" wrap="nowrap" gap="xs">
                   <b>{entry.dateLabel}</b>
                   <span className="cs-pill" data-tone={entry.slides.length ? 'ok' : statusTone(entry.status)}>
-                    {entry.slides.length ? `${entry.slides.length} slides ✓` : entry.video ? 'Video ✓' : entry.status}
+                    {entry.slides.length ? `${entry.slides.length} diapositivas ✓` : entry.video ? 'Video ✓' : entry.status}
                   </span>
                 </Group>
                 <small>{[entry.platform, entry.format].filter(Boolean).join(' · ')}</small>
@@ -188,7 +188,7 @@ function WeekBoard({ data, onTab }: { data: StudioData; onTab: (tab: Tab) => voi
                   <>
                     <Slides slides={post.slides} label={post.title} />
                     <Text size="xs" c="dimmed">
-                      Drawn in your default carousel style:{' '}
+                      Dibujado con tu estilo de carrusel predeterminado:{' '}
                       <Anchor component="button" type="button" size="xs" onClick={() => onTab('carousels')}>
                         {data.active.carouselLabel}
                       </Anchor>
@@ -211,7 +211,7 @@ function WeekBoard({ data, onTab }: { data: StudioData; onTab: (tab: Tab) => voi
                   </Stack>
                 ) : (
                   <Text size="sm" c="dimmed" ta="center" py="xl">
-                    {/carousel/i.test(post.format) ? 'The slides have not been drawn yet.' : /video|reel/i.test(post.format) ? 'The video has not been made yet.' : post.hook || 'Nothing to show for this post yet.'}
+                    {/carousel/i.test(post.format) ? 'Las diapositivas aún no se han dibujado.' : /video|reel/i.test(post.format) ? 'El video aún no se ha hecho.' : post.hook || 'Aún no hay nada que mostrar de esta publicación.'}
                   </Text>
                 )}
               </Stack>
@@ -221,21 +221,21 @@ function WeekBoard({ data, onTab }: { data: StudioData; onTab: (tab: Tab) => voi
           {post && (
             <Stack gap="md">
               <SimpleGrid cols={2} spacing="sm">
-                <Fact label="Date" value={post.dateLabel} />
-                <Fact label="Platform" value={[post.platform, post.format].filter(Boolean).join(' · ')} />
-                <Fact label="Goal" value={post.goal} />
-                <Fact label="Comment keyword" value={post.keyword} />
-                <Fact label="Pillar" value={post.pillar} />
-                <Fact label="Status" value={post.status} />
+                <Fact label="Fecha" value={post.dateLabel} />
+                <Fact label="Plataforma" value={[post.platform, post.format].filter(Boolean).join(' · ')} />
+                <Fact label="Objetivo" value={post.goal} />
+                <Fact label="Palabra clave para comentar" value={post.keyword} />
+                <Fact label="Pilar" value={post.pillar} />
+                <Fact label="Estado" value={post.status} />
               </SimpleGrid>
-              <Copy title="Spoken script" text={post.script} />
-              <Copy title="Caption" text={post.caption} />
+              <Copy title="Guion hablado" text={post.script} />
+              <Copy title="Texto de la publicación" text={post.caption} />
               <Group gap="xs">
-                <Ask request={`Schedule ${post.dateLabel}'s post (weeks/${week.id}/${post.folder}) to Blotato`} what="Schedule this post">
-                  Schedule {post.dateLabel.split(',')[0]}’s post
+                <Ask request={`Programa en Blotato la publicación del ${post.dateLabel} (weeks/${week.id}/${post.folder})`} what="Programar esta publicación">
+                  Programar la publicación del {post.dateLabel.split(',')[0]}
                 </Ask>
-                <Ask unfinished request={`Update weeks/${week.id}/${post.folder}/post.md: `} what="Change this post">
-                  Copy a change request
+                <Ask unfinished request={`Actualiza weeks/${week.id}/${post.folder}/post.md: `} what="Cambiar esta publicación">
+                  Copiar un pedido de cambio
                 </Ask>
               </Group>
             </Stack>
@@ -251,18 +251,18 @@ function DefaultControl({ kind, id, isDefault }: { kind: 'carousel' | 'video'; i
   const set = useMutation({
     mutationFn: () => unwrap(api.brand.setDefault({ body: { kind, id } })),
     onSuccess: async () => {
-      notifications.show({ message: kind === 'video' ? 'Set as your default. Your videos will use this style.' : 'Set as your default carousel style.' });
+      notifications.show({ message: kind === 'video' ? 'Definido como tu estilo predeterminado. Tus videos usarán este estilo.' : 'Definido como tu estilo de carrusel predeterminado.' });
       await queryClient.invalidateQueries({ queryKey: brandKeys.studio });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
   return isDefault ? (
     <span className="cs-pill" data-tone="ok">
-      Default ✓
+      Predeterminado ✓
     </span>
   ) : (
     <Button size="compact-sm" variant="default" loading={set.isPending} onClick={() => set.mutate()}>
-      Set as default
+      Definir como predeterminado
     </Button>
   );
 }
@@ -270,7 +270,7 @@ function DefaultControl({ kind, id, isDefault }: { kind: 'carousel' | 'video'; i
 function Instructions({ text }: { text: string }) {
   if (!text) return null;
   return (
-    <Spoiler maxHeight={66} showLabel="Show the instructions" hideLabel="Show less" styles={{ control: { fontSize: 13 } }}>
+    <Spoiler maxHeight={66} showLabel="Ver las instrucciones" hideLabel="Ver menos" styles={{ control: { fontSize: 13 } }}>
       <Text size="sm" c="dimmed" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
         {/* Written for the agent in Markdown: shown as plain lines, without the marks. */}
         {text
@@ -288,10 +288,10 @@ function CarouselBoard({ data }: { data: StudioData }) {
     <Stack gap="lg">
       <Group justify="space-between" align="flex-start">
         <Text size="sm" c="dimmed" maw={640}>
-          A carousel style is a look your agent draws every carousel in: its colours, type and layout rules. Send your agent a few screenshots you like and it saves a style from them.
+          Un estilo de carrusel es el aspecto con el que tu agente dibuja cada carrusel: sus colores, su tipografía y sus reglas de diseño. Envíale a tu agente algunas capturas que te gusten y guardará un estilo a partir de ellas.
         </Text>
-        <Ask request="Create a carousel style from my reference screenshots" what="Add a carousel style">
-          Add a style from references
+        <Ask request="Crea un estilo de carrusel a partir de mis capturas de referencia" what="Agregar un estilo de carrusel">
+          Agregar un estilo desde referencias
         </Ask>
       </Group>
       {custom.length > 0 && (
@@ -321,14 +321,14 @@ function CarouselBoard({ data }: { data: StudioData }) {
                   </Group>
                   <Instructions text={style.instructions} />
                   <Group gap="xs">
-                    <Ask request={`Regenerate this week’s carousels in my ${style.id} style`} what="Redraw the week">
-                      Redraw this week in it
+                    <Ask request={`Vuelve a generar los carruseles de esta semana con mi estilo ${style.id}`} what="Redibujar la semana">
+                      Redibujar esta semana con él
                     </Ask>
-                    <Ask unfinished request={`Update my ${style.id} carousel style instructions: `} what="Change this style">
-                      Copy a change request
+                    <Ask unfinished request={`Actualiza las instrucciones de mi estilo de carrusel ${style.id}: `} what="Cambiar este estilo">
+                      Copiar un pedido de cambio
                     </Ask>
-                    <Ask request={`Create a new carousel variation based on ${style.id}`} what="Make a variation">
-                      Make a variation
+                    <Ask request={`Crea una variación nueva de carrusel basada en ${style.id}`} what="Hacer una variación">
+                      Hacer una variación
                     </Ask>
                   </Group>
                 </Stack>
@@ -338,7 +338,7 @@ function CarouselBoard({ data }: { data: StudioData }) {
         </SimpleGrid>
       )}
       <div>
-        <div className="cs-kicker">Starter styles</div>
+        <div className="cs-kicker">Estilos iniciales</div>
         <SimpleGrid cols={{ base: 1, sm: 3 }} mt="xs">
           {builtin.map((style) => (
             <Card key={style.id}>
@@ -351,8 +351,8 @@ function CarouselBoard({ data }: { data: StudioData }) {
                   <DefaultControl kind="carousel" id={style.id} isDefault={style.isDefault} />
                 </Group>
                 <Group gap="xs">
-                  <Ask request={`Regenerate this week’s carousels in ${style.id}`} what="Redraw the week">
-                    Redraw this week in it
+                  <Ask request={`Vuelve a generar los carruseles de esta semana con ${style.id}`} what="Redibujar la semana">
+                    Redibujar esta semana con él
                   </Ask>
                 </Group>
               </Stack>
@@ -384,7 +384,7 @@ function VideoCard({ style }: { style: VideoStyle }) {
             </Text>
             {style.isCustomized && (
               <Text size="xs" c="dimmed">
-                With your brand’s changes
+                Con los cambios de tu marca
               </Text>
             )}
           </div>
@@ -401,7 +401,7 @@ function VideoCard({ style }: { style: VideoStyle }) {
         </Group>
         <Group gap="xs">
           <Anchor component={Link} href={`/library/${style.baseTheme}`} size="sm">
-            See it in the library
+            Ver en la biblioteca
           </Anchor>
         </Group>
       </Stack>
@@ -417,7 +417,7 @@ function VideoBoard({ data }: { data: StudioData }) {
       {active && (
         <Card>
           <Stack gap="sm">
-            <div className="cs-kicker">Your default video style</div>
+            <div className="cs-kicker">Tu estilo de video predeterminado</div>
             <Group align="flex-start" gap="lg" wrap="nowrap" style={{ flexWrap: 'wrap' }}>
               {(active.thumbUrl ?? active.previewImage) && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -434,14 +434,14 @@ function VideoBoard({ data }: { data: StudioData }) {
                 </Group>
                 <Instructions text={active.instructions} />
                 <Group gap="xs">
-                  <Ask request={`Edit my raw clip using my ${active.id} video style`} what="Edit a clip">
-                    Edit a clip in this style
+                  <Ask request={`Edita mi clip sin editar con mi estilo de video ${active.id}`} what="Editar un clip">
+                    Editar un clip con este estilo
                   </Ask>
-                  <Ask unfinished request={`Customize my ${active.id} video style instructions: `} what="Change this style">
-                    Copy a change request
+                  <Ask unfinished request={`Personaliza las instrucciones de mi estilo de video ${active.id}: `} what="Cambiar este estilo">
+                    Copiar un pedido de cambio
                   </Ask>
                   <Anchor component={Link} href={`/library/${active.baseTheme}`} size="sm">
-                    See its pieces and effects
+                    Ver sus piezas y efectos
                   </Anchor>
                 </Group>
               </Stack>
@@ -450,14 +450,14 @@ function VideoBoard({ data }: { data: StudioData }) {
         </Card>
       )}
       <Group justify="space-between" align="flex-start">
-        <div className="cs-kicker">Your own video styles</div>
-        <Ask request="Clone the video style from my reference reel and save it as a video style" what="Add a video style">
-          Add a style from a reference reel
+        <div className="cs-kicker">Tus propios estilos de video</div>
+        <Ask request="Clona el estilo de video de mi reel de referencia y guárdalo como un estilo de video" what="Agregar un estilo de video">
+          Agregar un estilo desde un reel de referencia
         </Ask>
       </Group>
       {custom.length === 0 ? (
         <Text size="sm" c="dimmed">
-          None yet. Send your agent a reel you like and it measures its pacing, captions and colours into a style of your own.
+          Aún no tienes ninguno. Envíale a tu agente un reel que te guste y medirá su ritmo, sus subtítulos y sus colores para crear un estilo propio.
         </Text>
       ) : (
         <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
@@ -467,7 +467,7 @@ function VideoBoard({ data }: { data: StudioData }) {
         </SimpleGrid>
       )}
       <div>
-        <div className="cs-kicker">Themes</div>
+        <div className="cs-kicker">Temas</div>
         <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }} mt="xs">
           {themes.map((style) => (
             <VideoCard key={style.id} style={style} />
@@ -502,7 +502,7 @@ export function Studio() {
     <Stack gap="lg">
       <Group justify="space-between" align="flex-start">
         <div>
-          <Title order={1}>Brand Studio</Title>
+          <Title order={1}>Estudio de marca</Title>
           {studio.data ? (
             <Group gap="xs" mt={4}>
               {studio.data.brand.avatar && (
@@ -514,18 +514,18 @@ export function Studio() {
               </Text>
             </Group>
           ) : (
-            <Text c="dimmed">Your week of posts, carousel styles and video styles.</Text>
+            <Text c="dimmed">Tu semana de publicaciones, tus estilos de carrusel y de video.</Text>
           )}
         </div>
         <Group gap="xs">
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
-              <Button variant="default">Add files</Button>
+              <Button variant="default">Agregar archivos</Button>
             </Menu.Target>
             <Menu.Dropdown p="sm">
               <Stack gap="xs" maw={260}>
                 <Text size="xs" c="dimmed">
-                  For your agent to work from. Tell it what you added.
+                  Para que tu agente trabaje con ellos. Dile qué agregaste.
                 </Text>
                 {ADD.map(({ folder, label, accept, max, name }) => (
                   <UploadButton
@@ -547,32 +547,32 @@ export function Studio() {
             </Menu.Dropdown>
           </Menu>
           <Button variant="default" loading={studio.isRefetching} onClick={() => void studio.refetch()}>
-            Refresh
+            Actualizar
           </Button>
-          <Button rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent('Schedule my week', 'Schedule my week')}>
-            Schedule my week
+          <Button rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent('Programa mi semana', 'Programar mi semana')}>
+            Programar mi semana
           </Button>
         </Group>
       </Group>
       <Text size="xs" c="dimmed" mt={-12}>
-        Buttons marked ⧉ copy a request: paste it into your agent’s chat.
+        Los botones con ⧉ copian un pedido: pégalo en el chat de tu agente.
       </Text>
 
       {studio.isPending ? (
         <Skeleton h={420} />
       ) : studio.isError ? (
-        <LoadError title="Could not load your Brand Studio" error={studio.error} onRetry={() => studio.refetch()} />
+        <LoadError title="No se pudo cargar tu Estudio de marca" error={studio.error} onRetry={() => studio.refetch()} />
       ) : (
         <Tabs value={tab} onChange={(value) => value && setTab(value as Tab)} keepMounted={false}>
           <Tabs.List mb="lg">
             <Tabs.Tab value="week" rightSection={<Text size="xs" className="cs-tab-count">{studio.data.weeks.at(-1)?.posts.length ?? 0}</Text>}>
-              Weekly board
+              Tablero semanal
             </Tabs.Tab>
             <Tabs.Tab value="carousels" rightSection={<Text size="xs" className="cs-tab-count">{studio.data.carouselStyles.custom.length + studio.data.carouselStyles.builtin.length}</Text>}>
-              Carousel styles
+              Estilos de carrusel
             </Tabs.Tab>
             <Tabs.Tab value="videos" rightSection={<Text size="xs" className="cs-tab-count">{studio.data.videoStyles.custom.length + studio.data.videoStyles.themes.length}</Text>}>
-              Video styles
+              Estilos de video
             </Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="week">

@@ -37,7 +37,7 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
    `npm run setup -- --lite`, about 1 GB; it makes videos from a topic or script in the built-in voice and leaves out
    editing their own footage and narrating from their own recording (a plain `npm run setup` adds those later). Say that
    in one line.
-4. **Run `npm start` in the background** and wait for the line "ContentSkills is running" (or until
+4. **Run `npm start` in the background** and wait for the line "Video Studio está funcionando" (or until
    `http://localhost:4000/health` answers). It keeps running in that window: do not stop it when you are done.
 5. **Connect yourself.** The agent server is at `http://localhost:4100/mcp` and needs no key and no sign-in on this
    computer. This folder already carries the connection for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`),

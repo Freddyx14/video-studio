@@ -1,6 +1,6 @@
 // Writes storyboard.json for faceless-ai-voice. Edit this file, not the JSON: `node projects/faceless-ai-voice/build-storyboard.mjs`.
 // Owner brief (2026-11-21): the script in script.md, "very ADHD fast-paced with lots of graphics, animation and SFX".
-// Horror + Lines of Light, then Horror + GTA6 were rejected ("i dont like the theme at all"): now the Claude UI look
+// Horror + Lines of Light were rejected ("i dont like the theme at all"): now the Claude UI look
 // (dark Claude-app field, ivory middle section, one line of caption at
 // the top with the key word on a blue highlight, glowing app icon, app cards, comment panel to close). Base theme
 // minimal (charcoal / claude modes) plus the Claude app kit (library/ui/claude) for the chat, terminal and work log.

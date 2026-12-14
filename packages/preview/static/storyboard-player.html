@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Storyboard preview</title>
+<title>Vista previa del storyboard</title>
 <style>
   html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
   #screen { position: absolute; inset: 0; overflow: hidden; }
@@ -17,7 +17,7 @@
 </head>
 <body>
 <div id="screen">
-  <iframe id="player" title="Preview" tabindex="-1"></iframe>
+  <iframe id="player" title="Vista previa" tabindex="-1"></iframe>
   <svg class="safe" id="safe" hidden viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true"><path class="out" fill-rule="evenodd" d="M0 0H1080V1920H0Z M35 220H1045V1160H945V1470H35Z"/><path class="line" d="M35 220H1045V1160H945V1470H35Z"/></svg></div></div>
   <div id="note" hidden></div>
 </div>
@@ -41,7 +41,7 @@ const VOICE_LUFS = AUDIO.voiceLufs ?? -14;
 const SPEAKING = Math.pow(10, (VOICE_LUFS - 4) / 20);           // the speaking RMS after normalising to the house level (about 4 dB under its LUFS)
 const MOST = 150e6;      // bytes: a long clip is not read whole into the page only to measure it
 
-if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(project)) fail('No project.');
+if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(project)) fail('No hay proyecto.');
 else try {
   const storyboard = await (await fetch(`/projects/${project}/storyboard.json`, {cache: 'no-store'})).json();
   const voice = await fetch(`/projects/${project}/voice/voice.json`, {cache: 'no-store'}).then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -151,7 +151,7 @@ else try {
     draft = d; seek(time);
     const have = voice?.provider;
     say({ready: true, duration, shots, voice: storyboard.footage ? 'recording' : !voice ? 'none' : have === 'elevenlabs' || have === 'recorded' ? 'own' : 'draft'});
-  }).catch(error => { console.error(error); fail('The live picture could not be loaded. Reload the page to try again.'); });
+  }).catch(error => { console.error(error); fail('No se pudo cargar la imagen en vivo. Recarga la página para intentarlo de nuevo.'); });
 
   // ----- house-mix levels for the preview: the speaking level, a per-50ms "is someone speaking" map, the music's level
   async function decode(ctx, url) {
@@ -219,7 +219,7 @@ else try {
   }
 } catch (error) {
   console.error(error);
-  fail('The preview could not be opened. Close it and open it again.');
+  fail('No se pudo abrir la vista previa. Ciérrala y ábrela de nuevo.');
 }
 </script>
 </body>

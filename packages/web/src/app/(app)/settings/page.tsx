@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import { env } from '@/lib/env';
 import { Settings } from './settings';
 
-export const metadata: Metadata = { title: 'Connect and settings' };
+export const metadata: Metadata = { title: 'Conexión y ajustes' };
 
 /**
  * A name of this site's own for the connection the connect command adds, or none.
@@ -19,7 +19,7 @@ function ownConnectionName(): string | null {
   // It is printed inside a command people paste into a terminal, so it is held to what an agent takes as a name.
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(name)) {
     throw new Error(
-      `MCP_CONNECTION_NAME is ${JSON.stringify(name.slice(0, 60))}, which cannot name a connection. Use letters, digits, "-" and "_" only, starting with a letter or a digit, 40 at most (for example "videos-example"). See env.example.`,
+      `MCP_CONNECTION_NAME es ${JSON.stringify(name.slice(0, 60))}, que no sirve como nombre de conexión. Usa solo letras, dígitos, "-" y "_", empezando por una letra o un dígito, con 40 como máximo (por ejemplo "videos-example"). Mira env.example.`,
     );
   }
   return name;
@@ -42,7 +42,7 @@ function mcpAddress(): { url: string } | { problem: string } {
   }
   if (!parsed || (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')) {
     return {
-      problem: `MCP_URL is ${JSON.stringify(base.slice(0, 60))}, which is not an http(s) address. Set it to this site's MCP server, for example https://mcp.example.com (see env.example).`,
+      problem: `MCP_URL es ${JSON.stringify(base.slice(0, 60))}, que no es una dirección http(s). Ponle la dirección del servidor MCP de este sitio, por ejemplo https://mcp.example.com (mira env.example).`,
     };
   }
   return { url: `${base}/mcp` };

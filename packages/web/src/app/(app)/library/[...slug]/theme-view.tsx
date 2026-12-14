@@ -22,11 +22,11 @@ function Preview({ url, name }: { url: string; name: string }) {
   if (/\.(mp4|webm|mov)$/.test(path)) {
     return (
       // Starts muted, as everything on the dashboard does: unmute with the player's own controls.
-      <video src={url} muted loop autoPlay controls playsInline aria-label={`${name} preview`} style={{ width: '100%', aspectRatio: '9 / 16', objectFit: 'cover', background: 'var(--cs-stage)', borderRadius: 8 }} />
+      <video src={url} muted loop autoPlay controls playsInline aria-label={`Vista previa de ${name}`} style={{ width: '100%', aspectRatio: '9 / 16', objectFit: 'cover', background: 'var(--cs-stage)', borderRadius: 8 }} />
     );
   }
   if (/\.(wav|mp3|ogg|m4a)$/.test(path)) {
-    return <audio src={url} controls preload="none" aria-label={`${name} preview`} style={{ width: '100%' }} />;
+    return <audio src={url} controls preload="none" aria-label={`Vista previa de ${name}`} style={{ width: '100%' }} />;
   }
   if (/\.(jpe?g|png|webp|gif)$/.test(path)) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -67,7 +67,7 @@ function LivePiece({ theme, item }: { theme: string; item: LibraryItem }) {
         <iframe
           ref={frame}
           src={page(`/library/_shared/stage.html?theme=${encodeURIComponent(theme)}&piece=${encodeURIComponent(item.ref)}${over ? '&clear=1' : ''}`)}
-          title={`${item.name} preview`}
+          title={`Vista previa de ${item.name}`}
           tabIndex={-1}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, pointerEvents: 'none' }}
         />
@@ -82,10 +82,10 @@ function LivePiece({ theme, item }: { theme: string; item: LibraryItem }) {
             setPlaying(!playing);
           }}
         >
-          {playing ? 'Pause' : 'Play'}
+          {playing ? 'Pausa' : 'Reproducir'}
         </Button>
         <Slider
-          aria-label="Look at a moment"
+          aria-label="Ver un momento"
           style={{ flex: 1 }}
           size="sm"
           min={0}
@@ -161,13 +161,13 @@ function FontCard({ item, sample }: { item: LibraryItem; sample: string }) {
           {weights.length > 1 &&
             [weights[0]!, Math.round((weights[0]! + weights.at(-1)!) / 200) * 100, weights.at(-1)!].map((weight) => (
               <span key={weight} style={{ fontWeight: weight, marginRight: 14, fontSize: 15 }}>
-                Weight {weight}
+                Peso {weight}
               </span>
             ))}
           <div style={{ fontWeight: weights[0], fontSize: 13, color: 'var(--cs-muted)' }}>AaBbCcDdEeFfGg 0123456789 ?!&amp;$%</div>
         </div>
         <Text size="xs" c="dimmed">
-          {weights.length > 1 ? `Weights ${weights[0]}–${weights.at(-1)}` : `Weight ${weights[0]}`}
+          {weights.length > 1 ? `Pesos ${weights[0]}–${weights.at(-1)}` : `Peso ${weights[0]}`}
           {typeof item.extra?.license === 'string' ? ` · ${item.extra.license}` : ''}
         </Text>
         {item.description && (
@@ -216,7 +216,7 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
   const page = useLivePage();
   const [group, setGroup] = useState<string | null>(null);
   const [open, setOpen] = useState<LibraryItem | null>(null);
-  const [sample, setSample] = useState('The quick brown fox');
+  const [sample, setSample] = useState('El veloz murciélago hindú');
   const items = useQuery(itemsQuery(slug, category, search));
   // The merged categories are all clips with the same storyboard snippet, so they are drawn as the host's items.
   const guests = useQueries({ queries: (MERGED[slug]?.[category] ?? []).map((guest) => itemsQuery(slug, guest, search)) });
@@ -232,19 +232,19 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
         </Text>
       )}
       {items.data?.category.usage && (
-        <Spoiler maxHeight={0} showLabel="▸ How to use these" hideLabel="Hide">
+        <Spoiler maxHeight={0} showLabel="▸ Cómo usarlos" hideLabel="Ocultar">
           <Code block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             {items.data.category.usage}
           </Code>
         </Spoiler>
       )}
-      {category === 'fonts' && <TextInput label="Sample text" maw={480} maxLength={80} value={sample} onChange={(event) => setSample(event.currentTarget.value)} />}
+      {category === 'fonts' && <TextInput label="Texto de muestra" maw={480} maxLength={80} value={sample} onChange={(event) => setSample(event.currentTarget.value)} />}
       <Group gap="xs">
         {groups.length > 1 &&
-          ['All', ...groups].map((name) => {
-            const on = name === 'All' ? group === null : group === name;
+          ['Todos', ...groups].map((name) => {
+            const on = name === 'Todos' ? group === null : group === name;
             return (
-              <Button key={name} size="compact-sm" variant="default" onClick={() => setGroup(name === 'All' ? null : name)} aria-pressed={on}>
+              <Button key={name} size="compact-sm" variant="default" onClick={() => setGroup(name === 'Todos' ? null : name)} aria-pressed={on}>
                 {name}
               </Button>
             );
@@ -258,8 +258,8 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
         </SimpleGrid>
       ) : items.isError || guests.some((guest) => guest.isError) ? (
         <LoadError
-          title="Could not load these items"
-          error={items.error ?? guests.find((guest) => guest.isError)?.error ?? new Error('Some of these items did not load.')}
+          title="No se pudieron cargar estos elementos"
+          error={items.error ?? guests.find((guest) => guest.isError)?.error ?? new Error('Algunos de estos elementos no se cargaron.')}
           onRetry={() => {
             void items.refetch();
             for (const guest of guests) void guest.refetch();
@@ -267,7 +267,7 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
         />
       ) : shown.length === 0 ? (
         <Text c="dimmed" size="sm">
-          {search ? `Nothing here matches "${search}".` : 'Nothing in this category yet.'}
+          {search ? `Nada coincide con «${search}».` : 'Aún no hay nada en esta categoría.'}
         </Text>
       ) : (
         <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}>
@@ -300,7 +300,7 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
               <div style={{ width: 240, flex: 'none', aspectRatio: '9 / 16', position: 'relative', borderRadius: 12, overflow: 'hidden', background: 'var(--cs-stage)' }}>
                 <iframe
                   src={page(`/embed/caption.html?theme=${encodeURIComponent(previewTheme)}&style=${encodeURIComponent(open.id)}`)}
-                  title={`${open.name} caption style`}
+                  title={`Estilo de subtítulo ${open.name}`}
                   allow="autoplay"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
                 />
@@ -317,17 +317,17 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
                 </span>
               )}
               {open.description && <Text size="sm">{open.description}</Text>}
-              <Text size="sm">Your agent picks pieces for you. To have this one used, name it in a note, or give your agent the line below.</Text>
+              <Text size="sm">Tu agente elige las piezas por ti. Para que use esta, menciónala en una nota o dale a tu agente la línea de abajo.</Text>
               <div>
                 <Text size="xs" c="dimmed" mb={4}>
-                  For your agent
+                  Para tu agente
                 </Text>
                 <Group gap="xs">
                   <Code style={{ overflowWrap: 'anywhere' }}>{snippetOf(category, open)}</Code>
                   <CopyButton value={snippetOf(category, open)}>
                     {({ copied, copy }) => (
                       <Button size="compact-sm" variant="default" onClick={copy}>
-                        {copied ? 'Copied' : 'Copy'}
+                        {copied ? 'Copiado' : 'Copiar'}
                       </Button>
                     )}
                   </CopyButton>
@@ -356,7 +356,7 @@ export function ThemeView({ slug }: { slug: string }) {
   const remove = useMutation({
     mutationFn: () => unwrap(api.library.deleteTheme({ params: { slug } })),
     onSuccess: async () => {
-      notifications.show({ message: 'Theme deleted.' });
+      notifications.show({ message: 'Tema eliminado.' });
       router.replace('/library');
       queryClient.removeQueries({ queryKey: libraryKeys.theme(slug) });
       await queryClient.invalidateQueries({ queryKey: libraryKeys.themes });
@@ -368,9 +368,9 @@ export function ThemeView({ slug }: { slug: string }) {
   if (theme.isError) {
     return (
       <Stack align="flex-start">
-        <LoadError title="Could not load this theme" error={theme.error} onRetry={() => theme.refetch()} />
+        <LoadError title="No se pudo cargar este tema" error={theme.error} onRetry={() => theme.refetch()} />
         <Anchor component={Link} href="/library" size="sm">
-          Back to the library
+          Volver a la biblioteca
         </Anchor>
       </Stack>
     );
@@ -397,7 +397,7 @@ export function ThemeView({ slug }: { slug: string }) {
   return (
     <Stack gap="lg">
       <Anchor component={Link} href="/library" size="sm">
-        ← Library
+        ← Biblioteca
       </Anchor>
       <Group justify="space-between" align="flex-start">
         <Stack gap="xs" maw={900} style={{ flex: 1, minWidth: 0 }}>
@@ -406,12 +406,12 @@ export function ThemeView({ slug }: { slug: string }) {
             <Code>{data.slug}</Code>
             {custom && (
               <span className="cs-pill" data-tone="todo">
-                Yours
+                Tuyo
               </span>
             )}
             {data.extends && (
               <Text size="sm" c="dimmed">
-                based on{' '}
+                basado en{' '}
                 <Anchor component={Link} href={themeHref(data.extends)}>
                   {data.extends}
                 </Anchor>
@@ -420,16 +420,16 @@ export function ThemeView({ slug }: { slug: string }) {
           </Group>
           <Swatches colors={data.manifest.colors ?? {}} size={24} max={24} />
           {data.summary && (
-            <Spoiler maxHeight={66} showLabel="Show more" hideLabel="Show less">
+            <Spoiler maxHeight={66} showLabel="Ver más" hideLabel="Ver menos">
               <Text c="dimmed">{data.summary}</Text>
             </Spoiler>
           )}
           <Group gap="xs">
-            <Text size="sm">To use it, tell your agent: “use the {data.title} theme”</Text>
-            <CopyButton value={`use the ${data.title} theme`}>
+            <Text size="sm">Para usarlo, dile a tu agente: «usa el tema {data.title}»</Text>
+            <CopyButton value={`usa el tema ${data.title}`}>
               {({ copied, copy }) => (
                 <Button size="compact-xs" variant="default" onClick={copy}>
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? 'Copiado' : 'Copiar'}
                 </Button>
               )}
             </CopyButton>
@@ -438,10 +438,10 @@ export function ThemeView({ slug }: { slug: string }) {
         {custom && (
           <Group gap="xs">
             <Button variant="default" onClick={edit.open}>
-              Edit
+              Editar
             </Button>
             <Button variant="default" c="red" onClick={confirm.open}>
-              Delete
+              Eliminar
             </Button>
           </Group>
         )}
@@ -452,7 +452,7 @@ export function ThemeView({ slug }: { slug: string }) {
       {category ? (
         <>
         {/* One filter for the whole theme, as on the open-source dashboard: every tab shows how many of its items match. */}
-        <TextInput placeholder="Filter everything in this theme…" aria-label="Filter every category" maw={360} mb="sm" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
+        <TextInput placeholder="Filtrar todo en este tema…" aria-label="Filtrar todas las categorías" maw={360} mb="sm" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
         <Tabs
           value={category}
           onChange={(value) => value && router.replace(`${themeHref(slug)}?category=${encodeURIComponent(value)}`, { scroll: false })}
@@ -481,19 +481,19 @@ export function ThemeView({ slug }: { slug: string }) {
         </Tabs>
         </>
       ) : (
-        <Text c="dimmed">This theme has no items.</Text>
+        <Text c="dimmed">Este tema no tiene elementos.</Text>
       )}
 
       {custom && <ThemeFormModal opened={editing} onClose={edit.close} editing={data} />}
-      <Modal opened={confirming} onClose={confirm.close} title={`Delete ${data.title}?`}>
+      <Modal opened={confirming} onClose={confirm.close} title={`¿Eliminar ${data.title}?`}>
         <Stack>
-          <Text size="sm">Storyboards that use this theme will stop rendering until they name another one. This cannot be undone.</Text>
+          <Text size="sm">Los storyboards que usan este tema dejarán de renderizarse hasta que indiquen otro. Esto no se puede deshacer.</Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={confirm.close}>
-              Keep it
+              Conservarlo
             </Button>
             <Button color="red" data-danger loading={remove.isPending} onClick={() => remove.mutate()}>
-              Delete theme
+              Eliminar tema
             </Button>
           </Group>
         </Stack>

@@ -11,7 +11,7 @@ keep their own licences. Each licence text sits beside the file it covers.
 | lottie-web 5.12.2 | `library/_shared/vendor/lottie-5.12.2.min.js` | `library/_shared/vendor/lottie-LICENSE.md` |
 | YuNet face detector | `library/models/yunet/` | `library/models/yunet/YUNET-LICENSE` |
 | PP-HumanSeg person segmentation | `library/models/pphumanseg/` | `library/models/pphumanseg/LICENSE` |
-| Fonts | `library/**/fonts/` | `<family>-LICENSE.txt` next to each font file |
+| Fonts | `library/**/fonts/`, `library/_shared/fonts/` | `<family>-LICENSE.txt` next to each font file |
 | Shader transitions adapted from other authors | `library/_shared/shader_transitions.py` | `library/_shared/shader_transitions-NOTICES.md` |
 
 Not bundled, downloaded by `npm run setup` into `.tools/` (git-ignored): the Kokoro voice model, the Whisper speech
@@ -25,9 +25,12 @@ Every sound effect in `library/_shared/sfx/` is synthesized by this project's ow
 
 ## Example and gallery media
 
-The videos in `gallery/` and `examples/` show the project's author, who chose to include them. They are examples, not
-stock footage: the code licence does not give a right to reuse a person's likeness or voice. Product names and looks
-shown in the UI kits (`library/ui/`) belong to their owners and are used to depict those products.
+The example and gallery videos, showcase sheets and voice recordings of the upstream project (ContentSkills by Blotato)
+show its author and carry her voice. The code licence gives no right to a person's likeness or voice, so they are not
+part of Video Studio: `gallery/` ships empty, and `examples/` keeps only text files (storyboards, transcripts, scripts).
+Product names and looks shown in the UI kits (`library/ui/`) belong to their owners and are used to depict those products.
+
+The font files `library/_shared/fonts/` (Alfa Slab One, Bowlby One) keep their own licences, next to each file.
 
 ## The service
 

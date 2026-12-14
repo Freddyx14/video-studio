@@ -2,7 +2,7 @@
   "id": "moments",
   "title": "Effects",
   "summary": "Scripted set pieces, the same in every theme. Unlike a filter (a look over the shot, any length, an amount dial), an effect brings its own content — title, cards, reels, a background — and its own few-second timeline, and takes over the frame while it plays.",
-  "usage": "In a footage storyboard, as an effect entry that spans the moment: {\"name\": \"gta6_poster\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"text\": \"CLAUDE|DID THIS\"}}. Engine: library/_shared/signature.py.",
+  "usage": "In a footage storyboard, as an effect entry that spans the moment: {\"name\": \"cel_poster\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"text\": \"CLAUDE|DID THIS\"}}. Engine: library/_shared/signature.py.",
   "groups": [
     "Hook",
     "Above the head",
@@ -12,10 +12,10 @@
   ],
   "items": [
     {
-      "id": "gta6_poster",
-      "name": "gta6 poster",
+      "id": "cel_poster",
+      "name": "cel poster",
       "group": "Hook",
-      "src": "clips/gta6_poster.mp4",
+      "src": "clips/cel_poster.mp4",
       "portrait": true,
       "description": "A game-cover poster of the person: cel shading on a sunset with a heavy outline, the hook in bold type and a loading spinner, then it snaps live. Options (\"props\"): text (hook lines split with |), label (LOADING), scale (the person's size, 0.6–1)."
     },
@@ -33,7 +33,7 @@
       "group": "Cutaway",
       "src": "clips/reel_flythrough.mp4",
       "portrait": true,
-      "description": "Full-screen cutaway: the shot shrinks into a card, the camera flies through playing reels, they stack into a column and the last card grows back to full screen. Options (\"props\"): clips (folder of reels; sample reels by default), text (titles \"Title::sub|…\"), sub, column (3), count (16), bg, bg2, look (\"gta6\"), seed. Give it 4–6 s."
+      "description": "Full-screen cutaway: the shot shrinks into a card, the camera flies through playing reels, they stack into a column and the last card grows back to full screen. Options (\"props\"): clips (folder of reels; sample reels by default), text (titles \"Title::sub|…\"), sub, column (3), count (16), bg, bg2, look (\"cel\"), seed. Give it 4–6 s."
     },
     {
       "id": "ai_prompt",

@@ -248,8 +248,8 @@ def composite(base,f,plan,read_frame,total):
     result=base.copy();result[y:y+h,x:x+w]=img;return result
 
 
-# ---------------------------------------------------------------- GTA6 theme
-# Appended effects for library/themes/gta6: sunset grades, comic ink and print looks.
+# ---------------------------------------------------------------- Coastal sunset and comic-ink looks
+# Appended effects: sunset grades, comic ink and print looks.
 # Nothing above is changed; `effect` is rebound to a wrapper that handles the new names and
 # hands every other name to the original function. Same contract: stateless, deterministic,
 # zero amount is bit-identical, the source is never modified. Colours are BGR, 0..1.
@@ -381,7 +381,7 @@ _theme_effects.update(_LIGHTS)
 
 
 # ---------------------------------------------------------------- Signature effects: moments and two looks (every theme)
-# The signature footage effects (library/_shared/signature.py): cop_lights, gta6_poster, text_behind_slice,
+# The signature footage effects (library/_shared/signature.py): cop_lights, cel_poster, text_behind_slice,
 # reel_flythrough, color_grade. Registered like lighting. They take options: `props` (the storyboard
 # effect entry's "props", plus the pipeline's `seconds` and `fps`) reaches any effect function marked `takes_props`.
 from signature import SIGNATURE as _SIGNATURE

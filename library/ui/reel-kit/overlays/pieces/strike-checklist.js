@@ -4,7 +4,7 @@ import {clamp, easeOut, easeBack, fadeOut, stage, group, rr, line, text, measure
 // `strike` time a red stroke draws through the word, the box gets a cross and the word dims. No card: it sits on the
 // footage with a soft shadow, like the big title text. Props: items [{label, at, strike}] (seconds into the overlay),
 // x (left), y (top of the first row), size (cap size in px), color, strikeColor. Keep it above the face (y + rows ≤ face top).
-// font / weight: another typeface (e.g. 'Bowlby One', the GTA6 theme's, loaded when a GTA6 piece or caption is in the video);
+// font / weight: another typeface (e.g. 'Bowlby One', which must be loaded in the video);
 // outline: a dark edge in px (0 = none) so white words read on a white wall.
 export const meta = {duration: 2, live: true};
 export const defaults = {items: [{label: 'Apps', at: .05, strike: .35}, {label: 'Editing', at: .6, strike: .9}], x: 150, y: 250, size: 104,

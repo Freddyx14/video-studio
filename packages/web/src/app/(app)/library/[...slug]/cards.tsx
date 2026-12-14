@@ -89,7 +89,7 @@ export function ClipCard({ item, onOpen }: { item: LibraryItem; onOpen: () => vo
           <LoopVideo src={item.previewUrl} play={inView} />
         ) : (
           <Text size="xs" c="dimmed" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
-            {item.group === 'Yours' ? 'No preview: it shows in a video that uses it' : 'Preview unavailable'}
+            {item.group === 'Yours' ? 'Sin vista previa: se ve en un video que lo use' : 'Vista previa no disponible'}
           </Text>
         )}
       </Frame>
@@ -130,7 +130,7 @@ export function PieceCard({ theme, item, onOpen }: { theme: string; item: Librar
           )}
         </Frame>
       )}
-      <Body item={item} tag={item.extra?.shared ? `${item.group ?? 'Shared'} · shared` : null} />
+      <Body item={item} tag={item.extra?.shared ? `${item.group ?? 'Compartido'} · compartido` : null} />
     </Clickable>
   );
 }
@@ -146,7 +146,7 @@ export function CaptionCard({ theme, item, onOpen }: { theme: string; item: Libr
           {inView && (
             <iframe
               src={page(`/embed/caption.html?theme=${encodeURIComponent(theme)}&style=${encodeURIComponent(item.id)}`)}
-              title={`${item.name} caption style`}
+              title={`Estilo de subtítulo ${item.name}`}
               tabIndex={-1}
               allow="autoplay"
               style={{ ...fill, pointerEvents: 'none' }}
@@ -178,7 +178,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 /** A voice: a sample to listen to, what it is, and the script it reads. */
 export function VoiceCard({ item }: { item: LibraryItem }) {
   const extra = (item.extra ?? {}) as Record<string, unknown>;
-  const facts = [extra.voice && `voice: ${String(extra.voice)}`, extra.model, extra.settings, typeof extra.seconds === 'number' && clock(extra.seconds), extra.wpm && `${String(extra.wpm)} words/min`].filter(Boolean).map(String);
+  const facts = [extra.voice && `voz: ${String(extra.voice)}`, extra.model, extra.settings, typeof extra.seconds === 'number' && clock(extra.seconds), extra.wpm && `${String(extra.wpm)} palabras/min`].filter(Boolean).map(String);
   return (
     <Card>
       <Stack gap="xs">
@@ -190,7 +190,7 @@ export function VoiceCard({ item }: { item: LibraryItem }) {
             </span>
           )}
         </Group>
-        {item.previewUrl && <audio src={item.previewUrl} controls preload="none" aria-label={`${item.name} sample`} style={{ width: '100%' }} />}
+        {item.previewUrl && <audio src={item.previewUrl} controls preload="none" aria-label={`Muestra de ${item.name}`} style={{ width: '100%' }} />}
         {facts.length > 0 && (
           <Group gap={6}>
             {facts.map((fact) => (

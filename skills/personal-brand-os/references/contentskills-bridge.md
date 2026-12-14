@@ -22,7 +22,6 @@ A video is a **project** (`contentskills_create_project`), separate from the bra
 | `glass` | Frosted glass cards, rounded UI overlays, clean modern look | `dark-neon` |
 | `futuristic` | Sci-fi cyan line-work, corner brackets, mono readouts | `dark-neon` |
 | `comic` | Print comic: primary colors, halftone dots, thick ink borders | `bold-creator` |
-| `gta6` | Coastal sunset angled panels, inked outlines, punchy color | `bold-creator` |
 | `fashion` | Footage carries everything, one short crisp white word at a time | `editorial-paper` |
 | `lifestyle` | Warm natural tones, relaxed creator storytelling | `editorial-paper` |
 | `lines-of-light` | Dark cinematic glow streaks and light leaks | `dark-neon` |

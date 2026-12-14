@@ -1,10 +1,10 @@
 import type { Approval } from '@contentskills/api-schema';
 
 const LABELS: Record<Approval['state'], { label: string; tone: 'ok' | 'todo' }> = {
-  approved: { label: 'Approved', tone: 'ok' },
-  editing: { label: 'Approved', tone: 'ok' },
-  changed: { label: 'Changed: needs your approval', tone: 'todo' },
-  none: { label: 'Needs your approval', tone: 'todo' },
+  approved: { label: 'Aprobado', tone: 'ok' },
+  editing: { label: 'Aprobado', tone: 'ok' },
+  changed: { label: 'Cambió: necesita tu aprobación', tone: 'todo' },
+  none: { label: 'Necesita tu aprobación', tone: 'todo' },
 };
 
 /** The storyboard page's status pill: green when done, pink when it waits on the user. */
@@ -12,14 +12,14 @@ export function ApprovalBadge({ approval, valid = true, made = false }: { approv
   if (made) {
     return (
       <span className="cs-pill" data-tone="ok">
-        Ready to watch
+        Listo para ver
       </span>
     );
   }
   if (!valid && !approval.approved) {
     return (
       <span className="cs-pill" data-tone="wait">
-        Draft
+        Borrador
       </span>
     );
   }

@@ -15,5 +15,5 @@ export const themePath = name => {
 
 // Shared pieces (library/_shared/common/<category>/pieces/<name>.js, same layout as a theme) are drawn once and worn by
 // every theme: a piece the theme lacks is looked up here, and draws with the theme's `look` (theme.json). A theme's own
-// piece of the same name wins. Theme-only pieces (gta6 panels, the futuristic HUD) stay in their theme.
+// piece of the same name wins. Theme-only pieces (comic panels, the futuristic HUD) stay in their theme.
 export const COMMON = '_shared/common';

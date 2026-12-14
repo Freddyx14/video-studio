@@ -12,18 +12,19 @@ import { Profile } from './profile';
 import { MusicBeds } from './music-beds';
 import { VoiceKey } from './voice-key';
 import { env } from '@/lib/env';
+import { PRODUCT_NAME } from '@contentskills/api-schema';
 
 const keysQuery = queryOptions({
   queryKey: ['api-keys'],
   queryFn: async () => (await unwrap(api.apiKeys.list())).keys,
 });
 
-function Copy({ value, label = 'Copy' }: { value: string; label?: string }) {
+function Copy({ value, label = 'Copiar' }: { value: string; label?: string }) {
   return (
     <CopyButton value={value}>
       {({ copied, copy }) => (
         <Button size="compact-sm" variant="default" onClick={copy}>
-          {copied ? 'Copied' : label}
+          {copied ? 'Copiado' : label}
         </Button>
       )}
     </CopyButton>
@@ -41,12 +42,12 @@ function Account() {
     mutationFn: (displayName: string | null) => unwrap(api.me.update({ body: { displayName } })),
     onSuccess: (user) => {
       queryClient.setQueryData(meQuery.queryKey, user);
-      notifications.show({ message: 'Saved.' });
+      notifications.show({ message: 'Guardado.' });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
   if (me.isPending) return <Skeleton h={120} />;
-  if (me.isError) return <LoadError title="Could not load your account" error={me.error} onRetry={() => me.refetch()} />;
+  if (me.isError) return <LoadError title="No se pudo cargar tu cuenta" error={me.error} onRetry={() => me.refetch()} />;
   const trimmed = name.trim();
   return (
     <Card>
@@ -58,15 +59,15 @@ function Account() {
       >
         <Stack gap="sm">
           <div>
-            <Text fw={700}>Your account</Text>
+            <Text fw={700}>Tu cuenta</Text>
             <Text size="sm" c="dimmed">
-              {me.data.email ?? 'No email on this account'}
+              {me.data.email ?? 'Esta cuenta no tiene correo'}
             </Text>
           </div>
           <Group align="flex-end">
-            <TextInput label="Display name" maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} style={{ flex: 1 }} />
+            <TextInput label="Nombre para mostrar" maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} style={{ flex: 1 }} />
             <Button type="submit" variant="default" loading={save.isPending} disabled={trimmed === (me.data.displayName ?? '')}>
-              Save
+              Guardar
             </Button>
           </Group>
         </Stack>
@@ -107,44 +108,44 @@ function ApiKeys() {
     <Card>
       <Stack gap="sm">
         <div>
-          <Text fw={700}>API keys</Text>
+          <Text fw={700}>Claves de API</Text>
           <Text size="sm" c="dimmed">
-            For agents that cannot sign in through the browser. A key acts as you, except that it cannot approve storyboards or make more keys.
+            Para agentes que no pueden iniciar sesión desde el navegador. Una clave actúa como tú, pero no puede aprobar storyboards ni crear más claves.
           </Text>
         </div>
         {fresh && (
-          <Alert color="green" title="Copy your new key now" withCloseButton onClose={() => setFresh(null)}>
+          <Alert color="green" title="Copia tu clave nueva ahora" withCloseButton onClose={() => setFresh(null)}>
             <Stack gap="xs" align="flex-start">
-              <Text size="sm">It is shown only this once.</Text>
+              <Text size="sm">Solo se muestra esta vez.</Text>
               <Code style={{ overflowWrap: 'anywhere' }}>{fresh}</Code>
-              <Copy value={fresh} label="Copy key" />
+              <Copy value={fresh} label="Copiar clave" />
             </Stack>
           </Alert>
         )}
         <form onSubmit={submit}>
           <Group align="flex-end">
-            <TextInput label="Name" placeholder="Claude Code on my laptop" maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} style={{ flex: 1 }} />
+            <TextInput label="Nombre" placeholder="Claude Code en mi laptop" maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} style={{ flex: 1 }} />
             <Button type="submit" variant="default" loading={create.isPending} disabled={!name.trim()}>
-              Create key
+              Crear clave
             </Button>
           </Group>
         </form>
         {keys.isPending ? (
           <Skeleton h={60} />
         ) : keys.isError ? (
-          <LoadError title="Could not load your keys" error={keys.error} onRetry={() => keys.refetch()} />
+          <LoadError title="No se pudieron cargar tus claves" error={keys.error} onRetry={() => keys.refetch()} />
         ) : keys.data.length === 0 ? (
           <Text size="sm" c="dimmed">
-            You have no API keys.
+            No tienes claves de API.
           </Text>
         ) : (
           <Table.ScrollContainer minWidth={480}>
             <Table verticalSpacing={6}>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Name</Table.Th>
-                  <Table.Th>Key</Table.Th>
-                  <Table.Th>Last used</Table.Th>
+                  <Table.Th>Nombre</Table.Th>
+                  <Table.Th>Clave</Table.Th>
+                  <Table.Th>Último uso</Table.Th>
                   <Table.Th />
                 </Table.Tr>
               </Table.Thead>
@@ -153,20 +154,20 @@ function ApiKeys() {
                   <Table.Tr key={key.id}>
                     <Table.Td style={{ overflowWrap: 'anywhere' }}>{key.name}</Table.Td>
                     <Table.Td ff="monospace">{key.prefix}…</Table.Td>
-                    <Table.Td>{key.lastUsedAt ? when(key.lastUsedAt) : 'Never'}</Table.Td>
+                    <Table.Td>{key.lastUsedAt ? when(key.lastUsedAt) : 'Nunca'}</Table.Td>
                     <Table.Td ta="right">
                       {asking === key.id ? (
                         <Group gap={4} wrap="nowrap" justify="flex-end">
                           <Button size="compact-sm" color="red" data-danger loading={revoke.isPending && revoke.variables === key.id} onClick={() => revoke.mutate(key.id)}>
-                            Revoke
+                            Revocar
                           </Button>
                           <Button size="compact-sm" variant="default" onClick={() => setAsking(null)}>
-                            Keep
+                            Conservar
                           </Button>
                         </Group>
                       ) : (
                         <Button size="compact-sm" variant="default" c="red" onClick={() => setAsking(key.id)}>
-                          Revoke
+                          Revocar
                         </Button>
                       )}
                     </Table.Td>
@@ -193,27 +194,27 @@ export function Settings({
   // "contentskills" unless this site has a name of its own (see page.tsx): then the agent is told the name as well,
   // or it would pick one itself, and the one it picks is "contentskills".
   const command = `claude mcp add --transport http ${connectionName ?? 'contentskills'} ${mcpUrl}`;
-  const ask = connectionName ? `connect to ContentSkills at ${mcpUrl}, and name the connection ${connectionName}` : `connect to ContentSkills at ${mcpUrl}`;
+  const ask = connectionName ? `conéctate a ${PRODUCT_NAME} en ${mcpUrl} y ponle ${connectionName} a la conexión` : `conéctate a ${PRODUCT_NAME} en ${mcpUrl}`;
   const local = Boolean(env.localToken);
   return (
     <Stack gap="lg" maw={760}>
       <div>
-        <Title order={1}>Connect and settings</Title>
-        <Text c="dimmed">Connect your coding agent, then ask it for a video.</Text>
+        <Title order={1}>Conexión y ajustes</Title>
+        <Text c="dimmed">Conecta tu agente de código y luego pídele un video.</Text>
       </div>
       <Card>
         {mcpUrl === null ? (
           // A wrong setting on the site: no address is better than a command that cannot connect.
-          <Alert color="red" title="The address to connect your agent is not set up on this site">
-            Whoever runs this site needs to fix one setting. {mcpProblem}
+          <Alert color="red" title="La dirección para conectar tu agente no está configurada en este sitio">
+            Quien administra este sitio debe corregir un ajuste. {mcpProblem}
           </Alert>
         ) : (
           <Stack gap="sm">
             <div>
-              <Text fw={700}>Connect your agent</Text>
-              <Text size="sm">Tell your agent: “{ask}”. Then ask it for a video.</Text>
+              <Text fw={700}>Conecta tu agente</Text>
+              <Text size="sm">Dile a tu agente: «{ask}». Luego pídele un video.</Text>
               <Text size="sm" c="dimmed">
-                {local ? 'Or add this address to any MCP client yourself. On this computer no key or sign-in is needed.' : 'Or add this address to any MCP client yourself. It will open this site to sign you in.'}
+                {local ? 'O agrega tú mismo esta dirección a cualquier cliente MCP. En esta computadora no hace falta clave ni iniciar sesión.' : 'O agrega tú mismo esta dirección a cualquier cliente MCP. Abrirá este sitio para iniciar tu sesión.'}
               </Text>
             </div>
             <Group gap="xs">
@@ -222,7 +223,7 @@ export function Settings({
             </Group>
             <Text size="sm" c="dimmed">
               {/* The repository carries .mcp.json, so Claude Code opened in that folder offers the connection itself. */}
-              {local ? 'In Claude Code, open the ContentSkills folder and approve the server it offers: the folder carries the connection (.mcp.json). Anywhere else:' : 'In Claude Code:'}
+              {local ? `En Claude Code, abre la carpeta de ${PRODUCT_NAME} y aprueba el servidor que te ofrece: la carpeta ya trae la conexión (.mcp.json). En cualquier otro lugar:` : 'En Claude Code:'}
             </Text>
             <Group gap="xs">
               <Code style={{ overflowWrap: 'anywhere' }}>{command}</Code>

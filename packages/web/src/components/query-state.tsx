@@ -9,7 +9,7 @@ export function LoadError({ title, error, onRetry }: { title: string; error: Err
       <Stack gap="xs" align="flex-start">
         <Text size="sm">{error.message}</Text>
         <Button size="xs" variant="default" onClick={onRetry}>
-          Try again
+          Reintentar
         </Button>
       </Stack>
     </Alert>

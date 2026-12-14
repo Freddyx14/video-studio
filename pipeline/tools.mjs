@@ -22,11 +22,10 @@ export const paths = {
   transcribeModels: join(tools, 'transcribe-models'),
   browser: join(tools, 'browser'),
 };
-/** The three voice-model files, their sources, and the checksums they must match. */
+/** The two voice-model files, their sources, and the checksums they must match. Kokoro v1.0: English, Spanish and more (the v1.1-zh model has only English and Chinese voices). The vocabulary is built into kokoro-onnx. */
 export const voiceModelFiles = [
-  {name: 'kokoro-v1.1-zh.onnx', sha256: '859f9ded9f53be16c24857cdab3254a45da53c3afd5ba6ef134c7de3f822e326', url: 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.1-zh.onnx'},
-  {name: 'voices-v1.1-zh.bin', sha256: '14cb6186c99e4f6016871405f62046c5df863ae27465cbdc4ee08be7dd703acd', url: 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.1-zh.bin'},
-  {name: 'config.json', sha256: 'bc333efa5ce4ceff433c8c8e5d027a1eca0166001e4e4a62bea2d26ff7a46890', url: 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh/resolve/main/config.json'},
+  {name: 'kokoro-v1.0.onnx', sha256: '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5', url: 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx'},
+  {name: 'voices-v1.0.bin', sha256: 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d', url: 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'},
 ];
 
 const need = (path, what) => { if (!existsSync(path)) throw Error(`${what} is not installed. Run:  npm run setup`); return path; };

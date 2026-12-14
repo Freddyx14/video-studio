@@ -43,3 +43,4 @@ export {
   type RouteSpec,
   type Spec,
 } from './route';
+export { PRODUCT_NAME } from './product';

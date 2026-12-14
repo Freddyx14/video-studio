@@ -5,16 +5,17 @@ import './globals.css';
 import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { PRODUCT_NAME } from '@contentskills/api-schema';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: { default: 'ContentSkills', template: '%s · ContentSkills' },
-  description: 'Make short vertical videos with your coding agent.',
+  title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },
+  description: 'Haz videos verticales cortos con tu agente de código.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html lang="es" {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript forceColorScheme="light" />
       </head>

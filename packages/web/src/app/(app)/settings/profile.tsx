@@ -10,14 +10,14 @@ import { api, unwrap } from '@/lib/api';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** The mix settings (audio.* in the pipeline's settings): key, label, default, hint, range. */
 const MIX: [string, string, number, string, number, number][] = [
-  ['music.gain', 'Music level', -15, 'Against the voice', -40, 0],
-  ['music.duck', 'Music dip under speech', 6, 'How far it drops', 0, 20],
-  ['music.max', 'Music at its loudest', -10, 'A ceiling', -40, 0],
-  ['effects.gain', 'Sound effects level', -14, 'Against the voice', -40, 0],
-  ['effects.offset', 'Effects lift', 6, 'Added to each effect', -12, 12],
-  ['effects.duck', 'Effects dip under speech', 4, 'How far they drop', 0, 20],
-  ['effects.max', 'Effects at their loudest', -4, 'A ceiling', -40, 0],
-  ['truePeak', 'Peak limit', -1.5, 'True peak limit, in decibels', -6, 0],
+  ['music.gain', 'Volumen de la música', -15, 'Frente a la voz', -40, 0],
+  ['music.duck', 'Bajada de la música al hablar', 6, 'Cuánto baja', 0, 20],
+  ['music.max', 'Música al máximo', -10, 'Un tope', -40, 0],
+  ['effects.gain', 'Volumen de los efectos de sonido', -14, 'Frente a la voz', -40, 0],
+  ['effects.offset', 'Subida de los efectos', 6, 'Se suma a cada efecto', -12, 12],
+  ['effects.duck', 'Bajada de los efectos al hablar', 4, 'Cuánto bajan', 0, 20],
+  ['effects.max', 'Efectos al máximo', -4, 'Un tope', -40, 0],
+  ['truePeak', 'Límite de picos', -1.5, 'Límite de pico real, en decibelios', -6, 0],
 ];
 
 type Obj = Record<string, any>;
@@ -25,11 +25,11 @@ type Obj = Record<string, any>;
 const settingsQuery = queryOptions({ queryKey: ['settings'], queryFn: () => unwrap(api.settings.get()) });
 
 const ME = [
-  ['name', 'Name', 'Alex Rivera'],
-  ['handle', 'Handle', 'alexmakes'],
-  ['role', 'Role', 'Founder · Example Co'],
-  ['brand', 'Brand', 'Example Co'],
-  ['keyword', 'Comment keyword', 'GUIDE'],
+  ['name', 'Nombre', 'Alex Rivera'],
+  ['handle', 'Usuario', 'alexmakes'],
+  ['role', 'Cargo', 'Fundador · Mi Empresa'],
+  ['brand', 'Marca', 'Mi Empresa'],
+  ['keyword', 'Palabra clave para comentar', 'GUIA'],
 ] as const;
 
 /** Who the user is on screen, and how their videos sound: the open-source `settings/user.json`. */
@@ -74,13 +74,13 @@ export function Profile() {
     },
     onSuccess: (next) => {
       queryClient.setQueryData(settingsQuery.queryKey, next);
-      notifications.show({ message: 'Saved. New videos will use these.' });
+      notifications.show({ message: 'Guardado. Los videos nuevos usarán estos ajustes.' });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
 
   if (settings.isPending) return <Skeleton h={220} />;
-  if (settings.isError) return <LoadError title="Could not load your settings" error={settings.error} onRetry={() => settings.refetch()} />;
+  if (settings.isError) return <LoadError title="No se pudieron cargar tus ajustes" error={settings.error} onRetry={() => settings.refetch()} />;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -91,9 +91,9 @@ export function Profile() {
       <form onSubmit={submit}>
         <Stack gap="sm">
           <div>
-            <Text fw={700}>You, on screen</Text>
+            <Text fw={700}>Tú, en pantalla</Text>
             <Text size="sm" c="dimmed">
-              Pieces that show a name, a handle or a call to action use these.
+              Las piezas que muestran un nombre, un usuario o una llamada a la acción usan estos datos.
             </Text>
           </div>
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
@@ -112,30 +112,30 @@ export function Profile() {
             ))}
           </SimpleGrid>
           <Text fw={700} mt="xs">
-            Sound and captions
+            Sonido y subtítulos
           </Text>
           <SimpleGrid cols={{ base: 1, sm: 3 }}>
-            <NumberInput label="Voice loudness" description="-14 suits most apps (LUFS)" min={-30} max={-5} value={lufs} onChange={setLufs} />
-            <NumberInput label="Lowest caption line" description="Pixels from the top, of 1920" min={800} max={1700} step={10} value={bottom} onChange={setBottom} />
+            <NumberInput label="Volumen de la voz" description="-14 sirve para la mayoría de las apps (LUFS)" min={-30} max={-5} value={lufs} onChange={setLufs} />
+            <NumberInput label="Línea más baja del subtítulo" description="Píxeles desde arriba, de 1920" min={800} max={1700} step={10} value={bottom} onChange={setBottom} />
             <Select
-              label="Voice"
-              description="For videos from a script"
+              label="Voz"
+              description="Para videos hechos desde un guion"
               allowDeselect={false}
               value={provider}
               onChange={(value) => value && setProvider(value)}
               data={[
-                { value: 'kokoro', label: 'Built-in voice' },
-                { value: 'recorded', label: 'My own recording' },
-                { value: 'elevenlabs', label: 'ElevenLabs (your own key)' },
+                { value: 'kokoro', label: 'Voz incluida' },
+                { value: 'recorded', label: 'Mi propia grabación' },
+                { value: 'elevenlabs', label: 'ElevenLabs (con tu propia clave)' },
               ]}
             />
           </SimpleGrid>
           <details>
             <Text component="summary" fw={700} style={{ cursor: 'pointer' }}>
-              Advanced sound
+              Sonido avanzado
             </Text>
             <Text size="sm" c="dimmed" mt={4} mb="sm">
-              The mix: how loud music and sound effects sit against your voice, in decibels. The defaults suit most videos.
+              La mezcla: qué tan fuertes suenan la música y los efectos frente a tu voz, en decibelios. Los valores por defecto sirven para la mayoría de los videos.
             </Text>
             <SimpleGrid cols={{ base: 2, sm: 4 }}>
               {MIX.map(([key, label, , hint, min, max]) => (
@@ -145,7 +145,7 @@ export function Profile() {
           </details>
           <Group>
             <Button type="submit" variant="default" loading={save.isPending}>
-              Save settings
+              Guardar ajustes
             </Button>
           </Group>
         </Stack>

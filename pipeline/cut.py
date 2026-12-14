@@ -1,7 +1,8 @@
 """Plan a clean-up edit of a talking-head recording from its word timings and its sound.
   python pipeline/cut.py <video> <words.json> <plan.json> [--gap 0.3] [--pad-in 0.07] [--pad-out 0.1] [--drop 12-15,40] [--keep 3-4] [--sounds 12.3-12.9]
 Decides which words stay, groups them into segments, and finds each segment's in and out points.
-Dropped automatically: filler words (um, uh…; "like" and "you know" only when set off by commas),
+Dropped automatically: filler words (um, uh, eh, em, mmm…; "like", "you know", "este", "o sea", "bueno", "pues", "¿no?" only when set off by commas),
+spoken restart marks (me equivoqué, de nuevo, otra vez, when said as a phrase of their own),
 stutters (the same word twice in a row) and repeated takes (a phrase started again within a few
 words: the LAST take is kept). --drop / --keep take word numbers (as printed by `npm run cut … --list`)
 for the editor's own decisions. Any silence longer than --gap (default 0.15 s, the user's "keep it tight") between kept
@@ -16,7 +17,7 @@ In and out points are moved to where the sound actually starts and stops (word t
 recogniser are a few hundredths out), padded a little so no word is clipped, then put on whole
 frames. Writes {fps, duration, segments: [{in, out, at, first, last, text}], removed: [...], words: [...]}.
 """
-import json, re, subprocess, sys
+import json, re, subprocess, sys, unicodedata
 from pathlib import Path
 import numpy as np
 
@@ -34,19 +35,38 @@ drop_by_hand, keep_by_hand, tight_by_hand = spans(option('--drop', '', str)), sp
 sounds_by_hand = sorted((a, b) for a, b in (map(float, part.split('-')) for part in filter(None, option('--sounds', '', str).split(','))) if b > a)
 
 words = json.loads(Path(words_file).read_text())['words']
-norm = [re.sub(r"[^a-z0-9']", '', w['text'].lower()) for w in words]
+# Accents and ñ are folded (cómo = como), so Spanish words compare and match the lists below whichever way they were written.
+fold = lambda text: re.sub(r"[^a-z0-9']", '', ''.join(c for c in unicodedata.normalize('NFD', text.lower()) if not unicodedata.combining(c)))
+norm = [fold(w['text']) for w in words]
 n = len(words)
 reason = [None] * n
 
 # ---- what to drop
-FILLERS = {'um', 'umm', 'uh', 'uhh', 'uhm', 'er', 'erm', 'ah', 'hmm', 'mm', 'mhm'}
+FILLERS = {'um', 'umm', 'uh', 'uhh', 'uhm', 'er', 'erm', 'ah', 'hmm', 'mm', 'mhm',
+           'eh', 'ehh', 'ehm', 'em', 'emm', 'mmm', 'mmmm', 'ahm'}        # Spanish hesitations: eh, em, mmm
+# Real Spanish words that are also fillers ("bueno, ..."): dropped only when set off by commas, as "like" is.
+FILLER_WORDS_ES = {('este',), ('pues',), ('bueno',), ('o', 'sea'), ('osea',), ('digamos',)}
+# What a speaker says to mark a mistake: dropped when it stands as a phrase of its own (between commas, or at a sentence's edge).
+RESTART_MARKS = {('me', 'equivoque'), ('me', 'confundi'), ('perdon',), ('de', 'nuevo'), ('otra', 'vez'), ('de', 'nuevo', 'otra', 'vez'), ('otra', 'vez', 'por', 'favor'), ('vuelvo', 'a', 'empezar'), ('empiezo', 'de', 'nuevo'), ('lo', 'repito')}
 SMALL = set("a an the of to in on at by for from with as and or but so if than then that this these those it its it's i you we they he she "
-            "my your our their is are was were be been am do does did have has had will would can could not no all some any each every".split())
+            "my your our their is are was were be been am do does did have has had will would can could not no all some any each every "
+            "el la los las un una unos unas de del al y o pero que se es en con por para lo le les me mi su sus tu es son fue era ha han ya muy mas "
+            "si no como cuando donde esto eso esta este ese yo tu nos te".split())
 comma = lambda i: 0 <= i < n and words[i]['text'].rstrip().endswith((',', '…', '...'))
 for i in range(n):
     if norm[i] in FILLERS: reason[i] = 'filler'
     elif norm[i] == 'like' and comma(i) and (i == 0 or comma(i - 1)): reason[i] = 'filler'          # ", like, "
     elif norm[i] == 'you' and i + 1 < n and norm[i + 1] == 'know' and comma(i + 1) and (i == 0 or comma(i - 1)): reason[i] = reason[i + 1] = 'filler'
+    elif norm[i] == 'no' and words[i]['text'].rstrip().endswith('?') and i and comma(i - 1): reason[i] = 'filler'                     # ", ¿no?"
+    else:
+        # a phrase of 1-4 words: a Spanish filler word set off by commas, or a restart mark standing on its own
+        for size in (4, 3, 2, 1):
+            if i + size > n or any(reason[i:i + size]): continue
+            phrase, last = tuple(norm[i:i + size]), i + size - 1
+            edge = lambda j: j < 0 or words[j]['text'].rstrip().endswith((',', '.', '!', '?', '…', '...', ';', ':'))
+            if phrase in FILLER_WORDS_ES and comma(last) and edge(i - 1) or phrase in RESTART_MARKS and edge(last) and edge(i - 1):
+                for j in range(i, i + size): reason[j] = 'filler'
+                break
 live = [i for i in range(n) if not reason[i]]
 k = 0
 while k < len(live):

@@ -12,14 +12,15 @@ import { projectsQuery } from '@/lib/queries/projects';
 import { env } from '@/lib/env';
 import { authClient } from '@/lib/supabase/browser';
 import { useReviewFocus } from '@/lib/review-focus';
+import { PRODUCT_NAME } from '@contentskills/api-schema';
 
 // Each page has a small line icon, drawn in the colour of its label.
 const LINKS = [
-  { href: '/', label: 'My videos', icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM10 9.5v5l4.5-2.5z' },
-  { href: '/library', label: 'Library', icon: 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z' },
-  { href: '/studio', label: 'Brand Studio', icon: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4' },
-  { href: '/gallery', label: 'Gallery', icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM4 15l4.5-4.5 4 4 2.5-2.5 5 5M15 9h.01' },
-  { href: '/settings', label: 'Connect and settings', icon: 'M5 7h9M18 7h1M5 17h1M10 17h9M16 5v4M8 15v4' },
+  { href: '/', label: 'Mis videos', icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM10 9.5v5l4.5-2.5z' },
+  { href: '/library', label: 'Biblioteca', icon: 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z' },
+  { href: '/studio', label: 'Estudio de marca', icon: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4' },
+  { href: '/gallery', label: 'Galería', icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM4 15l4.5-4.5 4 4 2.5-2.5 5 5M15 9h.01' },
+  { href: '/settings', label: 'Conexión y ajustes', icon: 'M5 7h9M18 7h1M5 17h1M10 17h9M16 5v4M8 15v4' },
 ];
 
 export function SidebarIcon() {
@@ -69,9 +70,9 @@ export function Shell({ children }: { children: ReactNode }) {
     >
       <AppShell.Header hiddenFrom="sm">
         <Group h="100%" px="md" gap="sm">
-          <Burger opened={opened} onClick={toggle} size="sm" aria-label="Menu" />
+          <Burger opened={opened} onClick={toggle} size="sm" aria-label="Menú" />
           <Text component={Link} href="/" fw={800} ff='"Dash Head", "Dash Text", sans-serif' lts="-0.03em" c="var(--cs-ink)" style={{ textDecoration: 'none' }} onClick={close}>
-            ContentSkills
+            {PRODUCT_NAME}
           </Text>
         </Group>
       </AppShell.Header>
@@ -80,11 +81,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <AppShell.Section>
           <Group justify="space-between" align="flex-start" wrap="nowrap">
             <Link href="/" className="cs-brand" onClick={close}>
-              <span>Blotato</span>
-              ContentSkills
+              {PRODUCT_NAME}
             </Link>
-            <Tooltip label="Hide the sidebar">
-              <ActionIcon variant="subtle" color="gray" visibleFrom="sm" aria-label="Hide the sidebar" onClick={() => setHidden(true)}>
+            <Tooltip label="Ocultar el menú lateral">
+              <ActionIcon variant="subtle" color="gray" visibleFrom="sm" aria-label="Ocultar el menú lateral" onClick={() => setHidden(true)}>
                 <SidebarIcon />
               </ActionIcon>
             </Tooltip>
@@ -111,17 +111,17 @@ export function Shell({ children }: { children: ReactNode }) {
         <AppShell.Section grow component={ScrollArea} scrollbars="y" mt={18} mx={-10}>
           <Stack gap={22}>
             <div className="cs-side-list">
-              <h2 className="cs-side-h">My videos</h2>
+              <h2 className="cs-side-h">Mis videos</h2>
               {projects.isPending ? null : projects.isError ? (
                 <Text size="sm" c="dimmed">
-                  Your videos could not be loaded.{' '}
+                  No se pudieron cargar tus videos.{' '}
                   <Anchor component="button" type="button" size="sm" onClick={() => void projects.refetch()}>
-                    Try again
+                    Reintentar
                   </Anchor>
                 </Text>
               ) : mine.length === 0 ? (
                 <Text size="sm" c="dimmed">
-                  No videos yet. Ask your agent to make one.
+                  Aún no tienes videos. Pídele uno a tu agente.
                 </Text>
               ) : (
                 <Stack gap={2}>
@@ -152,7 +152,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {env.localToken ? (
               // Running on the user's own computer: no account, so nothing to sign out of.
               <Text size="xs" c="dimmed">
-                Running on this computer
+                Funcionando en esta computadora
               </Text>
             ) : (
               <>
@@ -160,7 +160,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   {me.data?.displayName ?? me.data?.email ?? ''}
                 </Text>
                 <Button variant="default" size="xs" onClick={signOut} w="fit-content">
-                  Sign out
+                  Cerrar sesión
                 </Button>
               </>
             )}
@@ -170,8 +170,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <AppShell.Main>
         {/* In the review editor the button sits in the page's own header row, so it costs no height here. */}
         {hidden && !reviewing && (
-          <Tooltip label="Show the sidebar">
-            <ActionIcon variant="subtle" color="gray" visibleFrom="sm" size="sm" aria-label="Show the sidebar" onClick={() => setHidden(false)} style={{ position: 'fixed', top: 1, left: 1, zIndex: 5 }}>
+          <Tooltip label="Mostrar el menú lateral">
+            <ActionIcon variant="subtle" color="gray" visibleFrom="sm" size="sm" aria-label="Mostrar el menú lateral" onClick={() => setHidden(false)} style={{ position: 'fixed', top: 1, left: 1, zIndex: 5 }}>
               <SidebarIcon />
             </ActionIcon>
           </Tooltip>

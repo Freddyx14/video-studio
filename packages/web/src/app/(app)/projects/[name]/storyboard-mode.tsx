@@ -83,10 +83,10 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 async function copyForAgent(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    notifications.show({ message: 'Copied' });
+    notifications.show({ message: 'Copiado' });
   } catch {
     // No clipboard access: show it to copy by hand.
-    notifications.show({ title: 'Send this to your agent', message: text, autoClose: false });
+    notifications.show({ title: 'Envíale esto a tu agente', message: text, autoClose: false });
   }
 }
 
@@ -97,7 +97,7 @@ function SceneNote({ project, scene, start, end }: { project: string; scene: str
     mutationFn: () => unwrap(api.marks.add({ params: { name: project }, body: { note, stage: 'storyboard', section: scene, start, end: Math.max(end, start + 0.1) } })),
     onSuccess: async () => {
       setNote('');
-      notifications.show({ message: 'Noted. Your agent will see it.' });
+      notifications.show({ message: 'Anotado. Tu agente lo verá.' });
       await queryClient.invalidateQueries({ queryKey: marksQuery(project).queryKey });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
@@ -109,10 +109,10 @@ function SceneNote({ project, scene, start, end }: { project: string; scene: str
   return (
     <form onSubmit={submit}>
       <Group gap="xs" wrap="wrap">
-        <TextInput aria-label={`Note on scene ${scene}`} placeholder="Type what should change…" maxLength={2000} value={note} onChange={(event) => setNote(event.currentTarget.value)} style={{ flex: 1, minWidth: 160 }} />
+        <TextInput aria-label={`Nota en la escena ${scene}`} placeholder="Escribe qué debería cambiar…" maxLength={2000} value={note} onChange={(event) => setNote(event.currentTarget.value)} style={{ flex: 1, minWidth: 160 }} />
         {note.trim() && (
           <Button type="submit" variant="default" loading={add.isPending}>
-            Add note
+            Agregar nota
           </Button>
         )}
       </Group>
@@ -178,7 +178,7 @@ export function StoryboardMode({ project }: { project: Project }) {
     return () => clearTimeout(timer);
   }, [seenKey]);
   const like = useMutation({
-    mutationFn: (scene: Scene) => unwrap(api.marks.add({ params: { name: project.name }, body: { note: 'Looks good', kind: 'keep', stage: 'storyboard', section: scene.id, start: scene.start, end: Math.max(scene.end, scene.start + 0.1) } })),
+    mutationFn: (scene: Scene) => unwrap(api.marks.add({ params: { name: project.name }, body: { note: 'Se ve bien', kind: 'keep', stage: 'storyboard', section: scene.id, start: scene.start, end: Math.max(scene.end, scene.start + 0.1) } })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey }),
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
@@ -250,23 +250,23 @@ export function StoryboardMode({ project }: { project: Project }) {
   const voice = (project.storyboard as Loose).voice as Loose | undefined;
   const voiceTag =
     project.kind === 'footage'
-      ? 'Your voice, from your recording'
+      ? 'Tu voz, de tu grabación'
       : voice?.recording || voice?.provider === 'recorded'
-        ? 'Your voice'
+        ? 'Tu voz'
         : voice?.provider === 'elevenlabs'
-          ? 'ElevenLabs voice'
+          ? 'Voz de ElevenLabs'
           : made
-            ? 'Built-in voice'
-            : 'Built-in voice · timing is estimated until the video is made';
+            ? 'Voz incluida'
+            : 'Voz incluida · los tiempos son estimados hasta que se haga el video';
   // The live player says which voice it plays; this line is for when it is not there.
   const playerShown = valid && scenes.length > 0 && Boolean(env.previewUrl);
   const failed = jobs.latest('make');
-  const failure = !jobs.active && failed?.status === 'failed' ? ((failed.error ?? '').split('\n').find((line) => /FAIL|Error|failed/i.test(line)) ?? 'It stopped before finishing.').trim().slice(0, 220) : null;
+  const failure = !jobs.active && failed?.status === 'failed' ? ((failed.error ?? '').split('\n').find((line) => /FAIL|Error|failed/i.test(line)) ?? 'Se detuvo antes de terminar.').trim().slice(0, 220) : null;
 
   return (
     <>
       {!valid && (
-        <Alert color="yellow" title={`${problems.length} thing${problems.length === 1 ? '' : 's'} to fix before this can be approved`} mb="lg">
+        <Alert color="yellow" title={`${problems.length} ${problems.length === 1 ? 'cosa por corregir' : 'cosas por corregir'} antes de poder aprobar esto`} mb="lg">
           <List size="sm" spacing={6}>
             {problems.map((problem, index) => (
               <List.Item key={index} style={{ overflowWrap: 'anywhere' }}>
@@ -275,16 +275,16 @@ export function StoryboardMode({ project }: { project: Project }) {
             ))}
           </List>
           <Text size="sm" mt="sm" c="dimmed">
-            Ask your agent to fix these. This page updates when it saves.
+            Pídele a tu agente que las corrija. Esta página se actualiza cuando guarde.
           </Text>
           <Button size="compact-sm" variant="default" mt="xs" onClick={() => void copyForAgent(problems.join('\n'))}>
-            Copy these for my agent
+            Copiar esto para mi agente
           </Button>
         </Alert>
       )}
 
       <Group gap="xs" mb="lg" wrap="wrap">
-        {['Story', 'Pictures', 'Your approval', 'Your video'].map((name, index) => (
+        {['Historia', 'Imágenes', 'Tu aprobación', 'Tu video'].map((name, index) => (
           <span key={name} className="cs-pill" data-tone={done[index] ? 'ok' : 'plain'} data-current={index === step || undefined} aria-current={index === step ? 'step' : undefined}>
             {done[index] ? '✓' : `${index + 1}.`} {name}
           </span>
@@ -304,21 +304,21 @@ export function StoryboardMode({ project }: { project: Project }) {
                 <Text fw={700}>Storyboard</Text>
                 <Text size="sm" c="dimmed">
                   {stills.isError
-                    ? 'The pictures could not be loaded.'
+                    ? 'No se pudieron cargar las imágenes.'
                     : undrawn
                       ? jobs.active
-                        ? 'Drawing one frame per scene…'
-                        : 'One frame per scene, in order, with the graphics planned for it. Not drawn yet.'
+                        ? 'Dibujando un cuadro por escena…'
+                        : 'Un cuadro por escena, en orden, con los gráficos previstos. Aún sin dibujar.'
                       : outdated
                         ? jobs.active
-                          ? 'The storyboard has changed since these were drawn. Drawing them again…'
-                          : 'The storyboard has changed since these were drawn. Press “Draw again” to refresh them.'
-                        : 'One frame per scene, in order, with the graphics planned for it. Nothing is edited until you approve.'}
+                          ? 'El storyboard cambió desde que se dibujaron. Dibujándolos de nuevo…'
+                          : 'El storyboard cambió desde que se dibujaron. Pulsa «Dibujar de nuevo» para actualizarlos.'
+                        : 'Un cuadro por escena, en orden, con los gráficos previstos. No se edita nada hasta que apruebes.'}
                 </Text>
               </div>
               {stills.isError ? (
                 <Button size="compact-sm" variant="default" onClick={() => void stills.refetch()}>
-                  Try again
+                  Reintentar
                 </Button>
               ) : (
                 <Button
@@ -328,11 +328,11 @@ export function StoryboardMode({ project }: { project: Project }) {
                   loading={jobs.start.isPending && (jobs.start.variables?.kind === 'stills' || (jobs.start.variables?.kind === 'frames' && jobs.start.variables.mode === 'scenes'))}
                   onClick={() => jobs.start.mutate(project.kind === 'shots' ? { kind: 'stills' } : { kind: 'frames', mode: 'scenes' })}
                 >
-                  {undrawn ? 'Draw the frames' : 'Draw again'}
+                  {undrawn ? 'Dibujar los cuadros' : 'Dibujar de nuevo'}
                 </Button>
               )}
             </Group>
-            <div className="cs-frames" aria-label="The storyboard, frame by frame">
+            <div className="cs-frames" aria-label="El storyboard, cuadro por cuadro">
               {scenes.map((scene, index) => {
                 const still = stillOf(scene.id);
                 const edits = editsOf(scene);
@@ -341,7 +341,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                     key={scene.id}
                     type="button"
                     data-current={index === current || undefined}
-                    title="Click to see this scene"
+                    title="Haz clic para ver esta escena"
                     onClick={() => {
                       setCurrent(index);
                       player.current?.watch(scene.id, scene.start);
@@ -349,12 +349,12 @@ export function StoryboardMode({ project }: { project: Project }) {
                   >
                     <span className="cs-frames-pic">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {still && <img src={still} alt={`Frame ${index + 1}`} loading="lazy" style={chosenOption(scene)} />}
+                      {still && <img src={still} alt={`Cuadro ${index + 1}`} loading="lazy" style={chosenOption(scene)} />}
                       <b>{index + 1}</b>
                       {project.kind === 'footage' && <i>{clock(scene.start)}</i>}
                     </span>
-                    <span className="cs-frames-line">{scene.line ? `“${scene.line}”` : (scene.title ?? 'No words')}</span>
-                    {edits.length > 0 ? <span className="cs-frames-edit">+ {edits.join(' · ')}</span> : <span className="cs-frames-edit">Just talking</span>}
+                    <span className="cs-frames-line">{scene.line ? `“${scene.line}”` : (scene.title ?? 'Sin palabras')}</span>
+                    {edits.length > 0 ? <span className="cs-frames-edit">+ {edits.join(' · ')}</span> : <span className="cs-frames-edit">Solo hablando</span>}
                   </button>
                 );
               })}
@@ -378,15 +378,15 @@ export function StoryboardMode({ project }: { project: Project }) {
                 <div className="cs-phone">
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture} alt={`Scene ${current + 1}`} style={chosenOption(selected)} />
+                    <img src={picture} alt={`Escena ${current + 1}`} style={chosenOption(selected)} />
                   ) : (
                     <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                       <Text c="var(--cs-on-stage)" size="sm" ta="center">
-                        {stills.isError ? 'The pictures could not be loaded.' : scenes.length === 0 ? 'No scenes yet.' : 'This scene has not been drawn yet. Press “Draw the frames”.'}
+                        {stills.isError ? 'No se pudieron cargar las imágenes.' : scenes.length === 0 ? 'Aún no hay escenas.' : 'Esta escena aún no se ha dibujado. Pulsa «Dibujar los cuadros».'}
                       </Text>
                       {stills.isError && (
                         <Button size="compact-sm" variant="default" onClick={() => void stills.refetch()}>
-                          Try again
+                          Reintentar
                         </Button>
                       )}
                     </Stack>
@@ -398,15 +398,15 @@ export function StoryboardMode({ project }: { project: Project }) {
             <div className="cs-phone">
               {picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={picture} alt={`Scene ${current + 1}`} style={chosenOption(selected)} />
+                <img src={picture} alt={`Escena ${current + 1}`} style={chosenOption(selected)} />
               ) : (
                 <Stack align="center" justify="center" h="100%" p="lg" gap="xs" style={{ position: 'absolute', inset: 0 }}>
                   <Text c="var(--cs-on-stage)" size="sm" ta="center">
-                    {stills.isError ? 'The pictures could not be loaded.' : scenes.length === 0 ? 'No scenes yet.' : 'This scene has not been drawn yet. Press “Draw the frames”.'}
+                    {stills.isError ? 'No se pudieron cargar las imágenes.' : scenes.length === 0 ? 'Aún no hay escenas.' : 'Esta escena aún no se ha dibujado. Pulsa «Dibujar los cuadros».'}
                   </Text>
                   {stills.isError && (
                     <Button size="compact-sm" variant="default" onClick={() => void stills.refetch()}>
-                      Try again
+                      Reintentar
                     </Button>
                   )}
                 </Stack>
@@ -418,9 +418,9 @@ export function StoryboardMode({ project }: { project: Project }) {
         <Stack gap="sm" style={{ flex: 1 }} miw="min(320px, 100%)" maw={760}>
           {scenes.length === 0 ? (
             <Card>
-              <Text fw={600}>This storyboard is empty</Text>
+              <Text fw={600}>Este storyboard está vacío</Text>
               <Text size="sm" c="dimmed">
-                Ask your agent to write it. It will appear here as it saves.
+                Pídele a tu agente que lo escriba. Aparecerá aquí a medida que lo guarde.
               </Text>
             </Card>
           ) : (
@@ -437,8 +437,8 @@ export function StoryboardMode({ project }: { project: Project }) {
                   <button
                     type="button"
                     className="cs-scene-pic"
-                    aria-label={`Watch scene ${index + 1}`}
-                    title="Click to watch this scene"
+                    aria-label={`Ver la escena ${index + 1}`}
+                    title="Haz clic para ver esta escena"
                     onMouseEnter={() => clip && setHovered(scene.id)}
                     onMouseLeave={() => setHovered(null)}
                     onClick={() => {
@@ -448,7 +448,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                   >
                     {clip && hovered === scene.id && <video src={clip} muted loop autoPlay playsInline />}
                     {(asked > 0 || fresh || liked) && (
-                      <em data-tone={asked > 0 ? 'ask' : fresh ? 'new' : 'ok'}>{asked > 0 ? `✎ ${asked} note${asked === 1 ? '' : 's'} to do` : fresh ? 'Updated' : '✓ Looks good'}</em>
+                      <em data-tone={asked > 0 ? 'ask' : fresh ? 'new' : 'ok'}>{asked > 0 ? `✎ ${asked} ${asked === 1 ? 'nota por hacer' : 'notas por hacer'}` : fresh ? 'Actualizada' : '✓ Se ve bien'}</em>
                     )}
                     <b>{index + 1}</b>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -457,12 +457,12 @@ export function StoryboardMode({ project }: { project: Project }) {
                   <Stack gap={8} py="md" pr="md" style={{ flex: 1, minWidth: 0 }} justify="center">
                     {scene.title && <div className="cs-kicker">{scene.title}</div>}
                     <Text fw={600} style={{ overflowWrap: 'anywhere' }}>
-                      {scene.line ? `“${scene.line}”` : <Text span c="dimmed">No words in this scene</Text>}
+                      {scene.line ? `“${scene.line}”` : <Text span c="dimmed">Sin palabras en esta escena</Text>}
                     </Text>
                     {scene.pieces.length > 0 && (
                       <Group gap={6}>
                         {scene.pieces.slice(0, 4).map((piece, n) => (
-                          <span key={n} className="cs-pill" data-tone="plain" title="The graphic drawn in this scene">
+                          <span key={n} className="cs-pill" data-tone="plain" title="El gráfico que se dibuja en esta escena">
                             {piece.split('/').pop()?.replace(/-/g, ' ')}
                           </span>
                         ))}
@@ -477,21 +477,21 @@ export function StoryboardMode({ project }: { project: Project }) {
                           {confirmingNote === mark.id ? (
                             <Group gap={4} wrap="nowrap">
                               <Button size="compact-xs" color="red" data-danger loading={removeNote.isPending && removeNote.variables === mark.id} onClick={() => removeNote.mutate(mark.id)}>
-                                Remove
+                                Eliminar
                               </Button>
                               <Button size="compact-xs" variant="default" onClick={() => setConfirmingNote(null)}>
-                                Keep
+                                Conservar
                               </Button>
                             </Group>
                           ) : (
-                            <ActionIcon size="sm" variant="subtle" color="gray" aria-label="Remove this note" onClick={() => setConfirmingNote(mark.id)}>
+                            <ActionIcon size="sm" variant="subtle" color="gray" aria-label="Eliminar esta nota" onClick={() => setConfirmingNote(mark.id)}>
                               ×
                             </ActionIcon>
                           )}
                         </Group>
                         {(mark.reply || mark.status === 'done') && (
                           <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
-                            ↳ {mark.reply || 'done'}
+                            ↳ {mark.reply || 'hecho'}
                           </Text>
                         )}
                       </div>
@@ -501,12 +501,12 @@ export function StoryboardMode({ project }: { project: Project }) {
                         <SceneNote project={project.name} scene={scene.id} start={scene.start} end={scene.end} />
                       </div>
                       {liked ? (
-                        <Button variant="default" aria-pressed title="Take back “looks good”" loading={removeNote.isPending && removeNote.variables === liked.id} onClick={() => removeNote.mutate(liked.id)}>
-                          👍 Liked
+                        <Button variant="default" aria-pressed title="Quitar «se ve bien»" loading={removeNote.isPending && removeNote.variables === liked.id} onClick={() => removeNote.mutate(liked.id)}>
+                          👍 Te gustó
                         </Button>
                       ) : (
-                        <Button variant="default" aria-label="This scene looks good" title={asked > 0 ? 'Deal with the notes on this scene first' : undefined} disabled={asked > 0} loading={like.isPending && like.variables?.id === scene.id} onClick={() => like.mutate(scene)}>
-                          👍 Looks good
+                        <Button variant="default" aria-label="Esta escena se ve bien" title={asked > 0 ? 'Primero atiende las notas de esta escena' : undefined} disabled={asked > 0} loading={like.isPending && like.variables?.id === scene.id} onClick={() => like.mutate(scene)}>
+                          👍 Se ve bien
                         </Button>
                       )}
                     </Group>
@@ -523,24 +523,24 @@ export function StoryboardMode({ project }: { project: Project }) {
           <Stack gap="sm">
             <Group justify="space-between" align="flex-start">
               <div>
-                <Text fw={700}>Your video at a glance</Text>
+                <Text fw={700}>Tu video de un vistazo</Text>
                 <Text size="sm" c={glanceOld ? 'var(--cs-yellow)' : 'dimmed'}>
                   {!glance.data
-                    ? 'One picture every few seconds, as the video will look.'
+                    ? 'Una imagen cada pocos segundos, tal como se verá el video.'
                     : glanceOld
-                      ? 'These pictures are from an older version of the storyboard. Draw them again to refresh them.'
-                      : `One picture every ${glance.data.step} s, as the video will look. Click one to jump there.`}
+                      ? 'Estas imágenes son de una versión anterior del storyboard. Dibújalas de nuevo para actualizarlas.'
+                      : `Una imagen cada ${glance.data.step} s, tal como se verá el video. Haz clic en una para ir a ese momento.`}
                 </Text>
               </div>
               <Button size="compact-sm" variant="default" disabled={jobs.busy} loading={jobs.start.isPending && jobs.start.variables?.mode === 'strip'} onClick={() => jobs.start.mutate({ kind: 'frames', mode: 'strip' })}>
-                {glance.data ? 'Draw again' : 'Draw it'}
+                {glance.data ? 'Dibujar de nuevo' : 'Dibujarlo'}
               </Button>
             </Group>
             {glance.isError && (
               <Text size="sm" c="red">
-                The pictures could not be loaded.{' '}
+                No se pudieron cargar las imágenes.{' '}
                 <Anchor component="button" type="button" size="sm" onClick={() => void glance.refetch()}>
-                  Try again
+                  Reintentar
                 </Anchor>
               </Text>
             )}
@@ -549,7 +549,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                 {glance.data.frames.map((frame) => (
                   <button key={frame.t} type="button" title={`${frame.t.toFixed(1)} s`} onClick={() => player.current?.seek(frame.t)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={frame.url} alt={`The video at ${frame.t.toFixed(1)} s`} loading="lazy" />
+                    <img src={frame.url} alt={`El video en ${frame.t.toFixed(1)} s`} loading="lazy" />
                     <span>{frame.t.toFixed(1)} s</span>
                   </button>
                 ))}
@@ -571,45 +571,45 @@ export function StoryboardMode({ project }: { project: Project }) {
                   <i />
                 </div>
                 <Text size="xs" c="dimmed">
-                  This can take a few minutes. You can leave this page; it keeps going.
+                  Esto puede tardar unos minutos. Puedes salir de esta página; sigue en marcha.
                 </Text>
               </Stack>
             ) : marks.isError ? (
               <Group gap="sm">
-                <Text fw={600}>Your notes could not be loaded.</Text>
+                <Text fw={600}>No se pudieron cargar tus notas.</Text>
                 <Button size="compact-sm" variant="default" onClick={() => void marks.refetch()}>
-                  Try again
+                  Reintentar
                 </Button>
               </Group>
             ) : !valid ? (
-              <Text fw={600}>Waiting for your agent to fix the storyboard.</Text>
+              <Text fw={600}>Esperando a que tu agente corrija el storyboard.</Text>
             ) : failure ? (
               <Group gap="sm">
-                <Text fw={600}>The video could not be made.</Text>
+                <Text fw={600}>No se pudo hacer el video.</Text>
                 <Button size="compact-sm" variant="default" onClick={() => void copyForAgent(failure)}>
-                  Copy the error for my agent
+                  Copiar el error para mi agente
                 </Button>
               </Group>
             ) : waiting > 0 ? (
               <Text fw={600}>
-                {waiting} note{waiting === 1 ? '' : 's'} for your agent. Send them, and approve once they are done.
+                {waiting} {waiting === 1 ? 'nota' : 'notas'} para tu agente. Envíalas y aprueba cuando estén resueltas.
               </Text>
             ) : made ? (
-              <Text fw={600}>Your video is ready.</Text>
+              <Text fw={600}>Tu video está listo.</Text>
             ) : project.approval.approved ? (
               <Text fw={600}>
-                Approved. Your agent can make the video, or press the button.{' '}
+                Aprobado. Tu agente puede hacer el video, o pulsa el botón.{' '}
                 <Anchor component="button" type="button" size="sm" c="dimmed" underline="always" onClick={() => withdraw.mutate()}>
-                  Withdraw approval
+                  Retirar la aprobación
                 </Anchor>
               </Text>
             ) : (
-              <Text fw={600}>{project.approval.state === 'changed' ? 'This changed after you approved it. Happy with it now?' : 'Happy with every scene?'}</Text>
+              <Text fw={600}>{project.approval.state === 'changed' ? 'Esto cambió después de que lo aprobaste. ¿Estás conforme ahora?' : '¿Estás conforme con todas las escenas?'}</Text>
             )}
           </div>
           {waiting > 0 && !made ? (
-            <Button size="md" w={{ base: '100%', sm: 'auto' }} rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent(storyboardNotesRequest(project.name), 'Send my notes')}>
-              Send my notes to my agent
+            <Button size="md" w={{ base: '100%', sm: 'auto' }} rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent(storyboardNotesRequest(project.name), 'Enviar mis notas')}>
+              Enviar mis notas a mi agente
             </Button>
           ) : (
             <Group gap="xs" wrap="nowrap" w={{ base: '100%', sm: 'auto' }}>
@@ -619,20 +619,20 @@ export function StoryboardMode({ project }: { project: Project }) {
                 visibleFrom="sm"
                 disabled={!valid || makeBlocked || marks.isError}
                 loading={approveAndMake.isPending && approveAndMake.variables === true}
-                title="A half-size video, quicker to make: for a first look."
+                title="Un video a mitad de tamaño, más rápido de hacer: para una primera mirada."
                 onClick={() => approveAndMake.mutate(true)}
               >
-                {project.approval.approved ? 'Quick draft' : 'Approve and make a quick draft'}
+                {project.approval.approved ? 'Borrador rápido' : 'Aprobar y hacer un borrador rápido'}
               </Button>
               <Button size="md" w={{ base: '100%', sm: 'auto' }} disabled={!valid || makeBlocked || marks.isError} loading={approveAndMake.isPending && approveAndMake.variables === false} onClick={() => approveAndMake.mutate(false)}>
-                {made ? 'Make it again' : project.approval.approved ? 'Make the video' : 'Approve and make the video'}
+                {made ? 'Hacerlo de nuevo' : project.approval.approved ? 'Hacer el video' : 'Aprobar y hacer el video'}
               </Button>
             </Group>
           )}
         </Group>
         {waiting > 0 && !made && (
           <Text size="xs" c="dimmed" mt={4}>
-            Buttons marked ⧉ copy a request: paste it into your agent’s chat.
+            Los botones con ⧉ copian un pedido: pégalo en el chat de tu agente.
           </Text>
         )}
       </div>

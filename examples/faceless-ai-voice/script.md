@@ -28,7 +28,7 @@ Owner's rule for this script: no jargon (no repo, GitHub, npm, terminal). Hook i
 ## Fact check
 - Setup: README "npm run setup # once: installs the pipeline's tools", "npm run dashboard".
 - Inputs: AGENTS.md "From a topic or script" and "From footage (a talking head)".
-- Themes: 13 folders in library/themes (comic, editorial, fashion, futuristic, glass, grunge, gta6, historical, horror, lifestyle, lines-of-light, minimal, modern).
+- Themes: 12 folders in library/themes (comic, editorial, fashion, futuristic, glass, grunge, historical, horror, lifestyle, lines-of-light, minimal, modern).
 - Storyboard page: live preview, ✎ Change per scene, "Make my video" button; storyboard rounds have no rendering.
 - Quality check: npm run qa fails captions on the face / outside the safe zone.
 - Notes: review page marks, "Make a new version".

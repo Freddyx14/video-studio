@@ -32,7 +32,7 @@ export function Gallery() {
     enabled: Boolean(base),
     queryFn: async () => {
       const response = await fetch(`${base}/gallery/index.json`);
-      if (!response.ok) throw new Error('The gallery could not be loaded.');
+      if (!response.ok) throw new Error('No se pudo cargar la galería.');
       return ((await response.json()) as { sections?: Section[] }).sections ?? [];
     },
     staleTime: 10 * 60 * 1000,
@@ -42,12 +42,12 @@ export function Gallery() {
   return (
     <Stack gap="xl">
       <div>
-        <Title order={1}>Gallery</Title>
-        <Text c="dimmed">What the library can make. Ask your agent for a video in any of these looks.</Text>
+        <Title order={1}>Galería</Title>
+        <Text c="dimmed">Lo que puede hacer la biblioteca. Pídele a tu agente un video con cualquiera de estos estilos.</Text>
       </div>
       {!base ? (
-        <Alert color="blue" title="The gallery is not set up here">
-          It is served by the preview service, which this installation does not run.
+        <Alert color="blue" title="La galería no está configurada aquí">
+          Lo ofrece el servicio de vista previa, que esta instalación no ejecuta.
         </Alert>
       ) : gallery.isPending ? (
         <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
@@ -56,12 +56,12 @@ export function Gallery() {
           ))}
         </SimpleGrid>
       ) : gallery.isError ? (
-        <LoadError title="Could not load the gallery" error={gallery.error} onRetry={() => gallery.refetch()} />
+        <LoadError title="No se pudo cargar la galería" error={gallery.error} onRetry={() => gallery.refetch()} />
       ) : (
         <>
         <Group gap="md" wrap="wrap">
           <Text size="sm" c="dimmed">
-            {gallery.data.reduce((sum, section) => sum + section.items.filter((item) => isVideo(item.src)).length, 0)} finished videos in {gallery.data.length} sections.
+            {gallery.data.reduce((sum, section) => sum + section.items.filter((item) => isVideo(item.src)).length, 0)} videos terminados en {gallery.data.length} secciones.
           </Text>
           {gallery.data.map((section) => (
             <Anchor key={section.id} href={`#${section.id}`} size="sm">
@@ -76,7 +76,7 @@ export function Gallery() {
                 <Title order={3}>{section.title}</Title>
                 {section.made && (
                   <span className="cs-pill" data-tone="plain">
-                    Made with {section.made}
+                    Hecho con {section.made}
                   </span>
                 )}
               </Group>
