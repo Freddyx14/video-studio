@@ -141,6 +141,15 @@ function moveHistory(project, move) {
   }
 }
 
+/** A video file's own frame rate, as ffmpeg's -r takes it ("30/1"). footage.mp4 and out/cut.mp4 are 30 fps whatever the raw
+ *  take was (npm run footage converts it), so each is re-encoded at its own rate, never the take's: a 24 fps take left
+ *  footage.mp4 at 24 fps after a trim, and the compositor, which reads it frame by frame at 30, ran the picture 25% ahead of the voice. */
+function rateOf(file, fallback) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', file], {encoding: 'utf8'});
+  const rate = (r.stdout ?? '').trim().split(/[\s,]/)[0], [n, d] = rate.split('/').map(Number);
+  return n > 0 && d > 0 ? rate : String(fallback);
+}
+
 export function trim(project, wanted, {make = false, log = console.log} = {}) {
   const result = applyTrim(project, wanted, log);
   if (make) makeAfterTrim(project);
@@ -212,7 +221,7 @@ function applyTrim(project, wanted, log) {
   const footage = join(P, 'footage.mp4');
   if (existsSync(footage)) {
     const ft = join(P, '.trimmed-footage.mp4');
-    run('ffmpeg', ['-v', 'error', '-y', '-i', footage, '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-r', String(fps), '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
+    run('ffmpeg', ['-v', 'error', '-y', '-i', footage, '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-r', rateOf(footage, 30), '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', ft], 'Trimming the footage');
     renameSync(ft, footage);
     const ff = join(P, 'faces.json');
@@ -230,7 +239,7 @@ function applyTrim(project, wanted, log) {
     let n = 1; while (existsSync(join(out, `cut-v${n}.mp4`))) n++;
     copyFileSync(cut, join(out, `cut-v${n}.mp4`)); log(`Kept the previous video as out/cut-v${n}.mp4.`);
     const fin = join(out, '.trimmed.mp4');
-    run('ffmpeg', ['-v', 'error', '-y', '-i', cut, '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-r', String(fps), '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
+    run('ffmpeg', ['-v', 'error', '-y', '-i', cut, '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-r', rateOf(cut, 30), '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', fin], 'Trimming the video');
     renameSync(fin, cut); log(`Trimmed out/cut.mp4 (${after.toFixed(2)} s).`);
     rechunk(project, cut, move, ranges, JSON.parse(readFileSync(sbFile, 'utf8')), log);
