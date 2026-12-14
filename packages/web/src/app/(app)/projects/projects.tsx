@@ -20,7 +20,7 @@ export function Projects() {
   const router = useRouter();
   // A worked example to look around in: a new project, filled by the service with the open-source repo's own example.
   const example = useMutation({
-    mutationFn: async (which: 'faceless-ai-voice' | 'talking-head') => {
+    mutationFn: async (which: 'faceless-ai-voice') => {
       const taken = new Set((projects.data ?? []).map((project) => project.name));
       let name = 'example';
       for (let n = 2; taken.has(name); n++) name = `example-${n}`;

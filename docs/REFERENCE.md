@@ -123,39 +123,36 @@ pencil line art, with the speaker's face (red, keep clear), the app safe zone (b
 side (rejected ones faded, the pick starred); footage storyboards get a panel each time a graphic appears or the
 layout changes, with the words being said. It takes about 20 seconds. Change the storyboard, sketch again, then send it for approval.
 
-The two walkthroughs below are the open-source repository's `examples/`. To open one as a project of the user's own,
+The first walkthrough below is the repository's `examples/faceless-ai-voice/`; the second describes a talking-head edit that is not bundled (the course rebuilds `examples/talking-head/` from its own raw take). To open the example as a project of the user's own,
 create a new, empty project and start `contentskills_start_job {name, kind: "example", example: "faceless-ai-voice"}`
-(or `"talking-head"`); the user can do the same with "Open an example video" on the My videos page. Read them for the
+; the user can do the same with "Open an example video" on the My videos page. Read them for the
 method; each step says how it is done here.
 
 ### Walkthrough: a faceless video with an AI voice (`examples/faceless-ai-voice/`)
 
-A 42-second, five-step how-to with no camera footage: 24 shots, one per spoken phrase, narrated by an AI voice, with a
-small mushroom presenter talking along at the bottom.
+A 25-second how-to in Spanish, "Cómo editar un video con IA sin saber editar", with no camera footage and no person on screen: 6 shots, one per spoken phrase, narrated by the local Kokoro voice.
 
 1. **Script.** The words, with every claim checked against this reference. Short lines, one idea each.
-2. **Look.** A dark Claude-app field, an ivory middle
+2. **Look.** A dark field, an ivory middle
    stretch, one line of caption at the top with the key word highlighted. That is the `minimal` theme (`charcoal` and
-   `claude` modes) plus the Claude app kit (theme `ui/claude`) for the terminal, the prompt and the work log.
-3. **Voice.** One take of the whole script from a paid ElevenLabs voice at 1.1x. In the example a local script
-   (`split-voice.py`) transcribed it, lined the script up with it and cut one clip per shot in the middle of each pause
-   (`"voice": {"provider": "recorded"}`). Here that is job kind `voice` with `"recording"`: upload the take to
-   `voice/` and the job cuts it to the script. The free route is job kind `voice` with no recording: it narrates every shot with Kokoro
-   and gives real word timings too.
+   `claude` modes).
+3. **Voice.** The free local route: job kind `voice` with no recording narrates every shot with Kokoro (the Spanish voice `ef_dora`)
+   and writes real word timings too. A recording of your own works as well: upload it to `voice/` and run job kind `voice` with `"recording"`;
+   it cuts the take to the script (`"voice": {"provider": "recorded"}`).
 4. **Storyboard from a script.** In the example `build-storyboard.mjs` writes the storyboard. Not available in the
    hosted service: build scripts; write the storyboard JSON yourself and save it with `contentskills_save_storyboard`.
    Each shot has its narration, the piece
    that draws it, and beats timed to the word that triggers them (look the word's start up in
    `voice/voice.json`, which the voice job writes; `contentskills_list_files {name, prefix: "voice/"}` links it): a stamp, a tile, a tick. `"lead": 0` makes each cut land on the first word; `"emphasis"` marks
    the caption words; `"camera"` adds a slow push and a kick on stressed words; `"sounds"` puts an effect on each beat.
-5. **Extras.** A music bed goes under the voice with `"music": {"name": "<id>"}` once the user has added one of their own (none ship): `contentskills_add_music`, or "Connect and settings" in the web app. `"presenter": {"name": "mushroom", …}` is the
-   character: its mouth follows the narration, and `room` scales the graphics so they sit above it. The hook's wall of
-   clips is made from the user's own videos (in the example by a local `make-clips.sh`; here, upload the clips to `assets/`).
+5. **Extras.** A music bed goes under the voice with `"music": {"name": "<id>"}` once the user has added one of their own (none ship): `contentskills_add_music`, or "Connect and settings" in the web app. `"presenter"` adds a character whose mouth follows the narration (this example has none).
 6. **Audition and check.** Save the storyboard (the check runs), then job kind `stills`: one image per shot, candidates side by side.
 7. **Project page, approval, make.** The user watches the storyboard on `/projects/<name>`, leaves a note
    on any scene, then presses "Approve and make the video". The `make` job narrates, draws, mixes and runs the quality check.
 
-### Walkthrough: a talking-head video, in and out of a cel-shaded world (`examples/talking-head/`)
+### Walkthrough: a talking-head video, in and out of a cel-shaded world (not bundled)
+
+This describes the method of a talking-head edit. The repository's `examples/talking-head/` holds no footage yet; the course rebuilds it from its own raw take.
 
 One raw take of someone talking to their phone, 80 seconds long, edited down to 36 seconds. The idea
 of the edit: the speaker keeps stepping into a cel-shaded world (sunset grade, a 3D scene behind them that shows
@@ -263,8 +260,7 @@ floats a diagram in part of the frame, and `"cutaway": true` shows it full scree
 and captions carry on. Zooms push in toward the speaker's face, which `faces.json` tracks; they ease
 in and out over `ramp` seconds (0.22), or set `rampIn` / `rampOut` separately — `0` is a hard punch,
 for a zoom that starts or ends on a jump cut.
-`examples/talking-head/` in the open-source repository is the worked example (the talking-head walkthrough above): its
-storyboard uses everything below.
+The talking-head walkthrough above shows everything below in use.
 
 **Layouts: moving the clip itself.** `"layouts"` puts the footage in a window — a card, half the frame,
 a small picture-in-picture, two windows side by side — and animates from one arrangement to the next.

@@ -87,7 +87,7 @@ const startJob = defineTool({
     '"cut" cleans an uploaded raw take (needs "raw"). "footage" prepares a cut take for a talking-head storyboard and writes a starter storyboard. ' +
     'On a finished talking-head video: "patch" re-makes one section after you changed only that section’s storyboard entries (needs "section"), "undo" takes a patch back, "trim" removes stretches (needs "cuts"). ' +
     '"combine" is only the combining step of a make (npm run combine; "partial" / "all"; needs approval). "trial" turns a plain script into a storyboard in a theme (npm run theme-test; create a project named "trial-<theme>" first, then run "voice", "stills" or "make" on it as usual). ' +
-    '"example" fills a new, empty project with one of the two worked examples (a video from a script, or a talking-head edit) to open, change and make: where the open-source repo copies examples/<id> into projects/. ' +
+    '"example" fills a new, empty project with the worked example (a Spanish video from a script, no person on screen, narrated by the local voice) to open, change and make: where the open-source repo copies examples/<id> into projects/. ' +
     '"transcribe" writes word timings of an uploaded recording (needs "file"; read them in "log" or the output file). "qa" runs the quality check on its own and lists its findings in "log". ' +
     '"lean" makes a fast draft of a talking-head video at out/lean/cut.mp4 without touching the real one (no layouts, zooms, effects or shader transitions; no approval needed). "pace" measures a video’s pacing in numbers, to compare a reference with a section of ours (needs "file"). "preview" makes one section as a short clip for a quick look (needs "section"; no approval needed). "frames" draws review stills of a talking-head video. ' +
     '"voice" narrates the script in the user’s usual voice so the preview has sound, or with "recording" cuts their uploaded voiceover to the script. "template" builds the project from a template (needs "template" and "spec"). ' +
@@ -103,7 +103,7 @@ const startJob = defineTool({
       script: Type.Optional(Type.Array(Type.String(), { description: 'For "trial": the script, one spoken line per shot.' })),
       listElevenLabs: Type.Optional(Type.Boolean({ description: 'For "voice": true only lists the voices of the user’s ElevenLabs account, in "log" (npm run voice -- --list-elevenlabs).' })),
       styleName: Type.Optional(Type.String({ description: 'For "style": the name to keep the measured style under (npm run style -- from … --name <name>); default "measured".' })),
-      example: Type.Optional(Type.Union([Type.Literal('faceless-ai-voice'), Type.Literal('talking-head')], { description: 'For "example": which worked example to copy into the (new, empty) project.' })),
+      example: Type.Optional(Type.Literal('faceless-ai-voice', { description: 'For "example": which worked example to copy into the (new, empty) project.' })),
       noCache: Type.Optional(Type.Boolean({ description: 'For "make", "combine" and "patch": true draws every frame again (--no-cache).' })),
       cols: Type.Optional(Type.Integer({ description: 'For "sketch": panels across the sheet (--cols).' })),
       density: Type.Optional(Type.Integer({ description: 'For "clip": device pixels per CSS pixel, 1 to 3 (clip --scale; default 2).' })),

@@ -4,7 +4,7 @@ import { sealSecret } from '@contentskills/shared';
 import { createMemoryStorage, storageKey, type MemoryStorage } from '@contentskills/storage';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -46,7 +46,7 @@ const runCommand: RunCommand = async (command, { pipelineDir: root, onOutput, en
 
 const deps = (): JobDeps => ({ db, storage, pipelineDir, cacheDir: join(pipelineDir, '.worker-cache'), runCommand, builtinThemes: new Set(['glass']), log: { info: () => {}, error: () => {} } });
 
-async function queueJob(kind: 'make' | 'stills' | 'footage' | 'trim' | 'patch' | 'template' | 'clip' | 'style', input: Record<string, unknown> = {}) {
+async function queueJob(kind: 'make' | 'stills' | 'footage' | 'trim' | 'patch' | 'template' | 'clip' | 'style' | 'example', input: Record<string, unknown> = {}) {
   await db.updateTable('jobs').set({ status: 'failed' }).where('status', 'in', ['queued', 'running']).execute();
   const project = await db.selectFrom('projects').select(['revision', 'storyboard', 'plan']).where('id', '=', projectId).executeTakeFirstOrThrow();
   // As the API does on every save: the storyboard of this revision, kept for the job to run.
@@ -87,6 +87,32 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.destroy();
   rmSync(pipelineDir, { recursive: true, force: true });
+});
+
+describe('the worked example', () => {
+  it('copies examples/faceless-ai-voice into a new, empty project and runs no command', async () => {
+    // The repository's own example, as the "Open an example video" button copies it.
+    cpSync(join(__dirname, '../../../examples/faceless-ai-voice'), join(pipelineDir, 'examples/faceless-ai-voice'), { recursive: true });
+    const fresh = await db.insertInto('projects').values({ owner_id: USER, name: 'example', storyboard: JSON.stringify({}) }).returning('id').executeTakeFirstOrThrow();
+    const saved = projectId;
+    projectId = fresh.id;
+    try {
+      behaviour = () => 0;
+      const id = await queueJob('example', { example: 'faceless-ai-voice' });
+      await runJob(deps(), id);
+      const job = await jobRow(id);
+      expect(job).toMatchObject({ status: 'succeeded', error: null });
+      expect(ran).toEqual([]);
+      const row = await db.selectFrom('projects').select('storyboard').where('id', '=', fresh.id).executeTakeFirstOrThrow();
+      const storyboard = row.storyboard as { title: string; voice: { provider: string; voice: string }; shots: unknown[] };
+      expect(storyboard.title).toBe('Cómo editar un video con IA sin saber editar');
+      expect(storyboard.voice).toMatchObject({ provider: 'kokoro', voice: 'ef_dora' });
+      expect(storyboard.shots).toHaveLength(6);
+      expect(JSON.stringify(storyboard)).not.toMatch(/elevenlabs|projects\/faceless-ai-voice\//i);
+    } finally {
+      projectId = saved;
+    }
+  });
 });
 
 describe('a render job', () => {

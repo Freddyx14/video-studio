@@ -43,7 +43,7 @@ export interface JobInput {
   noCheck?: boolean;
   noSound?: boolean;
   replaceWords?: boolean;
-  example?: 'faceless-ai-voice' | 'talking-head';
+  example?: 'faceless-ai-voice';
   cols?: number;
   density?: number;
   styleName?: string;
@@ -222,7 +222,7 @@ export function makeJobService(deps: {
         // The open-source command skips reel looks (they have their own workflow) and says nothing was written.
         return deps.themes?.has(input.theme) === false ? missing(`A trial is for the classic themes (${[...(deps.themes ?? [])].join(', ')}); "${input.theme}" is not one of them.`) : null;
       case 'example':
-        if (!input.example) return missing('Say which example: "faceless-ai-voice" (a video from a script) or "talking-head" (an edit of a clip of someone talking).');
+        if (!input.example) return missing('Say which example: "faceless-ai-voice" (a video from a script, narrated by a local voice).');
         // It writes a whole storyboard: only into a project that has none, so nothing of the user's is replaced.
         return Object.keys(project.storyboard).length === 0 ? null : missing('An example fills a new, empty project. Create one (for example "example") and start the job on it.');
       case 'transcribe':

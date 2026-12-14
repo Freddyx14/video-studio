@@ -24,8 +24,8 @@ const Nullable = <T extends Parameters<typeof Type.Union>[0][number]>(schema: T)
  * `qa`: the quality check on its own: of the finished video, or with `preview` of placement, captions and text before making it.
  * `combine`: only the combining step of a make (no narration, no quality check), with `partial` or `all`; needs approval like `make`.
  * `trial`: the theme trial: turns `script` (one spoken line per shot) into a storyboard in `theme`. The project must be named `trial-<theme>`.
- * `example`: fills a new, empty project with one of the open-source repo's worked examples (`example`: its storyboard,
- * pictures, voice and footage), to open, change and make.
+ * `example`: fills a new, empty project with the open-source repo's worked example (`example`: its storyboard,
+ * pictures and voice), to open, change and make.
  * `pace`: measure a video's pacing in numbers (words per second, how often the picture changes).
  * `frames`: review stills of a talking-head project: one per section, a strip of the whole video, or chosen moments.
  */
@@ -144,7 +144,7 @@ export const jobs = {
         cols: Type.Optional(Type.Integer({ minimum: 1, maximum: 8 })),
         density: Type.Optional(Type.Integer({ minimum: 1, maximum: 3 })),
         /** For `example`: which worked example. */
-        example: Type.Optional(Type.Union([Type.Literal('faceless-ai-voice'), Type.Literal('talking-head')])),
+        example: Type.Optional(Type.Literal('faceless-ai-voice')),
         /** For `transcribe`: make the transcript the project's own word timings (`words.json`). */
         replaceWords: Type.Optional(Type.Boolean()),
         /** For `qa`: check placement, captions and text before the video is made, instead of the finished video. */

@@ -174,7 +174,7 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
     }
     // A worked example of the open-source repo: its folder becomes this project's, as copying examples/<id> into
     // projects/ does there. The storyboard's own references to its old folder are pointed at this one.
-    if (job.kind === 'example' && (job.input.example === 'faceless-ai-voice' || job.input.example === 'talking-head')) {
+    if (job.kind === 'example' && job.input.example === 'faceless-ai-voice') {
       const source = join(deps.pipelineDir, 'examples', job.input.example);
       step = 'Copying the example';
       lap(step);
