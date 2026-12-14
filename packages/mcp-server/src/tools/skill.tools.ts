@@ -1,5 +1,5 @@
 import { Type } from 'typebox';
-import { defineTool, unwrap } from './tool';
+import { defineTool, ToolError, unwrap } from './tool';
 
 const WRITING = `How to follow this playbook in ContentSkills:
 - "brand-brief.md" is the user's brand brief. Read it with contentskills_get_brand_brief and save it with contentskills_save_brand_brief; never write a file.
@@ -52,7 +52,7 @@ const listSkills = defineTool({
   name: 'contentskills_list_skills',
   title: 'List skills',
   description:
-    'Lists the playbooks. Video: "make-video" (the full method for a faceless or talking-head video), "video-rules" (the standing rules: visual plan, pacing, safe zone, approval), "reference" (every storyboard key), "quality-check", and one per hand-made look: "collage", "newsprint", "phosphor". ' +
+    'Lists the playbooks. Video: "make-video" (the full method for a faceless or talking-head video), "video-rules" (the standing rules: visual plan, pacing, safe zone, approval), "reference" (every storyboard key), "quality-check". There is none per look: a look is a theme, and contentskills_get_theme returns its rules. ' +
     'Writing: a brand brief, what to post, writing and grading a post, hooks from 100 proven frameworks, repurposing. Local: AI-generated footage and the brand studio, which run on the user’s machine. ' +
     'Before the first video in a conversation, read "make-video" and "video-rules". When the user asks for any of the others, fetch it with contentskills_get_skill and follow it.',
   input: Type.Object({}, { additionalProperties: false }),
@@ -67,7 +67,14 @@ const getSkill = defineTool({
   input: Type.Object({ id: Type.String({ description: 'Skill id from contentskills_list_skills, for example "post-writer".' }) }, { additionalProperties: false }),
   readOnly: true,
   run: async (input, { api }) => {
-    const skill = unwrap(await api.library.getSkill({ params: { id: input.id } }));
+    const found = await api.library.getSkill({ params: { id: input.id } });
+    // A look is a theme, not a playbook: an agent asked for "the collage skill" is sent to the theme, which holds its rules.
+    if (!found.ok && found.status === 404 && (await api.library.getTheme({ params: { slug: input.id } })).ok) {
+      throw new ToolError(
+        `"${input.id}" is a theme, not a playbook. Read its rules with contentskills_get_theme {"slug": "${input.id}"}; the method for every theme is in the playbooks "make-video" and "video-rules".`,
+      );
+    }
+    const skill = unwrap(found);
     return { id: skill.id, playbook: prefaceFor(skill.kind, skill.id, skill.ported) + skill.body, files: skill.files.map((file) => file.path) };
   },
 });

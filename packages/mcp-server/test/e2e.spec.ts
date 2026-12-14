@@ -140,6 +140,11 @@ describe('writing skills through MCP', () => {
     expect(video.playbook).not.toContain('written for a local checkout');
     expect(video.playbook.length).toBeGreaterThan(15_000);
     expect((await call('contentskills_get_skill', { id: 'video-rules' })).json().playbook).toContain('visual plan');
+    // A look is a theme, not a playbook: asking for one by a theme's name says where its rules are.
+    const look = await call('contentskills_get_skill', { id: 'collage' });
+    expect(look.isError).toBe(true);
+    expect(look.text).toContain('contentskills_get_theme {"slug": "collage"}');
+    expect((await call('contentskills_get_skill', { id: 'no-such-playbook' })).text).toContain('That skill was not found');
     const generate = (await call('contentskills_get_skill', { id: 'generate' })).json();
     expect(generate.playbook).toMatch(/own (machine|computer)/);
     expect(generate.files).toEqual(expect.arrayContaining(['animate.sh', 'models/nano-banana-2.md']));

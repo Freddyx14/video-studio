@@ -132,7 +132,7 @@ describe('settings and style', () => {
 describe('writing skills and the brand brief', () => {
   it('serves the playbooks, written for this service', async () => {
     const listed = await api.library.listSkills();
-    expect(listed.ok && listed.data.skills.map((skill) => skill.id)).toEqual(expect.arrayContaining(['brand-brief', 'content-coach', 'post-writer', 'post-grader', 'viral-hooks', 'repurpose', 'post-scheduler', 'make-video', 'quality-check', 'collage', 'generate', 'personal-brand-os', 'setup', 'video-rules', 'building-a-theme', 'reference', 'automate-instagram', 'automate-youtube', 'automate-linkedin', 'automate-facebook', 'automate-twitter']));
+    expect(listed.ok && listed.data.skills.map((skill) => skill.id)).toEqual(expect.arrayContaining(['brand-brief', 'content-coach', 'post-writer', 'post-grader', 'viral-hooks', 'repurpose', 'post-scheduler', 'make-video', 'quality-check', 'generate', 'personal-brand-os', 'setup', 'video-rules', 'building-a-theme', 'reference', 'automate-instagram', 'automate-youtube', 'automate-linkedin', 'automate-facebook', 'automate-twitter']));
     // This repository's own skills/ are the ones served: they name the service's tools themselves.
     expect(listed.ok && listed.data.skills.find((skill) => skill.id === 'make-video')).toMatchObject({ ported: true });
     const brand = await api.library.getSkill({ params: { id: 'personal-brand-os' } });

@@ -74,6 +74,29 @@ describe('skills', () => {
       for (const other of text.match(/automate-[a-z]+/g) ?? []) expect(walkthroughs, `${id} names ${other}`).toContain(other);
     }
   });
+
+  // A look is a theme. What is particular to it lives in the theme's RULES.md, which the service returns with the
+  // theme. A playbook named after a theme would keep a second copy of its rules, colours and piece list, and go stale.
+  it('serves no playbook named after a theme', () => {
+    const themes = new Set(catalog.all().filter((collection) => collection.kind === 'theme').map((collection) => collection.slug));
+    expect(builtinCatalog.skills.map((skill) => skill.id).filter((id) => themes.has(id))).toEqual([]);
+  });
+
+  // A theme's rules send the agent on to the playbooks that hold the method. One that was renamed or removed would
+  // leave it looking for a playbook that is not there.
+  it('names only playbooks that are served, in each theme\'s rules', () => {
+    const served = new Set(builtinCatalog.skills.map((skill) => skill.id));
+    let named = 0;
+    for (const collection of catalog.all().filter((entry) => entry.kind === 'theme' && entry.rules)) {
+      for (const mention of collection.rules!.matchAll(/(?:playbooks?|skills?) ((?:`[a-z-]+`(?:,? and |, )?)+)|`([a-z-]+)` (?:playbook|skill)\b/g)) {
+        for (const id of [...(mention[1] ?? '').matchAll(/`([a-z-]+)`/g)].map((name) => name[1]!).concat(mention[2] ?? [])) {
+          named += 1;
+          expect(served.has(id), `${collection.slug}: its rules name the playbook ${id}`).toBe(true);
+        }
+      }
+    }
+    expect(named).toBeGreaterThan(0);
+  });
 });
 
 describe('custom themes', () => {
