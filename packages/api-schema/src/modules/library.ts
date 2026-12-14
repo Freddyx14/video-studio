@@ -20,6 +20,9 @@ export type ThemeManifest = Static<typeof ThemeManifest>;
 const CategorySummary = Type.Object({
   id: Type.String(),
   title: Type.String(),
+  /** Spanish display name and one-line description, for the dashboard. */
+  titleEs: Type.Optional(Type.String()),
+  blurb: Type.Optional(Type.String()),
   summary: Nullable(Type.String()),
   usage: Nullable(Type.String()),
   groups: Type.Array(Type.String()),
@@ -32,6 +35,8 @@ export const ThemeSummary = Type.Object({
   kind: Type.Union([Type.Literal('theme'), Type.Literal('kit'), Type.Literal('shared')]),
   source: Type.Union([Type.Literal('builtin'), Type.Literal('custom')]),
   title: Type.String(),
+  titleEs: Type.Optional(Type.String()),
+  blurb: Type.Optional(Type.String()),
   summary: Nullable(Type.String()),
   extends: Nullable(Type.String()),
   colors: Type.Record(Type.String(), Type.String()),
@@ -39,7 +44,7 @@ export const ThemeSummary = Type.Object({
   previewUrl: Nullable(Type.String()),
   /** Whether a custom theme built on this one repaints its pieces. When false, only shared pieces, fonts and the frame change. */
   recolorable: Type.Boolean(),
-  categories: Type.Array(Type.Object({ id: Type.String(), title: Type.String(), count: Type.Integer() })),
+  categories: Type.Array(Type.Object({ id: Type.String(), title: Type.String(), titleEs: Type.Optional(Type.String()), count: Type.Integer() })),
 });
 export type ThemeSummary = Static<typeof ThemeSummary>;
 
@@ -48,6 +53,8 @@ export const ThemeDetail = Type.Object({
   kind: ThemeSummary.properties.kind,
   source: ThemeSummary.properties.source,
   title: Type.String(),
+  titleEs: Type.Optional(Type.String()),
+  blurb: Type.Optional(Type.String()),
   summary: Nullable(Type.String()),
   extends: Nullable(Type.String()),
   /** The settings as they render, with the parent's filled in. */

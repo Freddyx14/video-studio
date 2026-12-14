@@ -27,7 +27,7 @@ function ThemeCard({ theme }: { theme: ThemeSummary }) {
       <Stack gap="xs" p="md" style={{ flex: 1 }}>
         <Group justify="space-between" wrap="nowrap" align="flex-start">
           <Text fw={600} truncate>
-            {theme.title}
+            {theme.titleEs ?? theme.title}
           </Text>
           {theme.source === 'custom' && (
             <span className="cs-pill" data-tone="todo" style={{ flexShrink: 0 }}>
@@ -37,7 +37,7 @@ function ThemeCard({ theme }: { theme: ThemeSummary }) {
         </Group>
         <Swatches colors={theme.colors} />
         <Text size="sm" c="dimmed" lineClamp={3} style={{ flex: 1 }}>
-          {theme.summary ?? 'Sin descripción.'}
+          {theme.blurb ?? theme.summary ?? 'Sin descripción.'}
         </Text>
         <Text size="xs" c="dimmed">
           {total} elementos{theme.extends ? ` · basado en ${theme.extends}` : ''}

@@ -173,6 +173,8 @@ export function resolveCustomTheme(theme: CustomTheme, base: Collection): Collec
     slug: theme.slug,
     kind: 'theme',
     title: theme.title,
+    titleEs: undefined,
+    blurb: theme.summary ? undefined : base.blurb,
     summary: theme.summary ?? base.summary,
     extends: base.slug,
     manifest,

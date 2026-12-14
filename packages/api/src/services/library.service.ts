@@ -42,6 +42,7 @@ export interface LibraryService {
 const categorySummary = (category: LibraryCategory): CategorySummary => ({
   id: category.id,
   title: category.title,
+  ...(category.titleEs ? { titleEs: category.titleEs, blurb: category.blurb } : {}),
   summary: category.summary,
   usage: category.usage,
   groups: category.groups,
@@ -61,11 +62,13 @@ const summary = (collection: Collection, source: ThemeSummary['source'], assetsU
   kind: collection.kind,
   source,
   title: collection.title,
+  ...(collection.titleEs ? { titleEs: collection.titleEs } : {}),
+  ...(collection.blurb ? { blurb: collection.blurb } : {}),
   summary: collection.summary,
   extends: collection.extends,
   colors: collection.manifest.colors ?? {},
   recolorable: collection.recolorable,
-  categories: collection.categories.map(({ id, title, items }) => ({ id, title, count: items.length })),
+  categories: collection.categories.map(({ id, title, titleEs, items }) => ({ id, title, ...(titleEs ? { titleEs } : {}), count: items.length })),
 });
 
 const detail = (collection: Collection, own: CustomTheme | null): ThemeDetail => ({
@@ -73,6 +76,8 @@ const detail = (collection: Collection, own: CustomTheme | null): ThemeDetail =>
   kind: collection.kind,
   source: own ? 'custom' : 'builtin',
   title: collection.title,
+  ...(collection.titleEs ? { titleEs: collection.titleEs } : {}),
+  ...(collection.blurb ? { blurb: collection.blurb } : {}),
   summary: collection.summary,
   extends: collection.extends,
   manifest: collection.manifest,
@@ -122,7 +127,7 @@ export function makeLibraryService(deps: {
     const moments = sharedCategory('signature');
     if (moments) {
       const at = categories.findIndex((category) => category.id === 'effects');
-      const entry = { ...moments, id: 'moments', title: 'Effects' };
+      const entry = { ...moments, id: 'moments', title: 'Effects', titleEs: 'Efectos' };
       categories = at >= 0 ? [...categories.slice(0, at), entry, ...categories.slice(at)] : [entry, ...categories];
     }
     const voices = sharedCategory('voiceover');

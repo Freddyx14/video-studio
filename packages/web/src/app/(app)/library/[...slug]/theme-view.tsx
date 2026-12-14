@@ -226,9 +226,9 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
 
   return (
     <Stack>
-      {items.data?.category.summary && (
+      {(items.data?.category.blurb ?? items.data?.category.summary) && (
         <Text size="sm" c="dimmed" maw={900}>
-          {items.data.category.summary}
+          {items.data.category.blurb ?? items.data.category.summary}
         </Text>
       )}
       {items.data?.category.usage && (
@@ -402,7 +402,7 @@ export function ThemeView({ slug }: { slug: string }) {
       <Group justify="space-between" align="flex-start">
         <Stack gap="xs" maw={900} style={{ flex: 1, minWidth: 0 }}>
           <Group gap="sm">
-            <Title order={1}>{data.title}</Title>
+            <Title order={1}>{data.titleEs ?? data.title}</Title>
             <Code>{data.slug}</Code>
             {custom && (
               <span className="cs-pill" data-tone="todo">
@@ -419,9 +419,9 @@ export function ThemeView({ slug }: { slug: string }) {
             )}
           </Group>
           <Swatches colors={data.manifest.colors ?? {}} size={24} max={24} />
-          {data.summary && (
+          {(data.blurb ?? data.summary) && (
             <Spoiler maxHeight={66} showLabel="Ver más" hideLabel="Ver menos">
-              <Text c="dimmed">{data.summary}</Text>
+              <Text c="dimmed">{data.blurb ?? data.summary}</Text>
             </Spoiler>
           )}
           <Group gap="xs">
@@ -461,7 +461,7 @@ export function ThemeView({ slug }: { slug: string }) {
           <Tabs.List mb="md">
             {tabs.map((entry) => (
               <Tabs.Tab key={entry.id} value={entry.id} rightSection={<MatchCount slug={slug} categories={entry.members} search={debounced} total={entry.count} />}>
-                {entry.title}
+                {entry.titleEs ?? entry.title}
               </Tabs.Tab>
             ))}
           </Tabs.List>

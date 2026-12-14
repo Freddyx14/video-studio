@@ -1,0 +1,227 @@
+{
+  "_nota": "Textos en español solo para la interfaz. El agente sigue leyendo los textos originales (summary) del catálogo.",
+  "collections": {
+    "modern": {
+      "title": "Moderno",
+      "blurb": "Apertura rápida sobre fondo casi negro, con tiras y una palabra enorme en blanco. Ideal para reels con ritmo."
+    },
+    "minimal": {
+      "title": "Minimalista",
+      "blurb": "Lanzamiento de producto sereno: un objeto al centro y una línea arriba. Ideal para explicar un producto."
+    },
+    "editorial": {
+      "title": "Editorial",
+      "blurb": "Granate y crema con letras gruesas y un acento dorado. Ideal para reels con alguien hablando a cámara."
+    },
+    "glass": {
+      "title": "Cristal",
+      "blurb": "Tarjetas de vidrio esmerilado flotando sobre el video. Ideal para ediciones profesionales hablando a cámara."
+    },
+    "fashion": {
+      "title": "Moda",
+      "blurb": "Una palabra blanca a la vez, que aparece letra por letra sobre el video. Ideal para videos de moda y estilo."
+    },
+    "futuristic": {
+      "title": "Futurista",
+      "blurb": "Interfaz de ciencia ficción con líneas finas brillantes y datos en cian y magenta. Ideal para tecnología."
+    },
+    "comic": {
+      "title": "Cómic",
+      "blurb": "Página de historieta con viñetas de colores y globos de diálogo. Ideal para humor y contenido ligero."
+    },
+    "lifestyle": {
+      "title": "Estilo de vida",
+      "blurb": "Look luminoso y fresco en verde menta y hoja, con collages de fotos. Ideal para bienestar, viajes y rutinas."
+    },
+    "historical": {
+      "title": "Histórico",
+      "blurb": "Documental de archivo con fotos en blanco y negro sobre papel rasgado. Ideal para historia y biografías."
+    },
+    "grunge": {
+      "title": "Grunge",
+      "blurb": "Cartel callejero rasgado y fotocopiado, en negro, rojo y lima. Ideal para música y contenido con actitud."
+    },
+    "horror": {
+      "title": "Terror",
+      "blurb": "Títulos de película de terror sobre fondo oscuro, con niebla y grano. Ideal para historias de miedo y crimen."
+    },
+    "lines-of-light": {
+      "title": "Líneas de luz",
+      "blurb": "Finas líneas de luz sobre fondo oscuro que dibujan las ideas. Ideal para explicar causas y resultados."
+    },
+    "psychedelic": {
+      "title": "Psicodélico",
+      "blurb": "Cartel de luz negra con arte pintado y letras de neón. Ideal para música, arte y contenido onírico."
+    },
+    "chalkboard": {
+      "title": "Pizarra",
+      "blurb": "Pizarra verde escrita a mano con tiza blanca y de colores. Ideal para explicaciones rápidas y clases."
+    },
+    "tech": {
+      "title": "Tecnología",
+      "blurb": "Tarjetas de vidrio oscuro, números grandes y movimiento elástico. Ideal para datos y productos digitales."
+    },
+    "collage": {
+      "title": "Collage",
+      "blurb": "Collage de revista hecho a mano, con letras recortadas, cinta y flechas. Ideal para contenido creativo."
+    },
+    "newsprint": {
+      "title": "Periódico",
+      "blurb": "Papel de periódico con tinta negra y un solo acento rojo. Ideal para noticias, datos y análisis."
+    },
+    "phosphor": {
+      "title": "Fósforo",
+      "blurb": "Terminal nocturna en negro y verde lima, con datos en letra monoespaciada. Ideal para código y tecnología."
+    },
+    "blank": {
+      "title": "En blanco",
+      "blurb": "Punto de partida para crear tu propio tema: lienzo oscuro liso, una tipografía y subtítulos básicos."
+    },
+    "ui/bad-good-great": {
+      "title": "Malo, bueno, genial",
+      "blurb": "Piezas para un ranking de tres niveles sobre un video con alguien hablando a cámara."
+    },
+    "ui/chatgpt": {
+      "title": "App de ChatGPT",
+      "blurb": "Pantallas de la app móvil de ChatGPT para mostrar en el video."
+    },
+    "ui/claude": {
+      "title": "App de Claude",
+      "blurb": "Pantallas de la app de Claude para mostrar en el video, en modo oscuro."
+    },
+    "ui/instagram": {
+      "title": "Pantallas tipo Instagram",
+      "blurb": "Pantallas genéricas estilo Instagram, como comentarios y mensajes, sobre un video hablando a cámara."
+    },
+    "ui/reaction-demo": {
+      "title": "Reacción y demostración",
+      "blurb": "Palabras en pantalla para un video corto de reacción, la app en uso y el resultado."
+    },
+    "ui/reel-kit": {
+      "title": "Kit de reels",
+      "blurb": "Tarjetas claras para reels hablando a cámara, con el fondo del tema."
+    },
+    "ui/watchlist": {
+      "title": "Lista para ver",
+      "blurb": "Piezas para un video de recomendaciones: una ventana de video con título y subtítulos."
+    },
+    "shared": {
+      "title": "Compartido",
+      "blurb": "Piezas, efectos, sonidos y voces que sirven en todos los temas."
+    }
+  },
+  "categories": {
+    "captions": {
+      "title": "Subtítulos",
+      "blurb": "Estilos de subtítulos para el texto que habla la persona."
+    },
+    "d3": {
+      "title": "Gráficos",
+      "blurb": "Gráficos de datos animados, como barras, líneas y mapas."
+    },
+    "effects": {
+      "title": "Filtros",
+      "blurb": "Filtros que cambian el aspecto de la imagen."
+    },
+    "fonts": {
+      "title": "Tipografías",
+      "blurb": "Las letras que usa el tema."
+    },
+    "lottie": {
+      "title": "Animaciones Lottie",
+      "blurb": "Pequeñas animaciones vectoriales listas para poner en el video."
+    },
+    "overlays": {
+      "title": "Superposiciones",
+      "blurb": "Gráficos transparentes que se colocan encima del video."
+    },
+    "text": {
+      "title": "Animaciones de texto",
+      "blurb": "Formas de hacer aparecer y mover el texto en pantalla."
+    },
+    "three": {
+      "title": "Escenas 3D",
+      "blurb": "Escenas en tres dimensiones con el estilo del tema."
+    },
+    "transitions": {
+      "title": "Transiciones",
+      "blurb": "Cortes animados para pasar de una escena a otra."
+    },
+    "scenes": {
+      "title": "Escenas",
+      "blurb": "Escenas completas con el estilo del tema."
+    },
+    "hud": {
+      "title": "Superposiciones",
+      "blurb": "Gráficos de interfaz transparentes para poner sobre el video."
+    },
+    "art": {
+      "title": "Arte",
+      "blurb": "Imágenes y fondos pintados del tema."
+    },
+    "edit-fx": {
+      "title": "Efectos de edición",
+      "blurb": "Looks de pantalla completa que se aplican a un tramo del video."
+    },
+    "element-fx": {
+      "title": "Efectos generales",
+      "blurb": "Efectos que se ven igual en cualquier video y no dependen del tema."
+    },
+    "music": {
+      "title": "Música de fondo",
+      "blurb": "Pistas de música para acompañar el video. Aquí puedes añadir las tuyas."
+    },
+    "overlay-fx": {
+      "title": "Efectos superpuestos",
+      "blurb": "Efectos que se ponen sobre el video, como brillos y movimiento de cámara."
+    },
+    "sfx": {
+      "title": "Efectos de sonido",
+      "blurb": "Sonidos cortos que sirven en todos los temas."
+    },
+    "signature": {
+      "title": "Efectos especiales",
+      "blurb": "Momentos especiales ya preparados, iguales en todos los temas."
+    },
+    "moments": {
+      "title": "Efectos",
+      "blurb": "Momentos especiales ya preparados, iguales en todos los temas."
+    },
+    "voiceover": {
+      "title": "Locución",
+      "blurb": "Voces para narrar el video, generadas en tu equipo."
+    },
+    "presenters": {
+      "title": "Presentadores",
+      "blurb": "Un personaje que habla al pie del video siguiendo la narración."
+    },
+    "ui/bad-good-great/overlays": {
+      "title": "Malo, bueno, genial",
+      "blurb": "Fichas para clasificar algo en tres niveles."
+    },
+    "ui/chatgpt/overlays": {
+      "title": "Pantallas de ChatGPT",
+      "blurb": "Pantallas de la app de ChatGPT para mostrar en el video."
+    },
+    "ui/claude/overlays": {
+      "title": "Pantallas de Claude",
+      "blurb": "Pantallas de la app de Claude para mostrar en el video."
+    },
+    "ui/instagram/overlays": {
+      "title": "Pantallas tipo Instagram",
+      "blurb": "Efectos estilo Instagram, transparentes, sobre un video hablando a cámara."
+    },
+    "ui/reaction-demo/overlays": {
+      "title": "Reacción y demostración",
+      "blurb": "Las palabras en pantalla de un video de reacción, demostración y resultado."
+    },
+    "ui/reel-kit/overlays": {
+      "title": "Tarjetas del kit de reels",
+      "blurb": "Tarjetas claras para reels hablando a cámara."
+    },
+    "ui/watchlist/overlays": {
+      "title": "Lista para ver",
+      "blurb": "Piezas de un video de recomendaciones con una ventana de video."
+    }
+  }
+}

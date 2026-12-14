@@ -21,6 +21,10 @@ const subdirs = (dir) =>
     .map((entry) => entry.name)
     .sort();
 
+// Spanish display text for the web UI only (library/i18n/es.json). The English title/summary stay as the agent reads them.
+const esFile = join(libraryDir, 'i18n/es.json');
+const es = existsSync(esFile) ? readJson(esFile) : { collections: {}, categories: {} };
+
 const KNOWN = new Set(['id', 'name', 'family', 'title', 'group', 'description', 'note', 'prompt', 'piece', 'src', 'file', 'sample']);
 
 /** One catalog entry, whatever its original spelling, in the shared item shape. */
@@ -42,14 +46,16 @@ function normaliseItem(raw, categoryPath) {
   };
 }
 
-function readCategory(categoryPath, id) {
+function readCategory(categoryPath, id, owner = null) {
   const file = join(libraryDir, categoryPath, 'catalog.json');
   if (!existsSync(file)) return null;
   const raw = readJson(file);
   const list = Array.isArray(raw) ? raw : (raw.items ?? raw.images ?? raw.voices ?? []);
+  const spanish = (owner && es.categories[`${owner}/${id}`]) || es.categories[id];
   return {
     id,
     title: (!Array.isArray(raw) && raw.title) || id,
+    ...(spanish ? { titleEs: spanish.title, blurb: spanish.blurb } : {}),
     summary: (!Array.isArray(raw) && (raw.summary ?? raw.note)) || null,
     usage: (!Array.isArray(raw) && raw.usage) || null,
     groups: (!Array.isArray(raw) && raw.groups) || [],
@@ -69,6 +75,7 @@ function readCollection(path, slug, kind) {
     slug,
     kind,
     title: title ?? slug,
+    ...(es.collections[slug] ? { titleEs: es.collections[slug].title, blurb: es.collections[slug].blurb } : {}),
     summary: summary ?? null,
     extends: typeof manifest.extends === 'string' ? manifest.extends : null,
     reel: manifest.reel === true,
@@ -80,7 +87,7 @@ function readCollection(path, slug, kind) {
     manifest: rest,
     rules: existsSync(rulesFile) ? readFileSync(rulesFile, 'utf8') : null,
     categories: subdirs(dir)
-      .map((name) => readCategory(posix.join(path, name), name))
+      .map((name) => readCategory(posix.join(path, name), name, slug))
       .filter(Boolean),
   };
 }
@@ -111,6 +118,7 @@ function presenters() {
   return {
     id: 'presenters',
     title: 'Presenters',
+    ...(es.categories.presenters ? { titleEs: es.categories.presenters.title, blurb: es.categories.presenters.blurb } : {}),
     summary: 'A character that talks along at the bottom of a video made from a script. Its mouth follows the narration.',
     usage: 'In the storyboard: "presenter": {"name": "<id>"}. Its "room" scales the graphics so they sit above it.',
     groups: [],
@@ -121,6 +129,7 @@ const shared = {
   slug: 'shared',
   kind: 'shared',
   title: 'Shared',
+  ...(es.collections.shared ? { titleEs: es.collections.shared.title, blurb: es.collections.shared.blurb } : {}),
   summary: 'Pieces, effects, sounds and voices available in every theme.',
   extends: null,
   reel: false,

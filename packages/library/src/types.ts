@@ -15,6 +15,9 @@ export interface LibraryItem {
 export interface LibraryCategory {
   id: string;
   title: string;
+  /** Spanish display name and one-line description, for the web UI only. */
+  titleEs?: string;
+  blurb?: string;
   summary: string | null;
   usage: string | null;
   groups: string[];
@@ -39,6 +42,9 @@ export interface Collection {
   slug: string;
   kind: CollectionKind;
   title: string;
+  /** Spanish display name and one-line description, for the web UI only. */
+  titleEs?: string;
+  blurb?: string;
   summary: string | null;
   extends: string | null;
   reel: boolean;
