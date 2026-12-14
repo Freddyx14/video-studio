@@ -244,16 +244,22 @@ def main():
     trim = 0.
     with tempfile.TemporaryDirectory() as tmp:
         mixed = Path(tmp) / 'mix.wav'
-        for attempt in range(16):
-            total = voice + (effects * 10 ** (trim / 20))[:, None]
+        def write(total):
             with wave.open(str(mixed), 'wb') as w:                    # 24-bit, so the voice is not requantised before the one encode
                 w.setnchannels(channels); w.setsampwidth(3); w.setframerate(rate)
                 ints = np.clip(np.rint(total * 8388607), -8388608, 8388607).astype('<i4')
                 w.writeframes(ints.view(np.uint8).reshape(-1, 4)[:, :3].tobytes())
+        # The voice alone, through the same AAC encode: sharp speech can overshoot by a few dB there, and that peak is the
+        # voice's own, so it must not be blamed on the effects (they were once turned down 36 dB chasing it).
+        write(voice); alone = Path(tmp) / 'voice.m4a'
+        run(['ffmpeg', '-v', 'error', '-y', '-i', str(mixed), '-c:a', 'aac', '-b:a', '192k', str(alone)])
+        voice_enc_peak = max(voice_peak, loudness(alone)[1])
+        for attempt in range(16):
+            write(voice + (effects * 10 ** (trim / 20))[:, None])
             run(['ffmpeg', '-v', 'error', '-y', '-i', source, '-i', str(mixed), '-map', '0:v?', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output])
             mix_lufs, mix_peak = loudness(output)
             # only what the effects and music add counts: a peak that is the voice's own is not fixed by turning them down
-            over = max(mix_peak - max(CEILING, voice_peak + .6), mix_lufs - ref_lufs - HEADROOM)
+            over = max(mix_peak - max(CEILING, voice_enc_peak + .6), mix_lufs - ref_lufs - HEADROOM)
             if over <= 0 or trim <= -36: break
             trim -= max(1., over + .5)
     # the balance, measured against the speaking level: music in the gaps and under the words, the loudest effect
@@ -266,7 +272,7 @@ def main():
         levels['musicLoudnessLU'] = round(lufs_of(b, rate) - ref_lufs, 1)       # as heard, against the voice
     if placed: levels['loudestEffect'] = db(loudest(fx_only * duck * g, rate))
     note = ''
-    if mix_peak > CEILING: note = f' The voice alone peaks at {voice_peak} dBTP in the source, so the ceiling of {CEILING} dBTP cannot be met by turning the effects down; the voice was left alone.'
+    if mix_peak > CEILING: note = f' The voice alone peaks at {voice_enc_peak} dBTP once encoded, so the ceiling of {CEILING} dBTP cannot be met by turning the effects down; the voice was left alone.'
     report = {'voiceLufs': voice_lufs, 'voiceTruePeak': voice_peak, 'mixLufs': mix_lufs, 'truePeak': mix_peak, 'busTrim': round(trim, 2), 'sounds': len(placed),
               'duckedSeconds': ducked, 'levelsVsVoice': levels, 'note': note.strip()}
     if plan.get('report'): Path(plan['report']).write_text(json.dumps(report, indent=1) + '\n')
