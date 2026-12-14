@@ -1,5 +1,5 @@
 import type { CatalogIndex } from './catalog';
-import type { Collection, CustomTheme, LibraryCategory, LibraryItem, ThemeManifest } from './types';
+import type { Collection, CustomTheme, CustomThemeItem, LibraryCategory, LibraryItem, ThemeManifest } from './types';
 
 /** Categories a custom piece may join: the ones the renderer loads pieces from. */
 export const PIECE_CATEGORIES = ['overlays', 'text', 'd3', 'three', 'scenes', 'panels', 'hud'] as const;
@@ -91,6 +91,29 @@ const mergeRecord = <T>(base: Record<string, T> | undefined, own: Record<string,
   base || own ? { ...base, ...own } : undefined;
 
 /**
+ * The theme's own captions/styles.js takes the place of its parent's, so the styles it defines (read from its text when
+ * it was saved, and kept in meta.items) take the place of the parent's list. One saved before they were kept changes nothing.
+ */
+function withOwnCaptions(categories: LibraryCategory[], own: CustomThemeItem): LibraryCategory[] {
+  const defined = Array.isArray(own.meta.items) ? (own.meta.items as { id: string; name?: string; description?: string; backed?: boolean }[]) : [];
+  if (defined.length === 0) return categories;
+  const items = defined.map(
+    (style): LibraryItem => ({
+      id: style.id,
+      name: style.name ?? style.id,
+      group: 'Yours',
+      description: style.description ?? null,
+      ref: null,
+      asset: null,
+      ...(style.backed ? { extra: { backed: true } } : {}),
+    }),
+  );
+  const parent = categories.find((category) => category.id === 'captions');
+  const next: LibraryCategory = { ...(parent ?? { id: 'captions', title: 'Captions', summary: null, usage: null }), groups: ['Yours'], items, retired: [] };
+  return parent ? categories.map((category) => (category === parent ? next : category)) : [...categories, next];
+}
+
+/**
  * The theme as it renders: the parent's pieces and catalogs, with the custom
  * palette, type and frame laid over the parent's.
  */
@@ -122,8 +145,12 @@ export function resolveCustomTheme(theme: CustomTheme, base: Collection): Collec
       : [own],
   );
   for (const own of owned) {
-    // A kit, caption styles and art are files of the theme, not items of a category.
-    if (own.kind === 'kit' || own.kind === 'captions' || own.kind === 'art') continue;
+    // A kit and art are files of the theme, not items of a category.
+    if (own.kind === 'kit' || own.kind === 'art') continue;
+    if (own.kind === 'captions') {
+      categories = withOwnCaptions(categories, own);
+      continue;
+    }
     const item: LibraryItem = {
       id: own.id,
       name: own.name,

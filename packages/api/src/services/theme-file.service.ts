@@ -1,8 +1,9 @@
 import type { ThemeFile } from '@contentskills/api-schema';
 import { isUniqueViolation, json, type Db, type ThemeFilesTable } from '@contentskills/db';
-import { PIECE_CATEGORIES } from '@contentskills/library';
+import { PIECE_CATEGORIES, type CatalogIndex } from '@contentskills/library';
 import type { ObjectStorage, UploadTarget } from '@contentskills/storage';
 import type { Selectable } from 'kysely';
+import { readCaptionStyles, type CaptionStyleEntry } from '../lib/caption-styles';
 
 export const MAX_THEME_FILES = 40;
 const MAX_FONT_BYTES = 8 * 1024 * 1024;
@@ -108,6 +109,7 @@ const toFile = (row: Selectable<ThemeFilesTable>): ThemeFile => ({
   fileName: row.file_name,
   bytes: row.bytes === null ? null : Number(row.bytes),
   status: row.status,
+  ...(Array.isArray(row.meta?.items) ? { defines: (row.meta.items as { id: string }[]).map((item) => item.id) } : {}),
 });
 
 /**
@@ -115,13 +117,20 @@ const toFile = (row: Selectable<ThemeFilesTable>): ThemeFile => ({
  * runs, so pieces are accepted only where the operator has switched them on
  * (and runs the renderer somewhere that is safe for other people's code).
  */
-export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; allowCode: boolean; allowPython?: boolean }): ThemeFileService {
+export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; catalog: CatalogIndex; allowCode: boolean; allowPython?: boolean }): ThemeFileService {
   const { db, storage } = deps;
   const themeOf = (userId: string, slug: string) => db.selectFrom('themes').select('id').where('owner_id', '=', userId).where('slug', '=', slug).executeTakeFirst();
   const fileOf = async (userId: string, slug: string, id: string) => {
     const theme = await themeOf(userId, slug);
     return theme ? ((await db.selectFrom('theme_files').selectAll().where('theme_id', '=', theme.id).where('id', '=', id).executeTakeFirst()) ?? null) : null;
   };
+
+  /** A built-in theme's caption styles, for a file that takes them in (`...parent`). */
+  const stylesOfTheme = (slug: string): CaptionStyleEntry[] | undefined =>
+    deps.catalog
+      .get(slug)
+      ?.categories.find((category) => category.id === 'captions')
+      ?.items.map(({ id, name, description, extra }) => ({ id, name, ...(description ? { description } : {}), ...(extra?.backed === true ? { backed: true as const } : {}) }));
 
   return {
     codeAllowed: deps.allowCode,
@@ -157,6 +166,14 @@ export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; all
       if (!input.name.trim()) return { t: 'invalid', message: 'Give it a name.' };
       const problem = codeProblem(input.kind, input.code);
       if (problem) return { t: 'invalid', message: problem };
+      // The names the file defines, kept beside it so the checks know them without running it. Python lists its own;
+      // caption styles are read from the text.
+      let items: { id: string }[] | null = isPython ? (input.items ?? []) : null;
+      if (input.kind === 'captions') {
+        const read = readCaptionStyles(input.code, stylesOfTheme);
+        if (read.t === 'invalid') return read;
+        items = read.items;
+      }
       const theme = await themeOf(userId, slug);
       if (!theme) return { t: 'theme_not_found' };
 
@@ -169,7 +186,7 @@ export function makeThemeFileService(deps: { db: Db; storage: ObjectStorage; all
       const fileName = single ? single.file : `${input.itemId}.${input.kind === 'lottie' ? 'json' : isPiece ? 'js' : 'glsl'}`;
       const key = `users/${userId}/themes/${theme.id}/${category}/${fileName}`;
       await storage.putText(key, input.code, input.kind === 'lottie' ? 'application/json' : input.kind === 'shader' || isPython ? 'text/plain' : 'text/javascript');
-      const values = { name: input.name.trim(), description: input.description?.trim() || null, bytes: Buffer.byteLength(input.code), status: 'ready' as const, ...(isPython ? { meta: json({ items: input.items ?? [] }) } : {}) };
+      const values = { name: input.name.trim(), description: input.description?.trim() || null, bytes: Buffer.byteLength(input.code), status: 'ready' as const, ...(items ? { meta: json({ items }) } : {}) };
       const row = existing
         ? await db.updateTable('theme_files').set(values).where('id', '=', existing.id).returningAll().executeTakeFirstOrThrow()
         : await db.insertInto('theme_files').values({ ...values, theme_id: theme.id, owner_id: userId, kind: input.kind, category, item_id: input.itemId, file_name: fileName, storage_key: key }).returningAll().executeTakeFirstOrThrow();

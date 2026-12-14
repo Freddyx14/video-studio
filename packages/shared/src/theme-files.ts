@@ -64,10 +64,22 @@ export function themeFileEntry(file: OwnThemeFile): Record<string, unknown> | nu
 }
 
 /**
- * Every catalog entry a file stands for. Most files are one item; a theme's Python effects or transitions file
- * defines several, named in `meta.items` when it was saved.
+ * Every catalog entry a file stands for. Most files are one item; a theme's caption styles and its Python effects or
+ * transitions file define several, named in `meta.items` when it was saved.
  */
 export function themeFileEntries(file: OwnThemeFile): Record<string, unknown>[] {
+  if (file.kind === 'captions') {
+    const items = Array.isArray(file.meta?.items) ? (file.meta.items as { id?: unknown; name?: unknown; description?: unknown; backed?: unknown }[]) : [];
+    return items
+      .filter((item) => typeof item.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(item.id))
+      .map((item) => ({
+        id: item.id,
+        name: typeof item.name === 'string' ? item.name : item.id,
+        group: 'Yours',
+        description: typeof item.description === 'string' ? item.description : '',
+        ...(item.backed === true ? { backed: true } : {}),
+      }));
+  }
   if (file.kind === 'effects' || file.kind === 'transitions') {
     const items = Array.isArray(file.meta?.items) ? (file.meta.items as { id?: unknown; name?: unknown; description?: unknown }[]) : [];
     return items
@@ -76,6 +88,18 @@ export function themeFileEntries(file: OwnThemeFile): Record<string, unknown>[] 
   }
   const entry = themeFileEntry(file);
   return entry ? [entry] : [];
+}
+
+/**
+ * A category's catalog with a theme's own file laid over the parent's. An entry takes the place of the parent's of the
+ * same name; caption styles take the place of the whole list, as captions/styles.js takes the place of the parent's
+ * file. A file that names no entry (a kit, or caption styles saved before their names were kept) changes nothing.
+ */
+export function layOverCatalog<T extends { items?: Record<string, unknown>[]; retired?: unknown }>(catalog: T, file: OwnThemeFile): T {
+  const entries = themeFileEntries(file);
+  if (entries.length === 0) return catalog;
+  if (file.kind === 'captions') return { ...catalog, items: entries, retired: [] };
+  return { ...catalog, items: [...(catalog.items ?? []).filter((item) => !entries.some((entry) => entry.id === item.id)), ...entries] };
 }
 
 /** The most a file of each kind may weigh, in bytes. */

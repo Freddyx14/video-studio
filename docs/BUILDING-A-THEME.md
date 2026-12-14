@@ -246,9 +246,13 @@ JavaScript module, up to 300 KB. Saving again replaces it; until one is saved th
   also on `futuristic`, whose own pieces draw with `hud.js`.
 - `kind: "captions"` is `captions/styles.js`. It must `export const styles = [{id, name, font,
   description, css, …}]`. A storyboard picks a style by its id: `"captions": "<id>"`. It replaces the
-  parent's list as a whole, so keep the entries the user's storyboards name. The kit and the caption
-  styles are files of the theme, not catalog items: `contentskills_list_library_items` goes on listing
-  the parent's caption styles. Unlike the kit, this file is also read on the machine that makes the
+  parent's list as a whole, so keep the entries the user's storyboards name: `import {styles as parent}
+  from "/library/themes/<parent>/captions/styles.js"` and `[...parent, {…}]` keeps them all. The ids are
+  read from the text when the file is saved (it is not run for that), so write each as plain text: in
+  the style, or as what a helper is called with (`boxed("my-box", …)`). A style that draws its own box
+  or outline says `backed: true`, as in a built-in theme's catalog, so it is allowed over a bright
+  picture. The save returns the ids it read, and `contentskills_list_library_items {category:
+  "captions"}` lists them. Unlike the kit, this file is also read on the machine that makes the
   video (to learn which phrase is on screen), not only in the browser: it is taken when ContentSkills
   runs on the user's own computer, and a shared service refuses it with the reason, as it does the
   theme's Python. There, use one of the parent's caption styles.

@@ -21,6 +21,7 @@
     "@fastify/swagger": "^9.9.5",
     "@fastify/type-provider-typebox": "^6.3.0",
     "@supabase/supabase-js": "^2.120.0",
+    "acorn": "^8.19.0",
     "fastify": "^5.12.8",
     "fastify-plugin": "^6.0.1",
     "jose": "^6.2.19",

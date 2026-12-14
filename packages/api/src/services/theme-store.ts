@@ -1,5 +1,6 @@
 import type { CustomTheme, CustomThemeItem, ThemeManifest } from '@contentskills/library';
 import { isUniqueViolation, json, type Db } from '@contentskills/db';
+import { IN_PROCESS_THEME_KINDS } from '@contentskills/shared';
 
 /** Where a user's own themes are kept. Every call is scoped to one owner. */
 export interface ThemeStore {
@@ -21,8 +22,11 @@ const toTheme = (row: { slug: string; title: string; summary: string | null; ext
   manifest: (row.manifest ?? {}) as ThemeManifest,
 });
 
-export function makeThemeStore(db: Db): ThemeStore {
-  /** The fonts and pieces that have finished uploading, by theme. */
+export function makeThemeStore(db: Db, options: { allowPython?: boolean } = {}): ThemeStore {
+  /**
+   * The fonts and pieces that have finished uploading, by theme. Where files that run inside the pipeline are not
+   * allowed, the worker uses the parent's in their place, so what they define is left out here too.
+   */
   const itemsOf = async (themeIds: string[]) => {
     const byTheme = new Map<string, CustomThemeItem[]>();
     if (themeIds.length === 0) return byTheme;
@@ -34,6 +38,7 @@ export function makeThemeStore(db: Db): ThemeStore {
       .orderBy('created_at')
       .execute();
     for (const row of rows) {
+      if (options.allowPython !== true && IN_PROCESS_THEME_KINDS.includes(row.kind)) continue;
       const list = byTheme.get(row.theme_id) ?? [];
       list.push({ kind: row.kind, category: row.category, id: row.item_id, name: row.name, description: row.description, meta: row.meta ?? {} });
       byTheme.set(row.theme_id, list);

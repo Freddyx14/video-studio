@@ -45,7 +45,7 @@ export function makeDeps(infra: {
   secretsKey?: string;
 }): ServerDeps {
   const catalog = indexCatalog(builtinCatalog);
-  const library = makeLibraryService({ catalog, store: makeThemeStore(infra.db), assetsUrl: infra.libraryAssetsUrl });
+  const library = makeLibraryService({ catalog, store: makeThemeStore(infra.db, { allowPython: infra.allowThemePython === true }), assetsUrl: infra.libraryAssetsUrl });
   const files = makeFileService({ db: infra.db, storage: infra.storage });
   const secrets = makeSecretService({ db: infra.db, secretsKey: infra.secretsKey });
   const settings = makeSettingsService(infra.db);
@@ -80,6 +80,6 @@ export function makeDeps(infra: {
     music,
     studio: makeStudioService({ db: infra.db, storage: infra.storage, catalog: catalog, assetsUrl: infra.libraryAssetsUrl?.replace(/\/+$/, '') ?? null }),
     brand: makeBrandService({ db: infra.db, storage: infra.storage, queue: infra.queue }),
-    themeFiles: makeThemeFileService({ db: infra.db, storage: infra.storage, allowCode: infra.allowCustomCode === true, allowPython: infra.allowThemePython === true }),
+    themeFiles: makeThemeFileService({ db: infra.db, storage: infra.storage, catalog, allowCode: infra.allowCustomCode === true, allowPython: infra.allowThemePython === true }),
   };
 }

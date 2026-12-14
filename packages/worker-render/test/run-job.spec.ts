@@ -403,6 +403,32 @@ describe('a render job', () => {
     await db.deleteFrom('theme_files').where('theme_id', '=', theme.id).where('kind', 'in', ['captions', 'effects']).execute();
   });
 
+  it('lists the theme’s own caption styles in the folder’s catalog, in place of the parent’s, so the pipeline’s checker knows them', async () => {
+    const theme = await db.selectFrom('themes').select('id').where('slug', '=', 'my-brand').executeTakeFirstOrThrow();
+    const key = `users/${USER}/themes/${theme.id}/captions/styles.js`;
+    storage.put(key, 'export const styles = [{id: "marker-slip"}, {id: "marker-box"}];');
+    const items = [{ id: 'marker-slip', name: 'Marker slip' }, { id: 'marker-box', name: 'Marker box', backed: true }];
+    await db.insertInto('theme_files').values({ theme_id: theme.id, owner_id: USER, kind: 'captions', category: 'captions', item_id: 'styles', name: 'Captions', meta: JSON.stringify({ items }), file_name: 'styles.js', storage_key: key, status: 'ready' }).execute();
+    mkdirSync(join(pipelineDir, 'library/themes/glass/captions'), { recursive: true });
+    writeFileSync(join(pipelineDir, 'library/themes/glass/captions/catalog.json'), JSON.stringify({ id: 'captions', title: 'Captions', items: [{ id: 'box' }], retired: [{ id: 'old-box' }] }));
+    await db.updateTable('projects').set({ storyboard: JSON.stringify({ title: 'Hi', theme: 'my-brand', shots: [] }) }).where('id', '=', projectId).execute();
+
+    let seen: { items: { id: string; backed?: boolean }[]; retired?: { id: string }[] } = { items: [] };
+    behaviour = () => {
+      seen = JSON.parse(readFileSync(join(pipelineDir, 'library/themes/my-brand/captions/catalog.json'), 'utf8')) as typeof seen;
+      return 0;
+    };
+    await runJob({ ...deps(), allowThemePython: true }, await queueJob('stills'));
+    expect(seen.items.map(({ id, backed }) => ({ id, backed }))).toEqual([{ id: 'marker-slip', backed: undefined }, { id: 'marker-box', backed: true }]);
+    expect(seen.retired).toEqual([]);
+
+    // Where the file itself is not written out, the parent's file and the parent's list go together.
+    await runJob(deps(), await queueJob('stills'));
+    expect(seen.items).toEqual([{ id: 'box' }]);
+
+    await db.deleteFrom('theme_files').where('theme_id', '=', theme.id).where('kind', '=', 'captions').execute();
+  });
+
   it('runs the storyboard the job was started on, not one saved afterwards', async () => {
     await db.updateTable('projects').set({ storyboard: JSON.stringify({ title: 'Checked', theme: 'glass', shots: [] }), revision: 40 }).where('id', '=', projectId).execute();
     behaviour = () => 0;

@@ -5,7 +5,7 @@ import { cp, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:
 import { existsSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { SPEC_FILE, TRIAL_SCRIPT } from './commands';
-import { IN_PROCESS_THEME_KINDS, THEME_FILE_LIMITS, themeFileEntries, themeFilePath } from '@contentskills/shared';
+import { IN_PROCESS_THEME_KINDS, layOverCatalog, THEME_FILE_LIMITS, themeFileEntries, themeFilePath } from '@contentskills/shared';
 
 /**
  * A project's scratch folder inside the pipeline checkout. Object storage is
@@ -213,15 +213,13 @@ export async function writeThemeFolder(
       const target = join(dir, themeFilePath(file, SHADER_DIR));
       await mkdir(dirname(target), { recursive: true });
       await deps.storage.downloadTo(file.storage_key, target);
-      // A kit, caption styles and art are files only; the rest are listed in their category's catalog, so the pipeline's checker knows them.
-      const entries = themeFileEntries(file);
-      if (entries.length === 0) continue;
+      // A kit and art are files only; the rest are listed in their category's catalog, so the pipeline's checker knows them.
+      if (themeFileEntries(file).length === 0) continue;
       const catalogFile = join(categoryDir, 'catalog.json');
       const catalog = existsSync(catalogFile)
         ? (JSON.parse(await readFile(catalogFile, 'utf8')) as { items?: Record<string, unknown>[] })
         : { id: file.category, title: file.category, items: [] };
-      catalog.items = [...(catalog.items ?? []).filter((item) => !entries.some((entry) => entry.id === item.id)), ...entries];
-      await writeFile(catalogFile, `${JSON.stringify(catalog, null, 1)}\n`);
+      await writeFile(catalogFile, `${JSON.stringify(layOverCatalog(catalog, file), null, 1)}\n`);
     }
     // The shader engine reads a theme's transitions from a Python file. The user's GLSL
     // stays in files of its own and a fixed loader, appended here, hands it to the

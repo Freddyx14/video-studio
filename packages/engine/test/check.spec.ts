@@ -261,4 +261,17 @@ describe('custom themes', () => {
     const themes = (slug: string) => (slug === 'my-brand' ? custom : catalog.get(slug));
     expect(check({ ...faceless, theme: 'my-brand' }, { themes }).problems).toEqual([]);
   });
+
+  it('over a bright picture, offers the theme’s own caption styles that have a box', () => {
+    const items = [{ id: 'marker-slip', name: 'Marker slip' }, { id: 'marker-box', name: 'Marker box', backed: true }];
+    const custom = resolveCustomTheme(
+      { slug: 'my-brand', title: 'Mine', summary: null, extends: 'minimal', manifest: {}, items: [{ kind: 'captions', category: 'captions', id: 'styles', name: 'Captions', description: null, meta: { items } }] },
+      catalog.get('minimal')!,
+    );
+    const themes = (slug: string) => (slug === 'my-brand' ? custom : catalog.get(slug));
+    const faces = { captionBand: { light: 0.6 } };
+    const over = (captions: string) => check({ ...talkingHead, theme: 'my-brand', captions }, { themes, faces }).problems.filter((problem) => problem.startsWith('captions "'));
+    expect(over('marker-slip')).toEqual([expect.stringMatching(/^captions "marker-slip": plain letters .* outline: marker-box\.$/)]);
+    expect(over('marker-box')).toEqual([]);
+  });
 });

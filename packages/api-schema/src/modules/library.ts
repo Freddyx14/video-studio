@@ -106,6 +106,8 @@ export const ThemeFile = Type.Object({
   fileName: Type.String(),
   bytes: Nullable(Type.Integer()),
   status: Type.Union([Type.Literal('pending'), Type.Literal('ready')]),
+  /** For a file that holds several items (caption styles, Python effects and transitions): the names a storyboard may use. */
+  defines: Type.Optional(Type.Array(Type.String())),
 });
 export type ThemeFile = Static<typeof ThemeFile>;
 
@@ -220,7 +222,8 @@ export const library = {
     body: Type.Object(
       {
         /**
-         * `kit`: the theme's own kit.js, in place of its parent's. `captions`: its own caption styles (captions/styles.js).
+         * `kit`: the theme's own kit.js, in place of its parent's. `captions`: its own caption styles (captions/styles.js),
+         * in place of its parent's: the ids are read from the text, which is never run, so each is written as plain text.
          * `lottie`: a Lottie animation, as JSON text, named in a storyboard as `lottie/<itemId>`.
          * `effects`: the theme's own Python effects (effects/theme_effects.py, `EFFECTS = {name: fn}`).
          * `transitions`: its own transitions file (transitions/theme_transitions.py: `PALETTE`, `PIXEL`, `VERTEX`).

@@ -290,6 +290,7 @@ const saveThemeKit = defineTool({
   description:
     'Replaces, in one of the user’s own themes, either its kit ("kit": the theme’s kit.js, which its pieces import as "../../kit.js": colours, type and drawing helpers) or its caption styles ("captions": captions/styles.js, which must `export const styles = [{id, name, font, description, css, …}]`). ' +
     'The parent theme’s file is used until one is saved. Write the whole file: the parent’s own pieces import the kit too, so keep every name they use (read the playbook building-a-theme first). A storyboard picks a caption style by its id: "captions": "<id>". ' +
+    'The ids are read from the text, so write each as plain text (in the style, or as what a helper is called with), and add "backed": true to a style that draws its own box or outline, so it is allowed over a bright picture. Your list takes the place of the parent’s: to keep those too, import {styles as parent} from "/library/themes/<parent>/captions/styles.js" and start the list with ...parent. ' +
     'The caption styles file is also read on the machine that makes the video, not only in the browser, so "captions" works when ContentSkills runs on the user’s own computer; a shared service refuses it and says so (use one of the parent theme’s caption styles there). A kit works everywhere custom code does.',
   input: Type.Object(
     { slug, kind: Type.Union([Type.Literal('kit'), Type.Literal('captions')]), code: Type.String({ description: 'The whole JavaScript module (up to 300 KB).' }) },
@@ -298,7 +299,7 @@ const saveThemeKit = defineTool({
   readOnly: false,
   run: async ({ slug: themeSlug, kind, code }, { api }) => {
     const file = unwrap(await api.library.saveThemeCode({ params: { slug: themeSlug }, body: { kind, itemId: kind === 'kit' ? 'kit' : 'styles', name: kind === 'kit' ? 'Kit' : 'Caption styles', code } }));
-    return { saved: file.kind, bytes: file.bytes, next: 'Draw a scene that uses it (contentskills_start_job kind "stills" or "frames") and look at the result.' };
+    return { saved: file.kind, bytes: file.bytes, ...(file.defines ? { names: file.defines } : {}), next: 'Draw a scene that uses it (contentskills_start_job kind "stills" or "frames") and look at the result.' };
   },
 });
 
