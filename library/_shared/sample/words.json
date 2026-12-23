@@ -2,127 +2,217 @@
  "source": "sample-talking-head.mp4",
  "transcriber": "faster-whisper small (local)",
  "language": "es",
- "duration": 10.3,
+ "duration": 12.03,
  "words": [
   {
-   "text": "Como",
+   "text": "Es",
+   "start": 0.0,
+   "end": 0.26
+  },
+  {
+   "text": "loco",
+   "start": 0.26,
+   "end": 0.5
+  },
+  {
+   "text": "como",
    "start": 0.5,
-   "end": 1.06
+   "end": 0.68
   },
   {
-   "text": "ser",
-   "start": 1.06,
-   "end": 1.38
-  },
-  {
-   "text": "becado",
-   "start": 1.38,
-   "end": 1.74
-  },
-  {
-   "text": "por",
-   "start": 1.74,
-   "end": 1.98
-  },
-  {
-   "text": "el",
-   "start": 1.98,
-   "end": 2.12
-  },
-  {
-   "text": "Departamento",
-   "start": 2.12,
-   "end": 2.62
-  },
-  {
-   "text": "de",
-   "start": 2.62,
-   "end": 2.72
-  },
-  {
-   "text": "Estados",
-   "start": 2.72,
-   "end": 2.92
-  },
-  {
-   "text": "Unidos.",
-   "start": 2.92,
-   "end": 3.36
-  },
-  {
-   "text": "A",
-   "start": 4.14,
-   "end": 4.78
-  },
-  {
-   "text": "haber",
-   "start": 4.78,
-   "end": 4.84
-  },
-  {
-   "text": "participado",
-   "start": 4.84,
-   "end": 5.42
-  },
-  {
-   "text": "en",
-   "start": 5.42,
-   "end": 5.72
-  },
-  {
-   "text": "un...",
-   "start": 5.72,
-   "end": 5.96
-  },
-  {
-   "text": "A",
-   "start": 6.5,
-   "end": 7.08
-  },
-  {
-   "text": "haber",
-   "start": 7.08,
-   "end": 7.2
-  },
-  {
-   "text": "participado",
-   "start": 7.2,
-   "end": 7.72
-  },
-  {
-   "text": "en",
-   "start": 7.72,
-   "end": 7.82
+   "text": "hace",
+   "start": 0.68,
+   "end": 0.86
   },
   {
    "text": "un",
-   "start": 7.82,
-   "end": 7.96
+   "start": 0.86,
+   "end": 1.0
   },
   {
-   "text": "programa",
-   "start": 7.96,
-   "end": 8.16
+   "text": "año",
+   "start": 1.0,
+   "end": 1.22
   },
   {
-   "text": "que",
-   "start": 8.16,
-   "end": 8.48
+   "text": "tuve",
+   "start": 1.22,
+   "end": 1.54
   },
   {
-   "text": "naci\u00f3",
-   "start": 8.48,
-   "end": 8.84
+   "text": "mucho",
+   "start": 1.54,
+   "end": 1.76
+  },
+  {
+   "text": "miedo",
+   "start": 1.76,
+   "end": 2.04
+  },
+  {
+   "text": "de",
+   "start": 2.04,
+   "end": 2.22
+  },
+  {
+   "text": "renunciar",
+   "start": 2.22,
+   "end": 2.74
+  },
+  {
+   "text": "a",
+   "start": 2.74,
+   "end": 2.78
+  },
+  {
+   "text": "mi",
+   "start": 2.78,
+   "end": 2.9
+  },
+  {
+   "text": "trabajo",
+   "start": 2.9,
+   "end": 3.16
+  },
+  {
+   "text": "soñado",
+   "start": 3.16,
+   "end": 3.76
+  },
+  {
+   "text": "por",
+   "start": 3.76,
+   "end": 4.18
+  },
+  {
+   "text": "perseguir",
+   "start": 4.18,
+   "end": 4.66
+  },
+  {
+   "text": "mis",
+   "start": 4.66,
+   "end": 4.78
+  },
+  {
+   "text": "sueños",
+   "start": 4.78,
+   "end": 5.48
+  },
+  {
+   "text": "y",
+   "start": 5.48,
+   "end": 5.6
+  },
+  {
+   "text": "hacer",
+   "start": 5.6,
+   "end": 5.76
+  },
+  {
+   "text": "un",
+   "start": 5.76,
+   "end": 5.9
+  },
+  {
+   "text": "cambio",
+   "start": 5.9,
+   "end": 6.2
+  },
+  {
+   "text": "de",
+   "start": 6.2,
+   "end": 6.32
+  },
+  {
+   "text": "carrera",
+   "start": 6.32,
+   "end": 6.82
+  },
+  {
+   "text": "a",
+   "start": 6.82,
+   "end": 6.98
+  },
+  {
+   "text": "tecnología",
+   "start": 6.98,
+   "end": 7.38
+  },
+  {
+   "text": "y",
+   "start": 7.38,
+   "end": 7.84
+  },
+  {
+   "text": "hoy",
+   "start": 7.84,
+   "end": 7.98
+  },
+  {
+   "text": "estamos",
+   "start": 7.98,
+   "end": 8.2
   },
   {
    "text": "en",
-   "start": 8.84,
-   "end": 8.96
+   "start": 8.2,
+   "end": 8.46
   },
   {
-   "text": "Stanford.",
-   "start": 8.96,
-   "end": 9.3
+   "text": "San",
+   "start": 8.46,
+   "end": 8.56
+  },
+  {
+   "text": "Francisco",
+   "start": 8.56,
+   "end": 9.0
+  },
+  {
+   "text": "para",
+   "start": 9.0,
+   "end": 9.32
+  },
+  {
+   "text": "participar",
+   "start": 9.32,
+   "end": 9.8
+  },
+  {
+   "text": "de",
+   "start": 9.8,
+   "end": 10.12
+  },
+  {
+   "text": "la",
+   "start": 10.12,
+   "end": 10.22
+  },
+  {
+   "text": "hackathon",
+   "start": 10.22,
+   "end": 10.64
+  },
+  {
+   "text": "más",
+   "start": 10.64,
+   "end": 10.94
+  },
+  {
+   "text": "grande",
+   "start": 10.94,
+   "end": 11.3
+  },
+  {
+   "text": "del",
+   "start": 11.3,
+   "end": 11.54
+  },
+  {
+   "text": "mundo",
+   "start": 11.54,
+   "end": 11.8
   }
  ]
 }

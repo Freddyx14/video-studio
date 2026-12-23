@@ -50,7 +50,7 @@ StageWeb.define("myth_marker", {
 
 ## Working on one
 `python library/_shared/edit-fx/web/shot.py NAME [t ...] --start FRAME [--props '{"word":"HI"}'] [--full] [--out DIR]`
-writes a labelled sheet of stills on the sample clip (`library/_shared/sample/clip.mp4`, a close-up, 10.4 s).
+writes a labelled sheet of stills on the sample clip (`library/_shared/sample/clip.mp4`, a close-up, 12 s).
 A still takes about a second.
 
 ## Quality bar

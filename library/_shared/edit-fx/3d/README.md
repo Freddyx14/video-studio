@@ -46,7 +46,7 @@ Stage3D.define("claw_machine", {
 
 ## Working on one
 `python library/_shared/edit-fx/3d/shot.py NAME 0.1 0.6 1.2 1.75 2.2 2.7 3.0 3.5 --start FRAME [--props '{"word":"HI"}'] [--full] [--out DIR]`
-writes a labelled sheet of stills on the sample clip (`library/_shared/sample/clip.mp4`, 540x960, 10.4 s, scaled to 1080x1920).
+writes a labelled sheet of stills on the sample clip (`library/_shared/sample/clip.mp4`, 540x960, 12 s, scaled to 1080x1920).
 `--start` = the clip frame the effect starts on. A still takes about a second on a GPU.
 
 ## Quality bar
