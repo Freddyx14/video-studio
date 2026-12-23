@@ -382,6 +382,7 @@ export function ThemeView({ slug }: { slug: string }) {
   const merged = MERGED[slug] ?? {};
   const present = (id: string) => data.categories.some((candidate) => candidate.id === id);
   const tabs = data.categories.flatMap((entry) => {
+    if (entry.id === 'voiceover') return []; // The voices stay available to the agent; they are not shown in the library.
     const host = hostOf(slug, entry.id) ?? (merged[entry.id] ? entry.id : undefined);
     if (!host || !present(host)) return [{ ...entry, members: [entry.id] }];
     const members = [host, ...(merged[host] ?? []).filter(present)];
