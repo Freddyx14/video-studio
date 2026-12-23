@@ -91,6 +91,11 @@ describe('library: built-in', () => {
     if (!sounds.ok) throw new Error(sounds.error.message);
     expect(sounds.data.items.map((item) => item.id).sort()).toEqual(['whoosh', 'whoosh_fast', 'whoosh_low']);
 
+    // The Spanish line the dashboard shows is found too.
+    const spanish = await api.library.listItems({ params: { slug: 'shared', category: 'sfx' }, query: { search: 'campanita suave' } });
+    expect(spanish.ok && spanish.data.items.map((item) => item.id)).toEqual(['ding']);
+    expect(spanish.ok && spanish.data.items[0]?.blurb).toContain('campanita');
+
     const missing = await api.library.listItems({ params: { slug: 'modern', category: 'nope' }, query: {} });
     expect(missing.status).toBe(404);
   });

@@ -31,6 +31,18 @@ describe('built-in catalog', () => {
     expect(themes.filter((collection) => collection.recolorable).map((collection) => collection.slug).sort()).toEqual(['blank', 'collage', 'editorial', 'newsprint', 'phosphor', 'psychedelic', 'tech']);
   });
 
+  it('gives each Spanish line of library/i18n/items.es.json to an item that exists', () => {
+    const file = fileURLToPath(new URL('../../../library/i18n/items.es.json', import.meta.url));
+    const lines = Object.entries(JSON.parse(readFileSync(file, 'utf8')) as Record<string, string | Record<string, string>>).filter(([key]) => key !== '_nota');
+    const wrong = lines.flatMap(([key, items]) => {
+      const at = key.lastIndexOf('/');
+      const category = catalog.get(key.slice(0, at))?.categories.find((candidate) => candidate.id === key.slice(at + 1));
+      return Object.entries(items as Record<string, string>).filter(([id, text]) => category?.items.find((item) => item.id === id)?.blurb !== text).map(([id]) => `${key}/${id}`);
+    });
+    expect(wrong).toEqual([]);
+    expect(catalog.get('glass')?.categories.flatMap((category) => category.items).every((item) => item.blurb)).toBe(true);
+  });
+
   it('has no two items with the same id in one category', () => {
     for (const collection of catalog.all()) {
       for (const category of collection.categories) {

@@ -5,6 +5,8 @@ export interface LibraryItem {
   name: string;
   group: string | null;
   description: string | null;
+  /** Spanish one-line description, for the web UI only. */
+  blurb?: string;
   /** How a storyboard names it, for example `overlays/big-word`. */
   ref: string | null;
   /** A previewable file, relative to the library root. */

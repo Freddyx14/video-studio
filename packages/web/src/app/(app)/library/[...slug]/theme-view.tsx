@@ -170,9 +170,9 @@ function FontCard({ item, sample, request }: { item: LibraryItem; sample: string
           {weights.length > 1 ? `Pesos ${weights[0]}–${weights.at(-1)}` : `Peso ${weights[0]}`}
           {typeof item.extra?.license === 'string' ? ` · ${item.extra.license}` : ''}
         </Text>
-        {item.description && (
+        {(item.blurb ?? item.description) && (
           <Text size="sm" c="dimmed" lineClamp={3}>
-            {item.description}
+            {item.blurb ?? item.description}
           </Text>
         )}
         <CopyRequest value={request} small />
@@ -322,9 +322,9 @@ function Items({ theme, previewTheme, category, search }: { theme: ThemeName; pr
                   </span>
                 )}
                 <Text>{copyOf(category).purpose}</Text>
-                {detail.text && (
+                {(open.blurb ?? detail.text) && (
                   <Text size="sm" c="dimmed">
-                    {detail.text}
+                    {open.blurb ?? detail.text}
                   </Text>
                 )}
               </Stack>

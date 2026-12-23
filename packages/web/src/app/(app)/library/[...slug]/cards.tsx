@@ -49,7 +49,7 @@ function LoopVideo({ src, play }: { src: string; play: boolean }) {
 
 /** The name on its own line, then its group: side by side, a long name was squeezed until it broke letter by letter. */
 function Body({ item, shared }: { item: LibraryItem; shared?: boolean }) {
-  const { text } = splitDescription(item.description);
+  const text = item.blurb ?? splitDescription(item.description).text;
   const label = [item.group && groupName(item.group), shared && 'Compartido'].filter(Boolean).join(' · ');
   return (
     <Stack gap={6}>
