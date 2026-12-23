@@ -22,14 +22,11 @@ The user may never have used a terminal: run every command for them, and say in 
    1 GB). It has everything for videos from a topic or script in the built-in voice; it leaves out the tools for
    editing their own clips or narrating with their own recording (a plain `npm run setup` adds them). Tell the user
    that in one line.
-4. Run `npm start` in the background and wait for "ContentSkills is running". Leave it running.
-5. Connect. The agent server is `http://localhost:4100/mcp`; on this computer it needs no key and no sign-in. The
-   folder already carries the connection for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), Gemini CLI
-   (`.gemini/settings.json`), Codex (`.codex/config.toml`) and VS Code Copilot (`.vscode/mcp.json`). If your `contentskills_…` tools are not there: in Claude Code run
-   `claude mcp add --transport http contentskills http://localhost:4100/mcp`; in Codex run
-   `codex mcp add contentskills --url http://localhost:4100/mcp`; in any other agent add an MCP server
-   (Streamable HTTP) at that address, then start a new session.
-6. Check it worked: call `contentskills_whoami`.
+4. Run `node ~/.claude/skills/editar-video/studio.mjs open`. Setup has just put that command there; it starts the studio
+   and prints its address.
+5. That same command runs every `contentskills_…` tool, in this conversation: no restart, no MCP server to add or
+   approve. Read `.claude/skills/editar-video/SKILL.md` in the folder and follow it.
+6. Check it worked: `node ~/.claude/skills/editar-video/studio.mjs whoami`.
 7. Call `contentskills_get_settings`. If `settings.me.name` is empty or still "Your Name", or
    `settings.me.handle` is empty or still "yourhandle", ask what to save for each missing value. They can also give
    a role or skip this step. If they give values, change those fields in `settings.me`, then pass `me`, `audio`,

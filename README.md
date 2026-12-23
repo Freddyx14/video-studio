@@ -73,7 +73,7 @@ npm start
 
 ## How to use it
 
-Open this folder in Claude Code and ask in your own words ("edita este video"), or type `/editar-video`. That one skill
+In the same chat, or any other, ask Claude Code in your own words ("edita este video"), or type `/editar-video`. That one skill
 does everything: it starts the studio, makes the plan and sends you the link.
 
 1. Ask your agent for a video: "make a 30-second video about …", or give it a clip of yourself talking.

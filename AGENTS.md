@@ -32,19 +32,17 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
      download against the `.sig` signature evermeet.cx publishes beside it: the signing key's fingerprint is
      `20F6 EA3E 0CFD 6B4C 5344 7A73 476C 4B61 1A66 0874`.
 3. **Run `npm run setup`.** It is safe to run again and skips what is done. The first run downloads about 2.5 GB (the
-   voice, the transcriber and the browser the videos are drawn with) and takes a while: tell the user it will, and that
-   nothing is needed from them meanwhile. **Lite** (they say "lite", "small", or are short on disk space):
+   voice, the transcriber and the browser the videos are drawn with) and takes a while: run it in the background, tell the user
+   it will take a while, and that nothing is needed from them meanwhile. **Lite** (they say "lite", "small", or are short on disk space):
    `npm run setup -- --lite`, about 1 GB; it makes videos from a topic or script in the built-in voice and leaves out
    editing their own footage and narrating from their own recording (a plain `npm run setup` adds those later). Say that
    in one line.
-4. **Run `npm start` in the background** and wait for the line "Video Studio está funcionando" (or until
-   `http://localhost:4000/health` answers). It keeps running in that window: do not stop it when you are done.
-5. **Connect yourself.** The agent server is at `http://localhost:4100/mcp` and needs no key and no sign-in on this
-   computer. This folder already carries the connection for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`),
-   Gemini CLI (`.gemini/settings.json`), Codex (`.codex/config.toml`) and VS Code Copilot (`.vscode/mcp.json`): if your tools named `contentskills_…` are there, you are connected. If not:
-   Claude Code `claude mcp add --transport http contentskills http://localhost:4100/mcp`; Codex
-   `codex mcp add contentskills --url http://localhost:4100/mcp`; any other agent, add an MCP
-   server (Streamable HTTP) at that address in its own settings, then reload. Check with `contentskills_whoami`.
+4. **Start it**: `node ~/.claude/skills/editar-video/studio.mjs open`. Setup has just put that command there. It starts
+   the studio by itself, now and whenever it is off, and prints the address.
+5. **You are already connected.** That same command runs every `contentskills_…` tool, in this very conversation: never
+   ask the user to restart, open another session, add an MCP server or approve one. Read
+   `.claude/skills/editar-video/SKILL.md` in this folder and follow it from here on. (An agent that prefers MCP finds the
+   same tools at `http://localhost:4100/mcp`; Cursor, Gemini CLI, Codex and VS Code have it configured in this folder.)
 6. Call `contentskills_get_settings`. If `settings.me.name` is empty or still "Your Name", or
    `settings.me.handle` is empty or still "yourhandle", ask what to save for each missing value. They can also give
    a role or skip this step. If they give values, change those fields in `settings.me`, then pass `me`, `audio`,
@@ -53,13 +51,13 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
 7. **Tell the user**: "Listo. Abre http://localhost:3000 para ver tus videos. Cuando quieras uno, dime «edita este video» o
    «hazme un video sobre …», o escribe /editar-video."
 
-**"Open my studio" / "open my dashboard"**: if `http://localhost:3000` does not answer, run `npm start` in the
-background again, then give them the address. Their videos, uploads and settings are kept in `.data/` between runs.
+**"Open my studio" / "open my dashboard"**: run `node ~/.claude/skills/editar-video/studio.mjs open`
+and give them the address. Their videos, uploads and settings are kept in `.data/` between runs.
 
 If setup stops, it says what is missing in plain words: fix that and run it again. If a port is taken, `npm start` says
 which. Never delete `.data/` or `.pipeline/` to "start clean" without asking: the user's videos live in `.data/`.
 
-**Once it runs, making videos is the MCP server's job, not this file's.** Its tools carry their own instructions and the
+**Once it runs, making videos is the studio command's job, not this file's.** Its tools carry their own instructions and the
 playbooks (`contentskills_list_skills`): read `make-video` and `video-rules` there before the first video. The same
 playbooks are in `skills/` in this folder, and the storyboard reference in `docs/REFERENCE.md`.
 
@@ -238,7 +236,7 @@ message that says what the limit is.
   has a loading state, an error state with a retry, and an empty state that says what to do next.
 - **It stays small on purpose.** There is no settings page and no brand page: the agent saves the user's name, handle
   and preferences. Claude Code finds one skill in this folder, `editar-video`, the only one a student sees; the playbooks
-  in `skills/` are read through the MCP server.
+  in `skills/` are read through the studio command.
 - **The user is not a developer.** Labels say what a thing does for them ("Make the video"), not what it is called
   in the code ("Start make job").
 - Keep a component beside the route that uses it; move it to `components/` when a second route needs it.
@@ -275,7 +273,7 @@ Then `npm test`: the fixture tests say what moved. A new pipeline command is a n
 | `packages/db/` | `schema.ts` (Kysely types), `client.ts`, `testing.ts` (in-process Postgres with the migrations) |
 | `packages/worker-render/seccomp/`, `chrome-wrapper.sh`, `src/egress-proxy.ts` | The worker's hardening: the seccomp profile that lets Chrome keep its sandbox, and the proxy that keeps pages off private networks |
 | `packages/local/` | `npm start`: the whole service in one process on the user's own computer. The same API, MCP server, preview and worker, with the database (PGlite in `.data/`), file storage (a folder) and queue (in memory) swapped in, and no accounts |
-| `scripts/` | `setup.mjs` (one-time setup; `--stack` for the hosted stack), `dev.mjs` (start everything against Supabase and Redis), `smoke.mjs` (end-to-end check, of whichever is running), `pipeline-sync.mjs` (this repository → `.pipeline/`), `theme.mjs` (`theme:new`, `theme:export`, `theme:check`, `theme:test`) |
+| `scripts/` | `setup.mjs` (one-time setup; `--stack` for the hosted stack), `dev.mjs` (start everything against Supabase and Redis), `smoke.mjs` (end-to-end check, of whichever is running), `pipeline-sync.mjs` (this repository → `.pipeline/`), `studio.mjs` (every MCP tool as one command, what the student's agent uses), `install-skill.mjs` (puts the skill in the user's Claude Code), `theme.mjs` (`theme:new`, `theme:export`, `theme:check`, `theme:test`) |
 | `packages/storage/`, `queue/`, `shared/` | The object-storage port, BullMQ helpers, token verification and env reading |
 | `packages/web/src/app/` | `(app)/` signed-in pages (`projects`, `library`, `gallery`), `login`, `oauth/consent`, `theme.ts`, `globals.css` |
 | `supabase/migrations/` | The schema, in order. One change per file, with a comment saying why |

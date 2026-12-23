@@ -302,9 +302,9 @@ const onWeb = (chunk: Buffer) => {
     say(`
 ${PRODUCT_NAME} está funcionando.
 
-  Abrir            ${url('web')}
-  Conectar Claude  claude mcp add --transport http contentskills ${url('mcp')}/mcp
-  Otros agentes    agrega un servidor MCP en ${url('mcp')}/mcp  (no hace falta clave en esta computadora)
+  Abrir          ${url('web')}
+  Claude Code    dile «edita este video» (no hay nada que conectar)
+  Otros agentes  agrega un servidor MCP en ${url('mcp')}/mcp  (no hace falta clave en esta computadora)
 
 Deja esta ventana abierta mientras trabajas. Pulsa Ctrl+C para detenerlo.`);
   } else if (/error/i.test(text) && !/warn/i.test(text)) process.stderr.write(text);

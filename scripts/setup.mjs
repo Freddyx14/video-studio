@@ -125,6 +125,10 @@ try {
   });
   syncPipeline(); // Copy any media that setup restored in the checkout.
 
+  const { installSkill } = await import('./install-skill.mjs');
+  const skill = installSkill();
+  if (!skill.installed) console.log(`${skill.target} already has another skill with that name, so it was left alone.`);
+
   if (STACK) {
     say('Uploading the library previews');
     run('npm', ['run', 'library:upload', '--silent']);
@@ -140,9 +144,10 @@ Setup is complete (the hosted stack, for working on the service itself).
     : `
 Setup is complete.
 
-  npm start          starts ContentSkills (leave that window open)
-  then open          http://localhost:3000
-  then say           "edita este video" to Claude Code, opened in this folder. No account, no key.
+  Agent: read .claude/skills/editar-video/SKILL.md in this folder and go on in this same conversation. Start the studio with
+    node "${join(skill.target, 'studio.mjs')}" open
+
+  The user can say "edita este video" from any folder. By hand: npm start, then http://localhost:3000
 `);
 } catch (error) {
   console.error(`\nSetup stopped: ${error.message}`);
