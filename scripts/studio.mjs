@@ -7,7 +7,7 @@
 //   studio.mjs tools                         every tool, one line each
 //   studio.mjs help <tool>                   what a tool does and what it takes
 //   studio.mjs <tool> ['<json>' | @file | -]  run a tool ("-" reads the JSON from stdin)
-//   studio.mjs upload <project> <file> [path]  send a file from this computer into a project
+//   studio.mjs add <project> <file> [path]   copy a file into a project of the studio, on this same computer
 //   studio.mjs wait <jobId>                  follow a job until it ends (returns after 8 minutes if it has not)
 //   studio.mjs more <id> <part>              the next part of a long answer
 //
@@ -142,17 +142,17 @@ function readInput(argument) {
   }
 }
 
-async function upload(project, file, path) {
-  if (!project || !file) throw new Problem('Say the project and the file:  upload <project> <file> [path]');
+async function add(project, file, path) {
+  if (!project || !file) throw new Problem('Say the project and the file:  add <project> <file> [path]');
   if (!existsSync(file) || !statSync(file).isFile()) throw new Problem(`There is no file at ${file}`);
   const contentType = TYPES[extname(file).toLowerCase()];
-  if (!contentType) throw new Problem(`${extname(file) || 'A file with no extension'} cannot be uploaded. Use one of: ${Object.keys(TYPES).join(' ')}`);
+  if (!contentType) throw new Problem(`${extname(file) || 'A file with no extension'} cannot be added. Use one of: ${Object.keys(TYPES).join(' ')}`);
   // A name from a phone or a screen recorder has spaces and accents; a project path cannot.
   const plain = basename(file, extname(file)).normalize('NFD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'file';
   const target = path ?? `${contentType.startsWith('video/') ? 'raw' : contentType.startsWith('audio/') ? 'voice' : 'assets'}/${plain}${extname(file).toLowerCase()}`;
   const { fileId, upload: link } = await callJson('create_upload_url', { name: project, path: target, contentType });
   const sent = await fetch(link.url, { method: 'PUT', headers: { ...link.headers, 'content-length': String(statSync(file).size) }, body: createReadStream(file), duplex: 'half' });
-  if (!sent.ok) throw new Problem(`The file could not be sent (HTTP ${sent.status}): ${(await sent.text()).slice(0, 300)}`);
+  if (!sent.ok) throw new Problem(`The file could not be copied (HTTP ${sent.status}): ${(await sent.text()).slice(0, 300)}`);
   return callTool('complete_upload', { name: project, fileId });
 }
 
@@ -179,7 +179,7 @@ try {
       const tool = (await rpc('tools/list', {})).tools.find((candidate) => candidate.name === fullName(rest[0] ?? ''));
       if (!tool) throw new Problem(`There is no tool called "${rest[0] ?? ''}". List them with:  tools`);
       show(`${tool.name}\n${tool.description}\n\nInput:\n${JSON.stringify(tool.inputSchema, null, 1)}`);
-    } else if (command === 'upload') show(await upload(...rest));
+    } else if (command === 'add') show(await add(...rest));
     else if (command === 'wait') show(await wait(rest[0]));
     else show(await callTool(command, readInput(rest[0])));
   }

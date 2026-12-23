@@ -21,7 +21,7 @@ node ~/.claude/skills/editar-video/studio.mjs <orden>
 | `guide` | Cómo se trabaja: léelo antes del primer video |
 | `tools` · `help <herramienta>` | La lista de herramientas · qué recibe cada una |
 | `<herramienta> '<json>'` | Usarla. Un JSON largo o con comillas va en un archivo: `@archivo.json` |
-| `upload <proyecto> <archivo>` | Enviar un video, audio o imagen al proyecto (ya confirma la subida) |
+| `add <proyecto> <archivo>` | Copiar un video, audio o imagen al proyecto. Queda en esta misma computadora, no sale a internet. Hace lo que los manuales llaman subir un archivo |
 | `wait <jobId>` | Esperar a que termine un trabajo |
 | `more <id> <parte>` | Seguir leyendo una respuesta larga |
 
@@ -33,7 +33,8 @@ encadenar ni redirigir. Si el archivo `studio.mjs` no existe, Video Studio no es
 pasos:
   1_entender:
     - si_solo_quiere_abrir_el_estudio: ejecuta `open`, dale la dirección y termina
-    - si_dio_un_video: edita ese video
+    - si_dio_un_video: edita ese video (cópialo al proyecto con `add`)
+    - si_no_puedes_copiarlo: pídele que lo agregue en la página del video, en Detalles, y continúa cuando avise
     - si_dio_una_idea_o_guion: haz un video sin rostro, con la voz incluida
     - si_no_dio_nada: pregunta solo "¿Tienes un video grabado o partimos de una idea?"
     - si_no_eligio_estilo: elige tú el tema que mejor encaje y dile cuál en una frase

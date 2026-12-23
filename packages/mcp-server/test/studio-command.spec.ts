@@ -70,7 +70,7 @@ describe('the studio command', () => {
     expect(missing.err).toMatch(/no-existe|not found/i);
     expect((await studio('get_project', '{name}')).err).toContain('not valid JSON');
     expect((await studio('help', 'approve')).err).toContain('no tool called "approve"');
-    expect((await studio('upload', 'desde-linea', join(folder, 'nada.mp4'))).err).toContain('There is no file');
+    expect((await studio('add', 'desde-linea', join(folder, 'nada.mp4'))).err).toContain('There is no file');
   });
 
   it('gives a long answer in parts that add up to the whole', async () => {
