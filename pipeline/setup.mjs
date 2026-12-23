@@ -10,7 +10,7 @@
 // - The example and gallery videos, when the clone only has their Git LFS placeholders
 // Needs `uv` and FFmpeg on PATH. Safe to run again: finished steps are skipped.
 //
-//   npm run setup -- --lite    about 1 GB instead of about 2.5 GB (with a shallow clone that skips the LFS videos): everything a video from a topic or script needs
+//   npm run setup -- --lite    about 2.7 GB of disk space instead of about 3.4 GB: everything a video from a topic or script needs
 //                              (voice, effects, browser), without the example and gallery videos and without the footage
 //                              tools (transcriber), and with no package download cache kept. A plain `npm run setup`
 //                              later adds what was left out.
@@ -126,14 +126,14 @@ try {
   if (WIN_ARM) console.log('Windows on ARM: using the x64 Python for the environments (the video tools have no ARM builds for Windows).');
   if (smartAppControl() === 1) console.log('! Windows Smart App Control is on. It may block parts of the Python that setup installs; if Windows reports a block, setup stops. Keep your protections on (docs/GUIDE.md, "Windows").');
   if (MEDIA_ONLY) { await media(); process.exit(0); }
-  if (LITE) console.log('Lite setup: the voice, effects and browser for videos from a topic or script (about 1 GB).');
+  if (LITE) console.log('Lite setup: the voice, effects and browser for videos from a topic or script (about 2.7 GB in all).');
   await media(LITE);
   for (const command of ['uv', 'ffmpeg']) if (!has(command)) throw Error(`"${command}" is required and was not found on PATH.`);
   mkdirSync(tools, {recursive: true});
   venv('voice', paths.voicePython, 'requirements-voice.txt', 'import kokoro_onnx, phonemizer, soundfile');
   venv('effects', paths.effectsPython, 'requirements-effects.txt', 'import cv2, numpy, moderngl, PIL');
   if (!LITE) venv('transcribe', paths.transcribePython, 'requirements-transcribe.txt', 'import faster_whisper, av');
-  else if (!existsSync(paths.transcribePython)) console.log('· footage tools left out (to edit your own clips later: npm run setup, about 600 MB more)');
+  else if (!existsSync(paths.transcribePython)) console.log('· footage tools left out (to edit your own clips later: npm run setup, about 700 MB more)');
 
   // The speech model (settings: transcribe.model, "small" unless changed): fetched now, so the first transcription does not wait for a download.
   mkdirSync(paths.transcribeModels, {recursive: true});

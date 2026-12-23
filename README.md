@@ -25,7 +25,7 @@ it runs on your computer.
 
 Already have the folder? Open it in your agent and say `set me up`.
 
-**Lite install** (about 1 GB instead of about 2.5 GB), for videos from a topic or script in the built-in voice. It
+**Lite install** (about 2.7 GB of disk space instead of about 3.4 GB), for videos from a topic or script in the built-in voice. It
 leaves out the tools for editing your own clips or using your own voice recording; a
 normal setup adds them later:
 

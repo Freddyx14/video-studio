@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One-time setup: everything needed to run ContentSkills on this computer.
 //   npm run setup              the whole thing
-//   npm run setup -- --lite    smaller: no tools for editing your own footage (about 1 GB instead of 2.5 GB)
+//   npm run setup -- --lite    smaller: no tools for editing your own footage (about 2.7 GB instead of 3.4 GB)
 //   npm run setup -- --stack   for working on the hosted service itself: also the Supabase stack (needs Docker)
 // Safe to run again: finished steps are skipped. It never deletes anything.
 //

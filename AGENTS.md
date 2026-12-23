@@ -31,10 +31,10 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
      downloads, and the pipeline needs both) in a folder on PATH, such as `~/.local/bin`. Before using them, check each
      download against the `.sig` signature evermeet.cx publishes beside it: the signing key's fingerprint is
      `20F6 EA3E 0CFD 6B4C 5344 7A73 476C 4B61 1A66 0874`.
-3. **Run `npm run setup`.** It is safe to run again and skips what is done. The first run downloads about 2.5 GB (the
+3. **Run `npm run setup`.** It is safe to run again and skips what is done. It takes about 3.4 GB of disk space (the
    voice, the transcriber and the browser the videos are drawn with) and takes a while: run it in the background, tell the user
    it will take a while, and that nothing is needed from them meanwhile. **Lite** (they say "lite", "small", or are short on disk space):
-   `npm run setup -- --lite`, about 1 GB; it makes videos from a topic or script in the built-in voice and leaves out
+   `npm run setup -- --lite`, about 2.7 GB; it makes videos from a topic or script in the built-in voice and leaves out
    editing their own footage and narrating from their own recording (a plain `npm run setup` adds those later). Say that
    in one line.
 4. **Check the skill is in the user's Claude Code**, so "edita este video" works from any folder: setup puts it in

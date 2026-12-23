@@ -258,7 +258,7 @@ Setup needs three things: Node 22 or newer, FFmpeg and uv. No Docker. **Set me u
 it can, and tells you in plain words what is missing.
 
 The first setup downloads a few gigabytes and takes a while. If you are short on disk space or only want videos from a
-script, say *"set me up, the lite way"*: it is about 1 GB instead of 2.5 GB and leaves out editing your own footage.
+script, say *"set me up, the lite way"*: it takes about 2.7 GB instead of 3.4 GB and leaves out editing your own footage.
 
 **Windows**
 
