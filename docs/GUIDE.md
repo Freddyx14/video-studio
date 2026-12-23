@@ -24,7 +24,7 @@ Every video takes four steps.
 2. **Approve the plan.** Your agent sends a link to the video's page, which opens on the **Storyboard** tab: a
    phone-size live preview, and one card per scene with its picture and its words. Press **👍** on the scenes you like.
    On the ones you don't, type in the box that says **Type what should change…** and press **Add note**. If you left
-   notes, press **Send my notes to my agent**: this copies a request, and you paste it into your agent's chat. When
+   notes, press **Copiar mis notas para Claude**: this copies a request, and you paste it into your agent's chat. When
    every scene looks right, press **Approve and make the video**. Only you can approve; your agent cannot do it for you.
    **Quick draft** makes a half-size video first, which is quicker, for a first look.
 3. **Fix.** Watch the video on the **Review the video** tab. Pause anywhere, type what's wrong (*"captions smaller"*)

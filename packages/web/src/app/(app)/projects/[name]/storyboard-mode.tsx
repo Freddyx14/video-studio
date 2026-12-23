@@ -608,8 +608,8 @@ export function StoryboardMode({ project }: { project: Project }) {
             )}
           </div>
           {waiting > 0 && !made ? (
-            <Button size="md" w={{ base: '100%', sm: 'auto' }} rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent(storyboardNotesRequest(project.name), 'Enviar mis notas')}>
-              Enviar mis notas a mi agente
+            <Button size="md" w={{ base: '100%', sm: 'auto' }} rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent(storyboardNotesRequest(project.name), 'Mis notas')}>
+              Copiar mis notas para Claude
             </Button>
           ) : (
             <Group gap="xs" wrap="nowrap" w={{ base: '100%', sm: 'auto' }}>

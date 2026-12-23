@@ -287,9 +287,9 @@ export function Edits({
             </Text>
           </div>
           {pending.length > 0 && !locked && (
-            <Tooltip label="Copia un solo pedido para todas estas notas. Pégalo en el chat de tu agente: no empieza nada hasta que lo hagas. El video actual se conserva." multiline w={260}>
+            <Tooltip label="Copia todas estas notas. Pégalas en el chat de Claude: no empieza nada hasta que lo hagas. El video actual se conserva." multiline w={260}>
               <Button size="compact-sm" variant={emphasis && todo > 0 ? 'filled' : 'default'} className="cs-go cs-b2 cs-ghost" loading={send.isPending} onClick={() => send.mutate()}>
-                {todo > 0 ? `Enviar ${pending.length} ${pending.length === 1 ? 'nota' : 'notas'} a mi agente` : 'Copiar el pedido de nuevo'}
+                {todo > 0 ? `Copiar ${pending.length} ${pending.length === 1 ? 'nota' : 'notas'} para Claude` : 'Copiar las notas de nuevo'}
               </Button>
             </Tooltip>
           )}
@@ -313,7 +313,7 @@ export function Edits({
           </Group>
         ) : groups.length === 0 ? (
           <Text size="sm" c="dimmed" p="sm">
-            Elige una escena, di qué debe cambiar y pulsa «Agregar nota». Cuando tus notas estén listas, envíalas todas a tu agente con un solo botón aquí.
+            Elige una escena, di qué debe cambiar y pulsa «Agregar nota». Cuando tus notas estén listas, cópialas con un botón aquí y pégalas en el chat de Claude.
           </Text>
         ) : (
           groups.map(({ section, index, list }) => {

@@ -350,7 +350,6 @@ export function ReviewMode({ project }: { project: Project }) {
   // What the selection holds: the words spoken there.
   const lane = (id: string) => project.lanes.find((entry) => entry.id === id)?.items.filter((item) => overlaps(item, span)) ?? [];
   const said = lane('words').map((item) => item.label).join(' ');
-  const onScreen = [...new Set([...lane('graphics'), ...lane('layouts'), ...lane('effects'), ...lane('transitions')].map((item) => item.label))];
   const shotNumber = section ? project.sections.indexOf(section) + 1 : 0;
   const tick = TICK_STEPS.find((step) => duration / step <= 12 * zoom) ?? 600;
   const pct = (seconds: number) => `${(seconds / duration) * 100}%`;
@@ -566,57 +565,6 @@ export function ReviewMode({ project }: { project: Project }) {
               Agregar nota
             </Button>
           </Group>
-
-          <details className="cs-more">
-            <summary>Ajustar el tramo</summary>
-            <Text size="xs" c="dimmed" mb={6}>
-              Tus comentarios se aplican a toda la escena, salvo que marques una parte: reproduce hasta un momento y fija dónde empieza o termina.
-            </Text>
-            <Group gap={6}>
-              <Button size="compact-sm" variant="default" onClick={() => setRange({ start: Math.max(0, Math.min(time, span.end - 0.1)), end: range?.end ?? span.end })}>
-                Empieza en {clock(time)}
-              </Button>
-              <Button size="compact-sm" variant="default" onClick={() => setRange({ start: range?.start ?? span.start, end: Math.max(time, span.start + 0.1) })}>
-                Termina en {clock(time)}
-              </Button>
-              {range && (
-                <Button size="compact-sm" variant="subtle" color="gray" onClick={() => setRange(null)}>
-                  Toda la escena
-                </Button>
-              )}
-            </Group>
-            {/* Asking for a part to go needs no words. */}
-            <Button
-              mt={8}
-              size="compact-sm"
-              variant="subtle"
-              color="red"
-              w="fit-content"
-              leftSection={<Icon d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5" />}
-              loading={add.isPending && add.variables?.kind === 'cut'}
-              disabled={span.end <= span.start || add.isPending}
-              title="Guarda una nota para quitar este tramo. No se corta nada hasta que tu agente reciba las notas."
-              onClick={() => submit('cut')}
-            >
-              Quitar {clock(span.start)} – {clock(span.end)}
-            </Button>
-          </details>
-          {section && (
-            <details className="cs-more">
-              <summary>Transcripción y detalles</summary>
-              <Text size="sm">{section.title}</Text>
-              {said && (
-                <Text size="sm" c="dimmed" mt={4}>
-                  <b>Lo que se dijo:</b> {said}
-                </Text>
-              )}
-              {onScreen.length > 0 && (
-                <Text size="sm" c="dimmed" mt={4}>
-                  <b>En pantalla:</b> {onScreen.join(', ')}
-                </Text>
-              )}
-            </details>
-          )}
         </div>
 
         <Edits
@@ -680,7 +628,7 @@ export function ReviewMode({ project }: { project: Project }) {
                     ↑ ↓: escenas (en la tira) · M: escribir · L: repetir · Esc: toda la escena
                     <br />
                     Arrastra sobre la regla para marcar una parte del video.
-                    <br />«Enviar notas a mi agente» copia un pedido para pegarlo en el chat de tu agente.
+                    <br />«Copiar notas para Claude» copia tus notas: pégalas en el chat de Claude.
                   </>
                 }
               >

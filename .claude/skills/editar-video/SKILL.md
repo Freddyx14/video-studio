@@ -46,8 +46,9 @@ pasos:
     - envía el enlace del video y detente: "Revísalo y pulsa «Aprobar y hacer el video»"
   4_video:
     - solo la persona aprueba, en la página; el botón también inicia el video
-    - cuando termine, envía el enlace para verlo
+    - cuando termine, envía el enlace para verlo y di: "Si quieres cambios, deja notas en la página y dime «lee mis notas»"
   5_cambios:
+    - si_dice_que_dejo_notas: léelas tú con list_notes, no hace falta que las pegue
     - lee sus notas, cambia solo lo que pidió, responde cada nota y avisa
 ```
 
