@@ -26,12 +26,12 @@ const readFile = defineTool({
 const writeFile = defineTool({
   name: 'contentskills_write_brand_file',
   title: 'Write a brand workspace file',
-  description: `Writes (or replaces) one text file (.md or .json) of the brand workspace: a week’s calendar, a post, a style and its instructions, the active styles. ${PATHS} The user sees the result in their Brand Studio at once.`,
+  description: `Writes (or replaces) one text file (.md or .json) of the brand workspace: a week’s calendar, a post, a style and its instructions, the active styles. ${PATHS}`,
   input: Type.Object({ path: Type.String({ description: 'Where the file goes, ending in .md or .json.' }), text: Type.String({ description: 'The whole file.' }) }, { additionalProperties: false }),
   readOnly: false,
   run: async (input, { api }) => {
     const file = unwrap(await api.brand.writeText({ body: input }));
-    return { path: file.path, bytes: file.bytes, next: 'When the week or style is ready, call contentskills_open_brand_studio and give the user the link.' };
+    return { path: file.path, bytes: file.bytes, next: 'When the week or style is ready, tell the user what is in it, in the conversation.' };
   },
 });
 
@@ -51,7 +51,7 @@ const upload = defineTool({
 const completeUpload = defineTool({
   name: 'contentskills_complete_brand_upload',
   title: 'Confirm a brand workspace upload',
-  description: 'Confirms that a file sent to its upload link has arrived, so the Brand Studio shows it.',
+  description: 'Confirms that a file sent to its upload link has arrived.',
   input: Type.Object({ id: Type.String({ description: 'The id from contentskills_create_brand_upload.' }) }, { additionalProperties: false }),
   readOnly: false,
   run: async (input, { api }) => {
@@ -68,16 +68,6 @@ const removeFiles = defineTool({
   readOnly: false,
   destructive: true,
   run: async (input, { api }) => unwrap(await api.brand.removeFiles({ query: { prefix: input.prefix } })),
-});
-
-const openStudio = defineTool({
-  name: 'contentskills_open_brand_studio',
-  title: 'Open the Brand Studio',
-  description:
-    'Where the playbook says to open the Studio ("Open my studio", "Open my board", "Open my carousel styles", "Open my video styles"; node …/open-viewer.mjs): returns the page of the web app that shows the live 3-tab Brand Studio. Give the user this link.',
-  input: Type.Object({ tab: Type.Optional(Type.Union([Type.Literal('week'), Type.Literal('carousels'), Type.Literal('videos')], { description: 'Which board to open on. Default: week.' })) }, { additionalProperties: false }),
-  readOnly: true,
-  run: async (input, { webUrl }) => ({ url: `${webUrl}/studio${input.tab ? `#${input.tab}` : ''}`, next: 'Give the user this link. It reads the workspace live: no rebuild is needed after a change.' }),
 });
 
 const renderCarousel = defineTool({
@@ -106,14 +96,14 @@ const carouselJob = defineTool({
   description: 'How a carousel render is going. When it has succeeded, lists the slides with links to look at each one: look at them before telling the user they are ready.',
   input: Type.Object({ jobId: Type.String({ description: 'The id from contentskills_render_carousel.' }) }, { additionalProperties: false }),
   readOnly: true,
-  run: async (input, { api, webUrl }) => {
+  run: async (input, { api }) => {
     const job = unwrap(await api.brand.carouselJob({ params: { id: input.jobId } }));
     return {
       status: job.status,
       step: job.step,
       error: job.error,
       slides: job.slides.map(({ path, url }) => ({ path, url })),
-      ...(job.status === 'succeeded' ? { next: `Look at the slides, then give the user their board: ${webUrl}/studio` } : job.status === 'failed' ? { next: 'Fix what the error names in style.json or slides.json, write the file again and render again.' } : {}),
+      ...(job.status === 'succeeded' ? { next: 'Look at the slides, then give the user their links.' } : job.status === 'failed' ? { next: 'Fix what the error names in style.json or slides.json, write the file again and render again.' } : {}),
     };
   },
 });
@@ -122,7 +112,7 @@ const setDefaultStyle = defineTool({
   name: 'contentskills_set_default_style',
   title: 'Set the default carousel or video style',
   description:
-    'What "Set as default" does in the Brand Studio: makes a carousel style or a video style the default (style/active.json). A default video style also becomes the user’s style profile for videos, with their name and handle from the brand brief where they have none yet. Only when the user chose it.',
+    'Makes a carousel style or a video style the default (style/active.json). A default video style also becomes the user’s style profile for videos, with their name and handle from the brand brief where they have none yet. Only when the user chose it.',
   input: Type.Object({ kind: Type.Union([Type.Literal('carousel'), Type.Literal('video')]), id: Type.String({ description: 'The style’s id: a saved style’s folder name, a starter carousel style, or a theme.' }) }, { additionalProperties: false }),
   readOnly: false,
   run: async (input, { api }) => unwrap(await api.brand.setDefault({ body: input })),
@@ -130,8 +120,8 @@ const setDefaultStyle = defineTool({
 
 const getStudio = defineTool({
   name: 'contentskills_get_brand_studio',
-  title: 'Read the Brand Studio',
-  description: 'The Brand Studio as the user sees it: the weeks and their posts (with which have slides or a video), the saved and starter carousel styles, the video styles, and which are the defaults.',
+  title: 'Read the brand workspace',
+  description: 'The brand workspace at a glance: the weeks and their posts (with which have slides or a video), the saved and starter carousel styles, the video styles, and which are the defaults.',
   input: Type.Object({}, { additionalProperties: false }),
   readOnly: true,
   run: async (_input, { api }) => {
@@ -183,4 +173,4 @@ const copyToProject = defineTool({
   run: async (input, { api }) => unwrap(await api.brand.copyToProject({ body: input })),
 });
 
-export const brandTools = [copyToProject, getStudio, setDefaultStyle, copyFromProject, renderCarousel, carouselJob, listFiles, readFile, writeFile, upload, completeUpload, removeFiles, openStudio];
+export const brandTools = [copyToProject, getStudio, setDefaultStyle, copyFromProject, renderCarousel, carouselJob, listFiles, readFile, writeFile, upload, completeUpload, removeFiles];

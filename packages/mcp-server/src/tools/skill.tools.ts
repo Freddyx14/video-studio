@@ -35,12 +35,12 @@ const LOCAL = `How to follow this playbook with ContentSkills (hosted). This one
 
 `;
 
-const BRAND = `How to follow this playbook with ContentSkills (hosted). There is no folder on the user's machine: the brand workspace is kept by this service, and the user watches it in the Brand Studio page of the web app.
+const BRAND = `How to follow this playbook with ContentSkills (hosted). There is no folder on the user's machine: the brand workspace is kept by this service. The web app has no page for it: show the user what you made in the conversation.
 - Reading and writing workspace files (weeks/, style/, references/, raw-videos/): contentskills_list_brand_files, contentskills_read_brand_file, contentskills_write_brand_file, contentskills_delete_brand_files. Same paths as the playbook, without a leading "./".
 - brand-brief.md: contentskills_get_brand_brief and contentskills_save_brand_brief.
 - Pictures and clips (carousel slides, a post's video.mp4, an avatar, references): contentskills_create_brand_upload, then contentskills_complete_brand_upload. Carousel slides are drawn by the service: write style.json and slides.json with contentskills_write_brand_file, then contentskills_render_carousel (the playbook's render-carousel.mjs, same --style, --slides and --out) and contentskills_get_carousel_job. Do not run the script yourself.
-- "node …/open-viewer.mjs", "Open my studio/board/carousel styles/video styles": contentskills_open_brand_studio, and give the user the link. Never start a local server.
-- Video creation and editing: the make-video playbook's tools here (contentskills_create_project and the rest). "Set as Default" on a video style in the Studio already sets the user's style profile; do not write style/profile.json or settings/user.json.
+- "node …/open-viewer.mjs", "Open my studio/board/carousel styles/video styles": there is no such page. Summarise contentskills_get_brand_studio in the conversation instead.
+- Video creation and editing: the make-video playbook's tools here (contentskills_create_project and the rest). contentskills_set_default_style sets the user's style profile; do not write style/profile.json or settings/user.json.
 - Scheduling, Comment-to-DM and analytics: the Blotato connector, as the playbook says.
 
 `;

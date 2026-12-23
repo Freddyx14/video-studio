@@ -16,7 +16,7 @@ any other AI agent too.
 To install it, just tell your AI agent:
 
 ```text
-setup https://github.com/blotato/contentskills
+instala https://github.com/Freddyx14/video-studio
 ```
 
 It downloads this folder, checks what is installed, sets everything up, starts it, connects itself, and tells you when
@@ -30,11 +30,8 @@ leaves out the tools for editing your own clips or using your own voice recordin
 normal setup adds them later:
 
 ```text
-setup lite https://github.com/blotato/contentskills
+instala la versión lite de https://github.com/Freddyx14/video-studio
 ```
-
-As a Claude Code plugin: `/plugin marketplace add blotato/contentskills`, then
-`/plugin install contentskills --marketplace blotato/contentskills`, then say `set up contentskills`.
 
 **Requirements**
 
@@ -76,6 +73,9 @@ npm start
 
 ## How to use it
 
+Open this folder in Claude Code and ask in your own words ("edita este video"), or type `/editar-video`. That one skill
+does everything: it starts the studio, makes the plan and sends you the link.
+
 1. Ask your agent for a video: "make a 30-second video about …", or give it a clip of yourself talking.
 2. It writes a storyboard and sends you a link. Watch the live preview, leave notes on anything you want changed.
 3. Press **Approve and make the video**. Only you can; your agent cannot approve for you.
@@ -112,8 +112,7 @@ Press **Fix now** on a note and keep reviewing while your agent works on it.
 
 This all runs on your own computer, using any AI agent and only its tokens. There are no expensive "credits".
 
-Your own themes, music, your name and handle and your voice settings are under **Library** and **Connect and
-settings**; your week of posts and carousels is under **Brand Studio**.
+Your own themes are under **Library**. Your name, handle, voice and music: tell your agent and it saves them.
 
 The full guide, with more prompts, is [docs/GUIDE.md](docs/GUIDE.md). The storyboard reference your agent works from is
 [docs/REFERENCE.md](docs/REFERENCE.md); the playbooks it follows are in [skills/](skills/).

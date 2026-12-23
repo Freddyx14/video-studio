@@ -13,8 +13,8 @@ step, sections and fast re-makes, the review loop, how to look at results, pitfa
 
 **What a request means.** A request for "a video" means the pipeline in this file unless the user asks for AI-generated
 footage (the playbook `generate`: paid AI clips through kie.ai, run on the user's own machine with their own key). A
-single-post request goes to `content-coach` / `post-writer`, while weekly calendars, carousel styles, or "open my
-studio / board" go to `personal-brand-os` (`contentskills_open_brand_studio` gives the Brand Studio link). The brand
+single-post request goes to `content-coach` / `post-writer`, while weekly calendars and carousel styles
+go to `personal-brand-os`. The brand
 brief, the user's style profile and this pipeline are shared by all of them. Fetch any of them with
 `contentskills_get_skill`.
 
@@ -54,8 +54,8 @@ returns both:
 Read both before writing a storyboard. When the user states a lasting preference ("always a bit louder", "my handle
 is…"), ask in one line whether to keep it for every video, and on a yes write it into their settings (`contentskills_update_settings {own}`; it replaces their own settings as a whole,
 so read them first and send every value they should keep) or into the style profile, for a taste about the look
-(`contentskills_save_style {style}`, also whole), instead of into a storyboard or a piece. The user can change their
-profile themselves on "Connect and settings" (`/settings`) in the web app. Change settings only when the user asks.
+(`contentskills_save_style {style}`, also whole), instead of into a storyboard or a piece. The web
+app has no settings page: you are how the user changes them. Change settings only when the user asks.
 
 Make the tool theirs: if `me.name` and `me.handle` are empty, ask for their name, their social handle and (optionally)
 what they do, and save them. Never guess these.
@@ -420,8 +420,7 @@ the storyboard uses. Themes keep their pieces; the style changes what they wear.
   (only when the user asked).
 - **The user's profile** is the `style` that `contentskills_get_settings` returns; `contentskills_save_style {style}`
   makes a measured style theirs, only if the user wants it (`contentskills_use_style {name}` does it for a saved
-  reference style and keeps the profile's `prefs`; "Set as default" on a video style in Brand Studio, or
-  `contentskills_set_default_style {kind: "video", id}`, does the same). A project wears it only when asked:
+  reference style and keeps the profile's `prefs`; `contentskills_set_default_style {kind: "video", id}`, does the same). A project wears it only when asked:
   `"style": "profile"` in its storyboard, for a new project or an existing
   one (`"style": "<name>"` names one of the user's reference styles instead). A style that sets colours
   belongs to one theme (its `"theme"`); the check refuses it on any other, so two palettes never mix.
@@ -459,7 +458,7 @@ Everything below is true of the pipeline the service runs; follow the pointers o
 | `out/` | everything generated: `review/*.jpg` stills, `sketch/`, `cut.mp4`, `qa.png` (`contentskills_list_files {name, prefix: "out/"}`, or a job's `outputs`; links work for an hour) |
 | A theme | a style: its settings, kit (drawing helpers), and one category per kind (`scenes`, `overlays`, `captions`, `transitions`, …): `contentskills_get_theme`, `contentskills_list_library_items` |
 | Settings | the defaults and the user's own: name, handle, loudness, mix. See "The user's settings" |
-| The pages | the web app: My videos (`/`), a project (`/projects/<name>`: Storyboard, Review the video, Details, where "Your files" lets the user upload a recording, pictures, clips or a voiceover themselves), Library (`/library`), Brand Studio (`/studio`), Gallery (`/gallery`), Connect and settings (`/settings`) |
+| The pages | the web app: My videos (`/`), a project (`/projects/<name>`: Storyboard, Review the video, Details, where "Your files" lets the user upload a recording, pictures, clips or a voiceover themselves), Library (`/library`), Gallery (`/gallery`) |
 
 **A piece** (named `<category>/<itemId>` in a theme): `export const meta = {duration}`, `export const defaults = {…}`,
 `export function mount(el, props) { …; return {seek(t) {…}} }`. `seek` is a pure function of `t` (seconds from the start
@@ -489,8 +488,7 @@ in the caption on screen, so a phrase must not span a shot cut, and the last wor
 The narration goes in `voice/`, timed word by word in `voice/voice.json`. The
 storyboard's `"voice": {"provider": …}` decides; without it a project keeps its recording, else `voice.provider` in settings.
 - `kokoro`: the free built-in voice.
-- `elevenlabs`: billed to the user's own ElevenLabs key, which they add under "Connect and settings" (`/settings`) in
-  the web app; the job is refused until they have. Never ask for the key in chat. It makes one call per shot with exact word timings; `"speed"`
+- `elevenlabs`: billed to an ElevenLabs key. Video Studio has no page to add one, so the job is refused: use `kokoro`. Never ask for the key in chat. It makes one call per shot with exact word timings; `"speed"`
   is applied afterwards with ffmpeg (ElevenLabs' own speed setting stops at 1.2). Paid voices cost money: ask first.
   (`contentskills_start_job {name, kind: "voice", listElevenLabs: true}` lists the voices of their account in the `log`.)
 - `recorded`: the user's own recording of the script. `contentskills_start_job {name, kind: "voice", recording:
@@ -516,7 +514,7 @@ The minimal theme has modes `dark`, `light`, `claude` (warm ivory), `clay` (satu
 
 ### Music and effects
 
-Every sound effect in the shared library is synthesized in code, so they can be shared freely (not available in the hosted service: rebuilding them; they are the service's own). No music beds ship: the user has none until they add their own mp3 (or wav, m4a), on "Connect and settings" in the web app or through `contentskills_add_music {slug, name, fileName, beatAt, seconds, mood}` then `contentskills_complete_music` (its `beatAt` is where the beat kicks in). Only add a file the user gave you for this. A shot storyboard sets one bed with `"music": {"name", "start"}`; never name a bed that `contentskills_list_music` does not list.
+Every sound effect in the shared library is synthesized in code, so they can be shared freely (not available in the hosted service: rebuilding them; they are the service's own). No music beds ship: the user has none until they add their own mp3 (or wav, m4a), through `contentskills_add_music {slug, name, fileName, beatAt, seconds, mood}` then `contentskills_complete_music` (its `beatAt` is where the beat kicks in). Only add a file the user gave you for this. A shot storyboard sets one bed with `"music": {"name", "start"}`; never name a bed that `contentskills_list_music` does not list.
 
 ### Presenter
 

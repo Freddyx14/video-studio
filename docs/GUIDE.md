@@ -1,7 +1,7 @@
 # ContentSkills guide
 
-Everything beyond the README: more prompts, how a video gets made, the library, your own themes, voices and music, the
-Brand Studio, your settings, Windows, macOS and Linux.
+Everything beyond the README: more prompts, how a video gets made, the library, your own themes, voices and music, your
+settings, Windows, macOS and Linux.
 
 You do two things: you talk to your agent (Claude Code, Codex, Cursor, …) and you press buttons in the web app. This
 guide says which is which. Text in *italics* is something you say to your agent; text in **bold** is a button or a
@@ -12,13 +12,7 @@ label in the web app.
 1. Open this folder in your coding agent and say **set me up**. It installs what is missing, starts everything and
    connects itself. It runs on your own computer: there is no account to create and nothing to sign in to.
 2. Open `http://localhost:3000` when it says it is ready.
-3. That is all. If you use another agent later, **Connect and settings** in the sidebar shows the address to give it
-   (the **MCP server** card, with a **Copy** button) and the one line for Claude Code. On your own computer an agent
-   needs no key.
-
-On a hosted ContentSkills that someone else runs, you sign in instead, and **Connect and settings** also has an
-**API keys** card for an agent that cannot open a browser: type a name, press **Create key**, press **Copy key** and
-paste it to your agent. The key is shown only once. A key cannot approve storyboards for you.
+3. That is all.
 
 Never give your agent your password. It does not need it.
 
@@ -40,16 +34,14 @@ Every video takes four steps.
    **✂ Cut here → end**, then **Make the cut**.
 4. **Finish.** Press **Finish video ✓**, then **Download** under the video.
 
-The web app has six places, all in the sidebar:
+The web app has three places in the sidebar, and a page per video:
 
 | Page | What it is |
 | --- | --- |
 | **My videos** | Your videos, one card each with a preview, with where each one stands (**Needs your approval**, **Being made…**, **Ready to watch**, **Final ✓**). **Archived** shows the ones you put away. |
 | A video's page | Three tabs: **Storyboard** (review and approve the plan), **Review the video** (watch, leave notes, cut, finish) and **Details** (everything that was made, your files, all notes, earlier storyboards). The **⋯** menu has **Rename**, **Make a copy** and **Archive**. |
 | **Library** | The parts: themes (whole looks), effects, captions, charts, app screens, sounds and voices. Your own themes are here too. |
-| **Brand Studio** | Your week of posts, your carousel styles and your video styles. |
 | **Gallery** | Finished videos and showcase sheets: what the library can make. |
-| **Connect and settings** | Connecting your agent, your name and handle, sound and captions, your ElevenLabs key, your music. |
 
 The machine that builds a video (cut, find your face, plan, render, check) and the ready-made video formats are the same
 as in the open-source ContentSkills. Here they run on the service; you never run them yourself.
@@ -172,25 +164,19 @@ podcast cover"*.
 
 ## Voices
 
-A talking video uses your own voice from your recording. A video from a script needs a voice. Choose it on
-**Connect and settings**, under **Sound and captions** → **Voice**, then **Save settings**:
+A talking video uses your own voice from your recording. A video from a script needs a voice. Tell your agent
+which one:
 
 - **Built-in voice**: free, and the default.
 - **My own recording**: you read the script aloud, give your agent the recording (*"use ~/Downloads/voice.m4a as the
   voiceover"*), and the service cuts it to the script.
-- **ElevenLabs (your own key)**: a paid voice. On the same page, in the **ElevenLabs voice** card, paste your key and
-  press **Save key**. It is billed to your ElevenLabs account. Only the last four characters of the key are shown
-  afterwards; **Remove** deletes it.
-
-**Voice loudness (LUFS)** on the same page is how loud the voice is made in every video (-14 suits most apps).
 
 ## Music
 
-No music is included. Add tracks you have the right to use: on **Connect and settings**, in the **Music** card, press
-**Choose a track** (an .mp3, .wav or .m4a file, up to 40 MB), give it a **Name**, optionally say where it kicks in
-under **Main beat at (seconds)**, and press **Add music**. Then ask your agent: *"put my summer track under the voice"*.
+No music is included. Give your agent a track you have the right to use (an .mp3, .wav or .m4a file, up to
+40 MB): *"add ~/Downloads/summer.mp3 to my music and put it under the voice"*.
 
-## Writing and posting skills, and the Brand Studio
+## Writing and posting skills
 
 Your agent has these skills. You do not install anything; just say something like:
 
@@ -207,23 +193,8 @@ Your agent has these skills. You do not install anything; just say something lik
 | repurpose | "Turn this blog post into a week of content." |
 | reverse-engineer | "Reverse engineer this video." Drop a video or image into the chat: it breaks down the hook and the style, frame by frame. |
 | post-scheduler | "Schedule this to LinkedIn." Posts through Blotato. |
-| personal-brand-os | "Schedule my week." Plans a week of posts from your brand brief, draws the carousels and makes the videos. You watch it in the Brand Studio. |
+| personal-brand-os | "Schedule my week." Plans a week of posts from your brand brief, draws the carousels and makes the videos. |
 | generate | AI-generated clips through kie.ai (a paid service). This one runs on your own computer with your own key. For videos made free by the service, just ask for a video. |
-
-The **Brand Studio** page shows what your agent planned and lets you choose your defaults. Its buttons that ask for
-work (**Schedule my week**, **Ask for a change**, **Redraw this week in it**, **Change the style**, **Make a variation**)
-copy a request: paste it into your agent's chat.
-
-- **Weekly board**: each post of the week with its date, platform, goal, slides or video, **Spoken script** and
-  **Caption** (each with **Copy**). **Schedule …'s post** asks your agent to schedule it through Blotato.
-- **Carousel styles**: the looks your carousels are drawn in. **Add a style from references** asks your agent to save a
-  style from a few screenshots you like. **Set as default** picks the one every carousel uses.
-- **Video styles**: your default video style, your own styles and the themes. **Set as default** makes your videos use
-  that style. **Add a style from a reference reel** asks your agent to measure a reel into a style of your own.
-  **Edit a clip in this style** asks for a video in it.
-
-Press **Refresh** if your agent has just written something and you do not see it yet. **Add files** puts reference
-screenshots or reels, raw clips of you and your avatar or logo into the workspace for your agent to work from.
 
 ## What's inside
 
@@ -235,8 +206,7 @@ dot maps, timelines, plasma orbs, globes, neon terrain, radar sweeps, countdown 
 
 ## Good to know
 
-- **Free by default.** The voice, transcription and effects run on the service at no cost. Paid voices (ElevenLabs)
-  are used only with your own key, and posting is never done without asking you first.
+- **Free by default.** The voice, transcription and effects run on the service at no cost. Posting is never done without asking you first.
 - **Nothing is rendered until you approve the storyboard.** Scene pictures and the live preview need no approval; the
   video does.
 - **Only your media leaves your computer**: the clips, pictures, recordings and music you give your agent or add in the
@@ -253,10 +223,10 @@ Nothing about you is written into the code. Your settings are kept with your acc
 
 | Part | What it holds |
 | --- | --- |
-| Your settings | Who you are and how you like your videos. Fill them in on **Connect and settings** and press **Save settings**, or just tell your agent ("my handle is @…", "make my voice a little louder") and it saves them. |
-| Your style | Your look: colours, fonts, captions, grade and tastes learnt from your review notes. Your agent writes it from a reel you like; **Set as default** on a video style in the **Brand Studio** sets it too. |
+| Your settings | Who you are and how you like your videos. Tell your agent ("my handle is @…", "make my voice a little louder") and it saves them. |
+| Your style | Your look: colours, fonts, captions, grade and tastes learnt from your review notes. Your agent writes it from a reel you like. |
 
-On **Connect and settings**:
+What you can ask your agent to set:
 
 - **You, on screen** (**Name**, **Handle**, **Role**, **Brand**, **Comment keyword**) fills in every graphic that shows
   a person: the name plate, the Instagram comment-to-DM card, the end card's "Comment …" line. A storyboard can still

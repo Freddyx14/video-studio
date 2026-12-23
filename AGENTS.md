@@ -50,8 +50,8 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
    a role or skip this step. If they give values, change those fields in `settings.me`, then pass `me`, `audio`,
    `captions` and `voice` from `settings` as `own` to `contentskills_update_settings`, so their other preferences are
    kept. Leave `style` out: it is not a setting, and the save is refused with it.
-7. **Tell the user**: "It is ready. Open http://localhost:3000 to see your videos. Ask me for a video whenever you
-   like: 'make a 30-second video about …', or give me a clip of you talking."
+7. **Tell the user**: "Listo. Abre http://localhost:3000 para ver tus videos. Cuando quieras uno, dime «edita este video» o
+   «hazme un video sobre …», o escribe /editar-video."
 
 **"Open my studio" / "open my dashboard"**: if `http://localhost:3000` does not answer, run `npm start` in the
 background again, then give them the address. Their videos, uploads and settings are kept in `.data/` between runs.
@@ -226,14 +226,19 @@ message that says what the limit is.
 
 ## Rules for the web app
 
-- **It has one look**, "Soft Studio" (it began as `dashboard/theme-studio.css`).
-  Tokens and the rules Mantine's theme cannot express are in `web/src/app/globals.css`; the Mantine theme is in
+- **It has one look**, the brand of the course "Edición con IA desde cero": ink sidebar, cream workspace, Archivo, and
+  amber (always with ink text on it) for the one main action and what is chosen. A page's title is wide and uppercase,
+  with at most one word in `cs-hl`. Tokens and the rules Mantine's theme cannot express are in `web/src/app/globals.css`; the Mantine theme is in
   `web/src/app/theme.ts`. Use the tokens (`var(--cs-…)`) and the classes there (`cs-pill`, `cs-count`), never a
-  literal colour in a component. The gradient is for the one main action on a screen and nothing else.
+  literal colour in a component. There are no gradients. In CSS write `font-stretch: expanded`, not `125%`: the build
+  folds it into the `font` shorthand, where a percentage is invalid and the whole rule is dropped.
 - **The web app holds no data logic.** It signs in with Supabase and calls the API through the typed client. No
   server actions that reach a database.
 - **Server state lives in TanStack Query**, one `queryOptions` factory per resource in `lib/queries/`. Every query
   has a loading state, an error state with a retry, and an empty state that says what to do next.
+- **It stays small on purpose.** There is no settings page and no brand page: the agent saves the user's name, handle
+  and preferences. Claude Code finds one skill in this folder, `editar-video`, the only one a student sees; the playbooks
+  in `skills/` are read through the MCP server.
 - **The user is not a developer.** Labels say what a thing does for them ("Make the video"), not what it is called
   in the code ("Start make job").
 - Keep a component beside the route that uses it; move it to `components/` when a second route needs it.
@@ -272,7 +277,7 @@ Then `npm test`: the fixture tests say what moved. A new pipeline command is a n
 | `packages/local/` | `npm start`: the whole service in one process on the user's own computer. The same API, MCP server, preview and worker, with the database (PGlite in `.data/`), file storage (a folder) and queue (in memory) swapped in, and no accounts |
 | `scripts/` | `setup.mjs` (one-time setup; `--stack` for the hosted stack), `dev.mjs` (start everything against Supabase and Redis), `smoke.mjs` (end-to-end check, of whichever is running), `pipeline-sync.mjs` (this repository → `.pipeline/`), `theme.mjs` (`theme:new`, `theme:export`, `theme:check`, `theme:test`) |
 | `packages/storage/`, `queue/`, `shared/` | The object-storage port, BullMQ helpers, token verification and env reading |
-| `packages/web/src/app/` | `(app)/` signed-in pages (`projects`, `library`, `studio`, `gallery`, `settings`), `login`, `oauth/consent`, `theme.ts`, `globals.css` |
+| `packages/web/src/app/` | `(app)/` signed-in pages (`projects`, `library`, `gallery`), `login`, `oauth/consent`, `theme.ts`, `globals.css` |
 | `supabase/migrations/` | The schema, in order. One change per file, with a comment saying why |
 
 ## Commits to this repository

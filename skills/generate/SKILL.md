@@ -125,7 +125,7 @@ A generated file stays on the user's machine until you upload it. Pick where it 
 **Into the brand workspace** (the clip is a post of the week, or a reference, for the Personal Brand OS):
 1. `contentskills_create_brand_upload {path}`: a post's video is `weeks/<monday>/<post-folder>/video.mp4`; a clip to edit later is `raw-videos/<file>.mp4`; a still or a reference is `references/<file>.png`. Extensions: .png, .jpg, .jpeg, .webp, .mp4, .mov, .webm. No file over 300 MB.
 2. PUT the bytes to `upload.url` with `upload.headers`.
-3. `contentskills_complete_brand_upload {id}`. The Brand Studio (`contentskills_open_brand_studio`) shows it at once.
+3. `contentskills_complete_brand_upload {id}`. `contentskills_get_brand_studio` lists it at once.
 
 The sidecar files (`{basename}.json`, `{basename}.publish.json`) and `ledger.json` stay on the user's machine: the service has no place for them.
 

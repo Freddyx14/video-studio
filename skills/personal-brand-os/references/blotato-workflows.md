@@ -1,3 +1,7 @@
+> **Video Studio has no Brand Studio page.** Wherever this playbook says to open the Studio or share its link, call
+> `contentskills_get_brand_studio` and show the week, the styles or the slides in the conversation instead. Where it says
+> the user clicks **Set as default**, ask which one they want and call `contentskills_set_default_style`.
+
 # Blotato MCP Workflows & Tool Reference
 
 This reference maps every Blotato-powered step in `personal-brand-os` to the hosted Blotato MCP tools (`https://mcp.blotato.com/mcp`). Scheduling, Comment-to-DM and analytics stay with the Blotato connector; ContentSkills keeps the week's files (read and written with the `contentskills_*` brand workspace tools) and does not post anything.

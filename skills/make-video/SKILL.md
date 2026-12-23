@@ -352,10 +352,10 @@ What each local command is here. A `kind` is `contentskills_start_job` `{"name",
 
 | Local command | Here |
 | --- | --- |
-| `npm run dashboard` | Not available: there is no local server. The user works in the web app: My videos, a project page (`/projects/<name>`: Storyboard, Review the video, Details), Library, Brand Studio, Gallery, Connect and settings |
+| `npm run dashboard` | Not available: there is no local server. The user works in the web app: My videos, a project page (`/projects/<name>`: Storyboard, Review the video, Details), Library, Gallery |
 | `npm run link [<name> [review]]` | The `reviewUrl` in the result of `contentskills_get_project`, `contentskills_create_project` and `contentskills_save_storyboard`: the project page, for both the storyboard and the review |
 | `npm run check <name>` | Every `contentskills_create_project` and `contentskills_save_storyboard` checks the storyboard and returns `problems`, or `runningOrder` with the sections; `contentskills_get_project` returns the same for the saved one |
-| `npm run voice <name>` | kind `voice`: narrate a shot storyboard in the user's usual voice (the built-in voice is free; ElevenLabs is billed to the user's own key, added under "Connect and settings") |
+| `npm run voice <name>` | kind `voice`: narrate a shot storyboard in the user's usual voice (the built-in voice is free; ElevenLabs is not set up in Video Studio) |
 | `npm run voice <name> -- --from <recording> [--list \| --shot … --accept …]` | kind `voice` with `"recording": "voice/<file>"` (uploaded first), and `"list": true`, `"shots": [...]`, `"accept": [...]`: narrate it with the user's own recording: finds each line in it and makes the one voice track the shots follow |
 | `npm run stills <name>` / `npm run mark …` | kind `stills`; then set the candidate's `"status"` and the shot's `"pick"` in the storyboard and save it |
 | `npm run cut <name> <raw video> [-- --list \| --drop … --keep … --sounds …]` | kind `cut` with `"raw": "raw/<file>"`, and `"list": true`, `"drop"`, `"keep"`, `"sounds"` (also `"gap"`, `"padEnd"`, `"padIn"`, `"padOut"`, `"tight"`, `"lufs"`, `"relevel"`): tighten a raw take; writes `edit/` |

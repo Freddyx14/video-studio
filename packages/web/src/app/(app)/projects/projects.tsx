@@ -40,7 +40,7 @@ export function Projects() {
   return (
     <Stack gap="lg">
       <div>
-        <Title order={1}>Mis videos</Title>
+        <Title order={1}>Mis <span className="cs-hl">videos</span></Title>
         <Text c="dimmed">Tu agente escribe cada storyboard; tú lo revisas y lo apruebas aquí.</Text>
       </div>
       {projects.isPending ? (
@@ -56,14 +56,11 @@ export function Projects() {
           <Stack gap="xs">
             <Text fw={700}>Aún no tienes videos</Text>
             <Text size="sm" c="dimmed">
-              Los videos los hace tu agente de código. Conéctalo a {PRODUCT_NAME} y pídele un video: escribirá un
-              storyboard y te enviará un enlace para revisarlo.
+              Abre la carpeta de {PRODUCT_NAME} en Claude Code y pídele uno: «edita este video» o «hazme un video sobre…».
+              Te enviará un enlace para revisarlo aquí.
             </Text>
             <Group gap="sm">
-              <Button component={Link} href="/settings" size="compact-md">
-                Conecta tu agente
-              </Button>
-              <Button size="compact-md" variant="default" loading={example.isPending} onClick={() => example.mutate('faceless-ai-voice')}>
+              <Button size="compact-md" loading={example.isPending} onClick={() => example.mutate('faceless-ai-voice')}>
                 Abrir un video de ejemplo
               </Button>
             </Group>

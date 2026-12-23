@@ -142,7 +142,7 @@ Setup is complete.
 
   npm start          starts ContentSkills (leave that window open)
   then open          http://localhost:3000
-  connect an agent   it is told how in the window, and on the "Connect and settings" page. No account, no key.
+  then say           "edita este video" to Claude Code, opened in this folder. No account, no key.
 `);
 } catch (error) {
   console.error(`\nSetup stopped: ${error.message}`);

@@ -18,9 +18,7 @@ import { PRODUCT_NAME } from '@contentskills/api-schema';
 const LINKS = [
   { href: '/', label: 'Mis videos', icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM10 9.5v5l4.5-2.5z' },
   { href: '/library', label: 'Biblioteca', icon: 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z' },
-  { href: '/studio', label: 'Estudio de marca', icon: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4' },
   { href: '/gallery', label: 'Galería', icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM4 15l4.5-4.5 4 4 2.5-2.5 5 5M15 9h.01' },
-  { href: '/settings', label: 'Conexión y ajustes', icon: 'M5 7h9M18 7h1M5 17h1M10 17h9M16 5v4M8 15v4' },
 ];
 
 export function SidebarIcon() {
@@ -31,7 +29,7 @@ export function SidebarIcon() {
   );
 }
 
-/** The dashboard's layout: a white sidebar with the user's videos first, then the library. */
+/** The dashboard's layout: an ink sidebar with the user's videos first, then the library. */
 export function Shell({ children }: { children: ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure();
   // On a wide screen the sidebar can be put away, and stays away until it is brought back.
@@ -71,16 +69,18 @@ export function Shell({ children }: { children: ReactNode }) {
       <AppShell.Header hiddenFrom="sm">
         <Group h="100%" px="md" gap="sm">
           <Burger opened={opened} onClick={toggle} size="sm" aria-label="Menú" />
-          <Text component={Link} href="/" fw={800} ff='"Dash Head", "Dash Text", sans-serif' lts="-0.03em" c="var(--cs-ink)" style={{ textDecoration: 'none' }} onClick={close}>
+          <Link href="/" className="cs-brand" onClick={close}>
+            <img src="/marca.png" alt="" />
             {PRODUCT_NAME}
-          </Text>
+          </Link>
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar p="26px 18px">
         <AppShell.Section>
-          <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Group justify="space-between" align="center" wrap="nowrap">
             <Link href="/" className="cs-brand" onClick={close}>
+              <img src="/marca.png" alt="" />
               {PRODUCT_NAME}
             </Link>
             <Tooltip label="Ocultar el menú lateral">

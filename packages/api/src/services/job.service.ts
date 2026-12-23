@@ -137,7 +137,7 @@ export function makeJobService(deps: {
   async function paidVoiceRefusal(userId: string, project: Project): Promise<StartJobResult | null> {
     const provider = (project.storyboard.voice as { provider?: string } | undefined)?.provider ?? (await deps.voiceOf?.(userId));
     if (provider !== 'elevenlabs' || (await deps.hasElevenLabsKey?.(userId))) return null;
-    return missing('This video uses the ElevenLabs voice, which needs the user’s own ElevenLabs key. Ask them to add it under "Connect and settings" in the web app, or use the built-in voice ("voice": {"provider": "kokoro"}).');
+    return missing('This video uses the ElevenLabs voice, which needs an ElevenLabs key, and none is saved here. Use the built-in voice ("voice": {"provider": "kokoro"}).');
   }
 
   /** What each kind needs before it may run, as the local pipeline enforced. Null: go ahead. */
@@ -193,7 +193,7 @@ export function makeJobService(deps: {
         return finishedFootage('A trim');
       }
       case 'voice':
-        if (input.listElevenLabs) return (await deps.hasElevenLabsKey?.(userId)) ? null : missing('Listing ElevenLabs voices needs the user’s own ElevenLabs key. Ask them to add it under "Connect and settings" in the web app.');
+        if (input.listElevenLabs) return (await deps.hasElevenLabsKey?.(userId)) ? null : missing('Listing ElevenLabs voices needs an ElevenLabs key, and none is saved here. Use the built-in voice.');
         if (project.kind !== 'shots') return missing('A talking-head video brings its own voice.');
         // Without a recording it narrates in the user's usual voice, so the preview has sound before the make.
         if (!input.recording) return valid() ?? (await paidVoiceRefusal(userId, project));

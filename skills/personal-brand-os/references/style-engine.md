@@ -1,3 +1,7 @@
+> **Video Studio has no Brand Studio page.** Wherever this playbook says to open the Studio or share its link, call
+> `contentskills_get_brand_studio` and show the week, the styles or the slides in the conversation instead. Where it says
+> the user clicks **Set as default**, ask which one they want and call `contentskills_set_default_style`.
+
 # Visual Style Engine (`style/active.json`, Carousel & Video Libraries, Live Brand Studio)
 
 This reference governs how `personal-brand-os` stores a brand's visual identity (including its **locked `@handle`**), organizes reusable **Carousel Styles** and **Video Styles** across all weeks, has crisp PNG carousels drawn by the service, and shows the live 3-tab Brand Studio (a page of the web app) with zero `.html` clutter inside the workspace.
@@ -116,10 +120,10 @@ What the renderer and the Studio take from it:
 
 ## 3. Opening the Live 3-Tab Brand Studio
 
-**Never** generate static `board.html`, `style-picker.html`, or `preview.html` files (the workspace takes only `.md`, `.json`, pictures and clips). The Brand Studio is a page of the web app that reads all workspace files live; `contentskills_open_brand_studio` returns its link, which you give to the user:
-- **Weekly Board:** `contentskills_open_brand_studio {tab: "week"}` → `…/studio`
-- **Carousel Styles Library:** `contentskills_open_brand_studio {tab: "carousels"}` → `…/studio#carousels`
-- **Video Styles Library:** `contentskills_open_brand_studio {tab: "videos"}` → `…/studio#videos`
+**Never** generate static `board.html`, `style-picker.html`, or `preview.html` files (the workspace takes only `.md`, `.json`, pictures and clips). The Brand Studio is a page of the web app that reads all workspace files live; `contentskills_get_brand_studio` returns its link, which you give to the user:
+- **Weekly Board:** `contentskills_get_brand_studio`
+- **Carousel Styles Library:** `contentskills_get_brand_studio`
+- **Video Styles Library:** `contentskills_get_brand_studio`
 
 Any change to `post.md`, `slide-*.png`, `video.mp4`, `style/active.json`, `style/carousels/`, or `style/videos/` shows up on the page's **Refresh** — no rebuild needed. There is no local server and no port.
 
@@ -135,7 +139,7 @@ When the user attaches reference screenshots in chat (the Studio's **Add a style
    - `instructions.md` (clear, human-readable rules covering cover layout, body slides, graphics/illustrations, CTA slide, and dos/don'ts)
    - Sample rendered slides (`slide-01.png` … `slide-NN.png`) so the user can swipe every page type right inside the **Carousel styles** tab: write a sample deck to `style/carousels/<style-slug>/_src/slides.json` and draw it with `contentskills_render_carousel {style: "style/carousels/<style-slug>/style.json", slides: "style/carousels/<style-slug>/_src/slides.json", out: "style/carousels/<style-slug>"}`.
 4. Set `"carousel": "<style-slug>"` in **`style/active.json`** (write the whole file, keeping its `"video"` value; and save any shared avatar/logo in `style/assets/`).
-5. Call `contentskills_open_brand_studio {tab: "carousels"}` and give the user the link.
+5. Call `contentskills_get_brand_studio` and give the user the link.
 
 The style buttons of the tab send: `Update my <slug> carousel style instructions: …` (rewrite `instructions.md`, and `style.json` if tokens change, then redraw the samples), `Create a new carousel variation based on <slug>` (a new `<slug>` folder starting from that style's files), and `Regenerate this week's carousels in my <slug> style` (redraw every carousel post of the latest week with that style's `style.json`).
 
@@ -157,7 +161,7 @@ Keep each post folder (`weeks/YYYY-MM-DD/01-mon-ig-carousel/`) spotless:
 - For built-in templates (`editorial-paper`, `dark-neon`, `bold-creator`), the style file is `style/carousels/<slug>/style.json` with the `brand` block and `"carousel": {"template": "<slug>"}`; write it if it is not there yet.
 - Not available in the hosted service: rendering bespoke HTML/CSS through headless Chrome for a reference-extracted style. Such a style is drawn in its nearest template with its own colours and fonts, following `style/carousels/<slug>/instructions.md` in the wording, slide order and what each slide carries. If you can make the PNGs yourself, upload them as `slide-01.png` … with `contentskills_create_brand_upload`.
 - Keep `post.md` lean (~25 lines): Metadata + `## Hook` + `## Caption`. No `## Slides` thumbnail grid: the Weekly board shows the folder's slides itself.
-- Give the user the Studio link (`contentskills_open_brand_studio {tab: "week"}`) so they can swipe their rendered slides immediately.
+- Give the user the Studio link (`contentskills_get_brand_studio`) so they can swipe their rendered slides immediately.
 
 ### `_src/slides.json` Schema
 ```json

@@ -1,3 +1,7 @@
+> **Video Studio has no Brand Studio page.** Wherever this playbook says to open the Studio or share its link, call
+> `contentskills_get_brand_studio` and show the week, the styles or the slides in the conversation instead. Where it says
+> the user clicks **Set as default**, ask which one they want and call `contentskills_set_default_style`.
+
 # Video Editing, Styles & Animation Bridge (ContentSkills)
 
 Use this reference whenever the user triggers **Mode 4** — browsing `Open my video styles`, sending a raw clip in chat (or one already in `raw-videos/`), asking to generate a video from a script in `post.md`, cloning a reference reel, or saving a finished video into a weekly post folder.
@@ -76,7 +80,7 @@ Read `contentskills_get_skill {id: "make-video"}` and run the matching path:
 - **On "Save my finished video":** look with `contentskills_list_files {name, prefix: "out/"}`. If `out/cut.mp4` already exists, do **not** re-render. If the storyboard is approved (`contentskills_get_project`) and no video exists, start `contentskills_start_job {name, kind: "make"}` and follow `contentskills_get_job` (and the `quality-check` skill) until it passes.
 - Copy the video into `weeks/YYYY-MM-DD/<day-folder>/video.mp4`: `contentskills_copy_to_brand {project: "<name>", file: "out/cut.mp4", to: "weeks/YYYY-MM-DD/<day-folder>/video.mp4"}`. The service copies it; nothing is downloaded.
 - Update that day's `post.md` (`**Status:** Video Ready ✓`) and `weeks/YYYY-MM-DD/calendar.md`.
-- Give the user the Studio so they can play the video right inside their Weekly Board: `contentskills_open_brand_studio {tab: "week"}`.
+- Give the user the Studio so they can play the video right inside their Weekly Board: `contentskills_get_brand_studio`.
 - Prompt the user: *"Your edited video is live on your Weekly Board (`<the Studio link>`). Ready to schedule it with Blotato? Say **Schedule it**."*
 
 ---

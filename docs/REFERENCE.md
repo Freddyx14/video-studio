@@ -53,8 +53,8 @@ which the rough draft fills in.
 - Job kind `voice` (no other inputs) narrates each shot into `voice/`, with
   word timings. Until then, timing is estimated from the word count. Only shots whose line
   changed are re-narrated. The built-in Kokoro voice (`"provider": "kokoro"`) is free. `"provider": "elevenlabs"` is a
-  paid voice billed to the user's own ElevenLabs key: the job is refused until they have added it under "Connect and
-  settings" (`/settings`) in the web app. It works on shot storyboards only; a talking-head video brings its own voice.
+  paid voice billed to the user's own ElevenLabs key: the job is refused without one, and Video Studio
+  has no page to add it, so use Kokoro. It works on shot storyboards only; a talking-head video brings its own voice.
 - Job kind `voice` with `"recording": "voice/<file>"` narrates the video with the user's recording. Upload it first
   (`contentskills_create_upload_url {name, path: "voice/take.mp3", contentType}`, PUT the bytes, then
   `contentskills_complete_upload {name, fileId}`). They read the script aloud in one
@@ -145,7 +145,7 @@ A 25-second how-to in Spanish, "Cómo editar un video con IA sin saber editar", 
    that draws it, and beats timed to the word that triggers them (look the word's start up in
    `voice/voice.json`, which the voice job writes; `contentskills_list_files {name, prefix: "voice/"}` links it): a stamp, a tile, a tick. `"lead": 0` makes each cut land on the first word; `"emphasis"` marks
    the caption words; `"camera"` adds a slow push and a kick on stressed words; `"sounds"` puts an effect on each beat.
-5. **Extras.** A music bed goes under the voice with `"music": {"name": "<id>"}` once the user has added one of their own (none ship): `contentskills_add_music`, or "Connect and settings" in the web app. `"presenter"` adds a character whose mouth follows the narration (this example has none).
+5. **Extras.** A music bed goes under the voice with `"music": {"name": "<id>"}` once the user has added one of their own (none ship): `contentskills_add_music`. `"presenter"` adds a character whose mouth follows the narration (this example has none).
 6. **Audition and check.** Save the storyboard (the check runs), then job kind `stills`: one image per shot, candidates side by side.
 7. **Project page, approval, make.** The user watches the storyboard on `/projects/<name>`, leaves a note
    on any scene, then presses "Approve and make the video". The `make` job narrates, draws, mixes and runs the quality check.
@@ -344,7 +344,7 @@ to carry that comment; say it in the plan beat that uses them and to the user wh
 **Sound effects and music.** The shared library holds short effects: list them with
 `contentskills_list_library_items {slug: "shared", category: "sfx"}`. Every one is
 synthesized in code, so they can be shared freely. No music ships: the user adds an mp3 (or wav, m4a) they have the
-right to use, on "Connect and settings" in the web app or through `contentskills_add_music {slug, name, fileName,
+right to use, through `contentskills_add_music {slug, name, fileName,
 beatAt, seconds, mood}` followed by `contentskills_complete_music` (`beatAt` is where the beat kicks in), and
 `contentskills_list_music` lists what they have.
 
@@ -614,15 +614,14 @@ Under the hood:
 ## Running it
 
 Nothing is installed on the user's machine and nothing runs there. The agent connects to the ContentSkills MCP server
-(the "Connect and settings" page, `/settings`, shows the line for the user's setup; the first tool call signs them in,
-or they create an API key on that page) and calls the tools. Narration, transcription, effects and video output run on
+(the folder already carries the connection) and calls the tools. Narration, transcription, effects and video output run on
 the service's render workers, which have the pipeline's tools: the Kokoro voice model, the Whisper `small.en` speech
 model and a headless Chrome.
 
 ## Server and editor
 
 There is no local server and no port. The user works in the web app; the agent sends them the link a tool returns
-(`reviewUrl`, or the Brand Studio link from `contentskills_open_brand_studio`).
+(`reviewUrl`).
 
 | Page | Address | What it is for |
 |---|---|---|
@@ -631,9 +630,7 @@ There is no local server and no port. The user works in the web app; the agent s
 | A project: Storyboard | `/projects/<name>` | The storyboard playing live, nothing rendered. Shot videos: pick and mark candidates (draft / usable / rejected, **use this one**). Footage videos: the clip with its graphics and captions over it. Notes per scene, and **Approve and make the video**. |
 | A project: Review the video | `/projects/<name>` | The finished `out/cut.mp4` (or an earlier version) with a timeline of sections and lanes; select a range and leave a mark (change / cut / keep / question). See **The review page** above. |
 | A project: Details | `/projects/<name>` | What was made, "Your files" (the user's own upload buttons: a recording of them talking, pictures or clips, a voiceover), all notes, earlier storyboards. The ⋯ menu of the page has Rename, Make a copy, Archive and Delete this video. |
-| Brand Studio | `/studio` | The user's brand workspace: the week, carousel styles, video styles. "Add files" uploads reference screenshots or reels, raw clips and an avatar or logo. |
 | Gallery | `/gallery` | What the library can make. |
-| Connect and settings | `/settings` | Connecting an agent, API keys, the user's profile, "The mix" (music and sound-effect levels, the peak limit), their ElevenLabs key and their music beds. |
 
 How it fits together:
 
@@ -662,7 +659,7 @@ How it fits together:
 | `style/` | The user's look (colours, fonts, captions, grade, learned preferences), laid over any theme: `contentskills_get_settings` returns it, `contentskills_save_style {style}` writes it whole, and a storyboard uses it with `"style": "profile"`. A look taken from a reference reel: job kind `style` with `"reel"` (the reel uploaded to `assets/`) or `"url"` (its public link, downloaded by the service; no browser login is used), and `"styleName"` to keep it under a name. The named reference styles (`style/references/<name>/`): `contentskills_list_styles`, `contentskills_save_reference_style {name, style}`, `contentskills_use_style {name}` (makes one the profile, keeping its `prefs`), `contentskills_delete_style {name}`; a storyboard may name one with `"style": "<name>"`. |
 | `settings/` | The user's settings over the defaults: `contentskills_get_settings`, `contentskills_update_settings {own}` (send every value they should keep). |
 | `.tools/` | Does not exist: the workers have the tools. |
-| `.env.local` | The user's ElevenLabs API key (paid voices, `"provider": "elevenlabs"`) is added by the user under "Connect and settings". Never ask for it in chat. |
+| `.env.local` | The user's ElevenLabs API key (paid voices, `"provider": "elevenlabs"`) is not used in Video Studio. Never ask for it in chat. |
 
 ## The library: themes
 
