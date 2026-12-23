@@ -23,7 +23,7 @@ export function mount(el, props = defaults) {
     tx.text(s).attr('fill', flash ? f.bg : posted ? f.accent : f.fg);
     field.attr('fill-opacity', flash ? 1 : 0).attr('stroke', posted ? f.accent : f.line).attr('opacity', flick(t, .15));
     cursor.attr('x', x + pd + 28 + (s ? measure(s, size, o) : 0) + 10).attr('opacity', posted || t < .2 ? 0 : q > 0 && q < 1 ? 1 : blink(t, 1.6));
-    typeOn(log, posted ? '> POST /comments ... 200 posted ✓' : '> awaiting input', posted ? span(t, pa + .05, .35) : span(t, .2, .25)).attr('fill', posted ? f.accent : f.sub);
+    typeOn(log, posted ? '> POST /comentarios ... 200 enviado ✓' : '> esperando texto', posted ? span(t, pa + .05, .35) : span(t, .2, .25)).attr('fill', posted ? f.accent : f.sub);
     if (rep) { const a = rep.at ?? pa + .5; rl.attr('width', (w - pd * 2) * glide(span(t, a - .15, .3))); typeOn(rt, rs, span(t, a, .4)); }
   }};
 }

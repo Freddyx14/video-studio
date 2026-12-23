@@ -9,7 +9,7 @@ export const defaults = {quote: 'Then I just *talked* to it.', by: 'on editing',
 export function mount(el, props = defaults) {
   const st = stage(el, {mode: 'overlay'}), x = props.x ?? 90, y = props.y ?? 250, w = props.w ?? 900, size = props.size ?? 84, pad = 44;
   const arr = wrap(props.quote, size, w - pad * 2 - 90), pitch = size * 1.14, top = 188, h = top + arr.length * pitch + (props.by ? 104 : 40);
-  const p = panel(st, {x, y, w, h, field: props.field, title: 'incoming transmission', tag: 'voice'}), f = p.f;
+  const p = panel(st, {x, y, w, h, field: props.field, title: 'transmisión entrante', tag: 'voz'}), f = p.f;
   const sig = shape(p.body, '', {stroke: f.accent, sw: 3});
   const open = mono(p.body, x + pad - 8, y + top + size * .8, '»', {size: size * 1.2, color: f.accent, weight: 700});
   const q = lines(st, p.body, arr, x + pad + 76, y + top, size, {color: f.fg, accent: f.accent});

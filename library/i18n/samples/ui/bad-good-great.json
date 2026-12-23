@@ -1,0 +1,5 @@
+{
+  "overlays/price-pair": {"items": [{"name": "Claude Code Pro", "price": "$20/mes"}, {"name": "OpenCode", "price": "$0"}], "labels": ["PAGO", "GRATIS"]},
+  "overlays/tier-row": {"labels": ["MALO", "BUENO", "GENIAL"]},
+  "overlays/topic-pill": {"text": "¿Para escribir?"}
+}

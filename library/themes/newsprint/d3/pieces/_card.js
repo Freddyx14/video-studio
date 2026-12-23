@@ -76,9 +76,9 @@ export function chip(parent, x, y, str, {size = 26, fill = C.crimson, color = C.
   return {g, w, h, x: x0, cx: x0 + w / 2, cy: y};
 }
 /** The words of a chart that can read the project: its own when it draws real data, illustrative when the project is missing. */
-export function sourced(props, defaults, real, {unit, note = 'Counted from this video'} = {}) {
+export function sourced(props, defaults, real, {unit, note = 'Contado en este video'} = {}) {
   if (real) return {...props, unit: props.unit === defaults.unit ? unit : props.unit, note: props.note === defaults.note ? note : props.note};
-  return props.use === 'project' ? {...props, unit: defaults.unit, note: 'Illustrative data · no project given'} : props;
+  return props.use === 'project' ? {...props, unit: defaults.unit, note: 'Datos de ejemplo · sin proyecto'} : props;
 }
 
 /**
@@ -105,7 +105,7 @@ export function card(el, props = {}, {titleSize = 80} = {}) {
   let note = null;
   if (props.note !== false) {
     note = root.append('g'); if (clear) note.attr('filter', st.url(f.dark ? 'shade' : 'halo'));
-    const s = String(props.note ?? 'Illustrative data'), z = Math.max(24, Math.min(26, 100 * (W - 30) / Math.max(1, measure(s, 100, {font: F.mono, weight: 500, track: .02}))));
+    const s = String(props.note ?? 'Datos de ejemplo'), z = Math.max(24, Math.min(26, 100 * (W - 30) / Math.max(1, measure(s, 100, {font: F.mono, weight: 500, track: .02}))));
     rect(note, X0, 948, 14, 14, ink.hot, 3); fig(note, X0 + 30, 963, s, {size: z, color: ink.sub});
   }
   const body = root.append('g');

@@ -12,11 +12,11 @@ export const meta = {duration: 4, live: true};
 export const defaults = {title: 'The *pulse* of this edit', unit: 'Illustrative · changes per second', note: 'Illustrative data', index: '13', field: 'paper', clear: false, use: '', caption: 'changes a second', decimals: 1, show: ['cuts', 'graphics', 'transitions', 'sounds'],
   values: [3, 1, 2, 2, 3, 2, 1, 3, 2, 2, 3, 4, 2, 2, 3, 2, 1, 2, 3, 2], counts: [{label: 'Cuts', value: 12}, {label: 'Graphics', value: 30}, {label: 'Transitions', value: 10}, {label: 'Sounds', value: 60}]};
 
-const NAMES = {cuts: ['Cuts', p => p.edl?.cuts], graphics: ['Graphics', p => p.graphics], effects: ['Effects', p => p.effects], transitions: ['Transitions', p => p.transitions], sounds: ['Sounds', p => p.sounds], layouts: ['Layouts', p => p.layouts], zooms: ['Zooms', p => p.zooms]};
+const NAMES = {cuts: ['Cortes', p => p.edl?.cuts], graphics: ['Gráficos', p => p.graphics], effects: ['Efectos', p => p.effects], transitions: ['Transiciones', p => p.transitions], sounds: ['Sonidos', p => p.sounds], layouts: ['Diseños', p => p.layouts], zooms: ['Zooms', p => p.zooms]};
 
 export function mount(el, props = defaults) {
   const P = props.use === 'project' && props.project?.pace?.length ? props.project : null;
-  const pg = card(el, sourced(props, defaults, Boolean(P), {unit: 'This video · changes per second', note: 'Counted from this video’s storyboard'})), {ink, body: g, st} = pg, d3 = window.d3;
+  const pg = card(el, sourced(props, defaults, Boolean(P), {unit: 'Este video · cambios por segundo', note: 'Contado en el storyboard de este video'})), {ink, body: g, st} = pg, d3 = window.d3;
   const v = P ? P.pace : props.values, n = v.length, avg = P && P.changes != null && P.duration ? P.changes / P.duration : d3.mean(v), peak = d3.maxIndex(v), top = Math.max(1, d3.max(v));
   const counts = (P ? (props.show ?? []).map(k => NAMES[k] && {label: NAMES[k][0], value: NAMES[k][1](P)}).filter(c => c && c.value != null) : props.counts ?? []).slice(0, 4);
   const Y = pg.y0 + 168, H = pg.y1 - Y - (counts.length ? 158 : 4), sheet = g.append('g');
@@ -31,7 +31,7 @@ export function mount(el, props = defaults) {
   const badge = g.append('g'), bx = pg.x0 + 94, by = pg.y0 + 72; dot(badge, bx, by, 80, ink.hot).attr('filter', st.url('lift'));
   const big = num(badge, bx, by + 26, '', {size: 72, anchor: 'middle', color: C.card});
   const cap = g.append('g'); say(cap, bx + 114, pg.y0 + 70, props.caption, 440, {size: 46, color: ink.fg});
-  fig(cap, bx + 114, pg.y0 + 116, `${n} s · peak ${v[peak]} at ${peak + 1}s`, {size: 28, color: ink.sub});
+  fig(cap, bx + 114, pg.y0 + 116, `${n} s · máx. ${v[peak]} a los ${peak + 1}s`, {size: 28, color: ink.sub});
   const cw = (pg.w - (counts.length - 1) * 16) / Math.max(1, counts.length), cy = pg.y1 - 130;
   const cells = counts.map((c, i) => {
     const x = pg.x0 + i * (cw + 16), t = g.append('g'); path(t, ticketPath(x, cy, cw, 128, {r: 16, n: 11, ny: 82}), {fill: C.ink}).attr('filter', st.url('lift')); path(t, `M${x + 18} ${cy + 82}H${x + cw - 18}`, {stroke: C.paper, width: 3, dash: '3 9', opacity: .5});

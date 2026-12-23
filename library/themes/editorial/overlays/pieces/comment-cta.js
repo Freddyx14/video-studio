@@ -11,7 +11,7 @@ export const defaults = {keyword: 'EDIT', chipText: null, replyText: 'Sending it
 
 export function mount(el, props = defaults) {
   const st = stage(el, {mode: 'overlay'}), p = {...defaults, ...props}, life = props.life ?? null, X = p.x, W0 = p.pillW;
-  const chipText = p.chipText ?? `Comment “${p.keyword}” and I’ll send you the walkthrough`, cf = {font: F.sans, weight: 700};
+  const chipText = p.chipText ?? `Comenta “${p.keyword}” y te envío la guía`, cf = {font: F.sans, weight: 700};
   let cs = 50, lines = wrap(chipText, cs, p.chipW - 90, cf); while (lines.length > 3 && cs > 34) { cs -= 4; lines = wrap(chipText, cs, p.chipW - 90, cf); }
   const lh = cs * 1.22, chipH = lines.length * lh + 56, chipY = p.y, pillY = chipY + chipH / 2 + 44, pillH = 132, replyY = pillY + pillH + 22, replyH = 108, replyW = W0 - 80;
   // chip
@@ -30,7 +30,7 @@ export function mount(el, props = defaults) {
   rep.append('rect').attr('x', rx).attr('y', replyY).attr('width', replyW).attr('height', replyH).attr('rx', replyH / 2).attr('fill', C.white);
   rep.append('circle').attr('cx', rx + 56).attr('cy', replyY + replyH / 2).attr('r', 30).attr('fill', C.ink);
   text(rep, rx + 56, replyY + replyH / 2 + 12, String(p.replyName).replace(/^@/, '').slice(0, 1) || 'y', {font: F.italic, size: 40, anchor: 'middle', color: C.cream});
-  text(rep, rx + 106, replyY + 42, `${p.replyName} · now`, {font: F.mono, weight: 500, size: 23, color: C.muted});
+  text(rep, rx + 106, replyY + 42, `${p.replyName} · ahora`, {font: F.mono, weight: 500, size: 23, color: C.muted});
   const rsz = Math.min(44, 44 * (replyW - 150) / Math.max(replyW - 150, measure(p.replyText, 44, cf)));
   text(rep, rx + 106, replyY + 90, p.replyText, {...cf, size: rsz, color: C.ink});
   const kwStr = String(p.keyword);

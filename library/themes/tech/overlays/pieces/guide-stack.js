@@ -33,7 +33,7 @@ export function mount(el, props = defaults) {
   return {seek(t) {
     st.tick(t); title.seek(t, {at: .1, out}); kick.attr('opacity', glide(span(t, .3, .4)) * (t < out ? 1 : 0));
     sheets.forEach((s, i) => s.u.set(span(t, s.at, .7), span(t, out + i * .04, .4)));
-    pageTxt.text(`${count(String(p.pages), snap(span(t, .3, n * .17)), 0)} / ${p.pages} PAGES`);
+    pageTxt.text(`${count(String(p.pages), snap(span(t, .3, n * .17)), 0)} / ${p.pages} PÁGINAS`);
     chip.set(span(t, tChip, .6), span(t, out, .4));
     cl(t, .4, out);
   }};

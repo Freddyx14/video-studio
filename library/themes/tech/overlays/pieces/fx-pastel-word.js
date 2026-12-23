@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   label(u.g, x + 148, y + 110, p.handle, {size: 24, weight: 600, track: .04, color: C.dim});
   const bw = 210, bx = x + cw - bw - 36, by = y + 40, btn = u.g.append('g');
   const bg = btn.append('rect').attr('x', bx).attr('y', by).attr('width', bw).attr('height', 70).attr('rx', 35).attr('fill', C.accent);
-  const t1 = label(btn, bx + bw / 2, by + 45, 'FOLLOW', {size: 24, weight: 800, anchor: 'middle', track: .16, color: C.ink});
+  const t1 = label(btn, bx + bw / 2, by + 45, 'SEGUIR', {size: 24, weight: 800, anchor: 'middle', track: .16, color: C.ink});
   const life = props.life ?? meta.duration, out = life - .6;
   return {seek(t) {
     const o = 1 - glide(span(t, out, .45)), tap = Math.sin(Math.PI * span(t, 1.9, .22)), done = t > 2.0;
@@ -26,6 +26,6 @@ export function mount(el, props = defaults) {
     u.set(span(t, .6, .8), span(t, out, .45));
     btn.attr('transform', `translate(${bx + bw / 2} ${by + 35}) scale(${(1 - .1 * tap).toFixed(3)}) translate(${-(bx + bw / 2)} ${-(by + 35)})`);
     bg.attr('fill', done ? C.white : C.accent).attr('fill-opacity', done ? .16 : 1);
-    t1.text(done ? 'FOLLOWING' : 'FOLLOW').attr('fill', done ? C.white : C.ink);
+    t1.text(done ? 'SIGUIENDO' : 'SEGUIR').attr('fill', done ? C.white : C.ink);
   }};
 }

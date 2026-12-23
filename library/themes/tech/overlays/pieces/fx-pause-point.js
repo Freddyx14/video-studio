@@ -11,7 +11,7 @@ export function mount(el, props = defaults) {
   const flash = st.root.append('rect').attr('width', W).attr('height', H).attr('fill', C.white);
   const L = 70, T = 250, R = 1010, B = 1440, k = 90;
   const br = st.root.append('path').attr('d', `M${L} ${T + k} V${T + 30} Q${L} ${T} ${L + 30} ${T} H${L + k} M${R - k} ${T} H${R - 30} Q${R} ${T} ${R} ${T + 30} V${T + k} M${R} ${B - k} V${B - 30} Q${R} ${B} ${R - 30} ${B} H${R - k} M${L + k} ${B} H${L + 30} Q${L} ${B} ${L} ${B - 30} V${B - k}`).attr('fill', 'none').attr('stroke', C.white).attr('stroke-opacity', .8).attr('stroke-width', 6).attr('stroke-linecap', 'round').attr('filter', fx('glow'));
-  const ch = chip(st, st.root, 'PAUSED', {x: W / 2, y: 262, size: 24, dot: 'accent', align: 'middle'});
+  const ch = chip(st, st.root, 'EN PAUSA', {x: W / 2, y: 262, size: 24, dot: 'accent', align: 'middle'});
   const nw = 440, nh = 118, nx = 110, ny = p.ny, note = st.root.append('g');
   glass(st, note, {x: nx, y: ny - nh / 2, w: nw, h: nh, r: 40});
   label(note, nx + nw / 2, ny + 13, up(p.text), {size: 38, anchor: 'middle', weight: 900, font: F.head, track: .06});

@@ -10,8 +10,8 @@ import {GROT, rr, circ, path, place, sp} from './_story3.js';
 export const meta = {duration: 3.4, live: true};
 export const defaults = {variant: 'manga', number: null, label: null, begin: .15, x: 540, y: 590, w: 960, h: 660};
 
-const DEF = {intro: {number: 0, label: ''}, manga: {number: 1, label: 'Anime explainer'}, timeline: {number: 2, label: 'Timeline view'}, exploded: {number: 3, label: 'Exploded view'},
-  mindmap: {number: 4, label: 'Mind map'}, cheatsheet: {number: 5, label: 'Visual cheat sheet'}};
+const DEF = {intro: {number: 0, label: ''}, manga: {number: 1, label: 'Explicado en anime'}, timeline: {number: 2, label: 'Línea de tiempo'}, exploded: {number: 3, label: 'Vista en capas'},
+  mindmap: {number: 4, label: 'Mapa mental'}, cheatsheet: {number: 5, label: 'Resumen visual'}};
 
 const grad = (st, kind, stops, a = {}) => { const id = st.uid('kg'), g = st.defs.append(kind === 'r' ? 'radialGradient' : 'linearGradient').attr('id', id);
   Object.entries(a).forEach(([k, v]) => g.attr(k, v)); stops.forEach(([o, c, op]) => g.append('stop').attr('offset', o).attr('stop-color', c).attr('stop-opacity', op ?? 1)); return `url(#${id})`; };
@@ -40,15 +40,15 @@ function manga(g, W, H, p, st) {
   path(fig, 'M-46,-26 L-18,-34', {stroke: C.ink, sw: 9}); path(fig, 'M18,-34 L46,-26', {stroke: C.ink, sw: 9});
   circ(fig, -30, -12, 9, C.ink); circ(fig, 30, -12, 9, C.ink); path(fig, 'M-16,26 Q0,42 16,26', {stroke: C.ink, sw: 6});
   const burst = a.c.append('g'); path(burst, 'M0,-74 L18,-30 L66,-48 L38,-6 L84,22 L34,28 L42,76 L4,48 L-30,86 L-34,36 L-86,40 L-50,6 L-80,-40 L-30,-34 Z', {fill: C.alert, stroke: C.ink, sw: 5});
-  text(burst, 0, 14, 'POW', {...GROT, size: 40, anchor: 'middle', color: C.surface});
+  text(burst, 0, 14, '¡PUM!', {...GROT, size: 40, anchor: 'middle', color: C.surface});
   rr(b.art, B.x, B.y, B.w, B.h, 0, grad(st, 'l', [[0, C.rose], [1, C.glow]], {x1: 0, y1: 0, x2: 0, y2: 1}));
   const sun = circ(b.art, B.x + B.w * .66, B.y + B.h * .62, 48, C.surface, {stroke: C.ink, sw: 4});
   [[0, 60, 30], [34, 86, 26], [66, 54, 34], [104, 100, 28], [136, 70, 32], [172, 92, 26], [204, 58, 34], [240, 80, 30], [272, 104, 30], [306, 64, 28]].forEach(([dx, hh, ww]) => rr(b.art, B.x + dx, B.y + B.h - hh, ww, hh, 0, C.ink));
   rr(c.art, Cc.x, Cc.y, Cc.w, Cc.h, 0, C.ink); rr(c.art, Cc.x, Cc.y, Cc.w, Cc.h, 0, dots(st, C.rose, 3.2, 14, .55));
   const bub = c.art.append('g').attr('transform', `translate(${Cc.x + Cc.w / 2} ${Cc.y + Cc.h / 2 - 6})`);
   path(bub, 'M-120,-44 Q-120,-62 -100,-62 H100 Q120,-62 120,-44 V30 Q120,48 100,48 H30 L-8,84 L-6,48 H-100 Q-120,48 -120,30 Z', {fill: C.surface, stroke: C.ink, sw: 5});
-  text(bub, 0, 20, 'SO COOL!', {...GROT, size: 40, anchor: 'middle', color: C.ink});
-  const tag = g.append('g'); rr(tag, -120, -26, 240, 52, 26, C.accent, {stroke: C.ink, sw: 4}); text(tag, 0, 14, 'MANGA STYLE', {...GROT, size: 32, anchor: 'middle', color: C.ink});
+  text(bub, 0, 20, '¡QUÉ BUENO!', {...GROT, size: 40, anchor: 'middle', color: C.ink});
+  const tag = g.append('g'); rr(tag, -120, -26, 240, 52, 26, C.accent, {stroke: C.ink, sw: 4}); text(tag, 0, 14, 'ESTILO MANGA', {...GROT, size: 32, anchor: 'middle', color: C.ink});
   return {seek(u) {
     [[a, .05, -3], [b, .3, 3], [c, .5, -2]].forEach(([k, s0, r]) => { const q = sp(u, s0, 8), mx = k.r.x + k.r.w / 2, my = k.r.y + k.r.h / 2;
       k.c.attr('transform', `translate(${mx} ${my}) rotate(${((1 - ease(q)) * r).toFixed(2)}) scale(${Math.max(.001, POP(q, 1.3)).toFixed(3)}) translate(${-mx} ${-my})`); alpha(k.c, q * 3); });
@@ -85,7 +85,7 @@ function timeline(g, W, H, p, st) {
 
 // ---------------------------------------------------------------- 3 exploded
 function exploded(g, W, H, p, st) {
-  const tints = [C.surface, C.glow, C.rose, C.accent, C.line], names = ['COVER', 'DISPLAY', 'CIRCUIT', 'BATTERY', 'FRAME'], lw = 380, lh = 92, sk = 78;
+  const tints = [C.surface, C.glow, C.rose, C.accent, C.line], names = ['TAPA', 'PANTALLA', 'CIRCUITO', 'BATERÍA', 'MARCO'], lw = 380, lh = 92, sk = 78;
   const shadow = g.append('ellipse').attr('rx', 230).attr('ry', 34).attr('fill', C.black).attr('opacity', .3).attr('cy', 205);
   const layers = tints.map((t, i) => { const n = g.append('g'), s = n.append('g');
     path(s, `M${-lw / 2},0 L${-lw / 2 + sk},${-lh / 2} H${lw / 2 + sk} L${lw / 2},0 Z`, {fill: t, stroke: C.ink, sw: 4});
@@ -113,7 +113,7 @@ function mindmap(g, W, H, p, st) {
   const edges = R.map(([x, y]) => path(g, `M0,0 Q${x * .3},${y * .9} ${x},${y}`, {stroke: C.surface, sw: 4}).attr('opacity', .8));
   const sEdges = subs.map((s, i) => s.map(([sx, sy]) => path(g, `M${R[i][0]},${R[i][1]} L${sx},${sy}`, {stroke: C.line, sw: 2.5})));
   const sNodes = subs.map((s, i) => s.map(() => { const n = g.append('g'); circ(n, 0, 0, 16, SERIES[i % SERIES.length], {stroke: C.ink, sw: 4}); return n; }));
-  circ(hub, 0, 0, 78, grad(st, 'r', [[0, C.glow], [1, C.accent]], {cx: .4, cy: .35, r: .8}), {stroke: C.ink, sw: 7}); text(hub, 0, 11, 'TOPIC', {...GROT, size: 32, anchor: 'middle', color: C.ink});
+  circ(hub, 0, 0, 78, grad(st, 'r', [[0, C.glow], [1, C.accent]], {cx: .4, cy: .35, r: .8}), {stroke: C.ink, sw: 7}); text(hub, 0, 11, 'TEMA', {...GROT, size: 32, anchor: 'middle', color: C.ink});
   const nodes = R.map((_, i) => { const n = g.append('g'); rr(n, -74, -34, 148, 68, 34, C.surface, {stroke: C.ink, sw: 5}).attr('filter', st.url('lift')); circ(n, -42, 0, 12, SERIES[i % SERIES.length]); bar(n, -22, -10, 80, 9, C.ink, .85); bar(n, -22, 6, 56, 8, C.ink, .35); return n; });
   return {seek(u) {
     const h = sp(u, .05, 8); place(hub, 0, 0, Math.max(.001, POP(h, 1.5)) * (1 + .03 * Math.sin(u * 5)));
@@ -128,7 +128,7 @@ function mindmap(g, W, H, p, st) {
 function cheatsheet(g, W, H, p, st) {
   const sw = 760, sh = 480, sheet = g.append('g'), pg = sheet.append('g');
   rr(pg, -sw / 2, -sh / 2, sw, sh, 14, C.surface).attr('filter', st.url('lift')); rr(pg, -sw / 2, -sh / 2, sw, 64, 14, C.accent); rr(pg, -sw / 2, -sh / 2 + 40, sw, 24, 0, C.accent);
-  text(pg, -sw / 2 + 28, -sh / 2 + 44, 'KEY FACTS', {...GROT, size: 34, color: C.ink}); [0, 1, 2].forEach(i => circ(pg, sw / 2 - 40 - i * 30, -sh / 2 + 32, 9, C.ink).attr('opacity', .8 - i * .25));
+  text(pg, -sw / 2 + 28, -sh / 2 + 44, 'DATOS CLAVE', {...GROT, size: 34, color: C.ink}); [0, 1, 2].forEach(i => circ(pg, sw / 2 - 40 - i * 30, -sh / 2 + 32, 9, C.ink).attr('opacity', .8 - i * .25));
   const rows = [0, 1, 2, 3, 4].map(i => { const y = -sh / 2 + 112 + i * 56, r = pg.append('g'), hot = i === 1 || i === 3;
     if (hot) rr(r, -sw / 2 + 18, y - 20, 400, 40, 10, C.accent).attr('opacity', .35);
     circ(r, -sw / 2 + 44, y, 14, hot ? C.accent : C.surface, {stroke: C.ink, sw: 4}); const tick = path(r, `M${-sw / 2 + 37},${y} l6,7 l12,-14`, {stroke: C.ink, sw: 4.5});
@@ -136,7 +136,7 @@ function cheatsheet(g, W, H, p, st) {
   const chart = pg.append('g').attr('transform', `translate(${sw / 2 - 170} ${-sh / 2 + 126})`); rr(chart, -130, -30, 260, 200, 14, C.ink);
   const bars = [80, 130, 100, 160, 120].map((h, i) => ({n: rr(chart, -100 + i * 44, 140 - h, 30, h, 8, SERIES[i % SERIES.length]), h}));
   const formula = pg.append('g').attr('transform', `translate(${sw / 2 - 170} ${sh / 2 - 74})`); rr(formula, -130, -26, 260, 52, 14, C.wine); text(formula, 0, 11, 'A + B = C', {font: F.mono, weight: 500, size: 30, anchor: 'middle', color: C.glow});
-  const note = g.append('g'); rr(note, -64, -52, 128, 104, 8, C.rose).attr('filter', st.url('lift')); text(note, 0, 8, 'KEY', {...GROT, size: 40, anchor: 'middle', color: C.ink}); bar(note, -40, 24, 80, 8, C.ink, .4);
+  const note = g.append('g'); rr(note, -64, -52, 128, 104, 8, C.rose).attr('filter', st.url('lift')); text(note, 0, 8, 'CLAVE', {...GROT, size: 40, anchor: 'middle', color: C.ink}); bar(note, -40, 24, 80, 8, C.ink, .4);
   return {seek(u) {
     const q = sp(u, .05, 9); place(sheet, 0, 0, Math.max(.001, POP(q, 1.25)), mix(-6, -2, ease(q)) + Math.sin(u * 1.4) * .4); alpha(sheet, q * 3);
     rows.forEach(({r, tick}, i) => { const k = sp(u, .35 + i * .2, 7); alpha(r, k * 3); tick.attr('opacity', clamp((k - .5) * 3)); r.attr('transform', `translate(${((1 - ease(k)) * -30).toFixed(1)} 0)`); });
@@ -146,7 +146,7 @@ function cheatsheet(g, W, H, p, st) {
 }
 // ---------------------------------------------------------------- 0 intro: the five keywords as pills under a big serif title
 function intro(g, W, H, p, st) {
-  const names = p.pills ?? ['ANIME EXPLAINER', 'TIMELINE VIEW', 'EXPLODED VIEW', 'MIND MAP', 'CHEAT SHEET'], title = (p.title ?? 'Five visual *power words*').split('*');
+  const names = p.pills ?? ['EXPLICACIÓN ANIME', 'LÍNEA DE TIEMPO', 'VISTA EN CAPAS', 'MAPA MENTAL', 'HOJA RESUMEN'], title = (p.title ?? 'Cinco *palabras clave* visuales').split('*');
   const t1 = text(g, 0, -150, title[0].trim().toUpperCase(), {font: F.head, size: 118, anchor: 'middle', color: C.surface}), t2 = text(g, 0, -42, (title[1] ?? '').trim().toLowerCase(), {font: F.italic, size: 150, anchor: 'middle', color: C.accent});
   const pos = names.length === 5 ? [[-230, 70], [230, 70], [-300, 150], [0, 150], [300, 150]] : names.length === 3 ? [[-230, 70], [230, 70], [0, 150]] : [];
   const pills = names.map((n, i) => { const k = g.append('g'); rr(k, -190 + (i > 1 ? 40 : 0), -34, 380 - (i > 1 ? 80 : 0), 68, 34, C.surface).attr('filter', st.url('lift')); circ(k, -150 + (i > 1 ? 40 : 0), 0, 22, C.accent); text(k, -150 + (i > 1 ? 40 : 0), 9, String(i + 1), {...GROT, size: 26, anchor: 'middle', color: C.ink});

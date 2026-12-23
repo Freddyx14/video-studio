@@ -21,7 +21,7 @@ export function mount(el, props = defaults) {
   const bay = line(root, chamfer(x0 - 24, cy - ch / 2 - 84, units * cw + 48, ch + 250, 30), C.teal, 2);
   const hair = line(root, `M${x0} ${cy}H${x0 + units * cw}`, C.bg, 3), shine = root.append('rect').attr('y', cy - ch / 2).attr('width', 26).attr('height', ch).attr('fill', C.cyan).attr('opacity', 0);
   const rule = ticks(root, x0 + 4, cy + ch / 2 + 22, units * cw - 8, 50, C.dim), label = text(root, 500, cy + ch / 2 + 110, '', {size: 34, color: C.cyan, anchor: 'middle', spacing: '.3em'});
-  const dot = root.append('circle').attr('cx', x0 + 14).attr('cy', cy - ch / 2 - 34).attr('r', 8).attr('fill', C.red), tag = text(root, x0 + 34, cy - ch / 2 - 25, 'COUNT / LIVE', {size: 22, color: C.dim, spacing: '.2em'});
+  const dot = root.append('circle').attr('cx', x0 + 14).attr('cy', cy - ch / 2 - 34).attr('r', 8).attr('fill', C.red), tag = text(root, x0 + 34, cy - ch / 2 - 25, 'CUENTA / EN VIVO', {size: 22, color: C.dim, spacing: '.2em'});
   const note = text(root, x0 + units * cw - 4, cy - ch / 2 - 25, String(props.note ?? '').toUpperCase(), {size: 22, color: C.amber, anchor: 'end', spacing: '.2em'});
   return {seek(t) {
     draw(frame, span(t, 0, .5)); draw(rule, span(t, .3, .6)); draw(bay, span(t, .1, .8));

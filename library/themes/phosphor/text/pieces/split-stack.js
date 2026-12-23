@@ -13,7 +13,7 @@ export function mount(el, props = defaults) {
   const ph = Math.min(sq ? 270 : 420, (pg.h - 110 - mid - nh) / 2), top = pg.mid - (2 * ph + mid + nh) / 2, y2 = top + ph + mid;
   const size = Math.min(fit([a, b], w - 110, 290), ph - 90);
   const p1 = card(st, st.root, {field: st.field.name, x: M, y: top, w, h: ph}), p2 = card(st, st.root, {field: st.field.name, x: M, y: y2, w, h: ph});
-  const h1 = typer(p1.body, M + 32, top + 46, '> input', {size: 28, color: dim(st)}), h2 = typer(p2.body, M + 32, y2 + 46, '> output', {size: 28, color: st.accent});
+  const h1 = typer(p1.body, M + 32, top + 46, '> entrada', {size: 28, color: dim(st)}), h2 = typer(p2.body, M + 32, y2 + 46, '> salida', {size: 28, color: st.accent});
   const base = y => y + 40 + (ph - 40) / 2 + size * .34;
   const la = line(st, p1.body, a, W / 2, base(top), size, {anchor: 'middle'}), lb = line(st, p2.body, b, W / 2, base(y2), size, {anchor: 'middle'});
   const cy = top + ph + mid / 2, full = g(st).append('path').attr('fill', 'none').attr('stroke', st.accent).attr('stroke-width', 4), amp = mid * .28;

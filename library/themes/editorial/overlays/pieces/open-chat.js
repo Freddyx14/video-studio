@@ -13,7 +13,7 @@ export function mount(el, props = defaults) {
   win.append('rect').attr('x', WX).attr('y', WY).attr('width', WW).attr('height', WH).attr('rx', 38).attr('fill', C.ink).attr('fill-opacity', .96).attr('filter', st.url('lift'));
   win.append('rect').attr('x', WX + .75).attr('y', WY + .75).attr('width', WW - 1.5).attr('height', WH - 1.5).attr('rx', 37).attr('fill', 'none').attr('stroke', C.cream).attr('stroke-opacity', .26).attr('stroke-width', 1.5);
   [C.rose, C.accent, C.cream].forEach((c, i) => win.append('circle').attr('cx', WX + 40 + i * 26).attr('cy', WY + 34).attr('r', 8).attr('fill', c).attr('fill-opacity', .85));
-  text(win, WX + WW - 36, WY + 42, 'new chat', {font: F.mono, size: 24, color: C.muted, anchor: 'end', weight: 500});
+  text(win, WX + WW - 36, WY + 42, 'chat nuevo', {font: F.mono, size: 24, color: C.muted, anchor: 'end', weight: 500});
   const o = {font: F.sans, weight: 600}, size = 38, cy = WY + 112, pad = 64, gap = 62;
   const widths = T.labels.map(l => pad + measure(l, size, o)), total = widths.reduce((a, b) => a + b, 0) + gap * 2; let cx = WX + (WW - total) / 2;
   const chips = T.labels.map((l, i) => { const w = widths[i], x = cx; cx += w + gap; const g = win.append('g'), body = g.append('rect').attr('x', -w / 2).attr('y', -33).attr('width', w).attr('height', 66).attr('rx', 33).attr('fill', C.wine).attr('stroke', C.cream).attr('stroke-opacity', .4).attr('stroke-width', 1.5);

@@ -13,7 +13,7 @@ export function mount(el, props = defaults, {look} = {}) {
   const flapG = env.append('g').attr('transform', `translate(0 ${-H / 2})`); flapG.append('path').attr('d', `M${-W / 2} 0L0 ${H * .58}L${W / 2} 0Z`).attr('fill', flap).attr('stroke', look.line).attr('stroke-width', 2).attr('stroke-linejoin', 'round');
   const letter = g.append('g'), lw = W - 120, lh = H + 260;
   letter.append('rect').attr('x', -lw / 2).attr('y', -lh / 2).attr('width', lw).attr('height', lh).attr('rx', r * .8).attr('fill', look.surface).attr('filter', st.lift);
-  text(letter, -lw / 2 + 46, -lh / 2 + 56, 'NO. 05 · LETTER', {size: 20, role: 'mono', color: look.dim, weight: 500}, look);
+  text(letter, -lw / 2 + 46, -lh / 2 + 56, 'N.º 05 · CARTA', {size: 20, role: 'mono', color: look.dim, weight: 500}, look);
   const lines = wrap(p.title, lw - 92, look, 'head', 86); lines.forEach((ln, i) => text(letter, -lw / 2 + 46, -lh / 2 + 150 + i * 88, ln, {size: 86, role: 'head', color: look.ink}, look));
   text(letter, -lw / 2 + 46, -lh / 2 + 150 + lines.length * 88 + 20, p.sub, {size: 48, role: 'head', color: look.accent}, look).style('font-style', 'italic');
   const front = g.append('g'); front.append('path').attr('d', `M${-W / 2} ${-H / 2 + r}L${-W / 2} ${H / 2 - r}Q${-W / 2} ${H / 2} ${-W / 2 + r} ${H / 2}L${W / 2 - r} ${H / 2}Q${W / 2} ${H / 2} ${W / 2} ${H / 2 - r}L${W / 2} ${-H / 2 + r}L0 ${H * .08}Z`).attr('fill', body).attr('stroke', look.line).attr('stroke-width', 2).attr('stroke-linejoin', 'round');

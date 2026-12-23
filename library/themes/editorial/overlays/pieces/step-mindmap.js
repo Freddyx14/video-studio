@@ -1,7 +1,7 @@
 import {C, F, text, measure, span, clamp, glide, ease, POP, RISE} from '../../kit.js';
 import {shell, promptBar, lerp} from './_scene.js';
 
-// Step 4, "mind map": the keyword is typed, a gold centre node pops in ("see"), five idea branches grow out of it ("relationship"), dashed
+// Step 4, "mapa mental": the keyword is typed, a gold centre node pops in ("see"), five idea branches grow out of it ("relationship"), dashed
 // cross-links draw between the ideas ("between"), small sub-ideas sprout ("complex"), and a ring pulse runs through the whole map ("ideas").
 // Times are seconds from the overlay start.
 export const meta = {duration: 6.2, live: true};
@@ -11,7 +11,7 @@ export const defaults = {num: '04', title: 'Mind map', expandAt: .9, collapseAt:
 export function mount(el, props = defaults) {
   const T = {...defaults, ...props};
   return shell(el, T, (st, cg) => {
-    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'mind map', at: T.typeAt, dur: .6, color: C.accent}]});
+    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'mapa mental', at: T.typeAt, dur: .6, color: C.accent}]});
     const cx = 540, cy = 1040, R = 268, n = T.labels.length;
     const pos = T.labels.map((_, k) => { const a = -Math.PI / 2 + k / n * Math.PI * 2; return {a, x: cx + Math.cos(a) * R * 1.0, y: cy + Math.sin(a) * R * 1.0}; });
     const subs = pos.flatMap((p, k) => [-.5, .5].map(d => { const a = p.a + d * .5, r = 150; return {from: k, x: Math.min(985, Math.max(95, p.x + Math.cos(a) * r)), y: p.y + Math.sin(a) * r}; }));
@@ -29,7 +29,7 @@ export function mount(el, props = defaults) {
     const hub = cg.append('g'), glo = st.defs.append('radialGradient').attr('id', `${st.id}-hub`); [[0, C.glow], [1, C.accent]].forEach(([o, c]) => glo.append('stop').attr('offset', o).attr('stop-color', c));
     const halo = hub.append('circle').attr('r', 120).attr('fill', C.accent).attr('fill-opacity', .16);
     hub.append('circle').attr('r', 92).attr('fill', `url(#${st.id}-hub)`).attr('filter', st.url('lift'));
-    text(hub, 0, 15, 'topic', {font: F.italic, size: 54, color: C.deep, anchor: 'middle'});
+    text(hub, 0, 15, 'tema', {font: F.italic, size: 54, color: C.deep, anchor: 'middle'});
     const curve = (a, b, bend = 0) => { const mx = (a.x + b.x) / 2 + (cx - (a.x + b.x) / 2) * bend, my = (a.y + b.y) / 2 + (cy - (a.y + b.y) / 2) * bend; return `M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`; };
     return {seek(t) {
       bar.seek(t);

@@ -30,7 +30,7 @@ export function mount(el, props = defaults) {
     h(box, '', {marginTop: 8, font: '700 24px/1 "Inter Tight"', letterSpacing: '.28em', color: '#6e6c66'}, label);
     return {box, n};
   };
-  const skipN = counter(HERO.x - 210, 'SKIP', M.hue.red), applyN = counter(HERO.x + 210, 'APPLY', M.hue.green);
+  const skipN = counter(HERO.x - 210, 'FUERA', M.hue.red), applyN = counter(HERO.x + 210, 'POSTULA', M.hue.green);
   const note = h(root, 'c', {left: HERO.x, top: HERO.y + 760, font: '500 24px/1 "JetBrains Mono"', color: M.fieldDim ?? M.dim}, esc(p.note));
   const st = stamp(root, p.stamp, M.hue.red, {size: 200, rotate: -12, seed: 4});
   set(st, {left: HERO.x, top: judgeY, zIndex: 9});

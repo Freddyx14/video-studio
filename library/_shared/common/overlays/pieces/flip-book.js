@@ -10,7 +10,7 @@ export function mount(el, props = defaults, {look} = {}) {
   const p = {...defaults, ...props}, st = stageG(el, look, p), g = st.root.append('g'), W = p.w, H = p.h, r = Math.max((look.radius ?? 14) * .6, 10);
   const root = g.append('g');
   const page = root.append('g'); page.append('rect').attr('x', 0).attr('y', -H / 2).attr('width', W).attr('height', H).attr('rx', r).attr('fill', look.surface).attr('filter', st.lift);
-  text(page, 44, -H / 2 + 60, 'NO. 01', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
+  text(page, 44, -H / 2 + 60, 'N.º 01', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
   const lines = wrap(p.title, W - 88, look, 'head', 84); lines.forEach((ln, i) => text(page, 44, -H / 2 + 200 + i * 88, ln, {size: 84, role: 'head', color: look.ink}, look));
   text(page, 44, -H / 2 + 220 + lines.length * 88, p.sub, {size: 50, role: 'head', color: look.accent}, look).style('font-style', 'italic');
   for (let i = 0; i < 5; i++) page.append('line').attr('x1', 44).attr('x2', W - 44 - (i % 2) * 90).attr('y1', H / 2 - 220 + i * 34).attr('y2', H / 2 - 220 + i * 34).attr('stroke', look.line).attr('stroke-width', 3).attr('stroke-linecap', 'round');

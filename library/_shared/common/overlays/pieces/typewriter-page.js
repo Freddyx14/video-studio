@@ -12,7 +12,7 @@ export function mount(el, props = defaults, {look} = {}) {
   sheet.append('rect').attr('x', -p.w / 2).attr('y', top).attr('width', p.w).attr('height', h).attr('rx', Math.max(look.radius ?? 14, 18)).attr('fill', look.surface).attr('filter', st.lift);
   sheet.append('line').attr('x1', -p.w / 2 + 80).attr('x2', -p.w / 2 + 80).attr('y1', top + 24).attr('y2', top + h - 24).attr('stroke', look.line).attr('stroke-width', 2).attr('stroke-opacity', .7);
   for (let i = 0; i < 3; i++) sheet.append('circle').attr('cx', -p.w / 2 + 38).attr('cy', top + 110 + i * (h - 220) / 2).attr('r', 11).attr('fill', look.line).attr('fill-opacity', .5);
-  text(sheet, left, top + 78, 'NO. 05 · DRAFT', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
+  text(sheet, left, top + 78, 'N.º 05 · BORRADOR', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
   const rows = p.lines.map((s, i) => ({node: text(sheet, left, top + 190 + i * lh, '', {size: p.size, role: 'mono', color: look.ink, weight: 500}, look), s, y: top + 190 + i * lh}));
   const caret = sheet.append('rect').attr('width', p.size * .55).attr('height', p.size * 1.05).attr('rx', 3).attr('fill', look.accent);
   const last = rows[rows.length - 1], clip = st.defs.append('clipPath').attr('id', `${st.id}-tw`).append('rect').attr('x', left - 20).attr('y', last.y).attr('height', 60).attr('width', 0);

@@ -1,0 +1,8 @@
+{
+  "overlays/app-strike": {},
+  "overlays/backdrop": {},
+  "overlays/platform-orbit": {},
+  "overlays/proof-deck": {"headline": "CLAUDE EDITÓ|ESTE VIDEO"},
+  "overlays/screen-scroll": {},
+  "overlays/strike-checklist": {"items": [{"label": "Apps", "at": 0.05, "strike": 0.35}, {"label": "Edición", "at": 0.6, "strike": 0.9}]}
+}

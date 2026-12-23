@@ -36,7 +36,7 @@ export function mount(el, props = defaults) {
   txt(tg, -12, 1, String(p.price), 36, C.ink);
   const sb = ad.append('g').attr('transform', 'translate(0 96)');
   sb.append('rect').attr('x', -62).attr('y', -26).attr('width', 124).attr('height', 52).attr('rx', 26).attr('fill', C.cream);
-  txt(sb, 0, 1, 'SHOP', 34, C.ink);
+  txt(sb, 0, 1, 'TIENDA', 34, C.ink);
 
   // ---- arrow
   const ax0 = -190, ax1 = 52, ay = -12;

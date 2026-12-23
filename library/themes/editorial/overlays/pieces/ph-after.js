@@ -5,7 +5,7 @@ import {rr, pathD, xf, ring, burst, twinkle, draw, lerp, sparkD, TAU} from './_d
 // and ONE headline slot, so the eye never has to find a new place:
 //   the object: a candle that burns down to a stub, the stub grows into a tear-off calendar, the calendar shrinks into a flower pot with a sprout, the pot
 //   flattens into the base of an hourglass whose sand keeps falling while three pedestals ("platforms") each hold a coin that dips toward its slot and fades before it lands;
-//   the slot (top, baseline 700): giant serif words roll up through it one after another: "burn out." > "post every day" > "grow" > "hope…" > "paid?".
+//   the slot (top, baseline 700): giant serif words roll up through it one after another: "burn out." > "post every day" > "crecen" > "esperar…" > "paid?".
 // Reveals are slow on purpose (one thing at a time, 0.3 s or more apart). Times are seconds from the overlay start (= the cut).
 export const meta = {duration: 6.18, live: true};
 export const defaults = {dur: 6.18, drift: 3.8, t: {melt: .12, burn: .84, out: 1.0, post: 1.48, tick: 1.8, flip: .26, grow: 2.52, hope: 3.28, paid: 4.02, social: 4.78, media: 5.0, platforms: 5.32}};
@@ -28,11 +28,11 @@ export function mount(el, props = defaults) {
   // ---- the headline slot: words roll up through it ----
   const fit = (s, w, font, max) => Math.min(max, 100 * w / measure(s, 100, {font}));
   const slotWords = [
-    {parts: [['burn', C.surface, F.head], ['out.', C.alert, F.italic]], at: T.burn, out: 1.42},
-    {parts: [['post', C.surface, F.head], ['every day', C.accent, F.italic]], at: T.post, out: 2.34},
-    {parts: [['grow', C.surface, F.head]], at: T.grow, out: 3.18},
-    {parts: [['hope…', C.rose, F.italic]], at: T.hope, out: 3.92},
-    {parts: [['paid', C.surface, F.head], ['?', C.accent, F.italic]], at: T.paid, out: 99}].map(w => {
+    {parts: [['sin', C.surface, F.head], ['energía.', C.alert, F.italic]], at: T.burn, out: 1.42},
+    {parts: [['publica', C.surface, F.head], ['cada día', C.accent, F.italic]], at: T.post, out: 2.34},
+    {parts: [['crecen', C.surface, F.head]], at: T.grow, out: 3.18},
+    {parts: [['esperar…', C.rose, F.italic]], at: T.hope, out: 3.92},
+    {parts: [['¿pago', C.surface, F.head], ['?', C.accent, F.italic]], at: T.paid, out: 99}].map(w => {
     const joined = w.parts.map(q => q[0]).join(' '), size = Math.min(fit(joined, 900, w.parts[0][2], 240), 240), ws = w.parts.map(([s, , f]) => measure(s, size, {font: f})), gap = 22, tot = ws.reduce((a, b) => a + b, 0) + gap * (w.parts.length - 1);
     let x = CX - tot / 2; const gg = g.append('g'), nodes = w.parts.map(([s, col, f], i) => { const n = text(gg, x, SLOT, s, {font: f, size, color: col}); x += ws[i] + gap; return n; }); return {...w, gg, size}; });
 
@@ -43,7 +43,7 @@ export function mount(el, props = defaults) {
   const cal = g.append('g'), CW = 460, CH = 440, cy0 = B - CH;
   rr(cal, CX - CW / 2, cy0, CW, 110, 48, C.ink); rr(cal, CX - CW / 2, cy0 + 60, CW, 60, 0, C.surface);
   [-110, 110].forEach(x => { cal.append('circle').attr('cx', CX + x).attr('cy', cy0 + 22).attr('r', 15).attr('fill', C.surface); cal.append('rect').attr('x', CX + x - 5).attr('y', cy0 - 10).attr('width', 10).attr('height', 34).attr('rx', 5).attr('fill', C.accent); });
-  text(cal, CX, cy0 + 168, 'DAY', {font: F.mono, size: 30, weight: 500, color: C.muted, anchor: 'middle'}); const num = text(cal, CX, cy0 + 360, '1', {font: F.grot, weight: 900, size: 230, color: C.ink, anchor: 'middle'});
+  text(cal, CX, cy0 + 168, 'DÍA', {font: F.mono, size: 30, weight: 500, color: C.muted, anchor: 'middle'}); const num = text(cal, CX, cy0 + 360, '1', {font: F.grot, weight: 900, size: 230, color: C.ink, anchor: 'middle'});
   const rim = rr(g, CX - 150, B - 168, 300, 38, 19, C.clay), plant = g.append('g'), STEM = 'M540 1200 C 520 1125 566 1055 540 985 C 530 955 540 940 540 922';
   const stem = pathD(plant, STEM, {stroke: C.accent, sw: 11}), leaves = [[528, 1120, -34, C.accent, 2.9], [556, 1040, 34, C.glow, 3.02]].map(([x, y, a, col, at]) => { const l = plant.append('g'); l.append('ellipse').attr('rx', 56).attr('ry', 22).attr('fill', col).attr('cx', a < 0 ? -50 : 50); return {l, x, y, a, at}; });
   const bud = plant.append('circle').attr('r', 24).attr('fill', C.glow), budRing = ring(plant, C.accent, 4), budSp = twinkle(plant, C.glow);

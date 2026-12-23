@@ -136,7 +136,7 @@ export function mount(el, props = defaults) {
   for (let i = 0; i < 5; i++) rr(win, WX + 50, -625 + i * 76 - 26, WW - 100, 52, 26, C.stone, {op: .55});
   const caret = rr(win, WX + 70, -651, 7, 44, 3, C.ink); UP(T => caret.attr('opacity', T < .7 ? (Math.sin(T * 22) > 0 ? 1 : .15) : 0));
   const aib = POPF(world, {x: WX + WW - 40, y: WY - 10, at: -.3, d: .01, rot: 6});
-  BOX(aib, -62, -62, 124, 124, 36, C.ink, {stroke: CREAM, sw: 4}); text(aib, 0, 24, 'AI', {font: F.grot, size: 66, weight: 900, anchor: 'middle', color: CREAM}); aiSpark(aib, 58, -58, 1.1, C.rose);
+  BOX(aib, -62, -62, 124, 124, 36, C.ink, {stroke: CREAM, sw: 4}); text(aib, 0, 24, 'IA', {font: F.grot, size: 66, weight: 900, anchor: 'middle', color: CREAM}); aiSpark(aib, 58, -58, 1.1, C.rose);
   UP(T => aib.attr('transform', `translate(${WX + WW - 40} ${WY - 10}) rotate(${(6 + 4 * Math.sin(T * 5)).toFixed(1)}) scale(${(T < t_('ai') + .25 ? 1 + .25 * Math.sin(Math.PI * span(T, t_('ai') - .02, .25)) : 1).toFixed(3)})`));
   const x5 = POPF(world, {x: 250, y: WY - 20, at: t_('five'), d: .34, ov: 2.2, rot: -5}); BOX(x5, -90, -46, 180, 92, 46, C.accent, {stroke: C.ink, sw: 5}); text(x5, 0, 20, '×5', {font: F.grot, size: 66, weight: 900, anchor: 'middle', color: C.ink});
   FX(250, WY - 20, t_('five') + .02, {n: 12, R: 140, ringR: 170});
@@ -168,7 +168,7 @@ export function mount(el, props = defaults) {
   // ------------------------------------------------------------------ 2. AVG: the same bar on every card, an average line across, a bracket "5" (T 1.7 - 3.2)
   const avgLine = pathD(world, 'M935 22H1825', {stroke: C.accent, sw: 8}).attr('stroke-dasharray', '26 18').style('display', 'none');
   UP(T => { const k = span(T, t_('avg') + .1, .28); if (k <= 0) { avgLine.style('display', 'none'); return; } avgLine.style('display', null).attr('stroke-dasharray', `${(26)} ${18}`).attr('opacity', clamp(k * 3)).attr('transform', `translate(${(1 - ease(k)) * -140} 0)`); });
-  const avgLab = POPF(world, {x: 1380, y: -205, at: t_('avg') + .12, d: .3, from: [0, -20]}); BOX(avgLab, -170, -40, 340, 80, 40, C.ink, {stroke: C.accent, sw: 4}); MONO(avgLab, 0, 12, 'AVERAGE', {anchor: 'middle', color: C.accent, size: 38});
+  const avgLab = POPF(world, {x: 1380, y: -205, at: t_('avg') + .12, d: .3, from: [0, -20]}); BOX(avgLab, -170, -40, 340, 80, 40, C.ink, {stroke: C.accent, sw: 4}); MONO(avgLab, 0, 12, 'NORMAL', {anchor: 'middle', color: C.accent, size: 38});
   STROKE(world, 'M935 135Q935 162 962 162H1798Q1825 162 1825 135M1380 162V190', {at: t_('five2'), dur: .32, col: C.rose, sw: 9});
   const five5 = POPF(world, {x: 1380, y: 275, at: t_('five2') + .12, d: .3, ov: 2.2}); NUM(five5, 0, 0, '5', 100, CREAM);
   FX(1380, 275, t_('ans'), {n: 10, R: 120, ringR: 160, col: CREAM});
@@ -178,7 +178,7 @@ export function mount(el, props = defaults) {
   const spot = POPF(world, {x: TX, y: TY, at: t_('one'), d: .4, ov: 1}); spot.append('circle').attr('r', 250).attr('fill', `url(#${id}-spot)`);
   const bub = POPF(world, {x: 1840, y: 560, at: t_('give'), d: .32, from: [-60, 0]}); BOX(bub, -165, -78, 330, 156, 50); aiSpark(bub, -112, 0, 1.1, C.wine); rr(bub, -68, -22, 205, 22, 11, C.ink); rr(bub, -68, 18, 130, 18, 9, C.fog);
   arrowTo(world, 'M2010 560Q2096 540 2098 574', 'M2072 556L2098 584L2124 556', {at: t_('it'), dur: .22, col: C.rose, sw: 10});
-  const taskChip = POPF(world, {x: TX, y: 498, at: t_('task'), d: .3, ov: 2.1, from: [0, -30]}); BOX(taskChip, -125, -38, 250, 76, 38, C.accent, {stroke: C.ink, sw: 4}); MONO(taskChip, 0, 12, 'TASK', {anchor: 'middle', color: C.ink, size: 40});
+  const taskChip = POPF(world, {x: TX, y: 498, at: t_('task'), d: .3, ov: 2.1, from: [0, -30]}); BOX(taskChip, -125, -38, 250, 76, 38, C.accent, {stroke: C.ink, sw: 4}); MONO(taskChip, 0, 12, 'TAREA', {anchor: 'middle', color: C.ink, size: 40});
   FX(TX, 560, t_('task') + .02, {n: 12, R: 190, ringR: 250});
 
   // ------------------------------------------------------------------ the hero card (task box -> answer card -> fixed card), riding the track
@@ -228,7 +228,7 @@ export function mount(el, props = defaults) {
     const pt = loopPt(heroS(T)); return {x: pt.x + lerp(210, 78, MAIN(span(T, 5.12, .26))) + jig, y: pt.y + 60 + lerp(-120, 20, MAIN(span(T, 5.12, .26))), s: a, rot: -38, o: clamp(k * 5) * (1 - span(T, 6.0, .2))}; });
   rr(pen, 4, -14, 170, 56, 20, C.stone, {stroke: C.ink, sw: 4}); rr(pen, 4, -14, 36, 56, 18, C.rose, {stroke: C.ink, sw: 4}); pen.append('path').attr('d', 'M4 -14 L-60 14 L4 42Z').attr('fill', CREAM).attr('stroke', C.ink).attr('stroke-width', 4).attr('stroke-linejoin', 'round'); pen.append('path').attr('d', 'M-38 4 L-60 14 L-38 24Z').attr('fill', C.accent);
   const fixChip = node(world, T => { const k = span(T, t_('fix') + .05, .3); if (k <= 0) return null; const pt = loopPt(heroS(T)); return {x: pt.x - 20, y: pt.y - 250, s: POP(k, 2), o: clamp(k * 5) * (1 - span(T, 6.0, .2)), rot: -4}; });
-  BOX(fixChip, -140, -42, 280, 84, 42, C.ink, {stroke: C.accent, sw: 5}); MONO(fixChip, 0, 14, 'FIX ×1', {anchor: 'middle', color: C.accent, size: 42});
+  BOX(fixChip, -140, -42, 280, 84, 42, C.ink, {stroke: C.accent, sw: 5}); MONO(fixChip, 0, 14, 'AJUSTE ×1', {anchor: 'middle', color: C.accent, size: 42});
   UP(T => { /* gold burst on the fixed line */ });
   const fp = () => { const pt = loopPt(heroS(5.7)); return pt; };
   FX(2100 + 60, 1900 + 60, t_('thing') + .04, {n: 14, R: 200, ringR: 260});
@@ -270,12 +270,12 @@ export function mount(el, props = defaults) {
   [[940, .1], [700, .2]].forEach(([y, d]) => { const g = POPF(world, {x: 0, y, s: .62, at: t_('end') - .22 + d, d: .3, ov: 2.1, from: [0, 80]}); BOX(g, -135, -175, 270, 350, 38); rr(g, -98, -158, 120, 24, 12, C.ink, {op: .85});
     ROWY.forEach((ry, i) => { rr(g, -118, ry - 19, 38, 38, 12, 'none', {stroke: C.ink, sw: 4}); rr(g, -64, ry - 11, ROWW[i], 22, 11, C.fog); pathD(g, tickD(-99, ry, 1), {stroke: C.wine, sw: 7}); });
     const dn = POPF(g, {x: 112, y: -150, at: t_('end') - .1 + d, d: .3, ov: 2.4, rot: 8}); rr(dn, -34, -34, 68, 68, 22, C.accent, {stroke: C.ink, sw: 4}); dn.append('path').attr('d', tickD(0, 2, 1.4)).attr('fill', 'none').attr('stroke', C.ink).attr('stroke-width', 9).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round'); });
-  const endChip = POPF(world, {x: 150, y: 515, at: t_('end'), d: .3, ov: 2.2, from: [0, -30]}); BOX(endChip, -110, -38, 220, 76, 38, C.accent, {stroke: C.ink, sw: 4}); MONO(endChip, 0, 12, 'END', {anchor: 'middle', color: C.ink, size: 40});
+  const endChip = POPF(world, {x: 150, y: 515, at: t_('end'), d: .3, ov: 2.2, from: [0, -30]}); BOX(endChip, -110, -38, 220, 76, 38, C.accent, {stroke: C.ink, sw: 4}); MONO(endChip, 0, 12, 'FIN', {anchor: 'middle', color: C.ink, size: 40});
   FX(0, 940, t_('end') + .02, {n: 14, R: 220, ringR: 280});
 
   wrap(i1, 10.15);
   // ------------------------------------------------------------------ 10. REPEAT: task, check, repeat inside the loop; three markers circulate the track (T 10.2 - end)
-  const LX = 930, WORDS = [['One task.', 820, t_('one3'), 0], ['One check.', 1210, t_('one4'), 0], ['Repeat.', 1600, t_('rep'), 1]];
+  const LX = 930, WORDS = [['Una tarea.', 820, t_('one3'), 0], ['Una revisión.', 1210, t_('one4'), 0], ['Repite.', 1600, t_('rep'), 1]];
   WORDS.forEach(([str, y, at, gold]) => { const n = node(world, T => { const k = span(T, at, .34); if (k <= 0) return null; return {x: LX, y: y + (1 - RISE(k)) * 70, s: 1, o: clamp(k * 4)}; });
     text(n, 0, 0, str, {font: gold ? F.italic : F.head, size: gold ? 250 : 225, anchor: 'start', color: gold ? C.accent : CREAM}); });
   const ic = (y, at, draw_) => { const g = POPF(world, {x: 790, y: y - 70, at, d: .32, ov: 2.1}); draw_(g); return g; };

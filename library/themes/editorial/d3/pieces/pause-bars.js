@@ -13,7 +13,7 @@ export const defaults = {title: 'The *dead air*, cut', unit: 'Illustrative · se
 
 export function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.pauses?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'This take · seconds per pause', note: 'From this video’s edit list'})), {ink, body: g} = pg, d3 = window.d3;
+  const pg = card(el, sourced(props, defaults, real, {unit: 'Esta toma · segundos por pausa', note: 'De la lista de cortes de este video'})), {ink, body: g} = pg, d3 = window.d3;
   const data = (real ? edl.pauses.map(p => p.to - p.from) : props.pauses).map((v, i) => ({v, i})), n = data.length, total = d3.sum(data, d => d.v), p = {decimals: props.decimals ?? 1, suffix: ''};
   const base = pg.y1 - 52, top = pg.y0 + 296, x = d3.scaleBand().domain(d3.range(n)).range([pg.x0, pg.x1]).paddingInner(n > 14 ? .22 : .28), y = d3.scaleLinear().domain([0, d3.max(data, d => d.v) || 1]).range([0, base - top]);
   const hot = new Set([...data].sort((a, b) => b.v - a.v).slice(0, props.top ?? 3).map(d => d.i));

@@ -9,7 +9,7 @@ const SHAFT = rrp(-100, -21, 372, 42, 21);
 const BIT = 'M160 20V104Q160 118 174 118H196Q208 118 208 106V78H228V110Q228 122 240 122H258Q270 122 270 110V20Z';
 const o = makeObject({
   dur: 4.2, cy: 880, tilt: 38, lift: {x: 6, y: -16},
-  notes: {fig: 'FIG. 5', caption: 'The one that opens it.', leaders: [{p: [BX, -112], to: [-300, -250], side: 'l', text: 'BOW'}, {p: [250, 70], to: [300, 270], side: 'r', text: 'BIT'}]},
+  notes: {fig: 'FIG. 5', caption: 'La que sí abre.', leaders: [{p: [BX, -112], to: [-300, -250], side: 'l', text: 'ANILLO'}, {p: [250, 70], to: [300, 270], side: 'r', text: 'DIENTES'}]},
   clips: {key: [...LOBES, 'eo:' + BOW + HOLE, SHAFT, BIT]},
   items: () => {
     const arcD = (r, a0, a1) => { const p = a => `${(BX + Math.cos(a * Math.PI / 180) * r).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * r).toFixed(1)}`; return `M${p(a0)}A${r} ${r} 0 0 1 ${p(a1)}`; };

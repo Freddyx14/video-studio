@@ -21,7 +21,7 @@ function slabs(ch) {
 }
 
 export function mount(el, props = defaults) {
-  const s = stage3(el, props, {fov: 30}), {T, scene, camera} = s, str = String(props.word ?? 'BUILD').toUpperCase().slice(0, 9);
+  const s = stage3(el, props, {fov: 30}), {T, scene, camera} = s, str = String(props.word ?? 'CREA').toUpperCase().slice(0, 9);
   scene.add(new T.AmbientLight(0xffffff, .55));
   const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(-4, 6, 8); scene.add(key);
   const rim = new T.DirectionalLight(0xffd9b8, .9); rim.position.set(6, 2, -4); scene.add(rim);

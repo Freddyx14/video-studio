@@ -18,8 +18,8 @@ export function mount(el, props = defaults) {
   const all = st.root.append('g'); box(st, all, x, y, w, h, {fill: bg, r: 52});
   all.append('circle').attr('cx', x + pd + 34).attr('cy', y + 66).attr('r', 36).attr('fill', C.crimson); grot(all, x + pd + 34, y + 80, strip(p.label)[0] ?? 'A', {size: 40, weight: 900, anchor: 'middle', color: C.card});
   const name = strip(p.label); grot(all, x + pd + 90, y + 66, name, {size: grotFit(name, w - pd * 2 - 90 - 220, 38), color: fg});
-  const live = all.append('circle').attr('cx', x + pd + 100).attr('cy', y + 94).attr('r', 7).attr('fill', C.crimson); mono(all, x + pd + 118, y + 102, 'online', {size: 24, color: light ? C.umber : C.fog});
-  pill(st, all, x + w - pd, y + 42, 'ai agent', {size: 26, anchor: 'end', shadow: false});
+  const live = all.append('circle').attr('cx', x + pd + 100).attr('cy', y + 94).attr('r', 7).attr('fill', C.crimson); mono(all, x + pd + 118, y + 102, 'en línea', {size: 24, color: light ? C.umber : C.fog});
+  pill(st, all, x + w - pd, y + 42, 'agente de IA', {size: 26, anchor: 'end', shadow: false});
   all.append('line').attr('x1', x + pd).attr('x2', x + w - pd).attr('y1', y + 122).attr('y2', y + 122).attr('stroke', fg).attr('stroke-opacity', .15).attr('stroke-width', 3);
   let cy = y + 142;
   const items = msgs.map((m, i) => {

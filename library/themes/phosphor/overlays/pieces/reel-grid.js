@@ -13,7 +13,7 @@ export async function mount(el, props = defaults) {
   const tw = (w - pd * 2 - 22 - gap * (cols - 1)) / cols, th = tw * 1.24, lh = 40, pitch = th + lh + gap, top = 160, h = Math.min(1470 - y, top + (props.rows ?? 1.7) * pitch + pd), view = h - top - pd;
   const imgs = await loadImages(Array.from({length: n}, (_, i) => props.images?.[i % Math.max(1, props.images.length)] ?? null), 320, 396);
   const p = panel(st, {x, y, w, h, field: props.field, title: props.title, tag: props.note}), f = p.f;
-  const tabs = ['grid', 'reels', 'tagged'].map((s, i) => { const bx = x + pd + i * 190, on = i === 1, g = p.body.append('g'); box(g, bx, y + 90, 172, 48, {fill: on ? f.accent : 'none', stroke: on ? f.accent : f.line}); mono(g, bx + 86, y + 123, s, {size: 26, color: on ? f.bg : f.sub, anchor: 'middle', weight: 700}); return g; });
+  const tabs = ['grid', 'reels', 'etiquetas'].map((s, i) => { const bx = x + pd + i * 190, on = i === 1, g = p.body.append('g'); box(g, bx, y + 90, 172, 48, {fill: on ? f.accent : 'none', stroke: on ? f.accent : f.line}); mono(g, bx + 86, y + 123, s, {size: 26, color: on ? f.bg : f.sub, anchor: 'middle', weight: 700}); return g; });
   const count = mono(p.body, x + w - pd, y + 123, '', {size: 26, color: f.sub, anchor: 'end'});
   const cid = st.uid('grid'); st.defs.append('clipPath').attr('id', cid).append('rect').attr('x', x + pd - 8).attr('y', y + top - 8).attr('width', w - pd * 2).attr('height', view + 8);
   const holder = p.body.append('g').attr('clip-path', `url(#${cid})`), scroll = holder.append('g'), rowsN = Math.ceil(n / cols);
@@ -31,7 +31,7 @@ export async function mount(el, props = defaults) {
   return {seek(t) {
     p.seek(t, life, .26); tabs.forEach((g, i) => g.attr('opacity', flick(t, .15 + i * .05)));
     let shown = 0; cells.forEach((c, i) => { const a = span(t, s0 + i * step, .24); if (a > .5) shown++; crt(c.g, c.cx + tw / 2, c.cy + th / 2, a); });
-    count.text(`${String(shown).padStart(2, '0')} files`).attr('opacity', flick(t, .3));
+    count.text(`${String(shown).padStart(2, '0')} archivos`).attr('opacity', flick(t, .3));
     const s = smooth(span(t, props.scrollAt ?? .95, props.scrollFor ?? 1.6)); scroll.attr('transform', `translate(0 ${(-maxScroll * s).toFixed(1)})`);
     thumb.attr('y', y + top + view * .6 * s).attr('opacity', flick(t, .4));
     const k = Math.max(0, Math.min(n - 1, Math.round(s * (n - cols)) + (t > s0 + .7 ? 1 : 0))), c = cells[k]; if (c) cur.set(c.cx, c.cy, tw, th); cur.g.attr('opacity', t > s0 + .5 ? 1 : 0);

@@ -22,7 +22,7 @@ export function mount(el, props = defaults) {
   card.append('rect').attr('x', sx).attr('y', sy + sh + 16).attr('width', sw).attr('height', 2).attr('fill', ink.line).attr('opacity', ink.faint);
   const gaps = pauses.map(p => card.append('rect').attr('y', sy).attr('height', sh).attr('fill', st.ink.accent)), takes = segs.map(() => card.append('rect').attr('y', sy).attr('height', sh).attr('fill', ink.head));
   const head = card.append('rect').attr('y', sy - 14).attr('width', 4).attr('height', sh + 28).attr('fill', st.ink.accent);
-  const note = props.note || `${(before - after).toFixed(1)} ${props.unit} of pauses out  ·  ${Math.max(0, segs.length - 1)} cuts`, foot = small(card, x + 44, y + h - 40, note, ink, {color: ink.head});
+  const note = props.note || `${(before - after).toFixed(1)} ${props.unit} de pausas fuera  ·  ${Math.max(0, segs.length - 1)} cortes`, foot = small(card, x + 44, y + h - 40, note, ink, {color: ink.head});
   const ends = [label(card, sx, sy + sh + 52, '0', {size: 18, color: ink.dim}), label(card, sx + sw, sy + sh + 52, before.toFixed(1) + ' ' + props.unit, {size: 18, color: ink.dim, anchor: 'end'})];
   return {
     seek(t) {

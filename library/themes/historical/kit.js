@@ -259,7 +259,7 @@ export function rule(g, x0, y, x1, {color = C.bone, width = 2, tickH = 12, every
  * A round archive rubber stamp centred on the returned group's origin: two rough rings, text set
  * around the ring and a word across the middle, printed unevenly.
  */
-export function stamp(g, r, {ring = 'ARCHIVE COPY', word = 'FILED', color = C.crimson, seed = 1} = {}) {
+export function stamp(g, r, {ring = 'COPIA DE ARCHIVO', word = 'ARCHIVADO', color = C.crimson, seed = 1} = {}) {
   const s = g.append('g'), id = uid('st'), rr = r * .78;
   s.append('circle').attr('r', r).attr('fill', 'none').attr('stroke', color).attr('stroke-width', r * .06).attr('stroke-dasharray', `${r * (1.3 + hash(seed))} ${r * .05} ${r * .7} ${r * .03}`);
   s.append('circle').attr('r', r * .58).attr('fill', 'none').attr('stroke', color).attr('stroke-width', r * .03).attr('stroke-dasharray', `${r * .9} ${r * .04}`);

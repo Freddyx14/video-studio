@@ -13,7 +13,7 @@ export const blurTo = (node, px) => node.style('filter', px > .25 ? `blur(${px.t
  *  settle  lands at 140% and settles in 2 f (gold);  fade  fades in over 5 f;  wipe  wipes in from the left on a merlot box (gold);
  *  slam  merlot on a cream label, slams in from 150% tilted and settles to -4 degrees in 3 f.
  *  o: {variant, text, x (centre), y (baseline), size, at, setup (settle/fade: a cream setup before the word), color} */
-export function payoff(st, parent, {variant = 'settle', text: str = 'Done.', x = 540, y = 600, size = 160, at = .3, setup = '', setupAt = .05, color = null} = {}) {
+export function payoff(st, parent, {variant = 'settle', text: str = 'Listo.', x = 540, y = 600, size = 160, at = .3, setup = '', setupAt = .05, color = null} = {}) {
   const word = plain(str), o = {font: F.italic}, wb = measure(word, size, o), ws = setup ? measure(plain(setup) + ' ', size, o) : 0, tot = wb + ws, x0 = x - tot / 2;
   const root = (parent.root ?? parent).append('g').attr('opacity', 0), cy = y - size * .3;
   const mk = (p, px, t, col) => text(p, px, y, t, {font: F.italic, size, color: col});

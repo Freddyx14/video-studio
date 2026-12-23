@@ -35,7 +35,7 @@ def graphic():
         size = cv2.getTextSize(text, cv2.FONT_HERSHEY_DUPLEX, scale * s, thick * s)[0]
         cv2.rectangle(image, (int(x0 * w), int(y0 * h) - size[1] - pad * s), (int(x0 * w) + size[0] + pad * 2 * s, int(y0 * h) + pad * s), fill, -1)
         cv2.putText(image, text, (int(x0 * w) + pad * s, int(y0 * h)), cv2.FONT_HERSHEY_DUPLEX, scale * s, BONE, thick * s, cv2.LINE_AA)
-    label('1900', .16, .70, 1.25, CHAR, 7, 3); label('NEXT SHOT', .12, .765, .62, CRIMSON, 6); label('illustrative', .2, .815, .42, (10, 8, 6), 5, 1)
+    label('1900', .16, .70, 1.25, CHAR, 7, 3); label('OTRA TOMA', .12, .765, .62, CRIMSON, 6); label('ejemplo', .2, .815, .42, (10, 8, 6), 5, 1)
     cv2.rectangle(image, (0, int(h * .93)), (int(w * .55), int(h * .945)), CRIMSON, -1)
     image = cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)
     grain = np.random.default_rng(3).integers(-9, 10, (H, W, 1)); return np.clip(image.astype(np.int16) + grain, 0, 255).astype(np.uint8)

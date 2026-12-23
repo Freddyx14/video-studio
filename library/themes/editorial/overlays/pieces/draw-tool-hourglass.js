@@ -32,7 +32,7 @@ export function mount(el, props = defaults) {
     T.hatch(g, rrD(-118, y, 236, 28, 14), [-118, y, 118, y + 28], {gap: 7, t0: 1.1, t1: 1.6, op: .5});
     T.shape(g, `M0 ${y + 6}L7 ${y + 14}L0 ${y + 22}L-7 ${y + 14}Z`, {fill: C.wine, stroke: C.ink, sw: 2, t0: 1.2, t1: 1.6, f0: 1.5});
   });
-  T.note({dot: [28, 118], to: [190, 36], part: 'sand', caption: 'Time, grain by grain.'});
+  T.note({dot: [28, 118], to: [190, 36], part: 'arena', caption: 'El tiempo, grano a grano.'});
 
   return {seek(t) {
     T.frame(t);

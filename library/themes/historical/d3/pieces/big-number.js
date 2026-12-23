@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   const stroke = brush(body, 150, by + 22, 640, 44, {seed: 6}), num = ink(body, 500, by, full, {size, weight: 700, anchor: 'middle', spacing: 0});
   const lab = bar(body, props.label ?? '', {size: fit(up(props.label ?? ''), 600, 46), fill: 'char', seed: 2}); lab.g.attr('transform', `translate(${500 - lab.w / 2} ${by + 124})`);
   const note = props.note ? typed(body, 500, by + 196, up(props.note), {size: 22, color: SOFT, anchor: 'middle', spacing: .06}) : null;
-  const st = props.sticker ? stamp(body.append('g').attr('transform', 'translate(770 372) rotate(-14)').append('g'), 92, {word: props.sticker, ring: 'Archive copy · illustrative'}) : null;
+  const st = props.sticker ? stamp(body.append('g').attr('transform', 'translate(770 372) rotate(-14)').append('g'), 92, {word: props.sticker, ring: 'Copia de archivo · ejemplo'}) : null;
   return {seek(t) {
     intro(t); num.attr('opacity', span(t, .5, .4)).select('tspan').text(fmt(props.value * settle(span(t, .5, 1.6))));
     stroke.reveal(settle(span(t, 1.5, .7))); lab.reveal(span(t, 1.9, .7)); note?.set(span(t, 2.4, .8));

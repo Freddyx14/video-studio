@@ -41,9 +41,9 @@ export function mount(el, props = defaults) {
       w.path.attr('d', `M${x0} ${y0}L${x1} ${y1}`).attr('opacity', on ? (w.l.tree ? .9 : flicker(t, born) * .8) : 0);
       const u = ((t - born) * .55 + hash(w.k, 5)) % 1; w.packet.attr('x', mix(x0, x1, u) - 5).attr('y', mix(y0, y1, u) - 5).attr('opacity', t > born + .6 && w.l.tree ? Math.sin(u * Math.PI) : 0); }
     const [hx, hy] = pos[0], u = (t / 1.8) % 1; wave.attr('cx', hx).attr('cy', hy).attr('r', 34 + u * 90).attr('opacity', (1 - u) * .6 * span(t, .5, .2));
-    count.text(`NODES ${pad(shown)} · LINKS ${pad(wired)}`).attr('opacity', flicker(t, .3));
+    count.text(`NODOS ${pad(shown)} · ENLACES ${pad(wired)}`).attr('opacity', flicker(t, .3));
     const slot = (t - last - .4) / 1.1, pick = ranked[Math.floor(Math.max(0, slot)) % ranked.length], [rx, ry] = pos[pick.n.i], snap = 1 + .8 * (1 - spring(span(slot % 1, 0, .4)));
     reticle.attr('transform', `translate(${rx} ${ry}) scale(${snap})`).attr('opacity', slot > 0 ? 1 : 0);
-    readout.text(slot > 0 ? typed(`> ${pick.name} · ${pick.n.degree} LINKS`, span(slot % 1, .05, .35)) : '');
+    readout.text(slot > 0 ? typed(`> ${pick.name} · ${pick.n.degree} ENLACES`, span(slot % 1, .05, .35)) : '');
   }};
 }

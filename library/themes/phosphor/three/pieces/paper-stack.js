@@ -14,7 +14,7 @@ export function mount(el, props = defaults) {
   const floor = grid(11, 22); floor.position.y = -.05; pile.add(floor);
   const slabs = Array.from({length: N}, (_, i) => {
     const last = i === N - 1, g = wireBox(W, H, D, {color: last ? top : 'umber', th: last ? .032 : .016, fill: last ? 'blush' : 'night2', opacity: .9, halo: last ? 4 : 3});
-    if (last) { const scr = new T.Mesh(new T.PlaneGeometry(W * .92, D * .92), glowMat('night', {map: screenTexture(N, {kind: 'meter', title: 'latest', hot: true, w: 420, h: 420})})); scr.rotation.x = -Math.PI / 2; scr.position.y = H / 2 + .004; g.add(scr); g.screen = scr; }
+    if (last) { const scr = new T.Mesh(new T.PlaneGeometry(W * .92, D * .92), glowMat('night', {map: screenTexture(N, {kind: 'meter', title: 'reciente', hot: true, w: 420, h: 420})})); scr.rotation.x = -Math.PI / 2; scr.position.y = H / 2 + .004; g.add(scr); g.screen = scr; }
     const tags = beams([[[-W / 2 + .14, 0, D / 2 + .006], [-W / 2 + .14 + .22 + (i % 3) * .2, 0, D / 2 + .006]], [[W / 2 - .3, 0, D / 2 + .006], [W / 2 - .14, 0, D / 2 + .006]]], last ? top : 'wine', .036, {halo: 2});
     g.add(tags); pile.add(g); return {g, tags, last, y: i * GAP + H / 2, at: .12 + i * .17};
   });

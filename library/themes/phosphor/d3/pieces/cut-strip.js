@@ -14,7 +14,7 @@ export const defaults = {title: 'Raw take in, *reel* out', unit: 'pack take.raw 
 
 export function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.segments?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'pack this-take > reel', note: 'From this video’s edit list'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
+  const pg = card(el, sourced(props, defaults, real, {unit: 'empacar esta-toma > reel', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
   let at = 0; const segs = (real ? edl.segments : props.segments).map(s => { const o = {in: s.in, out: s.out, len: s.out - s.in, at: s.at ?? at}; at = o.at + o.len; return o; });
   const before = (real ? edl.before : props.before) || Math.max(...segs.map(s => s.out)), after = (real ? edl.after : null) ?? at, cuts = real ? edl.cuts ?? segs.length - 1 : segs.length - 1, k = pg.w / before, H = 112;
   const ya = pg.y0 + 136, yb = ya + H + 100, x = v => pg.x0 + v * k;
@@ -26,7 +26,7 @@ export function mount(el, props = defaults) {
   const slot = frame(g, pg.x0, yb, pg.w, H, ink.line, 2).attr('stroke-dasharray', '8 8');
   const movers = segs.map((s, i) => { const o = g.append('g'), w = Math.max(5, s.len * k - 3); box(o, 0, 3, w, H - 6, ink.bg); box(o, 0, 3, w, H - 6, ink.accent, .16); bars(o, 0, 0, w, ink.accent, i + 1); frame(o, 0, 3, w, H - 6, ink.accent, 2.5); return o; });
   const scan = box(g, pg.x0, ya - 14, 4, H + 28, ink.accent, 0), end = reticle(g, pg.x0, yb, Math.max(40, after * k), H, {from: 36, len: 22});
-  const info = `[ ${cuts} cuts ]  -${fmt(before - after, p)} freed`, side = mono(g, pg.x0, pg.y1 - 6, '', {size: 32, color: ink.fg});
+  const info = `[ ${cuts} cortes ]  -${fmt(before - after, p)} libres`, side = mono(g, pg.x0, pg.y1 - 6, '', {size: 32, color: ink.fg});
   return {seek(t) {
     pg.seek(t); const q = grow(t, pg.T, .4), c = props.cutAt ?? .6;
     rawG.attr('opacity', flick(t, pg.T)); slot.attr('opacity', flick(t, pg.T + .1));

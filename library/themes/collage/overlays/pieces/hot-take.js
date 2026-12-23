@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   tape(root, 120, 36, {fill: C.sun}).attr('transform', `translate(${px(W / 2 - 100)} ${px(-h / 2 + 2)}) rotate(8)`);
   lines.forEach((l, i) => t(root, 100, -h / 2 + 34 + 50 + i * 66 - 8, l, {size: 56, color: C.card, anchor: 'middle'}));
   const bu = root.append('g'), bi = bu.append('g'); bi.append('path').attr('d', burstD(112, 12, seed)).attr('fill', C.sun).attr('stroke', C.card).attr('stroke-width', 8).attr('stroke-linejoin', 'round');
-  t(bi, 0, -4, 'HOT', {size: 46, anchor: 'middle'}); t(bi, 0, 44, 'TAKE', {size: 46, anchor: 'middle'});
+  t(bi, 0, -4, 'DATO', {size: 46, anchor: 'middle'}); t(bi, 0, 44, 'PICANTE', {size: 46, anchor: 'middle'});
   return {seek(t_) {
     const fr = frame(t_), p = pose(fr, 1, outF, {from: [620, 0], seed, wob: 5}), [bx, by, br] = boil(fr, seed);
     place(root, x + bx, y + by, -4 + br, p);

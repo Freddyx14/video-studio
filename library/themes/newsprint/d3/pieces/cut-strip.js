@@ -14,7 +14,7 @@ export const defaults = {title: 'Raw take in, *reel* out', unit: 'Illustrative �
 
 export function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.segments?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'This take · to scale', note: 'From this video’s edit list'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
+  const pg = card(el, sourced(props, defaults, real, {unit: 'Esta toma · a escala', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
   let at = 0; const segs = (real ? edl.segments : props.segments).map(s => { const o = {in: s.in, out: s.out, len: s.out - s.in, at: s.at ?? at}; at = o.at + o.len; return o; });
   const before = (real ? edl.before : props.before) || Math.max(...segs.map(s => s.out)), after = (real ? edl.after : null) ?? at, cuts = real ? edl.cuts ?? segs.length - 1 : segs.length - 1, k = pg.w / before, H = 112;
   const ya = pg.y0 + 168, yb = ya + H + 120, x = v => pg.x0 + v * k;
@@ -31,7 +31,7 @@ export function mount(el, props = defaults) {
   const spool = g.append('g'); dot(spool, 0, 0, 44, C.ink); dot(spool, 0, 0, 16, C.paper); path(spool, 'M0 -44V-18M0 18V44M-44 0H-18M18 0H44', {stroke: C.paper, width: 6});
   const marks = segs.flatMap(s => [s.in, s.out]).filter(v => v > 0 && v < before).map(v => ({v, m: path(g, `M${x(v)} ${ya - 16}V${ya + H + 16}`, {stroke: ink.hot, width: 5, dash: '9 8'})}));
   const scis = g.append('g'), blades = [-1, 1].map(s => { const b = scis.append('g'); path(b, `M0 0L${s * 8} 56`, {stroke: ink.hot, width: 12}); path(b, `M0 0L${-s * 16} -46`, {stroke: C.ink, width: 10}); dot(b, -s * 22, -62, 17, 'none').attr('stroke', C.ink).attr('stroke-width', 9); return {b, s}; }); dot(scis, 0, 0, 7, C.card);
-  const side = chip(g, pg.x1, yb - 38, `${cuts} cuts · −${fmt(before - after, p)}`, {anchor: 'end', size: 28, fill: ink.hot});
+  const side = chip(g, pg.x1, yb - 38, `${cuts} cortes · −${fmt(before - after, p)}`, {anchor: 'end', size: 28, fill: ink.hot});
   return {seek(t) {
     pg.seek(t); const c = props.cutAt ?? .42, qa = grow(t, pg.T, .45);
     enter(ta.t, t, pg.T - .1, pg.x0 + 200, ta.y + 62, {tilt: 8, dx: -200, dy: 0}); ta.n.text(fmt(before * qa, p));

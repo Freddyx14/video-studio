@@ -37,8 +37,8 @@ export async function mount(el, props = defaults) {
     cells.forEach((c, i) => { const on = cur?.shot === i; c.edge.attr('stroke', on ? f.accent : f.line).attr('stroke-width', on ? 5 : 2); c.no.attr('fill', on ? f.accent : f.sub); });
     let hx = x + pd; if (cur) { const next = steps[k + 1]?.at ?? cur.at + 1.4, inside = Math.min(1, Math.max(0, (t - cur.at) / Math.max(.1, next - cur.at))); hx = mix(prev ? cells[prev.shot].cx + tw : x + pd, cells[cur.shot].cx, smooth(span(t, cur.at, .24))) + tw * inside; }
     head.attr('transform', `translate(${hx.toFixed(1)} 0)`).attr('opacity', flick(t, .3));
-    num.text(cur ? `shot ${String(cur.shot + 1).padStart(2, '0')}` : '> standby').attr('opacity', flick(t, .35));
+    num.text(cur ? `toma ${String(cur.shot + 1).padStart(2, '0')}` : '> standby').attr('opacity', flick(t, .35));
     const title = cur ? clean(shots[cur.shot]?.title) : ''; nm.style('font', `800 ${fit(title || 'A', room, 72, {font: F.grot, weight: 800})}px ${F.grot}`).text(typed(title, q * 1.4)); rule.attr('width', room * open);
-    if (note) { const a = note.at ?? 2.7, sec = note.seconds ?? .6, d = t >= a + sec + .25; nbox.attr('opacity', flick(t, a - .1)).attr('stroke', d ? f.accent : f.line); nl.text(d ? `[ ${clean(note.done ?? 'applied').toUpperCase()} ]` : '[ NOTE ]').attr('fill', d ? f.accent : f.sub).attr('opacity', flick(t, d ? a + sec + .25 : a - .05)); const nq = span(t, a, sec); ntx.text(nq > 0 ? `// ${typed(note.text, nq)}${nq < 1 ? '█' : ''}` : ''); }
+    if (note) { const a = note.at ?? 2.7, sec = note.seconds ?? .6, d = t >= a + sec + .25; nbox.attr('opacity', flick(t, a - .1)).attr('stroke', d ? f.accent : f.line); nl.text(d ? `[ ${clean(note.done ?? 'applied').toUpperCase()} ]` : '[ NOTA ]').attr('fill', d ? f.accent : f.sub).attr('opacity', flick(t, d ? a + sec + .25 : a - .05)); const nq = span(t, a, sec); ntx.text(nq > 0 ? `// ${typed(note.text, nq)}${nq < 1 ? '█' : ''}` : ''); }
   }};
 }

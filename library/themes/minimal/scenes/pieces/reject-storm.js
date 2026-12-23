@@ -20,9 +20,9 @@ export function mount(el, props = defaults) {
     const card = h(pile, 'a mn-card', {left: 0, top: 0, width: 860, height: 168, padding: '24px 28px', display: 'flex', gap: 22, alignItems: 'center'});
     h(card, '', {width: 76, height: 76, borderRadius: 20, flex: 'none', display: 'grid', placeItems: 'center', background: `color-mix(in srgb, ${M.hue.red} 14%, transparent)`}, icon('mail', 40, M.hue.red));
     const body = h(card, '', {flex: 1, minWidth: 0});
-    h(body, '', {display: 'flex', alignItems: 'center', gap: 12, font: '700 30px/1.1 Inter', color: M.ink, whiteSpace: 'nowrap'}, `${esc(p.senders[i % p.senders.length])}<span class="mn-chip blue" style="height:34px;font-size:17px;padding:0 12px">AI screened</span>`);
+    h(body, '', {display: 'flex', alignItems: 'center', gap: 12, font: '700 30px/1.1 Inter', color: M.ink, whiteSpace: 'nowrap'}, `${esc(p.senders[i % p.senders.length])}<span class="mn-chip blue" style="height:34px;font-size:17px;padding:0 12px">Filtrado por IA</span>`);
     h(body, 'one', {marginTop: 10, font: '500 25px/1.2 Inter', color: M.dim}, esc(p.lines[i % p.lines.length]));
-    h(card, 'mn-chip red', {height: 50, fontSize: 22, flex: 'none'}, '✕ Rejected');
+    h(card, 'mn-chip red', {height: 50, fontSize: 22, flex: 'none'}, '✕ Rechazado');
     return card;
   });
   const st = stamp(root, p.stamp, M.hue.red, {size: 150, rotate: -12, seed: 9});

@@ -190,7 +190,7 @@ def tick(size=126):
 
 
 # ---------------------------------------------------------------- the board (static parts), in layer coordinates
-COLS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+COLS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM']
 def cx_(c): return 120 + c * 140
 def cy_(r): return 706 + r * 216
 TIMES = ['9:00 AM', '12:30 PM', '6:00 PM']
@@ -546,7 +546,7 @@ class Effect:
         if T >= 1.74:
             pq = clamp((T - 1.74) / .38); ps_ = .35 + .65 * bout(pq, 1.3); ry = -30 * (1 - bout(pq, 1.3)); rot = 6 * (1 - bout(pq, 1.3))
             put(front, panel_img(), 536 + 226, 806 + 283, ps_ * 2300 / 2240, rot, max(.1, math.cos(math.radians(ry))))
-            cq = bout((T - 1.82) / .4, 2); cimg = count_img('9', 'platforms', 1)
+            cq = bout((T - 1.82) / .4, 2); cimg = count_img('9', 'redes', 1)
             put(front, cimg, 762, 806 + 20 + 46 + 6, (.8 + .2 * cq) * ps_, rot, max(.1, math.cos(math.radians(ry))))
         if T >= 1.69:
             drop = max(0., fyt + fh * H * PS / 2 + 50 - 1316)          # the garland hangs below her chin, whatever the framing

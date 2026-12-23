@@ -25,7 +25,7 @@ export function mount(el, props = defaults) {
     const hit = t >= sa && t < sa + .18, sent = span(t, sa + .08, .55), done = sent >= 1;
     key.attr('fill-opacity', hit ? 1 : 0).attr('opacity', flick(t, .25)).attr('transform', hit ? 'translate(0 5)' : null); kl.attr('fill', hit ? f.bg : f.accent).attr('opacity', flick(t, .25)).attr('transform', hit ? 'translate(0 5)' : null);
     bar.set(sent); bar.g.attr('opacity', flick(t, .3));
-    status.text(done ? `✓ ${clean(props.done ?? 'sent').toUpperCase()}` : t >= sa ? 'TX...' : 'idle').attr('fill', done || t >= sa ? f.accent : f.sub).attr('opacity', done ? flick(t, sa + .63) : 1);
+    status.text(done ? `✓ ${clean(props.done ?? 'enviado').toUpperCase()}` : t >= sa ? 'ENVIANDO...' : 'en espera').attr('fill', done || t >= sa ? f.accent : f.sub).attr('opacity', done ? flick(t, sa + .63) : 1);
     tx.attr('fill', done ? f.sub : f.fg);
   }};
 }

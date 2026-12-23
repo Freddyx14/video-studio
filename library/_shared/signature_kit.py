@@ -221,7 +221,7 @@ def _compose_card(W, T, w, typed, caret, sent, sugg_on, label, sugg, done):
     lw = max(2, br * .2)
     if sent:
         line(L, [(bx - br * .4, by), (bx - br * .08, by + br * .32), (bx + br * .45, by - br * .35)], max(2, br * .22), (255, 255, 255))
-        put(L, ktext('Sent', W * .026, KS, K_MUTED), bx - br * 1.5, by, 'rm')
+        put(L, ktext('Enviado', W * .026, KS, K_MUTED), bx - br * 1.5, by, 'rm')
     else:
         line(L, [(bx, by + br * .45), (bx, by - br * .45)], lw, (255, 255, 255))
         line(L, [(bx - br * .38, by - br * .08), (bx, by - br * .48), (bx + br * .38, by - br * .08)], lw, (255, 255, 255))
@@ -272,7 +272,7 @@ def edit_preview(img, progress, amount, frame, seed, props=None):
     if k > .6:                                                              # shimmer sweep, badge, progress line
         ph = (lt * .9) % 1.0; bx = -cwid * .6 + ph * cwid * 2.2
         poly(card, [(bx, 0), (bx + cwid * .25, 0), (bx + cwid * .05, chei), (bx - cwid * .2, chei)], (255, 255, 255), 70 / 255)
-        sp = ktext(f'SPED UP {speed:g}×', W * .026, KB, (255, 255, 255)); bh = W * .036
+        sp = ktext(f'ACELERADO {speed:g}×', W * .026, KB, (255, 255, 255)); bh = W * .036
         rrect(card, cwid - sp.shape[1] - W * .035, W * .025, cwid - W * .02, W * .025 + bh, W * .012, (0, 0, 0), 160 / 255)
         put(card, sp, cwid - W * .0275 - sp.shape[1] / 2, W * .025 + bh / 2, 'mm')
         pw = cwid * clamp((lt - .4) / max(.5, d - .9))
@@ -331,7 +331,7 @@ def raw_vs_edit(img, progress, amount, frame, seed, props=None):
     kin = ease_back(lt / .32); out = _kout(o, lt, d, .12)
     lx, rx = l + cw / 2, ru - cw / 2
     if g < 1:
-        rc = rounded(_rgba(_cover(raw, cw, ch)), W * .04); _badge(rc, W, 'RAW', T['ink'], W * .13)
+        rc = rounded(_rgba(_cover(raw, cw, ch)), W * .04); _badge(rc, W, 'CRUDO', T['ink'], W * .155)
         place(c, shadowed(rc, 16 * u, 8 * u, .31), lx - g * W * .6, cy, .85 + .15 * kin, 0, clamp(kin * 2) * (1 - g))
     w = cw + (W - cw) * g; h = ch + (H - ch) * g; x = rx + (W / 2 - rx) * g; y = cy + (H / 2 - cy) * g
     ec = _rgba(np.ascontiguousarray(_cover(edit, w, h))); ew, eh = ec.shape[1], ec.shape[0]
@@ -352,7 +352,7 @@ def raw_vs_edit(img, progress, amount, frame, seed, props=None):
         brow = (efy - efw * .62) * eh
         sy = max(t * sc + nh * .5, min(eh * .14 + nh / 2, brow - nh * .55))
         put(ec, st, ew / 2, sy, 'mm')
-    if g < .6: _badge(ec, W, 'EDITED', T['acc'], W * .19)
+    if g < .6: _badge(ec, W, 'EDITADO', T['acc'], W * .195)
     ec = rounded(ec, W * .04 * (1 - g))
     place(c, shadowed(ec, 16 * u, 8 * u, .31) if g < .95 else ec, x, y, (.85 + .15 * kin) if g == 0 else 1.0, 0, clamp(kin * 2))
     if out < 1: c = c * out + live * (1 - out)                              # settle back to the untouched shot
@@ -408,8 +408,8 @@ def _sb_page(W, w, h, rows, p, pages, title, acc, ink, paper):
     """One page without its thumbnails (they are pasted per frame: they may play)."""
     rh, hh, pad = W * .125, W * .075, W * .035
     L = layer(w, h); rrect(L, 0, 0, w, h, W * .035, paper)
-    put(L, ktext(title or f'storyboard  ·  {len(rows)} shots', W * .026, KS, K_MUTED), pad, hh * .55)
-    put(L, ktext(f'page {p + 1} / {pages}', W * .026, KS, K_MUTED), w - pad, hh * .55, 'rm')
+    put(L, ktext(title or f'storyboard  ·  {len(rows)} tomas', W * .026, KS, K_MUTED), pad, hh * .55)
+    put(L, ktext(f'página {p + 1} / {pages}', W * .026, KS, K_MUTED), w - pad, hh * .55, 'rm')
     for j in range(3):
         i = p * 3 + j
         if i > len(rows) - 1: break
@@ -561,8 +561,8 @@ def catalog_grid(img, progress, amount, frame, seed, props=None):
     cards = _media(o); cols, rows_ = int(o.get('cols', 4)), int(o.get('rows', 3))
     n = min(cols * rows_, max(1, total))
     k_bg = ease_out(lt / .25); c = live * (1 - k_bg) + _theme_bg(W, H, T, lt) * k_bg
-    ttl = ktext(f'Comment “{kw}”', W * .085, KXB, (255, 255, 255))
-    sub_t = ktext(str(o.get('sub', f"and I'll send all {total} effects")), W * .036, KB, T['ink'])
+    ttl = ktext(f'Comenta “{kw}”', W * .085, KXB, (255, 255, 255))
+    sub_t = ktext(str(o.get('sub', f'y te envío los {total} efectos')), W * .036, KB, T['ink'])
     y = t + H * .01; k1 = ease_back(lt / .3)
     place(c, shadowed(ttl, 6 * W / 1080, 3 * W / 1080, .2), W / 2, y + ttl.shape[0] / 2, .9 + .1 * k1, 0, clamp(k1 * 2))
     pw, ph = sub_t.shape[1] + W * .06, sub_t.shape[0] + W * .012
@@ -582,7 +582,7 @@ def catalog_grid(img, progress, amount, frame, seed, props=None):
         if last:
             im = layer(tw_, th_); rrect(im, 0, 0, tw_, th_, W * .025, T['ink'])
             put(im, ktext(f'+{total - n + 1}', W * .07, KXB, (255, 255, 255)), tw_ / 2, th_ / 2 - W * .01, 'mm')
-            put(im, ktext('more', W * .03, KB, (200, 204, 212)), tw_ / 2, th_ / 2 + W * .05, 'mm')
+            put(im, ktext('más', W * .03, KB, (200, 204, 212)), tw_ / 2, th_ / 2 + W * .05, 'mm')
             im = shadowed(im, 10 * W / 1080, 5 * W / 1080, .27)
         else:
             p = cards[i % len(cards)] if cards else ''

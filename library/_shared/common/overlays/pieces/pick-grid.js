@@ -13,7 +13,7 @@ export function mount(el, props = defaults, {look} = {}) {
   const size = (p.w - p.gap * (p.cols - 1)) / p.cols, r = Math.min(look.radius ?? 24, size * .2);
   const many = (p.many || []).filter(n => n !== p.one);
   // the readout sits on its own tab so it reads on bright footage
-  const tabW = measure(`${p.count} OF ${p.count}`, look, 'mono', 38, 700) + 44;
+  const tabW = measure(`${p.count} DE ${p.count}`, look, 'mono', 38, 700) + 44;
   const tab = g.append('rect').attr('x', p.x).attr('y', p.y - 78).attr('width', tabW).attr('height', 60).attr('rx', Math.min(r, 14)).attr('fill', look.surface);
   const readout = text(g, p.x + 22, p.y - 35, '', {size: 38, role: 'mono', color: look.ink, weight: 700}, look);
   const tiles = [];
@@ -42,7 +42,7 @@ export function mount(el, props = defaults, {look} = {}) {
         if (d.lit) d.lit.attr('opacity', k);
         d.num.attr('fill', k > .5 ? d.litInk : look.dim);
       }
-      readout.text(chosen ? `${chosen} OF ${p.count}` : `${p.count} ${p.unit}`).attr('opacity', fade(t, 0, .2));
+      readout.text(chosen ? `${chosen} DE ${p.count}` : `${p.count} ${p.unit}`).attr('opacity', fade(t, 0, .2));
       tab.attr('opacity', fade(t, 0, .2));
       g.attr('opacity', 1 - leave(t, p.life));
     },

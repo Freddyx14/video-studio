@@ -25,11 +25,11 @@ export function mount(el, props = defaults) {
   rr(x + pd + 20 * S, cy + ch - 30 * S, cw - 40 * S, 3 * S, C.mute, 1, 2 * S);
   const fx = x + pd + cw + 20 * S, fw = w - pd * 2 - cw - 20 * S;
   rr(fx, cy, fw, ch, C.coal, .8, 24 * S);
-  mono(g, fx + fw / 2, cy + 56 * S, 'FORMULA', {size: 18 * S, anchor: 'middle', color: C.dim});
+  mono(g, fx + fw / 2, cy + 56 * S, 'FÓRMULA', {size: 18 * S, anchor: 'middle', color: C.dim});
   const fml = label(g, fx + fw / 2, cy + ch / 2 + 22 * S, p.formula, {size: 40 * S, anchor: 'middle', weight: 700, font: F.mono, track: .02, color: C.accent});
   const ry = cy + ch + 34 * S, rh = y + h - pd - ry;
   rr(x + pd, ry, w - pd * 2, rh, C.accent, .1, 26 * S); rr(x + pd, ry, 8 * S, rh, C.accent, .9, 4 * S);
-  label(g, x + pd + 36 * S, ry + 46 * S, 'REMEMBER', {size: 22 * S, weight: 800, font: F.head, track: .2, color: C.accent});
+  label(g, x + pd + 36 * S, ry + 46 * S, 'RECUERDA', {size: 22 * S, weight: 800, font: F.head, track: .2, color: C.accent});
   p.remember.slice(0, 3).forEach((t, i) => { const ly = ry + 96 * S + i * Math.min(54 * S, (rh - 110 * S) / 3);
     g.append('path').attr('d', `M${x + pd + 36 * S} ${ly - 8 * S} l9 9 l17 -19`).attr('fill', 'none').attr('stroke', C.accent).attr('stroke-width', 4 * S).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
     label(g, x + pd + 80 * S, ly + 4 * S, t, {size: 28 * S, weight: 600, track: .01}); });

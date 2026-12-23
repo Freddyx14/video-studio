@@ -13,7 +13,7 @@ export function mount(el, props = defaults) {
   const base = pg.y1 - 52, top = pg.y0 + 170, xa = pg.x0 + 6, xb = pg.x1 - 26;
   const x = d3.scaleLinear().domain([0, n - 1]).range([xa, xb]), y = d3.scaleLinear().domain([Math.min(0, d3.min(v)), d3.max(v) || 1]).range([base, top]);
   const big = num(g, pg.x0, pg.y0 + 118, '', {size: 150, color: ink.accent}), cap = tag(g, pg.x1, pg.y0 + 112, props.caption ?? '', 360, {anchor: 'end', color: ink.fg});
-  const first = fig(g, pg.x1, pg.y0 + 60, `from ${fmt(v[0], p)}`, {anchor: 'end', color: ink.sub, size: 34});
+  const first = fig(g, pg.x1, pg.y0 + 60, `desde ${fmt(v[0], p)}`, {anchor: 'end', color: ink.sub, size: 34});
   const cid = st.uid('draw'), clip = st.defs.append('clipPath').attr('id', cid).append('rect').attr('x', 0).attr('y', 0).attr('height', 1000), plot = g.append('g').attr('clip-path', `url(#${cid})`);
   plot.append('path').attr('d', d3.area().x((d, i) => x(i)).y0(base).y1(d => y(d)).curve(d3.curveMonotoneX)(v)).attr('fill', ink.faint);
   plot.append('path').attr('d', d3.line().x((d, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX)(v)).attr('fill', 'none').attr('stroke', ink.fg).attr('stroke-width', 8).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');

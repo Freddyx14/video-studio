@@ -12,7 +12,7 @@ const SEG = 40, LEN = 4.8, WID = .9;
 export function mount(el, props = defaults) {
   const s = stage3(el, props, {fov: 28}), {T, scene, camera} = s, color = !props.color || props.color === 'wine' ? 'crimson' : props.color;
   let back = null;
-  if (props.page) { back = monitor(3.7, 5, screenTexture(7, {kind: 'log', title: 'saved.log', w: 444, h: 600}), {th: .022}); back.position.set(-.35, 0, -.5); back.rotation.set(-.06, .16, 0); back.face.color.setScalar(.62); scene.add(back); }
+  if (props.page) { back = monitor(3.7, 5, screenTexture(7, {kind: 'log', title: 'guardados.log', w: 444, h: 600}), {th: .022}); back.position.set(-.35, 0, -.5); back.rotation.set(-.06, .16, 0); back.face.color.setScalar(.62); scene.add(back); }
   const core = glowMat(color, {opacity: .999}), soft = glowMat(color, {opacity: .12}), bright = glowMat('ink', {opacity: .999});
   const rungs = Array.from({length: SEG + 1}, () => { const a = beam(color, .036, {mat: core}), h = beam(color, .11, {mat: soft}); scene.add(a, h); return {a, h}; });
   const rails = Array.from({length: SEG * 2}, () => { const a = beam(color, .018, {mat: core}); scene.add(a); return a; });

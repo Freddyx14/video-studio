@@ -20,7 +20,7 @@ export function mount(el, props = defaults) {
   const bar = box(all, x0, y, 0, 4, {fill: C.crimson});
   const la = mono(all, x0, y - 22, '', {size: 30, color: C.ink, weight: 700}), ra = props.right ? mono(all, x1, y - 22, `[ ${clean(props.right).toUpperCase()} ]`, {size: 28, color: C.crimson, anchor: 'end', weight: 700}) : null;
   const size = fit(arr, x1 - x0 - 30, props.size ?? 180), hd = lines(st, all, arr, x0, y + 52, size, {color: C.ink, accent: C.crimson});
-  const LOG = ['mount /footage ... ok', 'load kit ........ ok', 'sync captions ... ok', 'grade ........... ok', '> ready'];
+  const LOG = ['montar /tomas .... ok', 'cargar kit ...... ok', 'subtítulos ...... ok', 'color ........... ok', '> listo'];
   const log = LOG.map((_, i) => mono(all, x0, 1268 + i * 40, '', {size: 24, color: C.umber}));
   const slide = props.slide ?? 140, ats = arr.map((_, i) => props.at?.[i] ?? .08 + i * (props.step ?? .24));
   return {seek(t) {

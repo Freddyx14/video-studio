@@ -1,7 +1,7 @@
 import {IG, IGF, SAFE, clamp, easeOut, easeBack, fadeOut, stage, group, rr, text, measure, fit, person} from '../../ui.js';
 
 // Sending DMs, as the Instagram message thread: a white card under the speaker where your messages pop in one after
-// another as outgoing bubbles (right-aligned, the app's blue), then "Delivered" under the last one. For "just send DMs":
+// another as outgoing bubbles (right-aligned, the app's blue), then "Entregado" under the last one. For "just send DMs":
 // outreach you start yourself, not the comment-keyword auto-DM (that is comment-dm).
 // Times (seconds into the overlay): the card arrives by 0.3, bubble i lands at firstAt + i * step.
 // `messages` are the lines you send (illustrative copy: write what the speaker would really send). `to` names the thread.
@@ -40,7 +40,7 @@ export function mount(el, props = defaults) {
       const sentAt = p.firstAt + last * p.step + .25;
       if (last >= 0 && t >= sentAt) {
         const s = group(live, {opacity: easeOut((t - sentAt) / .2)});
-        T(s, W - 30, top + (last + 1) * (bh + gap) + 8, 'Delivered', 24, 500, IG.meta, 'end');
+        T(s, W - 30, top + (last + 1) * (bh + gap) + 8, 'Entregado', 24, 500, IG.meta, 'end');
       }
     },
   };

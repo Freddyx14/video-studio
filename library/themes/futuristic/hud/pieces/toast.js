@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   const icon = g.append('g').attr('transform', 'translate(84 76)'); icon.append('path').attr('d', chamfer(-44, -44, 88, 88, 14)).attr('fill', color);
   text(icon, 0, 24, props.icon, {size: 66, font: F.display, weight: 900, color: C.bg, anchor: 'middle', spacing: '0'}); const ping = ring(icon, 0, 0, 44, color, 3);
   const title = text(g, 156, 66, '', {size: 38, font: F.display, weight: 800, color: C.white, spacing: '.02em'}), body = text(g, 156, 112, '', {size: 30, font: F.text, weight: 700, color, spacing: '.04em'});
-  const stamp = text(g, w - 26, 40, 'NOW', {size: 22, color: C.dim, anchor: 'end', spacing: '.2em'}), timer = line(g, `M22 ${h - 12}H${w - 40}`, C.amber, 5), length = w - 62;
+  const stamp = text(g, w - 26, 40, 'AHORA', {size: 22, color: C.dim, anchor: 'end', spacing: '.2em'}), timer = line(g, `M22 ${h - 12}H${w - 40}`, C.amber, 5), length = w - 62;
   const shine = g.append('rect').attr('y', 4).attr('width', 40).attr('height', h - 8).attr('fill', C.white);
   return {
     seek(t) {

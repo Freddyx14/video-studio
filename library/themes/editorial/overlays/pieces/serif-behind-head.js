@@ -10,7 +10,7 @@ export const meta = {duration: 3, live: true};
 export const defaults = {word: 'EDIT', y: 560, size: 380, width: 936, x: 540, align: 'middle', stagger: 1.5, dur: 7, masthead: false, kicker: 'NO. 01 · THE EDIT ISSUE', begin: .1};
 
 export function mount(el, props = defaults) {
-  const st = stage(el, {mode: 'overlay'}), mast = !!props.masthead, word = plain(props.word ?? 'EDIT'), width = props.width ?? 936;
+  const st = stage(el, {mode: 'overlay'}), mast = !!props.masthead, word = plain(props.word ?? 'EDITA'), width = props.width ?? 936;
   const font = mast ? F.serif : F.head, weight = mast ? 700 : 400, track = mast ? .02 : 0, o = {font, weight, track};
   const size = fit(word, width, props.size ?? (mast ? 300 : 380), o), chars = [...word], ink = props.flat ? C.cream : twoToneInk();
   const total = measure(word, size, o), al = props.align ?? 'middle', X = props.x ?? 540, x0 = al === 'middle' ? X - total / 2 : al === 'end' ? X - total : X, y = props.y ?? 560;

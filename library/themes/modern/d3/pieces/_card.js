@@ -2,7 +2,7 @@
 // A 1000x1000 editorial card on charcoal (or nothing when `clear`, with the kit's faint lift under
 // everything so white reads on footage): a tiny tracked kicker and a Space Mono index at the top, the
 // title as THE BIG WORD (heavy Montserrat capitals building letter by letter through a ghost), a
-// hairline rule snapping across under it, and a footer with "Illustrative data" and a running
+// hairline rule snapping across under it, and a footer with "Datos de ejemplo" and a running
 // timecode. Pieces start their body at `card.T` (s). Fills are studio-light picture tones (kit TONES),
 // everything else is white / grey on charcoal. All motion is set from seek(t).
 import {C, F, STEP, stage, word, label, mono, rule, fit, up, span, snap, pad} from '../../kit.js';
@@ -27,7 +27,7 @@ export function card(el, props = {}, {note = true} = {}) {
   const index = mono(root, 920, 82, props.index ?? '01', {size: 19, anchor: 'end', color: C.dim, opacity: 0});
   const title = word(root, head, 80, 168, size, {anchor: 'start', seed: 5});
   const line = rule(root, 80, 202, 920, 202, {width: 2});
-  const foot = note && props.note !== false ? label(root, 80, 950, up(props.note ?? 'Illustrative data'), {size: 15, track: .3, color: C.dim, opacity: 0}) : null;
+  const foot = note && props.note !== false ? label(root, 80, 950, up(props.note ?? 'Datos de ejemplo'), {size: 15, track: .3, color: C.dim, opacity: 0}) : null;
   const clock = note ? mono(root, 920, 950, '', {size: 16, anchor: 'end', color: C.mute, opacity: 0}) : null;
   const T = .75;
   return {st, root, T, clear, heavy,

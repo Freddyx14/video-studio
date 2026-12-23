@@ -2,7 +2,7 @@ import {C, F, stage, measure, wrap, text, label, span, clamp, FR, MAIN, ease} fr
 import {lerp, plain} from './_text.js';
 
 // A message to an AI being typed, the same animation every time: a grey pill grows into a cream bar (~3 frames), a small mono label
-// ("TO AI"), the text types about 1 character per frame with a caret, the send arrow turns into a check, the text swaps to `doneText`,
+// ("PARA LA IA"), the text types about 1 character per frame with a caret, the send arrow turns into a check, the text swaps to `doneText`,
 // then the bar shrinks to a small circle with a spinner and fades.
 // Props: text, label, doneText, at (bar appears), typeAt (typing starts), sendAt (arrow turns to a check; default right after the typing),
 // x (centre), y (top of the bar), w, size (type size, shrinks for long text; text wraps to at most 3 lines and the bar grows).
@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   const sendAt = props.sendAt ?? typeEnd + .3, doneAt = sendAt + .2, shrinkAt = doneAt + .5, fadeAt = shrinkAt + .17, shrinkFor = FR(4);
   const root = st.root.append('g').attr('opacity', 0), pill = root.append('rect').attr('fill', C.umber).attr('fill-opacity', .7), bar = root.append('rect').attr('fill', C.cream).attr('filter', st.url('lift'));
   const inner = root.append('g'), clipId = st.uid('pb'), cr = st.defs.append('clipPath').attr('id', clipId).append('rect'); inner.attr('clip-path', `url(#${clipId})`);
-  const lab = label(inner, 0, 0, props.label ?? 'TO AI', {size: 24, color: C.muted, font: F.mono, weight: 500, track: .12});
+  const lab = label(inner, 0, 0, props.label ?? 'PARA LA IA', {size: 24, color: C.muted, font: F.mono, weight: 500, track: .12});
   const rowsT = lns.map(() => text(inner, 0, 0, '', {font: F.sans, size, weight: 500, color: C.ink}).style('white-space', 'pre'));
   const done = text(inner, 0, 0, plain(props.doneText ?? 'edited'), {font: F.italic, size: size * 1.2, color: C.ink});
   const caret = inner.append('rect').attr('width', 3).attr('height', size * 1.05).attr('fill', C.ink);
@@ -32,7 +32,7 @@ export function mount(el, props = defaults) {
     bar.attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', rad).attr('opacity', g);
     cr.attr('x', x).attr('y', y).attr('width', w).attr('height', h);
     const show = g >= 1 && sh < .25, tx = x + 36, isDone = t >= doneAt;
-    inner.attr('opacity', show ? 1 : 0); lab.attr('x', tx).attr('y', y + 38).selectAll('tspan').attr('x', tx); lab.text(null); lab.append('tspan').attr('x', tx).text(isDone ? 'SENT' : String(props.label ?? 'TO AI').toUpperCase());
+    inner.attr('opacity', show ? 1 : 0); lab.attr('x', tx).attr('y', y + 38).selectAll('tspan').attr('x', tx); lab.text(null); lab.append('tspan').attr('x', tx).text(isDone ? 'ENVIADO' : String(props.label ?? 'PARA LA IA').toUpperCase());
     // typed text
     let left = clamp(Math.floor((t - typeAt) * 30), 0, n), lastX = tx, lastY = y + 86;
     lns.forEach((ln, i) => { const take = Math.min(ln.length + 1, left), s = isDone ? '' : ln.slice(0, take); left = Math.max(0, left - ln.length - 1); const by = y + 86 + i * size * 1.3;

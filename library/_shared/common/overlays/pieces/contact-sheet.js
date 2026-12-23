@@ -13,7 +13,7 @@ export async function mount(el, props = defaults, {look} = {}) {
   const gw = p.cols * p.frame + (p.cols - 1) * p.gap + 90, gh = p.rows * (p.frame + 40) + (p.rows - 1) * p.gap + 110;
   const sheet = g.append('g'); sheet.append('rect').attr('x', -gw / 2).attr('y', -gh / 2).attr('width', gw).attr('height', gh).attr('rx', Math.max(look.radius ?? 14, 20)).attr('fill', look.surface).attr('filter', st.lift);
   for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = sx * (gw / 2 - 20), y = sy * (gh / 2 - 20); sheet.append('path').attr('d', `M${x - sx * 26} ${y}L${x} ${y}L${x} ${y - sy * 26}`).attr('fill', 'none').attr('stroke', look.dim).attr('stroke-width', 2.5); }
-  text(sheet, -gw / 2 + 46, -gh / 2 + 56, 'CONTACT · ROLL 05', {size: 20, role: 'mono', color: look.dim, weight: 500}, look);
+  text(sheet, -gw / 2 + 46, -gh / 2 + 56, 'CONTACTOS · ROLLO 05', {size: 20, role: 'mono', color: look.dim, weight: 500}, look);
   const cells = items.map((it, i) => {
     const col = i % p.cols, row = Math.floor(i / p.cols), c = sheet.append('g'), x = -gw / 2 + 45 + p.frame / 2 + col * (p.frame + p.gap), y = -gh / 2 + 100 + p.frame / 2 + row * (p.frame + 40 + p.gap);
     photo(c, st, it, p.frame, p.frame, 6);

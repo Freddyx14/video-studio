@@ -14,7 +14,7 @@ export function mount(el, props = defaults) {
   plate(card, st, x, y, w, h, props.theme); small(card, x + 44, y + 60, props.title, ink);
   const bx = x + 44, bw = w - 88 - 250, row = (d, cy, color, thick) => ({d, bar: card.append('rect').attr('x', bx).attr('y', cy - thick / 2).attr('height', thick).attr('fill', color), name: label(card, bx, cy - 34, d.label, {size: 22, color: ink.head}),
     num: txt(card, x + w - 44, cy + 26, '', {size: 96, role: 'num', color: color === ink.head ? ink.head : color, anchor: 'end'}).style('font-variant-numeric', 'tabular-nums')});
-  const ra = row(a, y + 170, ink.head, 14), rb = row(b, y + 300, st.ink.accent, 26), pct = Math.round((1 - b.value / a.value) * 100), foot = small(card, x + 44, y + h - 44, `${Math.abs(pct)}% ${pct >= 0 ? 'shorter' : 'longer'}  ·  ${(a.value - b.value).toFixed(props.decimals)} ${props.unit} gone`, ink, {color: ink.head});
+  const ra = row(a, y + 170, ink.head, 14), rb = row(b, y + 300, st.ink.accent, 26), pct = Math.round((1 - b.value / a.value) * 100), foot = small(card, x + 44, y + h - 44, `${Math.abs(pct)}% ${pct >= 0 ? 'menos' : 'más'}  ·  ${(a.value - b.value).toFixed(props.decimals)} ${props.unit} fuera`, ink, {color: ink.head});
   const fmt = v => v.toFixed(props.decimals) + ' ' + props.unit;
   return {
     seek(t) {

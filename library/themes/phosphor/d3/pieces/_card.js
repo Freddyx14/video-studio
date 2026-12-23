@@ -59,9 +59,9 @@ export function reticle(parent, x, y, w, h, {color = C.crimson, width = 5, from 
 }
 
 /** The window's command and source line for a chart that can read the project: real data says so, missing data is plainly illustrative. */
-export function sourced(props, defaults, real, {unit, note = 'Counted from this video'} = {}) {
+export function sourced(props, defaults, real, {unit, note = 'Contado en este video'} = {}) {
   if (real) return {...props, unit: props.unit === defaults.unit ? unit : props.unit, note: props.note === defaults.note ? note : props.note};
-  return props.use === 'project' ? {...props, unit: defaults.unit, note: 'Illustrative data · no project given'} : props;
+  return props.use === 'project' ? {...props, unit: defaults.unit, note: 'Datos de ejemplo · sin proyecto'} : props;
 }
 
 /**
@@ -87,7 +87,7 @@ export function card(el, props = {}, {titleSize = 76} = {}) {
   let size = Math.min(titleSize, fit(props.title ?? '', W - 30, titleSize)), arr = [props.title ?? ''];
   if (size < titleSize * .72) { size = titleSize * .74; arr = wrap(props.title, size, W - 30).slice(0, 2); size = Math.min(size, fit(arr, W - 30, size)); }
   const title = props.title ? lines(st, screen, arr, X0, 146, size, {color: ink.fg, accent: ink.accent}) : null;
-  const noteText = props.note === false ? null : `// ${String(props.note ?? 'Illustrative data').toLowerCase()}`;
+  const noteText = props.note === false ? null : `// ${String(props.note ?? 'Datos de ejemplo').toLowerCase()}`;
   const foot = noteText ? rule(screen, X0, 912, X1, 912, {width: 2, color: C.rule}) : null, ns = noteText ? monoFit(noteText, W - 50, 28) : 28;
   const note = noteText ? mono(screen, X0, 952, '', {size: ns, color: ink.mute}) : null, led = noteText ? box(screen, X1 - 18, 933, 18, 18, ink.accent, 0) : null;
   const body = screen.append('g');

@@ -8,7 +8,7 @@ const BODY = rrp(-150, -310, 300, 620, 56), SCREEN = rrp(-130, -290, 260, 580, 4
 const HEART = 'M0 26C-56 -14-46 -62-22 -62C-9 -62 0 -53 0 -44C0 -53 9 -62 22 -62C46 -62 56 -14 0 26Z';
 const o = makeObject({
   dur: 4.2, cy: 880, tilt: -7, lift: {x: 0, y: -10},
-  notes: {fig: 'FIG. 4', caption: 'A small, glowing alert.', leaders: [{p: [0, -120], to: [-300, -200], side: 'l', text: 'HEART'}, {p: [100, 60], to: [300, 60], side: 'r', text: 'ALERT'}]},
+  notes: {fig: 'FIG. 4', caption: 'Una pequeña alerta.', leaders: [{p: [0, -120], to: [-300, -200], side: 'l', text: 'CORAZÓN'}, {p: [100, 60], to: [300, 60], side: 'r', text: 'ALERTA'}]},
   clips: {body: [BODY], screen: [SCREEN]},
   items: () => [
     {k: 'f', d: rrp(-160, -170, 12, 64, 5), c: C.stone, a: 1.2, b: 1.7}, {k: 'f', d: rrp(-160, -90, 12, 64, 5), c: C.stone, a: 1.25, b: 1.75}, {k: 'f', d: rrp(148, -140, 12, 100, 5), c: C.stone, a: 1.3, b: 1.8},

@@ -13,7 +13,7 @@ export const defaults = {title: 'The *dead air*, cut', unit: 'detect silence --t
 
 export function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.pauses?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'detect silence --this-take', note: 'From this video’s edit list'})), {ink, body: g, st} = pg;
+  const pg = card(el, sourced(props, defaults, real, {unit: 'detectar silencio --esta-toma', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg;
   const data = (real ? edl.pauses.map(p => p.to - p.from) : props.pauses), n = data.length, total = data.reduce((s, v) => s + v, 0), p = {decimals: props.decimals ?? 1};
   const hot = new Set(data.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, props.top ?? 3).map(d => d[1]));
   const big = mono(g, pg.x0, pg.y0 + 108, '', {size: 112, weight: 700, color: ink.accent}).attr('filter', st.url('glow')), cap = mono(g, pg.x0, pg.y0 + 154, props.caption, {size: 28, color: ink.sub});

@@ -2,7 +2,7 @@
 // A 1000x1000 frosted-glass card (large radius, soft sheen, hairline edge, deep shadow) on the dark ground, or nothing
 // when `clear` (with the kit's soft lift under everything so white reads on footage): a glowing chip kicker and a
 // Space Mono index at the top, the title as THE BIG WORD (letters rising and settling), a glowing gradient rule
-// drawing under it, and a footer with "Illustrative data" and a running timecode. Pieces start their body at `card.T` (s).
+// drawing under it, and a footer with "Datos de ejemplo" and a running timecode. Pieces start their body at `card.T` (s).
 // Data colours are the kit's accent series as soft gradients (accentGrad), never flat fills.
 // All motion is set from seek(t).
 import {C, F, STEP, RADIUS, stage, glass, grad, accentGrad, serie, word, label, mono, rule, fx, tone, fit, up, span, snap, glide, spring, pad} from '../../kit.js';
@@ -32,7 +32,7 @@ export function card(el, props = {}, {note = true} = {}) {
   const index = mono(root, 920, 88, props.index ?? '01', {size: 19, anchor: 'end', color: C.dim, opacity: 0});
   const title = word(root, head, 80, 172, size, {anchor: 'start', seed: 5});
   const line = rule(root, 84, 208, 916, 208, {width: 4, color: grad(st, 'cardrule', [[0, C.accent], [.6, C.violet], [1, C.violet, 0]], {x1: 84, x2: 916, user: true})});
-  const foot = note && props.note !== false ? label(root, 80, 950, up(props.note ?? 'Illustrative data'), {size: 15, track: .3, color: C.dim, opacity: 0}) : null;
+  const foot = note && props.note !== false ? label(root, 80, 950, up(props.note ?? 'Datos de ejemplo'), {size: 15, track: .3, color: C.dim, opacity: 0}) : null;
   const clock = note ? mono(root, 920, 950, '', {size: 16, anchor: 'end', color: C.mute, opacity: 0}) : null;
   const T = .75;
   return {st, root, T, clear, heavy,

@@ -11,7 +11,7 @@ export function mount(el, props = defaults) {
     ({sx, sy, n: brk.append('path').attr('fill', 'none').attr('stroke', C.accent).attr('stroke-width', 8).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')}));
   const scan = st.root.append('g'), sl = scan.append('rect').attr('rx', 3).attr('height', 6).attr('fill', C.accent).attr('filter', fx('glow'));
   const tag = chip(st, st.root, p.word, {x: 540, y: 0, size: 22, dot: 'accent', align: 'middle'});
-  const read = mono(st.root, 0, 0, '', {size: 26, anchor: 'end', color: 'accent'}), cap = label(st.root, 0, 0, 'MATCH', {size: 16, anchor: 'end', track: .3, color: 'dim'});
+  const read = mono(st.root, 0, 0, '', {size: 26, anchor: 'end', color: 'accent'}), cap = label(st.root, 0, 0, 'COINCIDE', {size: 16, anchor: 'end', track: .3, color: 'dim'});
   const life = props.life ?? meta.duration, out = Math.max(1.8, life - .6);
   return {seek(t) {
     const b = faceAt(props.box ? props : {box: {x: .3, y: .3, w: .4, h: .22}, ...props}, t), sway = Math.sin(t * 1.7) * 5, sy2 = Math.cos(t * 1.3) * 4;

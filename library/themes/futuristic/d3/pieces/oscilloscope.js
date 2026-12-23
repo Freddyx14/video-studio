@@ -21,7 +21,7 @@ export function mount(el, props = defaults) {
     const gx = x0 + k * 420, g = root.append('g');
     g.append('rect').attr('x', gx).attr('y', 800).attr('width', 22).attr('height', 22).attr('fill', color);
     text(g, gx + 36, 820, `CH${k + 1} · ${c.label.toUpperCase()}`, {size: 26, color: C.white});
-    text(g, gx, 860, `${c.cycles} CYCLES / DIV`, {size: 20, color: C.dim});
+    text(g, gx, 860, `${c.cycles} CICLOS / DIV`, {size: 20, color: C.dim});
     return {c, k, path, g, read: text(g, gx, 908, '', {size: 34, font: F.display, weight: 800, color, spacing: '0'})};
   });
   const cursor = line(root, `M0 ${y0}V${y1}`, C.amber, 2), probe = root.append('rect').attr('width', 14).attr('height', 14).attr('fill', C.amber);

@@ -20,6 +20,7 @@ export function mount(el, props = defaults) {
     const axis = cg.append('line').attr('x1', CX).attr('x2', CX).attr('stroke', C.cream).attr('stroke-opacity', .5).attr('stroke-width', 3).attr('stroke-dasharray', '4 14').attr('stroke-linecap', 'round');
     const pulse = cg.append('circle').attr('cx', CX).attr('r', 18).attr('fill', C.glow).attr('filter', st.url('halo'));
     // layer i: 0 = top (cover) ... n-1 = bottom (base). Drawn bottom first.
+    const ES = {cover: 'tapa', chips: 'chips', core: 'núcleo', wiring: 'cables', base: 'base'};     // the names pick each layer's drawing; these are what shows
     const layers = T.parts.map((name, i) => {
       const g = cg.append('g'), slab = g.append('g').attr('transform', `translate(${CX} 0) scale(1 ${SKY}) rotate(45)`);
       const s = SW / 1.414;
@@ -36,7 +37,7 @@ export function mount(el, props = defaults) {
       const lab = g.append('g'), w = 40 + name.length * 22;
       const leader = lab.append('line').attr('stroke', C.cream).attr('stroke-opacity', .55).attr('stroke-width', 2.5);
       const pill = lab.append('rect').attr('rx', 28).attr('height', 56).attr('width', w).attr('fill', C.ink).attr('fill-opacity', .92).attr('stroke', C.cream).attr('stroke-opacity', .3).attr('stroke-width', 1.5);
-      const lt = text(lab, 0, 0, name, {font: F.sans, size: 30, weight: 600, color: C.cream, anchor: 'middle'});
+      const lt = text(lab, 0, 0, ES[name] ?? name, {font: F.sans, size: 30, weight: 600, color: C.cream, anchor: 'middle'});
       const ld = lab.append('circle').attr('r', 7).attr('fill', C.accent);
       return {g, slab, side, top, lab, leader, pill, lt, ld, w, i, name};
     });

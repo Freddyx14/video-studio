@@ -139,7 +139,7 @@ function community(g, W, H, p) {
   const num = text(ring, 0, 20, '0', {...GROT, size: 50, anchor: 'middle', color: C.cream});
   const wrap = g.append('g'), lk = lock(wrap, 120, C.cream);
   const keyg = g.append('g'); circ(keyg, 0, 0, 20, null, {stroke: C.cream, sw: 8}); path(keyg, 'M20,0 H72 M58,0 V16 M44,0 V12', {stroke: C.cream, sw: 8});
-  const pill = g.append('g'); rr(pill, -72, -32, 144, 64, 32, null, {stroke: C.cream, sw: 5}); text(pill, 0, 15, 'PAID', {...GROT, size: 42, anchor: 'middle', color: C.cream});
+  const pill = g.append('g'); rr(pill, -72, -32, 144, 64, 32, null, {stroke: C.cream, sw: 5}); text(pill, 0, 15, 'PAGADO', {...GROT, size: 42, anchor: 'middle', color: C.cream});
   const lx = W * .27;
   return {seek(u) {
     place(ring, rx, 0, 1);
@@ -179,9 +179,9 @@ function app(g, W) {
 }
 export const SCENES = {coaching, product, consulting, community, app};
 export const DEFAULTS = {
-  coaching: {label: 'COACHING', number: 1},
-  product: {label: 'DIGITAL PRODUCT', number: 2},
-  consulting: {label: 'CONSULTING', number: 3},
-  community: {label: 'COMMUNITY', number: 4},
-  app: {label: 'YOUR OWN APP', number: 5},
+  coaching: {label: 'ASESORÍA', number: 1},
+  product: {label: 'PRODUCTO DIGITAL', number: 2},
+  consulting: {label: 'CONSULTORÍA', number: 3},
+  community: {label: 'COMUNIDAD', number: 4},
+  app: {label: 'TU PROPIA APP', number: 5},
 };

@@ -27,6 +27,6 @@ export function mount(el, props = defaults) {
     hd.seek(t, .25, out, .2);
     nums.forEach((n, i) => n.attr('opacity', flick(t, .22 + i * .2) * (1 - q)));
     gl?.attr('height', Math.max(0, hd.bottom - y - 70) * glide(span(t, .2, arr.length * .2 + .4)) * (1 - ease(q)));
-    if (bar) { const p = span(t, .35, typedBy - .1); bar.set(p * (1 - q)); bar.g.attr('opacity', t < .35 ? 0 : 1 - q); ok.text(p >= 1 ? '[ OK ]' : p > 0 ? 'RUN' + '.'.repeat(1 + Math.floor(t * 8) % 3) : '').attr('opacity', (p >= 1 ? 1 : blink(t, 3)) * (1 - q)); }
+    if (bar) { const p = span(t, .35, typedBy - .1); bar.set(p * (1 - q)); bar.g.attr('opacity', t < .35 ? 0 : 1 - q); ok.text(p >= 1 ? '[ OK ]' : p > 0 ? 'CORRE' + '.'.repeat(1 + Math.floor(t * 8) % 3) : '').attr('opacity', (p >= 1 ? 1 : blink(t, 3)) * (1 - q)); }
   }};
 }

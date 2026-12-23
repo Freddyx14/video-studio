@@ -36,7 +36,7 @@ export function mount(el, props = defaults) {
   P(g, head, {fill: C.accent, a: 2.15, b: 2.5, fa: 2.45, fb: 2.8});
   H(g, poly(shadeP), [Math.min(...bx), Math.min(...by), Math.max(...bx), Math.max(...by)], {a: 2.5, b: 2.85, gap: 7, col: C.ink, sop: .6});
   const rg1 = ring(g, C.surface, 3), dot = at(.5);
-  R.annotate({fig: 'Fig. 2 — Growth', cap: 'up and to the right', dot, via: [[dot[0], -215], [dot[0] - 40, -215]], lab: 'Rising trend', anchor: 'end', bottom: 284});
+  R.annotate({fig: 'Fig. 2 — Crecimiento', cap: 'siempre hacia arriba', dot, via: [[dot[0], -215], [dot[0] - 40, -215]], lab: 'Tendencia al alza', anchor: 'end', bottom: 284});
 
   return {seek(t) { const u = R.frame(t); rg1.set(span(u, 2.5, .7), E[0] - ux * 10, E[1] - uy * 10, 30, 130); }};
 }

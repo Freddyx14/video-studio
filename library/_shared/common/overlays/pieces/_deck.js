@@ -2,7 +2,7 @@ import {stage, card, text, measure, shade} from '../../kit.js';
 
 // Shared by the carousel-family pieces: a list of cards (props.items: strings, or {label, src}) and one way to draw a
 // card face in the theme's look. Faces are centred on (0, 0) so a piece can rotate and scale them about their middle.
-const DEFAULT = ['Hook', 'Proof', 'Story', 'Offer', 'Tip', 'Result', 'Next', 'Save', 'Share'];
+const DEFAULT = ['Gancho', 'Prueba', 'Historia', 'Oferta', 'Dato', 'Resultado', 'Sigue', 'Guarda', 'Comparte'];
 
 export function deckItems(p, n) {
   const list = Array.isArray(p.items) && p.items.length ? p.items : Array.from({length: n}, (_, i) => DEFAULT[i % DEFAULT.length]);
@@ -31,7 +31,7 @@ export function face(parent, st, it, i, w, h) {
   } else {
     c.append('rect').attr('x', -w / 2 + w * .12).attr('y', -h / 2 + h * .1).attr('width', w * .22).attr('height', Math.max(6, h * .014)).attr('rx', 4).attr('fill', paper ? look.accent : tint);
     if (paper) {                                                                   // editorial: mono folio, giant serif numeral, italic label, hairline rule
-      text(c, w / 2 - w * .12, -h / 2 + h * .105, `NO. ${String(i + 1).padStart(2, '0')}`, {size: Math.max(14, h * .045), role: 'mono', color: look.dim, anchor: 'end', weight: 500}, look);
+      text(c, w / 2 - w * .12, -h / 2 + h * .105, `N.º ${String(i + 1).padStart(2, '0')}`, {size: Math.max(14, h * .045), role: 'mono', color: look.dim, anchor: 'end', weight: 500}, look);
       text(c, 0, h * .08, String(i + 1).padStart(2, '0'), {size: h * .34, role: 'head', color: tint, anchor: 'middle'}, look);
       c.append('line').attr('x1', -w / 2 + w * .12).attr('x2', w / 2 - w * .12).attr('y1', h * .2).attr('y2', h * .2).attr('stroke', look.line).attr('stroke-width', 1.5);
       const size = Math.min(h * .09, h * .09 * (w * .76) / Math.max(1, measure(it.label ?? '', look, 'head', h * .09)));

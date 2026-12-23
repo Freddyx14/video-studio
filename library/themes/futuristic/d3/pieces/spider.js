@@ -18,7 +18,7 @@ export function mount(el, props = defaults) {
   const shapes = props.series.map((s, k) => { const color = series[k % series.length], area = root.append('path').attr('fill', color).attr('fill-opacity', .2).attr('stroke', color).attr('stroke-width', 4).attr('stroke-linejoin', 'round');
     const dots = s.values.map(() => root.append('rect').attr('width', 14).attr('height', 14).attr('fill', C.bg).attr('stroke', color).attr('stroke-width', 3));
     const key = root.append('g').attr('transform', `translate(${110 + k * 420} 872)`); key.append('rect').attr('width', 22).attr('height', 22).attr('y', 2).attr('fill', color); text(key, 36, 22, String(s.label).toUpperCase(), {size: 28, font: F.text, weight: 700, color: C.white, spacing: '.05em'});
-    text(key, 0, 62, 'AVERAGE', {size: 20, color: C.dim, spacing: '.16em'});
+    text(key, 0, 62, 'PROMEDIO', {size: 20, color: C.dim, spacing: '.16em'});
     return {s, k, color, area, dots, key, at: 1.5 + k * 1.1, mean: d3.mean(s.values), avg: text(key, 150, 64, '', {size: 40, font: F.display, weight: 800, color, spacing: '0'})}; });
   const built = 1.5 + props.series.length * 1.1 + .6, spot = text(root, 916, 250, '', {size: 24, color: C.amber, anchor: 'end', spacing: '.12em'});
   return {seek(t) {

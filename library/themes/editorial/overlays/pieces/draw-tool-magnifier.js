@@ -34,7 +34,7 @@ export function mount(el, props = defaults) {
   T.shape(lens, circD(0, 0, R), {t0: .1, t1: 1.0, fill: null}); T.shape(lens, circD(0, 0, R - 15), {t0: .3, t1: 1.1, fill: null});
   T.hatch(lens, `M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${R - 15} ${R - 15} 0 0 0 0 ${-(R - 15)}Z`, [0, -R, R, R], {gap: 6, t0: 1.1, t1: 1.7, op: .7});
   T.shape(lens, 'M-76 -62A96 96 0 0 1 -34 -90', {stroke: C.surface, sop: .9, t0: 1.0, t1: 1.5});
-  T.note({dot: [-165, -107], to: [0, -86], part: 'lens 1.7x', anchor: 'middle', caption: 'Look closer, and it checks out.'});
+  T.note({dot: [-165, -107], to: [0, -86], part: 'lente 1.7x', anchor: 'middle', caption: 'Mira de cerca, y se confirma.'});
 
   return {seek(t) {
     T.frame(t);

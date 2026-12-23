@@ -20,8 +20,8 @@ export function mount(el, props = defaults) {
   text(root, 110, 458, p.unit.toUpperCase(), {size: 24, color: C.amber, spacing: '.22em'});
   line(root, 'M110 486H970', C.dim, 2);
   const readout = text(root, 970, 1660, '', {size: 26, color: C.cyan, anchor: 'end', spacing: '.12em'});
-  const legend = text(root, 110, 1660, 'LOW', {size: 22, color: C.teal, spacing: '.2em'});
-  text(root, 330, 1660, 'HIGH', {size: 22, color: C.magenta, spacing: '.2em'});
+  const legend = text(root, 110, 1660, 'BAJO', {size: 22, color: C.teal, spacing: '.2em'});
+  text(root, 330, 1660, 'ALTO', {size: 22, color: C.magenta, spacing: '.2em'});
   const ramp = defs.append('linearGradient').attr('id', id + '-r');
   [[0, C.teal], [.5, C.cyan], [.8, C.magenta], [1, C.amber]].forEach(([o, c]) => ramp.append('stop').attr('offset', o).attr('stop-color', c));
   root.append('rect').attr('x', 190).attr('y', 1645).attr('width', 130).attr('height', 12).attr('fill', `url(#${id}-r)`);
@@ -63,7 +63,7 @@ export function mount(el, props = defaults) {
       b.g.attr('opacity', grow > 0 ? 1 : 0);
     }
     bars.sort((a, b) => b.depth - a.depth); for (const b of bars) barsG.node().appendChild(b.g.node());
-    readout.text(`PEAK ${Math.round(peak * 100)}K · ROT ${Math.round(((yaw * 180 / Math.PI) % 360 + 360) % 360)}°`).attr('opacity', flicker(t, .6));
+    readout.text(`PICO ${Math.round(peak * 100)}K · ROT ${Math.round(((yaw * 180 / Math.PI) % 360 + 360) % 360)}°`).attr('opacity', flicker(t, .6));
     legend.attr('opacity', span(t, .5, .3));
   }};
 }

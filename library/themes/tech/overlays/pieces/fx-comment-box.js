@@ -8,7 +8,7 @@ export const defaults = {word: 'CLAUDE', reply: 'sent you the pack', name: 'you'
 export function mount(el, props = defaults) {
   const p = {...defaults, ...props}, st = stage(el, {mode: 'overlay'}), {W} = st, x = 90, w = W - 180, y = p.y, h = 440;
   const u = unit(st, st.root, {x, y, w, h, from: [0, 36]}), g = u.g, word = String(p.word);
-  label(g, x + 44, y + 56, 'COMMENTS', {size: 24, track: .34, color: 'dim'});
+  label(g, x + 44, y + 56, 'COMENTARIOS', {size: 24, track: .34, color: 'dim'});
   const cnt = label(g, x + w - 44, y + 56, '0', {size: 26, anchor: 'end', font: F.mono, weight: 700, track: .04, color: 'dim'});
   const cm = g.append('g'), cy = y + 150;
   cm.append('circle').attr('cx', x + 76).attr('cy', cy).attr('r', 32).attr('fill', C.graphite);
@@ -19,7 +19,7 @@ export function mount(el, props = defaults) {
   const rp = g.append('g'), ry = y + 270;
   rp.append('rect').attr('x', x + 134).attr('y', ry - 40).attr('width', 5).attr('height', 80).attr('rx', 2.5).attr('fill', C.accent);
   rp.append('circle').attr('cx', x + 190).attr('cy', ry).attr('r', 26).attr('fill', C.accent);
-  label(rp, x + 236, ry - 8, 'REPLY', {size: 18, track: .26, color: 'accent'});
+  label(rp, x + 236, ry - 8, 'RESPUESTA', {size: 18, track: .26, color: 'accent'});
   label(rp, x + 236, ry + 30, p.reply, {size: 32, weight: 700, font: F.head, track: .01});
   const iy = y + h - 106, ih = 76;
   g.append('rect').attr('x', x + 36).attr('y', iy).attr('width', w - 72).attr('height', ih).attr('rx', ih / 2).attr('fill', C.white).attr('fill-opacity', .08);

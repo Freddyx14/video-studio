@@ -13,7 +13,7 @@ export const defaults = {title: 'The *dead air*, cut', unit: 'Illustrative · se
 
 export function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.pauses?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'This take · seconds per pause', note: 'From this video’s edit list'})), {ink, body: g, st} = pg, d3 = window.d3;
+  const pg = card(el, sourced(props, defaults, real, {unit: 'Esta toma · segundos por pausa', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg, d3 = window.d3;
   const data = (real ? edl.pauses.map(p => p.to - p.from) : props.pauses).map((v, i) => ({v, i})), n = data.length, total = d3.sum(data, d => d.v), p = {decimals: props.decimals ?? 1, suffix: ''};
   const hot = new Set([...data].sort((a, b) => b.v - a.v).slice(0, props.top ?? 3).map(d => d.i));
   const X = pg.x0 + 14, W = pg.w - 28, Y = pg.y0 + 4, H = pg.y1 - Y - 12, sheet = g.append('g');
@@ -25,7 +25,7 @@ export function mount(el, props = defaults) {
   const rows = shown.map((d, j) => {
     const x = X + 34 + Math.floor(j / per) * (cw + 56), y = listY + (j % per) * pitch, by = y + pitch / 2 + z * .35, isHot = hot.has(d.i), row = sheet.append('g');
     const swipe = isHot ? rect(row, x - 10, y + 3, 0, pitch - 6, C.blush, 8) : null;
-    const name = `pause ${String(d.i + 1).padStart(2, '0')}`, value = fmt(d.v, p) + 's', o = {font: F.mono, weight: 700, track: .02};
+    const name = `pausa ${String(d.i + 1).padStart(2, '0')}`, value = fmt(d.v, p) + 's', o = {font: F.mono, weight: 700, track: .02};
     fig(row, x, by, name, {size: z, weight: isHot ? 700 : 500}); fig(row, x + cw, by, value, {size: z, weight: 700, anchor: 'end', color: isHot ? ink.hot : C.ink});
     const a = x + measure(name, z, o) + 14, b = x + cw - measure(value, z, o) - 16; if (b - a > 14) path(row, `M${a} ${by - 4}H${b}`, {stroke: C.rule, width: 4, dash: '0 12'});
     return {row, swipe};

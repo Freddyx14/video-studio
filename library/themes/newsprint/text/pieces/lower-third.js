@@ -9,7 +9,7 @@ export const defaults = {name: 'Alex Rivera', role: 'Makes things move', x: 70, 
 
 export function mount(el, props = defaults) {
   const st = stage(el, {mode: 'overlay'}), x = Math.max(70, props.x ?? 70), y = props.y ?? 1230, isz = 104, padL = 24 + isz + 28, padR = 40, right = y + 200 > 1160 ? 945 : 1010, maxW = right - x, inner = maxW - padL - padR;
-  const name = sc(props.name).replace(/\*/g, ''), no = {font: F.grot, weight: 800, track: -.015}, tag = String(props.folio || 'now'), tagW = labelW(tag, 24) + 24;
+  const name = sc(props.name).replace(/\*/g, ''), no = {font: F.grot, weight: 800, track: -.015}, tag = String(props.folio || 'ahora'), tagW = labelW(tag, 24) + 24;
   const ro = {font: F.mono, weight: 500, track: .06}; let role = String(props.role ?? ''); if (role && labelW(role, 26) > inner) { const ws = role.split(/\s+/); let k = 1; while (k < ws.length - 1 && labelW(ws.slice(0, k + 1).join(' '), 26) <= inner) k++; role = `${ws.slice(0, k).join(' ')}\n${ws.slice(k).join(' ')}`; }
   const rl = role ? role.split('\n') : [], ns = Math.min(60, fit(name || ' ', inner - tagW, 60, no)), w = Math.min(maxW, Math.max(measure(name, ns, no) + tagW + 20, ...rl.map(s => labelW(s, 26)), 360) + padL + padR), h = rl.length > 1 ? 206 : 170;
   const f = surf(props.field ?? 'paper'), b = g(st);

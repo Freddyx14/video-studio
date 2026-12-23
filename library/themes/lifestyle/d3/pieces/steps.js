@@ -9,7 +9,7 @@ export const defaults = {title: 'Reset the room in ten', unit: 'Illustrative che
 
 export function mount(el, props = defaults) {
   const st = card(el, props), {root, ink} = st, d3 = window.d3, n = props.items.length, top = 430, pitch = Math.min(100, 480 / n), box = Math.min(54, pitch * .6), at = i => props.times?.[i] ?? 1.3 + i * .55;
-  const count = root.append('text').attr('x', 80).attr('y', 330).attr('fill', C.ink).style('font', '900 86px "Inter Tight"').style('letter-spacing', '-.035em'), of = txt(root.append('g'), 0, 330, `of ${n} done`, {size: 46, role: 'serif', color: C.soft});
+  const count = root.append('text').attr('x', 80).attr('y', 330).attr('fill', C.ink).style('font', '900 86px "Inter Tight"').style('letter-spacing', '-.035em'), of = txt(root.append('g'), 0, 330, `de ${n} listos`, {size: 46, role: 'serif', color: C.soft});
   root.append('path').attr('d', pill(520, 290, 400, 26)).attr('fill', C.deep); const clip = clipLive(st); root.append('path').attr('d', pill(520, 290, 400, 26)).attr('fill', ink.accent).attr('clip-path', clip.url);
   const rows = props.items.map((label, i) => { const y = top + i * pitch, g = root.append('g'), on = i < props.done;
     g.append('rect').attr('x', 80).attr('y', y - box / 2).attr('width', box).attr('height', box).attr('rx', 8).attr('fill', 'none').attr('stroke', C.line).attr('stroke-width', 3);

@@ -43,22 +43,22 @@ def graphic():
     def centred(label, y, scale, color, thick):
         size = cv2.getTextSize(label, cv2.FONT_HERSHEY_DUPLEX, scale * s, thick * s)[0]; text(label, (w - size[0]) / 2, y * s, scale, color, thick)
     cv2.fillPoly(image, [ragged(w * .2, h * .262, w * .8, h * .312, 6, 1)], LIME, cv2.LINE_AA)       # marker stroke
-    centred('NEXT UP', 141, .5, SOOT, 2)
-    centred('NEXT', 205, 2.05, BONE, 9); centred('SHOT', 268, 2.05, RED, 9)
+    centred('YA VIENE', 141, .5, SOOT, 2)
+    centred('OTRA', 205, 2.05, BONE, 9); centred('TOMA', 268, 2.05, RED, 9)
     zig = [(w * (.3 + .05 * i), h * (.6 + (.022 if i % 2 else -.014))) for i in range(9)]
     cv2.polylines(image, [np.int32(zig)], False, BONE, 3 * s, cv2.LINE_AA)
     m = cv2.getRotationMatrix2D((w / 2, h * .78), -3, 1); strip = np.zeros_like(image); mask = np.zeros((h, w), np.uint8)
     for layer, grow, color in ((strip, 5 * s, WHITE), (strip, 0, BONE)):
         cv2.fillPoly(layer, [ragged(w * .1 - grow, h * .73 - grow, w * .9 + grow, h * .83 + grow, 7, 3 if grow else 4)], color, cv2.LINE_AA)
     cv2.fillPoly(mask, [ragged(w * .1 - 5 * s, h * .73 - 5 * s, w * .9 + 5 * s, h * .83 + 5 * s, 7, 3)], 255, cv2.LINE_AA)
-    size = cv2.getTextSize('ILLUSTRATIVE', cv2.FONT_HERSHEY_DUPLEX, .62 * s, 2 * s)[0]
-    cv2.putText(strip, 'ILLUSTRATIVE', (int((w - size[0]) / 2), int(h * .797)), cv2.FONT_HERSHEY_DUPLEX, .62 * s, SOOT, 2 * s, cv2.LINE_AA)
+    size = cv2.getTextSize('EJEMPLO', cv2.FONT_HERSHEY_DUPLEX, .62 * s, 2 * s)[0]
+    cv2.putText(strip, 'EJEMPLO', (int((w - size[0]) / 2), int(h * .797)), cv2.FONT_HERSHEY_DUPLEX, .62 * s, SOOT, 2 * s, cv2.LINE_AA)
     strip = cv2.warpAffine(strip, m, (w, h)); mask = cv2.warpAffine(mask, m, (w, h))[..., None] / 255.
     shadow = np.roll(mask, (8 * s, 6 * s), (0, 1)) * .6
     image = (image * (1 - shadow) * (1 - mask) + strip * mask).astype(np.uint8)
     tape = np.int32([(w * .06, h * .715), (w * .2, h * .7), (w * .205, h * .728), (w * .065, h * .743)]); over = image.copy(); cv2.fillPoly(over, [tape], (146, 197, 216), cv2.LINE_AA)
     image = cv2.addWeighted(over, .85, image, .15, 0)
-    text('NO. 26', w * .07, h * .06, .4, BONE, 1); text('SIDE A', w * .72, h * .06, .4, RED, 1)
+    text('NO. 26', w * .07, h * .06, .4, BONE, 1); text('LADO A', w * .72, h * .06, .4, RED, 1)
     speck = (r.random((h // 2, w // 2)) > .9985).astype(np.uint8) * 150
     image = cv2.add(image, cv2.cvtColor(cv2.resize(speck, (w, h), interpolation=cv2.INTER_LINEAR), cv2.COLOR_GRAY2BGR))
     yy, xx = np.mgrid[0:h, 0:w]; vig = 1 - np.clip(((xx / w - .5) ** 2 + (yy / h - .5) ** 2) * 1.5, 0, .6)

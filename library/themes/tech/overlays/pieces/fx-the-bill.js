@@ -14,7 +14,7 @@ export function mount(el, props = defaults) {
   u.g.append('line').attr('x1', X + 44).attr('x2', X + Wd - 44).attr('y1', Y + 82).attr('y2', Y + 82).attr('stroke', C.white).attr('stroke-opacity', .2).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('stroke-dasharray', '2 14');
   const rows = lines.map((l, i) => ({l, n: mono(u.g, X + 44, Y + 142 + i * 56, '', {size: 34, color: 'white'})}));
   const total = mono(u.g, X + Wd - 44, Y + Ht - 38, '', {size: 26, anchor: 'end', color: 'accent'});
-  const tot = up(p.total || `TOTAL · ${lines.length} STEPS`);
+  const tot = up(p.total || `TOTAL · ${lines.length} PASOS`);
   const slot = st.root.append('rect').attr('x', X - 20).attr('y', SLOT - 6).attr('width', Wd + 40).attr('height', 14).attr('rx', 7).attr('fill', C.ink).attr('stroke', C.accent).attr('stroke-opacity', .6).attr('stroke-width', 2).attr('filter', fx('glow'));
   const life = props.life ?? meta.duration, out = Math.max(2, life - .6);
   return {seek(t) {

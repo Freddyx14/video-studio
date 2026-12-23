@@ -3,7 +3,7 @@ import {card, sourced, fade, grow, pop, sway, enter, fmt, num, fig, say, rect, d
 
 // Watching the edit happen inside an editing app: a dark editor surface with ONE clip track of the raw take, made of
 // real frames of the recording (`images`, evenly spaced over the take) over its voice waveform and a mono time ruler.
-// A "remove silences" toggle flips on, the pauses light up red, a playhead runs left to right and each pause it
+// A "quitar silencios" toggle flips on, the pauses light up red, a playhead runs left to right and each pause it
 // passes drops off the track, leaving a red cut mark, while the big figure above counts down by the seconds removed
 // and the red cut counter counts up. Then the kept clips snap together into the edited reel, to the same scale, so it
 // ends as much shorter as the edit really is, and the figure's label flips from `a` to `b`.
@@ -25,7 +25,7 @@ const clock = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(
 
 export async function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.segments?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'This recording · seconds', note: 'From this video’s edit list'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
+  const pg = card(el, sourced(props, defaults, real, {unit: 'Esta grabación · segundos', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
   let at = 0; const segs = (real ? edl.segments : props.segments ?? []).map(s => { const o = {in: s.in, out: s.out, len: s.out - s.in, at: s.at ?? at}; at = o.at + o.len; return o; }).filter(s => s.len > 0);
   const before = (real ? edl.before : props.before) || Math.max(...segs.map(s => s.out)), after = (real ? edl.after : null) ?? at, n = segs.length, cuts = (real ? edl.cuts : null) ?? Math.max(0, n - 1);
   const pauses = []; segs.forEach((s, i) => { const from = i ? segs[i - 1].out : 0; if (s.in - from > .001) pauses.push({from, to: s.in}); }); if (n && before - segs[n - 1].out > .001) pauses.push({from: segs[n - 1].out, to: before});
@@ -38,7 +38,7 @@ export async function mount(el, props = defaults) {
   const AY = pg.y0 + 182, AH = pg.y1 - AY + 8, app = g.append('g'); slab(st, app, pg.x0, AY, pg.w, AH, {fill: C.night, r: 36});
   const x0 = pg.x0 + 28, W = pg.w - 56, k = W / before, x = v => x0 + v * k;
   [0, 1, 2].forEach(i => dot(app, pg.x0 + 38 + i * 28, AY + 40, 9, i ? C.umber : hot));
-  say(app, pg.x1 - 140, AY + 50, 'remove silences', 340, {size: 28, weight: 700, anchor: 'end', color: C.card});
+  say(app, pg.x1 - 140, AY + 50, 'quitar silencios', 340, {size: 28, weight: 700, anchor: 'end', color: C.card});
   const track = rect(app, pg.x1 - 122, AY + 15, 94, 50, C.umber, 25), knob = dot(app, pg.x1 - 97, AY + 40, 19, C.card);
   const sy = AY + 96, waveH = 62, H = Math.max(96, Math.min(172, AH - 96 - waveH - 84)), band = H + waveH, ry = sy + band + 18;
   const urls = (props.images ?? []).filter(Boolean), cells = urls.length ? Math.min(8, urls.length) : 8, cw = W / cells;
@@ -62,7 +62,7 @@ export async function mount(el, props = defaults) {
   const reel = rect(g, x0, ry - 6, 0, 10, hot, 5);
   const blade = g.append('g'); rect(blade, -3, sy - 8, 6, band + 20, C.card, 3); path(blade, `M -15 ${sy - 28} H 15 V ${sy - 15} L 0 ${sy - 2} L -15 ${sy - 15} Z`, {fill: C.card});
   const free = x0 + W - x(after), mid = x(after) + free / 2, lost = props.removed !== false && free > 250 ? g.append('g') : null;
-  if (lost) { num(lost, mid, sy + band / 2, `−${fmt(before - after, p)}`, {size: 52, anchor: 'middle', color: C.card}); say(lost, mid, sy + band / 2 + 42, props.removed ?? 'of pauses cut', free - 30, {size: 26, weight: 700, anchor: 'middle', color: C.rule}); }
+  if (lost) { num(lost, mid, sy + band / 2, `−${fmt(before - after, p)}`, {size: 52, anchor: 'middle', color: C.card}); say(lost, mid, sy + band / 2 + 42, props.removed ?? 'de pausas quitadas', free - 30, {size: 26, weight: 700, anchor: 'middle', color: C.rule}); }
   const bladeAt = props.bladeAt ?? .3, bladeFor = props.bladeFor ?? .8, closeAt = props.closeAt ?? 1.15, closeFor = props.closeFor ?? .5, when = v => bladeAt + bladeFor * v / before, total = gone.reduce((s, q) => s + q.len, 0) || 1;
   return {seek(t) {
     pg.seek(t); enter(app, t, pg.T - .12, 500, AY + AH / 2, {tilt: 3, dy: 110, from: .85});

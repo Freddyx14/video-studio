@@ -14,10 +14,23 @@
 //   /library/_shared/stage.html?theme=<theme>&piece=<category>/<name>[&t=<seconds>][&props=<json>]
 // With ?t= it shows that single moment and stays still. The parent page can also
 // post {seek: seconds} or {play: true} to scrub it.
-import {loadPiece} from './loader.js';
+// Without props it shows the Spanish example text of library/i18n/samples/<theme>.json (a theme's own piece, else the
+// shared one, else the theme it extends); the pieces' own `defaults` stay as they are. &sample=0 shows those.
+import {loadPiece, loadTheme} from './loader.js';
+import {fillMe, me} from './settings.js';
+// Whoever has not set their own name yet sees the placeholders of settings/defaults.json in Spanish, here only.
+const PLACEHOLDERS = {name: ['Your Name', 'Tu nombre'], handle: ['yourhandle', 'tuusuario'], role: ['Creator', 'Creador'], keyword: ['GUIDE', 'GUÍA']};
+const samplesOf = name => fetch(`/library/i18n/samples/${name}.json`).then(r => r.ok ? r.json() : {}, () => ({}));
+async function sample(theme, id) {
+  if (params.get('sample') === '0') return undefined;
+  for (const [key, [shipped, es]] of Object.entries(PLACEHOLDERS)) if (me[key] === shipped) me[key] = es;
+  const parent = (await loadTheme(theme).catch(() => null))?.extends;
+  for (const name of [theme, ...(parent ? [parent] : []), 'shared']) { const found = (await samplesOf(name))[id]; if (found) return fillMe(found); }
+}
 const params = new URLSearchParams(location.search), id = params.get('piece'), el = document.getElementById('stage');
 try {
-  const piece = await loadPiece(el, id, params.has('props') ? JSON.parse(params.get('props')) : undefined, params.get('theme') || undefined);
+  const theme = params.get('theme') || undefined;
+  const piece = await loadPiece(el, id, params.has('props') ? JSON.parse(params.get('props')) : await sample(theme || 'editorial', id), theme);
   if (params.has('clear')) document.documentElement.style.background = document.body.style.background = el.style.background = 'transparent';
   if (piece.background) el.style.background = piece.background;
   const hold = piece.loops ? 0 : 0.8;   // rest on the end state before repeating, unless the piece is a seamless loop

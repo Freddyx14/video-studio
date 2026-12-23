@@ -7,7 +7,7 @@ import {scene, glass, rr, pathD, draw, ring, burst, twinkle, xf, sparkD, lerp, T
 export const meta = {duration: 6.7, live: true};
 export const defaults = {num: 3, title: 'Exploded view', sub: 'VISUAL POWER WORD', dur: 6.7, expandAt: 1.5, collapseAt: 6.25,
   t: {stack: 1.9, explode: 2.7, lines: 3.2, flow: 3.7, build: 5.55}};
-const PARTS = [['Shell', 'the outer layer', C.cream], ['Circuit board', 'where the logic runs', C.rose], ['Core', 'the part that moves', C.accent], ['Base', 'holds it all together', C.umber]];
+const PARTS = [['Carcasa', 'la capa de afuera', C.cream], ['Circuito', 'donde corre la lógica', C.rose], ['Núcleo', 'la parte que se mueve', C.accent], ['Base', 'lo sostiene todo', C.umber]];
 
 export function mount(el, props = defaults) {
   return scene(el, {...defaults, ...props}, (st, cg, p) => {

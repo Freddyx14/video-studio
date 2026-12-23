@@ -27,7 +27,7 @@ export function mount(el, props = defaults) {
   coin(g, 218, 172, .66, .95, C.surface, true);
   const tg = g.append('g'); coin(tg, CX, base - 5 * TH, 1, 1.1, C.accent, true);
   P(g, 'M-228 -70Q-250 -100-236 -140M-258 -48Q-286 -86-270 -132', {stroke: C.surface, sw: FINE, a: 1.9, b: 2.4, sop: .7, off: null});
-  R.annotate({fig: 'Fig. 1 — Savings', cap: 'a little tips over, every day', dot: [60, 112], via: [[120, 60], [166, 60]], lab: 'Reeded edge', bottom: 226});
+  R.annotate({fig: 'Fig. 1 — Ahorro', cap: 'un poco más, cada día', dot: [60, 112], via: [[120, 60], [166, 60]], lab: 'Borde estriado', bottom: 226});
 
   return {seek(t) {
     const u = R.frame(t);

@@ -8,7 +8,7 @@ export const meta = {duration: 8};
 export const defaults = {clear: false, field: 'stone', turns: 4, every: 1.5};
 
 const W = 2.8, H = 2.7, SEG = 14;
-const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const DAYS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 
 export async function mount(el, props = defaults) {
   await fonts();
@@ -24,7 +24,7 @@ export async function mount(el, props = defaults) {
   // leaves from the bottom of the pile to the top; leaf 0 stays, the others tear off, the highest first
   const leaves = Array.from({length: n + 1}, (_, i) => {
     const order = n - i, day = 12 + order, geo = new T.PlaneGeometry(W - .06, H, 1, SEG);
-    const m = new T.Mesh(geo, new T.MeshLambertMaterial({map: leafTexture(day, {week: DAYS[order % 6], word: i === 0 ? 'post it' : 'not yet'}), side: T.DoubleSide}));
+    const m = new T.Mesh(geo, new T.MeshLambertMaterial({map: leafTexture(day, {week: DAYS[order % 6], word: i === 0 ? 'publica' : 'aún no'}), side: T.DoubleSide}));
     const holder = new T.Group(); holder.add(m); book.add(holder);
     return {holder, geo, i, at: i ? .85 + order * every : Infinity, dir: order % 2 ? 1 : -1, z: .03 + i * .012};
   });

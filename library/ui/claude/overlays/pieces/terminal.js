@@ -71,8 +71,8 @@ export function mount(el, props = defaults) {
     const g = group(tgt, {opacity: k.toFixed(3), transform: `translate(0 ${((1 - k) * 16).toFixed(1)})`});
     rr(g, bx0, by0, bx1, by1, 18, 'none', {stroke: C.orange, 'stroke-width': 3});
     spark(g, bx0 + 52, by0 + 62, 22, 0);
-    text(g, bx0 + 92, by0 + 64, 'Welcome to Claude Code!', size * 1.05, 700, T, 'start', {'font-family': MONO});
-    mono(g, bx0 + 92, by0 + 122, '/help for help, /status for your setup', DIM, 400, {'font-size': size * .72});
+    text(g, bx0 + 92, by0 + 64, '¡Hola desde Claude Code!', size * 1.05, 700, T, 'start', {'font-family': MONO});
+    mono(g, bx0 + 92, by0 + 122, '/help para ayuda, /status para tu equipo', DIM, 400, {'font-size': size * .72});
     cy = by1 + 56;
 
     // 3. history once sent: the request, then Claude working
@@ -122,7 +122,7 @@ export function mount(el, props = defaults) {
       if (!first) caretX = c0 + chipW + 12;
     }
     if (blink || (t > p.typeAt && t < p.typeAt + p.typeFor)) rr(live, caretX, icy - size * .62, caretX + cw, icy + size * .62, 2, T, {opacity: .85});
-    if (!sent) mono(live, ix0 + 4, iy1 + 34, '? for shortcuts', DIM, 400, {'font-size': size * .66});
+    if (!sent) mono(live, ix0 + 4, iy1 + 34, '? para atajos', DIM, 400, {'font-size': size * .66});
 
     // 5. the video file falling in from above the window, with a little tilt
     if (t >= p.dropAt && t < p.dropAt + .45) {

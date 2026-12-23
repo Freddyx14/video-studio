@@ -10,7 +10,7 @@ export const defaults = {title: 'Six tries, *one* year', unit: 'Illustrative · 
   rowAt: .3, step: .35, growFor: .3, quitAt: .45,
   tries: [0, 9, 18, 27, 36, 45].map((s, i) => ({label: `Try ${i + 1}`, start: s, weeks: 2}))};
 
-const QUARTERS = ['Jan', 'Apr', 'Jul', 'Oct'];
+const QUARTERS = ['Ene', 'Abr', 'Jul', 'Oct'];
 
 export function mount(el, props = defaults) {
   const p = {...defaults, ...props}, pg = card(el, p), {ink, body: g, st} = pg, tries = p.tries, n = tries.length;

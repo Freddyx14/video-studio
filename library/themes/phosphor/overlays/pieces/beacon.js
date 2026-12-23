@@ -18,7 +18,7 @@ export function mount(el, props = defaults) {
     ring(g, x, y, R + 12, {stroke: col, sw: 8}).attr('stroke-dasharray', `3 ${((R + 12) * Math.PI * 2 / 32 - 3).toFixed(2)}`).attr('opacity', .7);
     const sweep = g.append('g'); for (let i = 0; i < 12; i++) { const a = -dir * i * 7 * Math.PI / 180; line(sweep, x, y, x + Math.cos(a) * R, y + Math.sin(a) * R, col, i ? 8 : 4).attr('opacity', i ? .45 * (1 - i / 12) : 1); }
     const core = ring(g, x, y, s * .2, {fill: col});
-    const flag = g.append('g'); box(flag, x - 74, y + R + 28, 148, 44, {fill: C.night, stroke: col}); mono(flag, x, y + R + 59, `ALERT ${id}`, {size: 24, color: col, anchor: 'middle', weight: 700});
+    const flag = g.append('g'); box(flag, x - 74, y + R + 28, 148, 44, {fill: C.night, stroke: col}); mono(flag, x, y + R + 59, `ALERTA ${id}`, {size: 24, color: col, anchor: 'middle', weight: 700});
     const lock = brackets(g, x - R - 24, y - R - 24, R * 2 + 48, R * 2 + 48, {len: 24, color: col});
     return {g, beam, disc, sweep, core, flag, lock, x, y, phase, dir};
   });

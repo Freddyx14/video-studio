@@ -11,16 +11,16 @@ export const defaults = {num: 5, title: 'Visual cheat sheet', sub: 'VISUAL POWER
 export function mount(el, props = defaults) {
   return scene(el, {...defaults, ...props}, (st, cg, p) => {
     const T = {...defaults.t, ...(props.t ?? {})}, SX = 540, SY = 1050, SW = 800, SH = 860;
-    const bar = glass(st, cg, 880, 100, {r: 50}); label(bar.g, -400, -28, 'PROMPT', {size: 20, color: C.rose, font: F.mono, weight: 500, track: .16});
-    const ptxt = text(bar.g, -392, 22, '', {font: F.sans, weight: 600, size: 46, color: C.cream}); const caret = rr(bar.g, 0, -24, 4, 48, 2, C.cream); const PROMPT = 'Cheat sheet on any subject';
+    const bar = glass(st, cg, 880, 100, {r: 50}); label(bar.g, -400, -28, 'PEDIDO', {size: 20, color: C.rose, font: F.mono, weight: 500, track: .16});
+    const ptxt = text(bar.g, -392, 22, '', {font: F.sans, weight: 600, size: 46, color: C.cream}); const caret = rr(bar.g, 0, -24, 4, 48, 2, C.cream); const PROMPT = 'Hoja resumen de cualquier tema';
     const sheet = cg.append('g'); const card = glass(st, sheet, SW, SH, {r: 44, fill: C.cream, light: C.stone, op: 1, edge: .5});
     const L = -SW / 2, Tp = -SH / 2; const ink = C.ink;
-    const head = rr(card.g, L + 18, Tp + 18, SW - 36, 130, 30, C.wine); text(card.g, L + 52, Tp + 82, 'CHEAT SHEET', {font: F.grot, weight: 900, size: 44, color: C.cream, track: .04}); text(card.g, L + 54, Tp + 126, 'your subject, on one page', {font: F.italic, size: 38, color: C.rose});
-    const badge = sheet.append('g'); rr(badge, -76, -34, 152, 68, 34, C.accent); text(badge, 0, 14, '1 PAGE', {font: F.grot, weight: 900, size: 32, anchor: 'middle', color: C.deep, track: .04}); const badgeB = burst(cg, 10, C.glow, 5), badgeR = ring(cg, C.accent, 4);
+    const head = rr(card.g, L + 18, Tp + 18, SW - 36, 130, 30, C.wine); text(card.g, L + 52, Tp + 82, 'HOJA RESUMEN', {font: F.grot, weight: 900, size: 44, color: C.cream, track: .04}); text(card.g, L + 54, Tp + 126, 'tu tema, en una página', {font: F.italic, size: 38, color: C.rose});
+    const badge = sheet.append('g'); rr(badge, -76, -34, 152, 68, 34, C.accent); text(badge, 0, 14, '1 PÁGINA', {font: F.grot, weight: 900, size: 32, anchor: 'middle', color: C.deep, track: .04}); const badgeB = burst(cg, 10, C.glow, 5), badgeR = ring(cg, C.accent, 4);
     const blk = (x, y, w, h, title) => { const g = card.g.append('g'); rr(g, 0, 0, w, h, 26, C.stone); text(g, 24, 46, title, {font: F.grot, weight: 900, size: 32, color: C.wine, track: .02}); xf(g, x, y); return g; };
     const BW = 372, BH = 304, X1 = L + 18, X2 = L + 18 + BW + 20, Y1 = Tp + 168, Y2 = Tp + 168 + BH + 20;
-    const b1 = blk(X1, Y1, BW, BH, 'KEY TERMS'), b2 = blk(X2, Y1, BW, BH, 'STEPS'), b3 = blk(X1, Y2, BW, BH, 'AT A GLANCE'), b4 = blk(X2, Y2, BW, BH, 'REMEMBER');
-    const chips = [['Term one', 24, 74, 150], ['Term two', 188, 74, 150], ['Key idea', 24, 140, 130], ['Rule', 168, 140, 90], ['Example', 24, 206, 150], ['Why', 188, 206, 90]].map(([s, x, y, w], i) => { const g = b1.append('g'); rr(g, 0, 0, w + 20, 52, 26, i % 3 === 1 ? C.rose : i % 3 === 2 ? C.accent : C.wine); text(g, (w + 20) / 2, 36, s, {font: F.sans, weight: 700, size: 24, anchor: 'middle', color: i % 3 === 0 ? C.cream : C.deep}); xf(g, x, y); return g; });
+    const b1 = blk(X1, Y1, BW, BH, 'TÉRMINOS'), b2 = blk(X2, Y1, BW, BH, 'PASOS'), b3 = blk(X1, Y2, BW, BH, 'DE UN VISTAZO'), b4 = blk(X2, Y2, BW, BH, 'RECUERDA');
+    const chips = [['Término 1', 24, 74, 150], ['Término 2', 188, 74, 150], ['Idea', 24, 140, 130], ['Regla', 168, 140, 90], ['Ejemplo', 24, 206, 150], ['Razón', 188, 206, 90]].map(([s, x, y, w], i) => { const g = b1.append('g'); rr(g, 0, 0, w + 20, 52, 26, i % 3 === 1 ? C.rose : i % 3 === 2 ? C.accent : C.wine); text(g, (w + 20) / 2, 36, s, {font: F.sans, weight: 700, size: 24, anchor: 'middle', color: i % 3 === 0 ? C.cream : C.deep}); xf(g, x, y); return g; });
     const steps = [0, 1, 2].map(i => { const g = b2.append('g'); g.append('circle').attr('r', 24).attr('fill', C.wine); text(g, 0, 11, String(i + 1), {font: F.grot, weight: 900, size: 28, anchor: 'middle', color: C.cream}); rr(g, 44, -12, 200 - i * 36, 14, 7, C.umber, {op: .8}); rr(g, 44, 10, 150 - i * 26, 12, 6, C.muted, {op: .8}); xf(g, 50, 98 + i * 68); return g; });
     const bars = [.45, .75, .6, .95].map((v, i) => { const r = rr(b3, 40 + i * 78, 270, 52, 10, 12, i === 3 ? C.accent : C.wine); return {r, v}; });
     const base3 = rr(b3, 24, 272, BW - 48, 3, 1.5, C.umber).attr('opacity', .6);

@@ -29,7 +29,7 @@ export function mount(el, props = defaults) {
   P(arr, 'M214 0L262 -28', {stroke: C.ink, sw: FINE, a: 1.55, b: 1.8, sop: .7, off: null});
 
   const ir = ring(g, C.surface, 3), bu = burst(g, 12, C.surface, 3);
-  R.annotate({fig: 'Fig. 4 — Focus', cap: 'aim first, then fire', dot: [-165, 110], via: [[-215, 200], [-262, 200]], lab: 'Outer ring', anchor: 'end', bottom: 312});
+  R.annotate({fig: 'Fig. 4 — Enfoque', cap: 'primero apunta, luego dispara', dot: [-165, 110], via: [[-215, 200], [-262, 200]], lab: 'Anillo exterior', anchor: 'end', bottom: 312});
 
   return {seek(t) {
     const u = R.frame(t), k = FALL(span(u, 1.5, .3)), tq = u - 1.8, quiver = tq > 0 ? 3.2 * Math.exp(-tq * 3.4) * Math.sin(tq * 36) : 0, dist = D * (1 - k) - (tq > 0 ? 5 * Math.exp(-tq * 10) : 0);

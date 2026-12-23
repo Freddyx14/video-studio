@@ -15,11 +15,11 @@ export function mount(el, props = defaults) {
   const inner = g.append('g').attr('clip-path', `url(#${cid})`);
   const bg = st.defs.append('linearGradient').attr('id', `${cid}-b`).attr('x1', 0).attr('x2', 1); [[0, 0], [.5, .14], [1, 0]].forEach(([o, a]) => bg.append('stop').attr('offset', o).attr('stop-color', C.cream).attr('stop-opacity', a));
   const beam = inner.append('rect').attr('width', 200).attr('height', 700).attr('y', -350).attr('fill', `url(#${cid}-b)`);
-  label(inner, -W / 2 + 56, -H / 2 + 62, 'OPEN A CHAT', {size: 30, color: C.rose, font: F.mono, weight: 500, track: .18}); const dline = rr(inner, -W / 2 + 56, -H / 2 + 80, 1, 4, 2, C.accent);
+  label(inner, -W / 2 + 56, -H / 2 + 62, 'ABRE UN CHAT', {size: 30, color: C.rose, font: F.mono, weight: 500, track: .18}); const dline = rr(inner, -W / 2 + 56, -H / 2 + 80, 1, 4, 2, C.accent);
   const tiles = TILES.map(([name, glyph], i) => { const t = g.append('g'), x = (i - 1) * 270, bw = 232, bh = 214; const tg = glass(st, t, bw, bh, {r: 46, fill: C.wine, light: C.umber}); const gl = t.append('g'); xf(gl, 0, -28);
     gl.append('circle').attr('r', 50).attr('fill', C.cream); pathD(gl, glyph, {stroke: C.deep, sw: 7, fill: i === 1 ? C.deep : 'none'}); text(t, 0, 76, name, {font: F.head, size: 50, anchor: 'middle', color: C.cream}); const hl = rr(t, -bw / 2, -bh / 2, bw, bh, 46, 'none', {stroke: C.accent, sw: 6}).attr('opacity', 0); const h = ring(g, C.accent, 4), b = burst(g, 10, C.glow, 4); return {t, x, tg, hl, h, b, gl}; });
   const eq = [-135, 135].map(x => pathD(g, `M${x - 11} -12H${x + 11}M${x - 11} 6H${x + 11}`, {stroke: C.rose, sw: 6}));
-  const anyc = glass(st, g, 470, 70, {r: 35, fill: C.accent, light: C.glow, op: 1}); text(anyc.g, 20, 14, 'any one works', {font: F.italic, size: 44, anchor: 'middle', color: C.deep}); const ck = pathD(anyc.g, 'M-190 2 L-174 20 L-146 -16', {stroke: C.deep, sw: 8});
+  const anyc = glass(st, g, 470, 70, {r: 35, fill: C.accent, light: C.glow, op: 1}); text(anyc.g, 20, 14, 'cualquiera sirve', {font: F.italic, size: 44, anchor: 'middle', color: C.deep}); const ck = pathD(anyc.g, 'M-190 2 L-174 20 L-146 -16', {stroke: C.deep, sw: 8});
   const sp = [0, 1, 2].map(i => twinkle(g, i ? C.rose : C.glow));
   return {seek(t) {
     const rin = RISE(span(t, 0, .42)), rout = ease(span(t, p.dur - .35, .35)), op = clamp(rin * 1.6) * (1 - rout);

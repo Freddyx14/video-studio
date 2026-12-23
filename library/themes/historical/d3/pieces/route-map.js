@@ -22,7 +22,7 @@ export function mount(el, props = defaults) {
   map.append('path').attr('d', hills).attr('stroke', INK).attr('stroke-width', 1.6).attr('fill', 'none').attr('opacity', .5);
   txt(map, X + W * .76, Y + H * .17, props.sea ?? '', {font: F.italic, weight: 400, size: 32, color: SOFT, spacing: .16, anchor: 'middle'}).attr('transform', `rotate(-6 ${X + W * .76} ${Y + H * .17})`);
   compass(map, 44, {color: INK}).attr('transform', `translate(${X + 78} ${Y + H - 84})`);
-  rule(map, X + W - 220, Y + H - 34, X + W - 40, {color: INK, width: 2, tickH: 7, every: 45}); ink(map, X + W - 130, Y + H - 48, 'SCALE · ILLUSTRATIVE', {size: 17, font: F.type, weight: 400, anchor: 'middle', color: SOFT});
+  rule(map, X + W - 220, Y + H - 34, X + W - 40, {color: INK, width: 2, tickH: 7, every: 45}); ink(map, X + W - 130, Y + H - 48, 'ESCALA · DE EJEMPLO', {size: 17, font: F.type, weight: 400, anchor: 'middle', color: SOFT});
   body.append('rect').attr('x', X).attr('y', Y).attr('width', W).attr('height', H).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 3); body.append('rect').attr('x', X - 8).attr('y', Y - 8).attr('width', W + 16).attr('height', H + 16).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 1);
   const pts = props.places.map(p => [X + p.x * W, Y + p.y * H]), rt = route(map, pts, {width: 5, dash: '15 9'});
   const cum = [0]; pts.forEach((p, i) => { if (i) cum.push(cum[i - 1] + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])); }); const total = cum.at(-1) || 1;

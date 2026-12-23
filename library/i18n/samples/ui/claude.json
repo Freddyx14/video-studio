@@ -1,0 +1,14 @@
+{
+  "overlays/agent-rain": {},
+  "overlays/chat": {"label": "ACELERADO"},
+  "overlays/composer": {"commandDesc": "efectos de video para tus clips", "desc": "la imagen se rompe en un corte"},
+  "overlays/edit-hook": {"word": "INCREÍBLE", "status": "editando tu video…", "done": "editado", "tag": "USO DE CLAUDE"},
+  "overlays/endcard": {"reply": "Comenta \"{me.keyword}\" y te envío todos los efectos", "title": "Comenta “{me.keyword}”", "subtitle": "y recibe los efectos"},
+  "overlays/greeting": {"greeting": "Buenas noches"},
+  "overlays/prompt": {"text": "Haz un reel con esto", "placeholder": "Responde a Claude...", "status": "Trabajando en ello..."},
+  "overlays/setup-steps": {"title": "Cómo configurarlo 👇", "steps": ["Abre tu agente de código", "Escribe \"instalar\"", "Escribe \"haz un video\""]},
+  "overlays/stamp": {"text": "Editado por Claude"},
+  "overlays/style-scan": {"title": "Leyendo tus reels", "done": "Aprendí tu estilo", "label": "ESTILO", "colors": [{"hex": "#1B3D2B", "label": "tinta"}, {"hex": "#95B496", "label": "acento"}, {"hex": "#C9A27A", "label": "cálido"}, {"hex": "#ECE8DA", "label": "papel"}], "fonts": [{"family": "Instrument Serif", "label": "Títulos"}, {"family": "Inter Tight", "label": "Texto"}]},
+  "overlays/terminal": {"command": "haz un reel de mi-video.mov", "file": "mi-video.mov", "reply": "Editando mi-video.mov…"},
+  "overlays/worklog": {"title": "Editando tu video...", "label": "EN CURSO", "steps": [{"label": "Transcribir", "detail": "", "at": 0.15}, {"label": "Buscar las pausas", "detail": "", "at": 0.5}, {"label": "Cortar", "detail": "", "at": 0.85}, {"label": "Añadir gráficos", "detail": "", "at": 1.2}], "done": "Listo"}
+}

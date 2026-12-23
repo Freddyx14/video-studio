@@ -42,13 +42,13 @@ function figure(host, p) {
 
   // ============ 3-5: the same rounded rect becomes an index card of five rules
   const rowY = i => -210 + i * 113, rows = L.card.append('g'), cardTop = rows.append('g');
-  mono(cardTop, -210, -268, 'MY 5 RULES', {color: C.ink}); fd(cardTop.select('text'), E.wr + .3, .25);
+  mono(cardTop, -210, -268, 'MIS 5 REGLAS', {color: C.ink}); fd(cardTop.select('text'), E.wr + .3, .25);
   const badges = [], rowNodes = [];
   for (let i = 0; i < 5; i++) { const y = rowY(i), a = E.rows[i], g = rows.append('g');
     sh(g, circD(-190, y, 30), {stroke: C.ink, sw: 3, t0: a, t1: a + .2}); const gold = g.append('circle').attr('cx', -190).attr('cy', y).attr('r', 30).attr('fill', C.accent).attr('opacity', 0); badges.push(gold);
     fd(mono(g, -190, y + 10, String(i + 1), {anchor: 'middle'}), a + .1, .15); sh(g, `M-140 ${y + 36}H210`, {stroke: C.ink, sw: HAIR + .5, sop: .6, t0: a + .05, t1: a + .3}); rowNodes.push({g, y}); }
   const lab = (i, s, a) => fd(mono(rowNodes[i].g, -140, rowNodes[i].y + 10, s, {size: 34}), a, .2);
-  lab(0, 'TONE', E.tone); lab(1, 'WORDS', E.words); lab(2, 'NEVER', E.never);
+  lab(0, 'TONO', E.tone); lab(1, 'PALABRAS', E.words); lab(2, 'NUNCA', E.never);
   sh(rowNodes[0].g, wave(120, 210, rowY(0) + 2, 20, 2.5), {stroke: C.ink, sw: 4, t0: E.tone + .1, t1: E.tone + .45});
   const q1 = rowNodes[1].g; sh(q1, `M130 ${rowY(1) + 12}q-2 -22 14 -34M168 ${rowY(1) + 12}q-2 -22 14 -34`, {stroke: C.ink, sw: 6, t0: E.words + .1, t1: E.words + .4});
   const q2 = rowNodes[2].g; sh(q2, circD(170, rowY(2) - 2, 30), {stroke: C.alert, sw: 6, t0: E.never + .15, t1: E.never + .42}); sh(q2, `M148 ${rowY(2) + 18}L192 ${rowY(2) - 22}`, {stroke: C.alert, sw: 6, t0: E.never + .38, t1: E.never + .56});
@@ -67,7 +67,7 @@ function figure(host, p) {
   sh(swg, tk, {stroke: C.ink, sw: 3, t0: E.you + .3, t1: E.you + .55});
   const hand = swg.append('path').attr('d', 'M0 6L0 -78').attr('stroke', C.ink).attr('stroke-width', 6).attr('stroke-linecap', 'round').attr('opacity', 0), hub = swg.append('circle').attr('r', 9).attr('fill', C.ink).attr('opacity', 0);
   const flyBars = [0, 1, 2].map(i => L.tool.append('rect').attr('width', 86 - i * 14).attr('height', 14).attr('rx', 7).attr('fill', C.surface).attr('opacity', 0));
-  const chip = L.tool.append('g').attr('opacity', 0); chip.append('rect').attr('x', -300).attr('y', 196).attr('width', 190).attr('height', 56).attr('rx', 28).attr('fill', C.accent); text(chip, -205, 234, '5 RULES', {font: F.mono, size: 28, weight: 500, anchor: 'middle', color: C.ink});
+  const chip = L.tool.append('g').attr('opacity', 0); chip.append('rect').attr('x', -300).attr('y', 196).attr('width', 190).attr('height', 56).attr('rx', 28).attr('fill', C.accent); text(chip, -205, 234, '5 REGLAS', {font: F.mono, size: 28, weight: 500, anchor: 'middle', color: C.ink});
 
   // ============ 8-10: chat windows that all begin with the rules
   const winG = (g, rot, x, y) => { g.attr('data-r', rot); return g; };
@@ -78,17 +78,17 @@ function figure(host, p) {
     return {g, w}; });
   [1, 2].forEach(k => { const g = wcont[k].g; g.append('rect').attr('x', -150).attr('y', -130).attr('width', 150).attr('height', 44).attr('rx', 22).attr('fill', C.accent); g.append('rect').attr('x', -150).attr('y', -60).attr('width', 220).attr('height', 60).attr('rx', 24).attr('fill', C.stone); g.append('path').attr('d', 'M-130 -36H30M-130 -16H-30').attr('stroke', C.ink).attr('stroke-width', 8).attr('stroke-linecap', 'round'); g.append('path').attr('d', 'M-150 50H80M-150 80H20M-150 110H110').attr('stroke', C.line).attr('stroke-width', 8).attr('stroke-linecap', 'round'); });
   const f1 = wcont[0].g; // front window contents (window rect is the morphing rect)
-  const chip1 = f1.append('g'); chip1.append('rect').attr('x', -228).attr('y', -150).attr('width', 190).attr('height', 56).attr('rx', 28).attr('fill', C.accent); text(chip1, -133, -112, '5 RULES', {font: F.mono, size: 28, weight: 500, anchor: 'middle', color: C.ink});
+  const chip1 = f1.append('g'); chip1.append('rect').attr('x', -228).attr('y', -150).attr('width', 190).attr('height', 56).attr('rx', 28).attr('fill', C.accent); text(chip1, -133, -112, '5 REGLAS', {font: F.mono, size: 28, weight: 500, anchor: 'middle', color: C.ink});
   const ub = f1.append('g'); ub.append('rect').attr('x', -10).attr('y', -80).attr('width', 240).attr('height', 82).attr('rx', 30).attr('fill', C.stone); ub.append('path').attr('d', 'M20 -52H200M20 -26H130').attr('stroke', C.ink).attr('stroke-width', 8).attr('stroke-linecap', 'round');
   const rb = f1.append('g').attr('opacity', 0); rb.append('rect').attr('x', -228).attr('y', 30).attr('width', 330).attr('height', 220).attr('rx', 32).attr('fill', C.surface); rb.append('path').attr('d', 'M-180 160H60M-180 192H20M-180 224H70').attr('stroke', C.line).attr('stroke-width', 8).attr('stroke-linecap', 'round');
   const rline = rb.append('path').attr('d', 'M-180 128H70').attr('stroke', C.ink).attr('stroke-width', 8).attr('stroke-linecap', 'round');
   const rwave = pathD(rb, wave(-180, -60, 82, 22, 2.5), {stroke: C.accent, sw: 6});
-  const under = pathD(L.marks, 'M-186 146Q-60 154 84 142', {stroke: C.accent, sw: 10}), tag = text(L.marks, 270, 140, 'LINE 1', {font: F.mono, size: 28, weight: 500, color: C.accent, opacity: 0});
+  const under = pathD(L.marks, 'M-186 146Q-60 154 84 142', {stroke: C.accent, sw: 10}), tag = text(L.marks, 270, 140, 'LÍNEA 1', {font: F.mono, size: 28, weight: 500, color: C.accent, opacity: 0});
   const arrow = pathD(L.marks, 'M262 118Q200 96 100 134M100 134l30 -4M100 134l12 -26', {stroke: C.surface, sw: 4});
 
   // ============ 11: one ink stamp, once
   const stamp = L.stamp.append('g').attr('opacity', 0); pathD(stamp, rrD(-50, -150, 100, 78, 22), {fill: C.accent, stroke: C.surface, sw: 3}); pathD(stamp, rrD(-26, -80, 52, 64, 8), {fill: C.stone, stroke: C.surface, sw: 3}); pathD(stamp, rrD(-78, -20, 156, 36, 12), {fill: C.umber, stroke: C.surface, sw: 3});
-  const check = pathD(L.stamp, 'M-62 -4L-14 52L74 -64', {stroke: C.accent, sw: 24}), onceTxt = text(L.stamp, 0, 372, 'ONCE', {font: F.mono, size: 34, weight: 500, anchor: 'middle', color: C.accent, opacity: 0});
+  const check = pathD(L.stamp, 'M-62 -4L-14 52L74 -64', {stroke: C.accent, sw: 24}), onceTxt = text(L.stamp, 0, 372, 'UNA VEZ', {font: F.mono, size: 34, weight: 500, anchor: 'middle', color: C.accent, opacity: 0});
 
   // ============ 12: infinity, carrying the card for ever
   const lemn = pathD(L.loop, infD(330, 150), {stroke: C.surface, sw: 4}), riders = [0, 1, 2, 3].map(() => L.loop.append('g').attr('opacity', 0)); riders.forEach(g => { g.append('rect').attr('x', -44).attr('y', -58).attr('width', 88).attr('height', 116).attr('rx', 16).attr('fill', C.stone).attr('stroke', C.surface).attr('stroke-width', 3); g.append('path').attr('d', 'M-26 -30H26M-26 -8H26M-26 14H6').attr('stroke', C.ink).attr('stroke-width', 5).attr('stroke-linecap', 'round'); });

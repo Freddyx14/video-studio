@@ -10,7 +10,7 @@ const rays = Array.from({length: 9}, (_, i) => { const a = (-180 + i * 22.5) * M
 const bands = [[-78, 168, 156, 46, 16], [-70, 218, 140, 42, 16], [-62, 262, 124, 38, 14]];
 const o = makeObject({
   dur: 4.2, cy: 880,
-  notes: {fig: 'FIG. 2', caption: 'An idea, switched on.', leaders: [{p: [0, -10], to: [-300, -150], side: 'l', text: 'FILAMENT'}, {p: [70, 240], to: [300, 240], side: 'r', text: 'BASE'}]},
+  notes: {fig: 'FIG. 2', caption: 'Una idea, encendida.', leaders: [{p: [0, -10], to: [-300, -150], side: 'l', text: 'FILAMENTO'}, {p: [70, 240], to: [300, 240], side: 'r', text: 'BASE'}]},
   items: () => [
     ...bands.map(([x, y, w, h, r], i) => ({k: 'f', d: rrp(x, y, w, h, r), c: C.stone, a: 1.3 + i * .1, b: 1.8 + i * .1})),
     {k: 'f', d: 'M-34 304H34Q30 340 0 346Q-30 340 -34 304Z', c: C.ink, a: 1.6, b: 2.0},

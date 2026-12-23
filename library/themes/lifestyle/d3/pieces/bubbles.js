@@ -8,7 +8,7 @@ export const defaults = {title: 'What is in the weekend bag', unit: 'Illustrativ
 
 export function mount(el, props = defaults) {
   const st = card(el, props), {root} = st, d3 = window.d3, W = 840, H = 660;
-  const nodes = d3.theme().size([W, H]).padding(16)(d3.hierarchy({children: props.items}).sum(d => d.value)).leaves();
+  const nodes = d3.pack().size([W, H]).padding(16)(d3.hierarchy({children: props.items}).sum(d => d.value)).leaves();
   const items = nodes.map((nd, i) => { const color = series[i % series.length], g = root.append('g').attr('transform', `translate(${80 + nd.x} ${245 + nd.y})`).append('g'), shape = g.append('path').attr('fill', color), ink = inkOn(color), big = nd.r > 86;
     const lsize = fit(up(nd.data.label), nd.r * 1.45, 22, {role: 'label'}), vsize = Math.min(96, nd.r * .62);
     if (big) txt(g, 0, capH(vsize) / 2 - 8, `${nd.data.value}${props.suffix}`, {size: vsize, role: 'head', anchor: 'middle', color: ink});

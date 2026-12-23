@@ -61,7 +61,7 @@ export function chart(el, props, o = {}) {
   sheet(st, plate, sw, sh, {fill: C.card, torn: 'tblr', seed: seed + 3, lift: 2});
   tape(plate, 150, 42, {fill: C.blush}).attr('transform', `translate(${-sw / 2 + 96} ${-sh / 2 + 18}) rotate(-33)`);
   tape(plate, 150, 42, {fill: C.blush}).attr('transform', `translate(${sw / 2 - 96} ${-sh / 2 + 18}) rotate(31)`);
-  if (props.note !== false) text(plate, 0, sh / 2 - 34, props.note ?? o.note ?? 'Illustrative data', {font: F.mono, size: 26, weight: 500, anchor: 'middle', color: C.umber});
+  if (props.note !== false) text(plate, 0, sh / 2 - 34, props.note ?? o.note ?? 'Datos de ejemplo', {font: F.mono, size: 26, weight: 500, anchor: 'middle', color: C.umber});
   const outF = props.life ? Math.round((props.life - .8) * FPS) : null;
   let tw = null;
   if (title) { const tp = planWord(title, {seed}), ts = Math.min(o.titleSize ?? 100, 780 / tp.w100 * 100); tw = makeWord(st, st.root, tp, ts, {x: W / 2, y: top + 118, rot: -1.5, len: 5}); }

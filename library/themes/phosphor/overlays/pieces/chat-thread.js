@@ -14,10 +14,10 @@ export function mount(el, props = defaults) {
   const msgs = p.messages.map(m => { const rows = []; let cur = ''; for (const wd of clean(m.text).split(/\s+/)) { const next = cur ? `${cur} ${wd}` : wd; if (cur && mw(next, size) > room) { rows.push(cur); cur = wd; } else cur = next; } if (cur) rows.push(cur); return {...m, rows: rows.slice(0, 3)}; });
   const heights = msgs.map(m => 42 + m.rows.length * lh + 30);
   const h = 94 + heights.reduce((a, b) => a + b, 0) + 52;
-  const pn = panel(st, {x, y, w, h, field: p.field, title: p.label, tag: 'online'}), f = pn.f;
+  const pn = panel(st, {x, y, w, h, field: p.field, title: p.label, tag: 'en línea'}), f = pn.f;
   let cy = y + 94;
   const items = msgs.map((m, i) => {
-    const bot = m.from === 'bot', g = pn.body.append('g'), who = bot ? 'agent <' : 'user >';
+    const bot = m.from === 'bot', g = pn.body.append('g'), who = bot ? 'agente <' : 'usuario >';
     mono(g, x + pd + 32, cy + 26, `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${String(12 + i * 7).padStart(2, '0')}  ${who}`, {size: 24, color: bot ? f.accent : f.sub, weight: 700});
     const tg = m.tag ? mono(g, x + w - pd, cy + 26, `[ ${clean(m.tag).toUpperCase()} ]`, {size: 24, color: f.accent, anchor: 'end', weight: 700}) : null;
     box(g, x + pd, cy + 6, 8, heights[i] - 32, {fill: bot ? f.accent : f.line});
@@ -36,6 +36,6 @@ export function mount(el, props = defaults) {
       it.m.rows.forEach((r, k) => { const n = Math.max(0, Math.min(r.length, left)); left -= n; it.nodes[k].text(r.slice(0, n) + (n > 0 && n < r.length ? '█' : '')); });
       it.tg?.attr('opacity', flick(t, it.m.at + .12 + p.typeFor));
     }
-    idle.text(busy ? `> replying${'.'.repeat(1 + Math.floor(t * 8) % 3)}` : '> listening █').attr('opacity', t < .3 ? 0 : busy ? 1 : .5 + .5 * blink(t, 1.2));
+    idle.text(busy ? `> respondiendo${'.'.repeat(1 + Math.floor(t * 8) % 3)}` : '> escuchando █').attr('opacity', t < .3 ? 0 : busy ? 1 : .5 + .5 * blink(t, 1.2));
   }};
 }

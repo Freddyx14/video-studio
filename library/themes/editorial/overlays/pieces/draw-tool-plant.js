@@ -36,7 +36,7 @@ export function mount(el, props = defaults) {
   // the new leaf: the ONE gold spot colour
   const sprout = tip.append('g');
   leaf(T, sprout, 112, .95, {t0: 1.9, fill: C.accent, veins: true, gap: 6});
-  T.note({dot: [38, -152], to: [150, -34], part: 'new leaf', caption: 'A seedling, leaf by leaf.'});
+  T.note({dot: [38, -152], to: [150, -34], part: 'hoja nueva', caption: 'Un brote, hoja a hoja.'});
 
   return {seek(t) {
     T.frame(t);

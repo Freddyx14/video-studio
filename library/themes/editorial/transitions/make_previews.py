@@ -30,11 +30,11 @@ def graphic():
         for c in label:
             cv2.putText(image, c, (int(x), int(y * s)), font, scale * s, color, thick * s if thick else 2, cv2.LINE_AA)
             x += cv2.getTextSize(c, font, scale * s, max(1, thick * s))[0][0] + gap * s
-    text('ISSUE 02', m, 48, .3, INK, 1, cv2.FONT_HERSHEY_SIMPLEX, 3)
+    text('REVISTA 02', m, 48, .3, INK, 1, cv2.FONT_HERSHEY_SIMPLEX, 3)
     text('P. 14', w - m - 44 * s, 48, .3, MUTE, 1, cv2.FONT_HERSHEY_SIMPLEX, 2)
-    text('The next', m, 96, 1.05, INK, 1, cv2.FONT_HERSHEY_TRIPLEX)
-    text('chapter', m, 124, 1.05, WINE, 1, cv2.FONT_HERSHEY_COMPLEX | cv2.FONT_ITALIC)
-    text('ILLUSTRATIVE', m, 448, .26, MUTE, 1, cv2.FONT_HERSHEY_SIMPLEX, 3)
+    text('La otra', m, 96, 1.05, INK, 1, cv2.FONT_HERSHEY_TRIPLEX)
+    text('historia', m, 124, 1.05, WINE, 1, cv2.FONT_HERSHEY_COMPLEX | cv2.FONT_ITALIC)
+    text('EJEMPLO', m, 448, .26, MUTE, 1, cv2.FONT_HERSHEY_SIMPLEX, 3)
     return cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':

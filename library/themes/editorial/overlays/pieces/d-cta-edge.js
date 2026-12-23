@@ -13,7 +13,7 @@ export function mount(el, props = defaults) {
   const mk = (cx, cy, glyph, word, rot) => { const g = st.root.append('g'), card = glass(st, g, 150, 360, {r: 75, fill: C.ink, light: C.wine}); const ic = card.g.append('g'); xf(ic, 0, -110);
     ic.append('circle').attr('r', 46).attr('fill', C.accent); const gl = pathD(ic, glyph, {stroke: C.deep, sw: 9}); const w = card.g.append('g'); xf(w, 0, 40, 1, 0); text(w, 0, 10, word, {font: F.grot, weight: 900, size: 28, anchor: 'middle', color: C.cream, track: .02});
     const r = ring(st.root, C.accent, 5), b = burst(st.root, 10, C.glow, 5); return {g, card, ic, gl, r, b, cx, cy}; };
-  const L = mk(112, 950, 'M-18 0H18M0 -18V18', 'FOLLOW', -90), R = mk(968, 950, 'M-22 -14H22V10H4L-8 22V10H-22Z', 'WIZARD', 90);
+  const L = mk(112, 950, 'M-18 0H18M0 -18V18', 'SÍGUEME', -90), R = mk(968, 950, 'M-22 -14H22V10H4L-8 22V10H-22Z', 'MAGIA', 90);
   const tick = pathD(L.ic, 'M-18 2 L-5 16 L20 -14', {stroke: C.deep, sw: 9}); const sp = [0, 1].map(i => twinkle(st.root, i ? C.rose : C.glow));
   return {seek(t) {
     const rout = ease(span(t, p.dur - .3, .3));

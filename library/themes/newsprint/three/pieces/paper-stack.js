@@ -15,7 +15,7 @@ export async function mount(el, props = defaults) {
   const under = shade(4.6, 5.6, .22); under.position.y = -.1; pile.add(under);
   const cards = Array.from({length: N}, (_, i) => {
     const last = i === N - 1, field = last ? props.top ?? 'wine' : grounds[i % grounds.length], f = inks(field);
-    const c = slab(W, H, {thick: .14, radius: .26, face: noteTexture(i + 1, {field, title: last ? 'Your reel is live' : null}), color: f.name === 'ink' ? 'ink' : 'card', side: last ? 'ink' : 'rule'});
+    const c = slab(W, H, {thick: .14, radius: .26, face: noteTexture(i + 1, {field, title: last ? 'Tu reel ya salió' : null}), color: f.name === 'ink' ? 'ink' : 'card', side: last ? 'ink' : 'rule'});
     c.rotation.x = -Math.PI / 2; const holder = new T.Group(); holder.add(c);
     if (i) { const sh = shade(W * 1.2, H * 1.35, .3); sh.position.y = -.09; holder.add(sh); }
     pile.add(holder);

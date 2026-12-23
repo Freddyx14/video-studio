@@ -11,7 +11,7 @@ export const defaults = {title: 'The same street', unit: 'Illustrative · people
 export function mount(el, props = defaults) {
   const {body, intro} = card(el, props, {dur: meta.duration}), sides = [props.a, props.b].map((d, i) => {
     const cx = i ? 700 : 300, g = body.append('g'), pg = g.append('g'), pr = print(pg, 300, 250, {scene: d.scene ?? (i ? 'city' : 'landscape'), tone: i ? 'silver' : 'sepia', seed: 5 + i * 4, border: 16, fill: '#efe9dc', image: d.image ?? null});
-    const lb = bar(g, d.label ?? (i ? 'NOW' : 'THEN'), {size: 36, fill: i ? 'crimson' : 'char', seed: 3 + i}); lb.g.attr('transform', `translate(${cx - 166} ${300})`);
+    const lb = bar(g, d.label ?? (i ? 'AHORA' : 'ANTES'), {size: 36, fill: i ? 'crimson' : 'char', seed: 3 + i}); lb.g.attr('transform', `translate(${cx - 166} ${300})`);
     const fmt = v => (d.prefix ?? '') + Math.round(v).toLocaleString('en-US') + (d.suffix ?? ''), full = fmt(d.value), size = fit(full, 320, 120, {weight: 700});
     const value = ink(g, cx, 740, full, {size, weight: 700, anchor: 'middle', color: i ? C.crimson : INK, spacing: 0});
     const cap = d.caption ? typed(g, cx, 800, up(d.caption), {size: fit(up(d.caption), 340, 28, {font: F.type, weight: 400, spacing: .06}), color: SOFT, anchor: 'middle', spacing: .06}) : null;

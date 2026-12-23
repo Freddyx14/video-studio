@@ -62,7 +62,7 @@ export async function mount(el, props = defaults) {
   return {
     seek(t) {
       const done = made && t >= p.resultAt, answering = p.reply && t >= p.replyAt;
-      const now = done && tour ? 'Image created' : done || answering ? '' : p.statuses[t < p.statusHold || p.statuses.length < 2 ? 0 : 1] ?? '';
+      const now = done && tour ? 'Imagen creada' : done || answering ? '' : p.statuses[t < p.statusHold || p.statuses.length < 2 ? 0 : 1] ?? '';
       if (now !== label) { status.textContent = now; label = now; }
       status.setAttribute('opacity', done && tour ? 1 : .72 + .28 * Math.sin(t * 5 + 1));                                   // the status line shimmers
       if (usesGrid) {

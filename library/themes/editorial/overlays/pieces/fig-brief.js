@@ -77,8 +77,8 @@ function chips(M, g, ev) {
     const t = i * .1, n = g.append('g');
     M.sh(n, rrD(x - 70, -190, 140, 140, 30), {fill: C.surface, reg: REG, t0: .05 + t, t1: .4 + t, f0: .25 + t});
     const sg = n.append('g').attr('transform', `translate(${x} -144)`); M.sh(sg, sp4(34), {fill: C.accent, stroke: null, t0: .3 + t, f0: .3 + t, fd: .2});
-    M.fa(text(n, x, -80, 'AI', {font: F.grot, size: 34, weight: 900, color: C.ink, anchor: 'middle', opacity: 0}), .3 + t, .2);
-    M.fa(label(g, x, -20, i ? 'BRIEF' : 'WISH', {font: F.mono, size: 22, weight: 500, track: .2, anchor: 'middle', color: C.rose, opacity: 0}), .45 + t, .2);
+    M.fa(text(n, x, -80, 'IA', {font: F.grot, size: 34, weight: 900, color: C.ink, anchor: 'middle', opacity: 0}), .3 + t, .2);
+    M.fa(label(g, x, -20, i ? 'BRIEF' : 'DESEO', {font: F.mono, size: 22, weight: 500, track: .2, anchor: 'middle', color: C.rose, opacity: 0}), .45 + t, .2);
   });
   M.sh(g, 'M-22 -126H22M-22 -108H22', {stroke: C.accent, sw: 7, t0: ev.same ?? .2, t1: (ev.same ?? .2) + .2});
 }
@@ -88,7 +88,7 @@ const BEATS = {
   wrong(T, g, ev, M) {
     const card = g.append('g');
     M.sh(card, rrD(-125, -160, 250, 320, 22), {fill: C.surface, reg: REG, t0: .05, t1: .4, f0: .25});
-    tag(M, card, -40, -118, 'ANSWER', .22, {w: 112, fill: C.stone, stroke: C.ink});
+    tag(M, card, -40, -118, 'RESPUESTA', .22, {w: 112, fill: C.stone, stroke: C.ink});
     for (let i = 0; i < 6; i++) M.sh(card, wave(-88, 88, -56 + i * 36, 5 + (i % 3) * 2.5, i), {stroke: C.ink, sw: 3, sop: .7, t0: .25 + i * .07, t1: .5 + i * .07});
     M.sh(card, 'M-92 -96L92 96M92 -96L-92 96', {stroke: C.alert, sw: 14, t0: ev.bad, t1: ev.bad + .24});
     return {sc: 1.5, anchor: [540, 800], tick: t => spin(card, 0, 0, -4 * MAIN(span(t, ev.bad, .35)))};
@@ -118,7 +118,7 @@ const BEATS = {
     [[L1, -78], [L2, -28]].forEach(([ws, y], li) => { const wd = ws.map(w => measure(w, size, {font: f})), tot = wd.reduce((a, c) => a + c, 0) + sp * (ws.length - 1); let x = -tot / 2;
       ws.forEach((w, j) => { const idx = li ? 4 + j : j; M.fa(text(b, x, y, w, {font: f, size, weight: 500, color: C.ink, anchor: 'start', opacity: 0}), W[idx], .12); x += wd[j] + sp; }); });
     M.sh(b, wave(-30, 118, -14, 4, 2), {stroke: C.rose, sw: 4, t0: W[5] + .1, t1: W[5] + .4});
-    tag(M, g, 100, 150, 'VAGUE', ev.vague, {w: 120, fill: C.rose});
+    tag(M, g, 100, 150, 'VAGO', ev.vague, {w: 120, fill: C.rose});
     return {sc: 1.5, anchor: [540, 880], cin: true, tick() {}};
   },
   // "A brief says who it is for,": a reader (head and shoulders in a ring); a gold ring marks them on "for"
@@ -127,7 +127,7 @@ const BEATS = {
     M.sh(g, circD(0, -58, 46), {fill: C.ink, stroke: null, t0: .25, t1: .5, f0: .3});
     M.sh(g, 'M-92 66Q-92 -2 0 -2Q92 -2 92 66Q46 100 0 100Q-46 100 -92 66Z', {fill: C.ink, stroke: null, t0: .35, t1: .62, f0: .45});
     M.sh(g, loopD(168, 168, 1), {stroke: C.accent, sw: 6, t0: ev.who, t1: ev.who + .5});
-    tag(M, g, 0, 214, 'WHO FOR', ev.who + .1, {w: 150});
+    tag(M, g, 0, 214, 'PARA QUIÉN', ev.who + .1, {w: 150});
     return {sc: 1.4, anchor: [540, 860], tick() {}};
   },
   // "what it should do,": a target, an arrow lands in the gold centre
@@ -136,7 +136,7 @@ const BEATS = {
     M.sh(g, circD(0, 0, 18), {fill: C.accent, reg: REG, t0: .4, t1: .6, f0: .5});
     const ar = g.append('g'); M.sh(ar, 'M0 0L150 -150', {stroke: C.surface, sw: 6, t0: .3, t1: .5});
     M.sh(ar, 'M118 -118L110 -150M118 -118L150 -110M140 -140L132 -172M140 -140L172 -132', {stroke: C.accent, sw: 5, t0: .5, t1: .62});
-    tag(M, g, 0, 190, 'WHAT TO DO', ev.do, {w: 170});
+    tag(M, g, 0, 190, 'QUÉ HACER', ev.do, {w: 170});
     return {sc: 1.45, anchor: [540 + 120, 760], tick: t => { const q = FALL(span(t, ev.do - .3, .3)); put(ar, (1 - q) * 70, -(1 - q) * 70, 1); ar.attr('opacity', clamp(span(t, ev.do - .34, .06) * 3)); }};
   },
   // "and what good looks like.": a gold rosette seal with a check and two ribbon tails

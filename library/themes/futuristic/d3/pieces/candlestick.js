@@ -21,10 +21,10 @@ export function mount(el, props = defaults) {
   line(root, d3.line().defined(d => d != null).x((d, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX)(avg), C.amber, 3).attr('clip-path', `url(#${id}-avg)`);
   const built = start + n * step + .4, hi = d3.maxIndex(K, k => k[1]), lo = d3.minIndex(K, k => k[2]);
   const note = (i, v, word, dir) => { const g = root.append('g'), px = x(i), py = y(v), tx = Math.min(x1 - 150, Math.max(x0, px - 70)); return {g, lead: line(g, `M${px} ${py + dir * 8}V${py + dir * 34}`, C.white, 2), label: text(g, tx, py + dir * 44 + (dir > 0 ? 18 : 0), '', {size: 22, color: C.white, spacing: '.1em'}), word: `${word} ${fmt(v)}`}; };
-  const notes = [note(hi, K[hi][1], 'HIGH', -1), note(lo, K[lo][2], 'LOW', 1)];
+  const notes = [note(hi, K[hi][1], 'MÁX', -1), note(lo, K[lo][2], 'MÍN', 1)];
   const last = line(root, `M${x0} 0H${x1 + 8}`, C.white, 2).attr('stroke-dasharray', '6 8'), tag = root.append('g'); tag.append('path').attr('d', chamfer(x1 + 14, -20, 104, 40, 8)).attr('fill', C.white); const price = text(tag, x1 + 66, 8, '', {size: 24, color: C.bg, anchor: 'middle', spacing: '0'});
   const cross = line(root, '', C.amber, 2), keys = ['O', 'H', 'L', 'C'].map((k, j) => { text(root, 96 + j * 150, 262, k, {size: 24, color: C.dim}); return text(root, 122 + j * 150, 264, '', {size: 30, font: F.display, weight: 700, color: C.white, spacing: '0'}); });
-  const change = text(root, 916, 264, '', {size: 30, font: F.display, weight: 800, anchor: 'end', spacing: '0'}), legend = text(root, 96, 304, `— ${w}-BAR AVERAGE`, {size: 20, color: C.amber, spacing: '.14em'});
+  const change = text(root, 916, 264, '', {size: 30, font: F.display, weight: 800, anchor: 'end', spacing: '0'}), legend = text(root, 96, 304, `— PROMEDIO DE ${w} BARRAS`, {size: 20, color: C.amber, spacing: '.14em'});
   return {seek(t) {
     draw(frame, span(t, 0, .5)); legend.attr('opacity', flicker(t, .5));
     const head = Math.max(0, Math.min(n - 1, Math.floor((t - start) / step)));

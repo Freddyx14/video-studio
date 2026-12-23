@@ -44,7 +44,7 @@ export function mount(el, props = defaults) {
       r.body.attr('fill', current ? ink.accent : ink.bg); r.num.attr('fill', current ? C.night : ink.accent);
       r.glow.attr('opacity', current ? ((t * 1.4) % 1 < .5 ? .9 : .3) : 0);
       r.label.text(r.s.slice(0, Math.round(r.s.length * span(t, r.at + .04, .3))));
-      r.status.text(t < r.at ? '' : r.detail ?? (t < r.at + .34 ? 'running...' : current && i === n - 1 ? '[ live ]' : '[ done ]')).attr('fill', current ? ink.accent : ink.mute);
+      r.status.text(t < r.at ? '' : r.detail ?? (t < r.at + .34 ? 'en curso...' : current && i === n - 1 ? '[ en vivo ]' : '[ listo ]')).attr('fill', current ? ink.accent : ink.mute);
     });
   }};
 }

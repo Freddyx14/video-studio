@@ -18,7 +18,7 @@ export function mount(el, props = defaults) {
   const mine = h(list, '', {display: 'flex', gap: 22, alignItems: 'flex-start', padding: '20px 22px', borderRadius: 24, background: 'rgba(59,91,219,.16)', border: '1.5px solid rgba(123,150,255,.5)', marginBottom: 26});
   avatar(mine, 76, 'linear-gradient(160deg,#7b96ff,#3b5bdb)');
   const mineBody = h(mine, '', {flex: 1});
-  h(mineBody, '', {font: '600 26px/1 Inter', color: M.dim, marginBottom: 14}, 'you · now');
+  h(mineBody, '', {font: '600 26px/1 Inter', color: M.dim, marginBottom: 14}, 'tú · ahora');
   h(mineBody, '', {font: '800 52px/1 Inter', color: M.ink, letterSpacing: '.04em'}, esc(p.word));
   const reply = h(list, '', {display: 'flex', gap: 18, alignItems: 'center', marginLeft: 98, marginBottom: 30, marginTop: -6});
   avatar(reply, 56, 'linear-gradient(160deg,#ff9a3d,#f05a14)');
@@ -39,9 +39,9 @@ export function mount(el, props = defaults) {
       popIn(box, t, p.popAt, '', {d: .5, from: .92, rise: 40});
       const letters = t < p.typeAt ? 0 : Math.min(p.word.length, 1 + Math.floor((t - p.typeAt) / .12));
       const sent = t >= p.sendAt;
-      field.innerHTML = sent ? `<span style="color:${M.dim};font:500 34px/1 Inter;letter-spacing:0">Add a comment…</span>`
+      field.innerHTML = sent ? `<span style="color:${M.dim};font:500 34px/1 Inter;letter-spacing:0">Añade un comentario…</span>`
         : letters ? esc(p.word.slice(0, letters)) + (Math.floor(t * 3) % 2 ? '' : `<span style="display:inline-block;width:3px;height:44px;background:${M.hue.blue};vertical-align:middle;margin-left:4px"></span>`)
-        : `<span style="color:${M.dim};font:500 34px/1 Inter;letter-spacing:0">Add a comment…</span>`;
+        : `<span style="color:${M.dim};font:500 34px/1 Inter;letter-spacing:0">Añade un comentario…</span>`;
       const press = 1 - .15 * (span(t, p.sendAt, .08) - span(t, p.sendAt + .1, .12));
       set(send, {transform: `scale(${press})`, opacity: letters || sent ? 1 : .45});
       const drop = span(t, p.sendAt, .4), mh = 160, rh = 110;

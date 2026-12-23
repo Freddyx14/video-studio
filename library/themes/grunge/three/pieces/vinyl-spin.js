@@ -27,7 +27,7 @@ export function mount(el, props = defaults) {
   const label = tex((ctx, w, h) => {
     ctx.fillStyle = C.red; ctx.fillRect(0, 0, w, h); grime(ctx, w, h, 5, false); ctx.fillStyle = '#141311'; ctx.textAlign = 'center';
     const text = String(props.label).toUpperCase(); let size = 110; ctx.font = font(size); size = Math.min(size, size * w * .62 / ctx.measureText(text).width); ctx.font = font(size); ctx.fillText(text, w / 2, h * .36);
-    ctx.font = font(30, 'type'); ctx.fillText('33 RPM · STEREO', w / 2, h * .7); ctx.lineWidth = 5; ctx.strokeStyle = '#141311'; ctx.beginPath(); ctx.arc(w / 2, h / 2, w * .46, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(w * .2, h * .42); ctx.lineTo(w * .8, h * .42); ctx.stroke();
+    ctx.font = font(30, 'type'); ctx.fillText('33 RPM · ESTÉREO', w / 2, h * .7); ctx.lineWidth = 5; ctx.strokeStyle = '#141311'; ctx.beginPath(); ctx.arc(w / 2, h / 2, w * .46, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(w * .2, h * .42); ctx.lineTo(w * .8, h * .42); ctx.stroke();
   }, 512, 512);
   const group = new T.Group(); scene.add(group);
   const discMat = shader(VERT, DISC, {tLabel: {value: label}, uSpin: {value: 0}}), disc = mesh(new T.CircleGeometry(3, 72), discMat, group); disc.position.set(2.3, .6, .1);

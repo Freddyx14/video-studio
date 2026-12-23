@@ -7,7 +7,7 @@ export const meta = {duration: 7};
 export const defaults = {clear: false, word: 'BUILD'};
 
 export function mount(el, props = defaults) {
-  const s = stage3(el, props, {fov: 30}), {T, scene, camera} = s, str = String(props.word ?? 'BUILD').toUpperCase().slice(0, 9);
+  const s = stage3(el, props, {fov: 30}), {T, scene, camera} = s, str = String(props.word ?? 'CREA').toUpperCase().slice(0, 9);
   const w3 = word3(str, 1, {seed: 4}), W = Math.min(5.6, w3.width + .9);
   scene.add(w3.group);
   const slab = new T.Mesh(new T.ShapeGeometry(roundedShape(W, 2.1, .5), 12), new T.MeshBasicMaterial({color: 0x1d1f27, transparent: true, opacity: 0, side: T.DoubleSide}));

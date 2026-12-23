@@ -31,7 +31,7 @@ def graphic():
     mono, small, head = face('DMMono-Medium.ttf', 34), face('DMMono-Regular.ttf', 10), face('Archivo-Variable.ttf', 42)
     try: head.set_variation_by_name('ExtraBold')
     except (OSError, ValueError): pass
-    d.text((m, 40 * s), '> next_screen', font=small, fill=C['umber'])
+    d.text((m, 40 * s), '> otra_pantalla', font=small, fill=C['umber'])
     d.rectangle((w - m - 8 * s, 42 * s, w - m, 50 * s), fill=C['crimson'])
     d.line((m, 62 * s, w - m, 62 * s), fill=C['rule'], width=s)
     d.rectangle((m, 150 * s, w - m, 326 * s), fill=C['stone'], outline=C['rule'], width=s)
@@ -39,15 +39,15 @@ def graphic():
         for cy, sy in ((145 * s, 1), (331 * s, -1)):
             d.line((cx, cy, cx + sx * 24 * s, cy), fill=C['crimson'], width=3 * s)
             d.line((cx, cy, cx, cy + sy * 24 * s), fill=C['crimson'], width=3 * s)
-    d.text((m + 14 * s, 170 * s), 'Next', font=head, fill=C['ink'])
-    d.text((m + 14 * s, 222 * s), 'SIGNAL', font=mono, fill=C['crimson'])
+    d.text((m + 14 * s, 170 * s), 'Nueva', font=head, fill=C['ink'])
+    d.text((m + 14 * s, 222 * s), 'SEÑAL', font=mono, fill=C['crimson'])
     d.rectangle((m + 144 * s, 228 * s, m + 160 * s, 258 * s), fill=C['crimson'])
     for i in range(16):
         x = m + 14 * s + i * 12 * s
         d.rectangle((x, 284 * s, x + 8 * s, 300 * s), fill=C['crimson'] if i < 11 else C['fog'])
-    for i, line in enumerate(('[ OK ] channel open', '[ OK ] feed synced', '[ .. ] decoding')):
+    for i, line in enumerate(('[ OK ] canal abierto', '[ OK ] video listo', '[ .. ] leyendo')):
         d.text((m, (356 + i * 18) * s), line, font=small, fill=C['umber'] if i < 2 else C['crimson'])
-    d.text((m, 440 * s), 'ILLUSTRATIVE', font=small, fill=C['mute'])
+    d.text((m, 440 * s), 'EJEMPLO', font=small, fill=C['mute'])
     return cv2.resize(cv2.cvtColor(np.array(page), cv2.COLOR_RGB2BGR), (W, H), interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':

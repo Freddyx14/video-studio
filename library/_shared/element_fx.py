@@ -221,7 +221,7 @@ class ChatBubbles:
         line([(self.LEFT + 20, 24), (self.LEFT, 44), (self.LEFT + 20, 64)])                         # back
         x = self.LEFT + 148
         d.text((x * k, 30 * k), name, font=self.face(34 * k, 'SemiBold'), fill=(255, 255, 255, 255), anchor='lm')
-        d.text((x * k, 66 * k), 'Active now', font=self.face(24 * k, 'Regular'), fill=(176, 178, 188, 255), anchor='lm')
+        d.text((x * k, 66 * k), 'En línea', font=self.face(24 * k, 'Regular'), fill=(176, 178, 188, 255), anchor='lm')
         px = self.RIGHT - 150                                                                       # phone handset
         line([(px + 6, 27), (px + 4, 40), (px + 12, 51), (px + 23, 61), (px + 36, 62)], 9)
         for ex, ey in ((px + 7, 28), (px + 35, 61)): d.ellipse(((ex - 7) * k, (ey - 7) * k, (ex + 7) * k, (ey + 7) * k), fill=c)

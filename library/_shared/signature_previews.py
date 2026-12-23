@@ -33,6 +33,7 @@ PREVIEW = {
 FPS, LEAD = 30, 12
 out_dir = here / 'signature' / 'clips'; out_dir.mkdir(parents=True, exist_ok=True)
 wanted = set(sys.argv[1:])
+ES = json.loads((here.parent / 'i18n/effects.es.json').read_text(encoding='utf-8'))['signature']     # the Spanish example text
 for name, (secs, props, _) in PREVIEW.items():
     if wanted and name not in wanted: continue
     n = int(secs * FPS); video = cv2.VideoCapture(str(here / 'sample/clip.mp4')); video.set(cv2.CAP_PROP_POS_FRAMES, 20)
@@ -43,7 +44,7 @@ for name, (secs, props, _) in PREVIEW.items():
         if not ok: video.set(cv2.CAP_PROP_POS_FRAMES, 20); ok, image = video.read()
         image = cv2.resize(image, (540, 960), interpolation=cv2.INTER_AREA)       # rendered at half size, shown at a quarter
         if LEAD <= i < LEAD + n:
-            image = effect(name, image, (i - LEAD) / max(1, n - 1), 1, i, 1, props={**props, 'seconds': secs, 'fps': FPS})
+            image = effect(name, image, (i - LEAD) / max(1, n - 1), 1, i, 1, props={**props, **ES.get(name, {}), 'seconds': secs, 'fps': FPS})
         ff.stdin.write(cv2.resize(image, (270, 480), interpolation=cv2.INTER_AREA).tobytes())
     ff.stdin.close(); ff.wait(); print(name)
 

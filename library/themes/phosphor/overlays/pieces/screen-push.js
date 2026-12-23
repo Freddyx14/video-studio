@@ -40,7 +40,7 @@ export async function mount(el, props = defaults) {
     ret.set(fx - out, fy - out, fw + out * 2, fh + out * 2); ret.g.attr('opacity', flick(t, pushAt - .25));
     hl.attr('d', `M${ix} ${fy + fh / 2}H${fx - out}M${fx + fw + out} ${fy + fh / 2}H${ix + iw}M${fx + fw / 2} ${iy}V${fy - out}M${fx + fw / 2} ${fy + fh + out}V${iy + ih}`).attr('opacity', a * .8).attr('stroke-dashoffset', -t * 40);
     scan.attr('y', iy + ((t * .8) % 1) * ih);
-    typeOn(read, q < 1 ? '> scanning screen' : '> locked on region', q < 1 ? span(t, .2, .35) : span(t, pushAt + pushFor, .3));
+    typeOn(read, q < 1 ? '> leyendo pantalla' : '> zona fijada', q < 1 ? span(t, .2, .35) : span(t, pushAt + pushFor, .3));
     zoom.text(`ZOOM x${k.toFixed(1)}`).attr('opacity', flick(t, .3) * (q > 0 && q < 1 ? blink(t, 6) : 1));
   }};
 }

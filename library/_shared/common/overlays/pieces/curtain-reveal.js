@@ -16,7 +16,7 @@ export function mount(el, props = defaults, {look} = {}) {
   const lit = stageG_.append('rect').attr('x', x0).attr('y', y0).attr('width', p.w).attr('height', p.h).attr('fill', `url(#${cid}-sp)`);
   const card = stageG_.append('g').attr('transform', `translate(${p.x} ${p.y})`);
   card.append('rect').attr('x', -330).attr('y', -240).attr('width', 660).attr('height', 480).attr('rx', Math.max(look.radius ?? 14, 24)).attr('fill', look.surface).attr('filter', st.lift);
-  text(card, -270, -170, 'NO. 05 · PREMIERE', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
+  text(card, -270, -170, 'N.º 05 · ESTRENO', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
   const lines = wrap(p.title, 560, look, 'head', 120); lines.forEach((ln, i) => text(card, -270, -50 + i * 118, ln, {size: 120, role: 'head', color: look.ink}, look));
   text(card, -270, -50 + lines.length * 118 + 30, p.sub, {size: 64, role: 'head', color: look.accent}, look).style('font-style', 'italic');
   const mkCurtain = side => {

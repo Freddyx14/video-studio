@@ -33,7 +33,7 @@ def graphic():
         size = cv2.getTextSize(label, cv2.FONT_HERSHEY_DUPLEX, scale * s, thick * s)[0]
         cv2.putText(image, label, ((w - size[0]) // 2, y * s), cv2.FONT_HERSHEY_DUPLEX, scale * s, color, thick * s, cv2.LINE_AA)
     text('69%', int(H * .42) + 14, 1.3, (255, 252, 233), 2)
-    text('NEXT SHOT', 62, .62, cyan, 1)
+    text('OTRA TOMA', 62, .62, cyan, 1)
     for k, (width, color) in enumerate([(.62, cyan), (.44, amber), (.53, cyan), (.3, magenta)]):
         y = int(h * .72) + k * s * 22
         cv2.rectangle(image, (int(w * .14), y), (int(w * .86), y + s * 9), (50, 40, 18), -1)

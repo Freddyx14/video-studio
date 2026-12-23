@@ -26,7 +26,7 @@ export async function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.segments?.length);
   const urls = (props.images ?? []).filter(Boolean), cells = urls.length ? Math.min(8, urls.length) : 8;
   const shots = await loadImages(Array.from({length: cells}, (_, c) => urls[Math.min(urls.length - 1, Math.round((c + .5) / cells * urls.length - .5))] ?? null), 270, 600);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'cut this-recording --silence', note: 'From this video’s edit list'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
+  const pg = card(el, sourced(props, defaults, real, {unit: 'cortar esta-grabacion --silencio', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
   let at = 0; const segs = (real ? edl.segments : props.segments ?? []).map(s => { const o = {in: s.in, out: s.out, len: s.out - s.in, at: s.at ?? at}; at = o.at + o.len; return o; }).filter(s => s.len > 0);
   const before = (real ? edl.before : props.before) || Math.max(...segs.map(s => s.out)), after = (real ? edl.after : null) ?? at, n = segs.length, cuts = (real ? edl.cuts : null) ?? Math.max(0, n - 1);
   const pauses = []; segs.forEach((s, i) => { const from = i ? segs[i - 1].out : 0; if (s.in - from > .001) pauses.push({from, to: s.in}); }); if (n && before - segs[n - 1].out > .001) pauses.push({from: segs[n - 1].out, to: before});
@@ -46,7 +46,7 @@ export async function mount(el, props = defaults) {
   for (let v = 0; v <= before + .001; v += minor) { const major = Math.abs(v / step - Math.round(v / step)) < .001; stroke(marks, `M${x(v)} ${ry}v${major ? 18 : 9}`, ink.mute, 2); if (major) mono(marks, x(v), ry + 50, clock(v), {size: 26, color: ink.sub, anchor: !v ? 'start' : x(v) > pg.x1 - 46 ? 'end' : 'middle'}); }
   const reel = box(g, pg.x0, ry - 4, 0, 8, ink.accent);
   const blade = g.append('g'); box(blade, -40, sy - 20, 40, H + 40, ink.accent, .14); stroke(blade, `M0 ${sy - 26}V${sy + H + 26}`, ink.accent, 4); stroke(blade, `M-14 ${sy - 26}H14M-14 ${sy + H + 26}H14`, ink.accent, 4);
-  const free = pg.x1 - x(after), mid = x(after) + free / 2, lost = props.removed !== false && free > 270 ? [mono(g, mid, sy + H / 2 - 6, `-${fmt(before - after, p)}`, {size: 46, weight: 700, anchor: 'middle', color: ink.fg}), mono(g, mid, sy + H / 2 + 38, cut(String(props.removed ?? 'of pauses cut').toLowerCase(), free - 30, 26), {size: 26, anchor: 'middle', color: ink.sub})] : [];
+  const free = pg.x1 - x(after), mid = x(after) + free / 2, lost = props.removed !== false && free > 270 ? [mono(g, mid, sy + H / 2 - 6, `-${fmt(before - after, p)}`, {size: 46, weight: 700, anchor: 'middle', color: ink.fg}), mono(g, mid, sy + H / 2 + 38, cut(String(props.removed ?? 'de pausas quitadas').toLowerCase(), free - 30, 26), {size: 26, anchor: 'middle', color: ink.sub})] : [];
   const bladeAt = props.bladeAt ?? .4, bladeFor = props.bladeFor ?? .8, closeAt = props.closeAt ?? 1.25, closeFor = props.closeFor ?? .5, when = v => bladeAt + bladeFor * v / before, total = gone.reduce((s, q) => s + q.len, 0) || 1, my = sy + H / 2;
   return {seek(t) {
     pg.seek(t); const arrive = grow(t, pg.T - .08, .34);

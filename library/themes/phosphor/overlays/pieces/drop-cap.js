@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   let cur = '';
   for (const wd of words) { const next = cur ? `${cur} ${wd}` : wd, max = w - pd * 2 - (rows.length < 3 ? cell + 30 : 0); if (cur && measure(next, size, o) > max) { rows.push(cur); cur = wd; } else cur = next; }
   if (cur) rows.push(cur);
-  const h = top + Math.max(3.4, rows.length) * pitch + 80, p = panel(st, {x, y, w, h, field: props.field, title: props.kicker, tag: 'read'}), f = p.f;
+  const h = top + Math.max(3.4, rows.length) * pitch + 80, p = panel(st, {x, y, w, h, field: props.field, title: props.kicker, tag: 'leer'}), f = p.f;
   const bg = box(p.body, x + pd, y + top, cell, cell, {fill: f.accent});
   const big = text(p.body, x + pd + cell / 2, y + top + cell * .76, cap, {font: F.grot, weight: 900, size: cell * .76, anchor: 'middle', color: f.bg});
   const addr = mono(p.body, x + pd, y + top + cell + 36, '0x00', {size: 24, color: f.sub});

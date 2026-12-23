@@ -13,7 +13,7 @@ export function mount(el, props = defaults) {
   let ms = -1; for (let i = 0; mk.length && i + mk.length <= words.length && ms < 0; i++) if (mk.every((m, j) => clean(words[i + j]) === m)) ms = i;
   const {size, lines: ls} = fitWrap(raw, w, props.maxSize ?? 96, 3), lead = 1.24, bh = 76 + ls.length * size * lead + 26;
   const gr = ground(st, st.root, {x: x - W / 2, y, w: W, h: bh, mode: props.ground ?? 'paper', color: props.color});
-  const head = typer(gr.body, x - W / 2 + 28, y + 44, '> reading', {size: 26, color: gr.sub});
+  const head = typer(gr.body, x - W / 2 + 28, y + 44, '> leyendo', {size: 26, color: gr.sub});
   const marks = g(gr.body), ax = left ? x - W / 2 + 40 : x, ty = y + 76;
   const hd = lines(st, gr.body, ls, ax, ty, size, {anchor: left ? 'start' : 'middle', color: gr.fg, shadow: gr.shadow, leading: lead}), sel = [], over = g(gr.body), fill = gr.dark ? C.crimson : C.blush, ink = gr.dark ? C.night : C.ink; let n = 0;
   ls.forEach((ln, li) => { const ws = ln.split(' '), a = n, b = n + ws.length, s = Math.max(a, ms), e = Math.min(b, ms + mk.length); n = b; if (ms < 0 || s >= e) return;

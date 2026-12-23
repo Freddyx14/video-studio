@@ -16,7 +16,7 @@ export function mount(el, props = defaults) {
   const r = 46 * u, ay = top + hh * .52; card.append('circle').attr('cx', x + r).attr('cy', ay).attr('r', r).attr('fill', C.crimson);
   const tag = sc(props.tag ?? '').replace(/\*/g, ''); text(card, x + r, ay + r * .36, tag.slice(0, 1).toUpperCase(), {font: F.grot, weight: 900, size: r, color: C.card, anchor: 'middle'});
   text(card, x + 2 * r + 24, ay - 2, tag, {font: F.grot, weight: 800, size: Math.min(40, fit(tag || ' ', inner - 2 * r - 140, 40, {font: F.grot, weight: 800})), color: C.ink});
-  text(card, x + 2 * r + 24, ay + 36, 'just now', {font: F.mono, weight: 500, size: 24, color: C.mute});
+  text(card, x + 2 * r + 24, ay + 36, 'ahora', {font: F.mono, weight: 500, size: 24, color: C.mute});
   for (let i = 0; i < 3; i++) card.append('circle').attr('cx', W - M - 52 - i * 22).attr('cy', ay).attr('r', 6).attr('fill', C.mute);
   const hd = lines(st, card, ls, x, top + hh, size, {color: C.ink, accent: C.crimson});
   let circ = null; ls.forEach((s, i) => { const k = !circ && keyRect(s, hd.rows[i], size); if (k) circ = scribble(card, k.x0 + k.w / 2, top + hh + hd.cap + i * hd.pitch - size * .26, Math.min(k.w / 2 + 22, W - M - 8 - k.x0 - k.w / 2), size * .6, {width: 8}); });

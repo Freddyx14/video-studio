@@ -2,7 +2,7 @@ import {C, F, stage, text, span, clamp, ease, RISE, POP, MAIN, measure} from '..
 import {rr, xf, twinkle, ring} from './_dense.js';
 
 // "five ways to make money": a hand of five cream cards is dealt one by one from a pivot above the speaker's head and fans out (numerals 1 to 5; the fifth is gold and
-// lifts highest), then an ink pill under them reads "ways to make money" with "money" in gold. Cards are opaque, so the numerals read on any wall.
+// lifts highest), then an ink pill under them reads "ways to make money" with "dinero" in gold. Cards are opaque, so the numerals read on any wall.
 // Slow on purpose: one card every 0.24 s, the pill 0.35 s after the last card. Times are seconds from the overlay start.
 export const meta = {duration: 2.35, live: true};
 export const defaults = {dur: 2.35, t: {deal: .54, ways: 1.55, money: 1.9}};
@@ -15,8 +15,8 @@ export function mount(el, props = defaults) {
     text(n, 0, -62, String(i + 1), {font: F.grot, weight: 900, size: gold ? 104 : 88, color: C.ink, anchor: 'middle'});
     text(n, -42, -142, String(i + 1), {font: F.mono, size: 28, weight: 500, color: C.ink, anchor: 'middle'}); return n; });
   const pillW = 640, pill = root.append('g'), pr = rr(pill, -pillW / 2, -32, pillW, 64, 32, C.ink); rr(pill, -pillW / 2 + .75, -31.25, pillW - 1.5, 62.5, 31, 'none', {stroke: C.surface, sw: 1.5, so: .25});
-  const wA = measure('ways to make ', 44, {font: F.head}), wB = measure('money', 44, {font: F.italic}), x0 = -(wA + wB) / 2;
-  const t1 = text(pill, x0, 15, 'ways to make ', {font: F.head, size: 44, color: C.surface}), t2 = text(pill, x0 + wA, 15, 'money', {font: F.italic, size: 44, color: C.accent});
+  const wA = measure('formas de ganar ', 44, {font: F.head}), wB = measure('dinero', 44, {font: F.italic}), x0 = -(wA + wB) / 2;
+  const t1 = text(pill, x0, 15, 'formas de ganar ', {font: F.head, size: 44, color: C.surface}), t2 = text(pill, x0 + wA, 15, 'dinero', {font: F.italic, size: 44, color: C.accent});
   const rg = ring(root, C.accent, 4), sp = twinkle(root, C.glow);
   return {seek(t) {
     const out = ease(span(t, p.dur - .35, .35)), fade = (1 - out).toFixed(3);

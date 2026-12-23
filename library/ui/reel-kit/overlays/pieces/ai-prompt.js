@@ -1,7 +1,7 @@
 import {C, SAFE, brand, mix, clamp, easeOut, fadeOut, stage, group, rr, circle, line, text, measure} from '../../ui.js';
 
 // A chat composer above your head types your ask as you say it, shows a slash-command suggestion chip, then sends
-// (the button turns into a check and "Sent" appears). Time the overlay so typing runs
+// (the button turns into a check and "Enviado" appears). Time the overlay so typing runs
 // while the words are spoken: it types from 0.2 s to typeEnd (default 0.35 s + 0.05 s a letter) and sends 0.3 s later.
 export const meta = {duration: 2.4};
 export const defaults = {text: 'turn this into a reel', label: 'To Claude', suggest: '/reel-edit  ·  edits your clip', typeEnd: null, sendAt: null,
@@ -41,7 +41,7 @@ export function mount(el, props = defaults) {
       const lw = Math.max(4, br * .2);
       if (sent) {
         line(live, [[bx - br * .4, by], [bx - br * .08, by + br * .32], [bx + br * .45, by - br * .35]], '#fff', br * .22);
-        text(live, bx - br * 1.5, by, 'Sent', 28, 600, C.muted, 'end');
+        text(live, bx - br * 1.5, by, 'Enviado', 28, 600, C.muted, 'end');
       } else {
         line(live, [[bx, by + br * .45], [bx, by - br * .45]], '#fff', lw);
         line(live, [[bx - br * .38, by - br * .08], [bx, by - br * .48], [bx + br * .38, by - br * .08]], '#fff', lw);

@@ -10,13 +10,13 @@ export const meta = {duration: 4, live: true};
 export const defaults = {title: 'This edit', unit: 'Illustrative · changes per second', clear: false, field: 'bone', accent: 'poppy', use: '', note: 'changes a second', show: ['cuts', 'graphics', 'transitions', 'sounds'], drawFor: .7,
   values: [3, 1, 2, 2, 3, 2, 1, 3, 2, 2, 3, 4, 2, 2, 3, 2, 1, 2, 3, 2], counts: [{label: 'cuts', value: 12}, {label: 'graphics', value: 30}, {label: 'transitions', value: 10}, {label: 'sounds', value: 60}]};
 
-const NAMES = {cuts: ['jump cuts', p => p.edl?.cuts], graphics: ['graphics', p => p.graphics], effects: ['effects', p => p.effects], transitions: ['transitions', p => p.transitions], sounds: ['sounds', p => p.sounds], layouts: ['layout moves', p => p.layouts], zooms: ['punch-ins', p => p.zooms]};
+const NAMES = {cuts: ['cortes', p => p.edl?.cuts], graphics: ['gráficos', p => p.graphics], effects: ['efectos', p => p.effects], transitions: ['transiciones', p => p.transitions], sounds: ['sonidos', p => p.sounds], layouts: ['cambios de diseño', p => p.layouts], zooms: ['punch-ins', p => p.zooms]};
 
 export function mount(el, props = defaults) {
   const st = card(el, props), {ink} = st, g = st.body, d3 = window.d3, P = props.use === 'project' ? props.project : null;
   const values = P?.pace ?? props.values, n = values.length, avg = P ? P.changes / P.duration : d3.mean(values), counts = P ? props.show.map(k => NAMES[k] && {label: NAMES[k][0], value: NAMES[k][1](P)}).filter(c => c && c.value != null) : props.counts;
   const x = d3.scaleLinear().domain([0, n - 1]).range([90, 910]), y = d3.scaleLinear().domain([0, Math.max(1, d3.max(values))]).range([640, 420]), peak = values.indexOf(d3.max(values));
-  const num = txt(g, 90, 372, '', {size: 150, role: 'num', color: ink.accent}).style('font-variant-numeric', 'tabular-nums'), note = label(g, 910, 300, props.note, {size: 30, color: ink.head, anchor: 'end'}), sub = label(g, 910, 340, `${n} s  ·  busiest second ${values[peak]}`, {size: 22, color: ink.dim, anchor: 'end'});
+  const num = txt(g, 90, 372, '', {size: 150, role: 'num', color: ink.accent}).style('font-variant-numeric', 'tabular-nums'), note = label(g, 910, 300, props.note, {size: 30, color: ink.head, anchor: 'end'}), sub = label(g, 910, 340, `${n} s  ·  segundo más activo ${values[peak]}`, {size: 22, color: ink.dim, anchor: 'end'});
   const clip = clipLive(st), body = g.append('g').attr('clip-path', clip.url), curve = d3.curveMonotoneX;
   body.append('path').attr('d', d3.area().x((d, i) => x(i)).y0(640).y1(d => y(d)).curve(curve)(values)).attr('fill', ink.accent).attr('opacity', .2);
   body.append('path').attr('d', d3.line().x((d, i) => x(i)).y(d => y(d)).curve(curve)(values)).attr('fill', 'none').attr('stroke', ink.accent).attr('stroke-width', 7).attr('stroke-linejoin', 'round');

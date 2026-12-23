@@ -1,7 +1,7 @@
 import {C, F, text, span, clamp, glide, ease, POP, RISE} from '../../kit.js';
 import {shell, promptBar, skel, lerp} from './_scene.js';
 
-// Step 2, "timeline view": the keyword is typed, then a vertical timeline draws itself: a spine, five event nodes with cards that glide in
+// Step 2, "línea de tiempo": the keyword is typed, then a vertical timeline draws itself: a spine, five event nodes with cards that glide in
 // on the words "events that happen", and a gold playhead sweeps the whole line ("memorize exactly what happened"), lighting every node.
 // Times are seconds from the overlay's start; node i lands at nodeAt + i * nodeStep.
 export const meta = {duration: 7, live: true};
@@ -11,7 +11,7 @@ export const defaults = {num: '02', title: 'Timeline view', expandAt: .9, collap
 export function mount(el, props = defaults) {
   const T = {...defaults, ...props};
   return shell(el, T, (st, cg) => {
-    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'timeline view', at: T.typeAt, dur: .8, color: C.accent}]});
+    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'línea de tiempo', at: T.typeAt, dur: .8, color: C.accent}]});
     const X = 190, ys = T.labels.map((_, i) => 700 + i * 168), y0 = ys[0], y1 = ys.at(-1);
     cg.append('rect').attr('x', X - 4).attr('y', y0).attr('width', 8).attr('height', y1 - y0).attr('rx', 4).attr('fill', C.cream).attr('fill-opacity', .08);
     const spine = cg.append('rect').attr('x', X - 4).attr('width', 8).attr('rx', 4).attr('fill', C.cream).attr('fill-opacity', .55);

@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   let idx = 0; const marks = [], words = fl.lines.flatMap((line, i) => { const y = top + i * fl.pitch + cap, row = glyphs(g, line, sx + pad, y, fl.size, {by: 'word', color: DARK});
     return row.map(u => { const hot = accents.has(u.str.replace(/[^A-Z0-9]/g, '')); if (hot) { u.node.select('text').attr('fill', C.crimson); marks.push({b: brush(g, u.cx - u.w / 2 - 6, y + cap * .13, u.w + 12, cap * .15, {seed: idx + 2, bands: 3}), at: idx}); } return {u, at: idx++}; }); });
   const foot = txt(g, sx + pad, sy + sh - pad, props.foot, {size: 34 + 8 * k, font: F.italic, weight: 400, color: '#3a3e45', spacing: .01}); greek(g, sx + pad, sy + sh - pad - 100, sw * .42, 3, {seed: 3, color: DARK, opacity: .22});
-  const sg = g.append('g').attr('transform', `translate(${sx + sw - pad - 86} ${sy + sh - pad - 74}) rotate(-13)`), stp = stamp(sg.append('g'), 84, {ring: props.labels?.[1] || 'ON THE RECORD', word: 'NOTED', seed: 4});
+  const sg = g.append('g').attr('transform', `translate(${sx + sw - pad - 86} ${sy + sh - pad - 74}) rotate(-13)`), stp = stamp(sg.append('g'), 84, {ring: props.labels?.[1] || 'ON THE RECORD', word: 'ANOTADO', seed: 4});
   const corners = cornerLabels(st, props.labels), step = Math.min(.16, 2.2 / Math.max(1, idx)), done = .5 + idx * step;
   return {seek(t) {
     st.live(t); root.attr('transform', cardMove(st, t, {dur: meta.duration}));

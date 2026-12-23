@@ -22,7 +22,7 @@
       "src": "clips/layers_3d.mp4",
       "portrait": true,
       "description": "The shot tips back in 3D and comes apart into four labelled layers (room, title, you, captions), the camera swings round, then they slam shut into the flat frame.",
-      "usage": "{\"name\": \"layers_3d\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": [\"I DIDN'T\", \"EDIT THIS\"], \"caption\": [\"I didn't edit\", \"anything\"], \"labels\": [\"room\", \"title\", \"you\", \"captions\"], \"label\": \"/edit layers\"}}"
+      "usage": "{\"name\": \"layers_3d\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": [\"NO LO\", \"EDITÉ YO\"], \"caption\": [\"Yo no edité\", \"nada\"], \"labels\": [\"fondo\", \"título\", \"tú\", \"subtítulos\"], \"label\": \"/editar capas\"}}"
     },
     {
       "id": "sunset_rise",
@@ -31,7 +31,7 @@
       "src": "clips/sunset_rise.mp4",
       "portrait": true,
       "description": "The walls swing away and a huge sun rises behind her over the sea and mountains, birds cross, warm rim light on her hair, and an italic serif line writes in.",
-      "usage": "{\"name\": \"sunset_rise\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"lines\": [\"golden hour,\", \"on command.\"], \"label\": \"/edit sunset\"}}"
+      "usage": "{\"name\": \"sunset_rise\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"lines\": [\"atardecer,\", \"a pedido.\"], \"label\": \"/editar atardecer\"}}"
     },
     {
       "id": "scrapbook_cutout",
@@ -40,7 +40,7 @@
       "src": "clips/scrapbook_cutout.mp4",
       "portrait": true,
       "description": "Stop-motion paper collage: she becomes a white-edged paper cut-out, torn sheets, tape and ransom-note words land around her, then a sunburst and a paper crown.",
-      "usage": "{\"name\": \"scrapbook_cutout\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"first\": [\"one\", \"prompt.\"], \"second\": [\"that's\", \"it.\"], \"label\": \"/edit scrapbook\"}}"
+      "usage": "{\"name\": \"scrapbook_cutout\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"first\": [\"un\", \"pedido.\"], \"second\": [\"eso\", \"es todo.\"], \"label\": \"/editar collage\"}}"
     },
     {
       "id": "neon_storyboard",
@@ -49,7 +49,7 @@
       "src": "clips/neon_storyboard.mp4",
       "portrait": true,
       "description": "The room powers down and warm lines of light draw a storyboard around her: six shot frames, arrows and a glowing headline, with a rim light on her.",
-      "usage": "{\"name\": \"neon_storyboard\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"lines\": [\"STORYBOARD\", \"FIRST\"], \"label\": \"/edit neon\"}}"
+      "usage": "{\"name\": \"neon_storyboard\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"lines\": [\"STORYBOARD\", \"PRIMERO\"], \"label\": \"/editar neon\"}}"
     },
     {
       "id": "title_slice",
@@ -58,7 +58,7 @@
       "src": "clips/title_slice.mp4",
       "portrait": true,
       "description": "A big red title card slams in behind her, a blade cuts it in half and then in quarters, and a yellow card behind it reveals the next line.",
-      "usage": "{\"name\": \"title_slice\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"words\": [\"THE\", \"CRAZY\", \"PART\"], \"reveal\": \"IS NEXT\", \"label\": \"/edit slice\"}}"
+      "usage": "{\"name\": \"title_slice\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"words\": [\"LO MÁS\", \"LOCO\", \"VIENE\"], \"reveal\": \"AHORA\", \"label\": \"/editar corte\"}}"
     },
     {
       "id": "giant_city",
@@ -67,7 +67,7 @@
       "src": "clips/giant_city.mp4",
       "portrait": true,
       "description": "She towers over a miniature night city; the tower windows light up to spell a word (3-6 letters, A-Z, 0-9, !), with search lights, cars and a night grade on her.",
-      "usage": "{\"name\": \"giant_city\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EDIT\", \"label\": \"/edit city\"}}"
+      "usage": "{\"name\": \"giant_city\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EDITA\", \"label\": \"/editar ciudad\"}}"
     },
     {
       "id": "schedule_week",
@@ -76,7 +76,7 @@
       "src": "clips/schedule_week.mp4",
       "portrait": true,
       "description": "Her clips (cut from the shot itself) land in a Blotato week calendar, the header flips to \"Scheduled with Blotato\", and nine platform badges snap into a panel and get green checks. The platform marks are simple drawings, not the official logos.",
-      "usage": "{\"name\": \"schedule_week\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"This week\", \"headline\": \"Scheduled with\", \"brand\": \"Blotato\", \"pill\": \"Post once. Go everywhere.\", \"url\": \"my.blotato.com / calendar\", \"label\": \"/edit schedule\"}}"
+      "usage": "{\"name\": \"schedule_week\", \"at\": 0, \"seconds\": 3, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"Esta semana\", \"headline\": \"Programado con\", \"brand\": \"Blotato\", \"pill\": \"Publica una vez, en todas.\", \"url\": \"my.blotato.com / calendar\", \"label\": \"/editar agenda\"}}"
     },
     {
       "id": "claw_machine",
@@ -85,7 +85,7 @@
       "src": "clips/claw_machine.mp4",
       "portrait": true,
       "description": "The shot becomes a claw machine full of capsules: the claw hunts her head, grabs it at the first beat and lifts her, then slips. Option: word (the sign). Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"claw_machine\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"PICK ME\", \"label\": \"/edit claw\"}}"
+      "usage": "{\"name\": \"claw_machine\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"ELÍGEME\", \"label\": \"/editar garra\"}}"
     },
     {
       "id": "foil_inflate",
@@ -94,7 +94,7 @@
       "src": "clips/foil_inflate.mp4",
       "portrait": true,
       "description": "Limp foil balloon letters fill with air and pop to full size behind and in front of her, then foil confetti. Options: word1, word2. Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"foil_inflate\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"BIG\", \"word2\": \"FONT\", \"label\": \"/edit inflate\"}}"
+      "usage": "{\"name\": \"foil_inflate\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"LETRA\", \"word2\": \"GRANDE\", \"label\": \"/editar globos\"}}"
     },
     {
       "id": "gift_unbox",
@@ -103,7 +103,7 @@
       "src": "clips/gift_unbox.mp4",
       "portrait": true,
       "description": "A wrapped gift hops on a desk; the lid flies off, she springs out of it and the letters above her spin. Options: tag, word. Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"gift_unbox\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"tag\": \"OPEN ME\", \"word\": \"TA-DA!\", \"label\": \"/edit unbox\"}}"
+      "usage": "{\"name\": \"gift_unbox\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"tag\": \"ÁBREME\", \"word\": \"¡TARÁN!\", \"label\": \"/editar regalo\"}}"
     },
     {
       "id": "glass_shatter",
@@ -112,7 +112,7 @@
       "src": "clips/glass_shatter.mp4",
       "portrait": true,
       "description": "A thick glass sign cracks in front of her, bursts at the lens, hangs in the air, then rebuilds above her head. Options: line1, line2. Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"glass_shatter\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"NO\", \"line2\": \"LIMITS\", \"label\": \"/edit shatter\"}}"
+      "usage": "{\"name\": \"glass_shatter\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"SIN\", \"line2\": \"LÍMITES\", \"label\": \"/editar vidrio\"}}"
     },
     {
       "id": "block_castle",
@@ -121,7 +121,7 @@
       "src": "clips/block_castle.mp4",
       "portrait": true,
       "description": "Wooden toy blocks rain down and stack into a castle around her; the keystone slams in and the wall flips to words. Options: word1, word2. Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"block_castle\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"BUILT\", \"word2\": \"BY CLAUDE\", \"label\": \"/edit castle\"}}"
+      "usage": "{\"name\": \"block_castle\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"HECHO\", \"word2\": \"POR CLAUDE\", \"label\": \"/editar castillo\"}}"
     },
     {
       "id": "origami_flock",
@@ -130,7 +130,7 @@
       "src": "clips/origami_flock.mp4",
       "portrait": true,
       "description": "A paper sheet folds into a crane, a flock bursts out around her and folded paper words hang above. Options: word1, word2. Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"origami_flock\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"NO APPS.\", \"word2\": \"JUST FOLD.\", \"label\": \"/edit origami\"}}"
+      "usage": "{\"name\": \"origami_flock\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"SIN APPS.\", \"word2\": \"SOLO PAPEL.\", \"label\": \"/editar origami\"}}"
     },
     {
       "id": "domino_platforms",
@@ -139,7 +139,7 @@
       "src": "clips/domino_platforms.mp4",
       "portrait": true,
       "description": "One \"clip\" domino tips a ring of dominoes around her; nine platform tiles slam down and get check pins (Blotato). Options: number, word, clip. Real 3D objects in front of and behind her, with shadows on both.",
-      "usage": "{\"name\": \"domino_platforms\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"9\", \"word\": \"PLATFORMS\", \"clip\": \"1 CLIP\", \"label\": \"/edit domino\"}}"
+      "usage": "{\"name\": \"domino_platforms\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"9\", \"word\": \"REDES\", \"clip\": \"1 CLIP\", \"label\": \"/editar domino\"}}"
     },
     {
       "id": "myth_marker",
@@ -148,7 +148,7 @@
       "src": "clips/myth_marker.mp4",
       "portrait": true,
       "description": "A huge outlined MYTH behind her head gets a red marker slash; under her face the myth is struck out and the fact lands, its last word in red serif. Options: kicker, number, word, myth, fact, accent. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"myth_marker\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"MYTH\", \"myth\": \"You need a big audience.\", \"fact\": \"Trust beats\", \"accent\": \"reach.\", \"label\": \"/edit myth-marker\"}}"
+      "usage": "{\"name\": \"myth_marker\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"MITO\", \"myth\": \"Necesitas mucha audiencia.\", \"fact\": \"La confianza gana al\", \"accent\": \"alcance.\", \"label\": \"/editar mito\"}}"
     },
     {
       "id": "roadmap_metro",
@@ -157,7 +157,7 @@
       "src": "clips/roadmap_metro.mp4",
       "portrait": true,
       "description": "A ROAD TO 10K headline slams in above her head and a purple line drops down her side into a white transit panel under her face; the track draws on, four stops pop in with their labels and the \"you are here\" stop pulses. Options: kicker, year, count, road, goal, start, stop1-stop4, label1-label4. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"roadmap_metro\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"goal\": \"50K\", \"stop3\": \"20K\", \"label2\": \"FOUND MY NICHE\", \"label\": \"/edit roadmap-metro\"}}"
+      "usage": "{\"name\": \"roadmap_metro\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"goal\": \"50K\", \"stop3\": \"20K\", \"label2\": \"HALLÉ MI TEMA\", \"label\": \"/editar camino\"}}"
     },
     {
       "id": "proof_glass",
@@ -166,7 +166,7 @@
       "src": "clips/proof_glass.mp4",
       "portrait": true,
       "description": "A huge green +212% counts up from 0 behind her head; under her face a dark glass panel unfolds, a reach figure counts up, a sparkline draws on and a \"vs last month\" chip pops in. Options: kicker, prefix, number, suffix, metric, chip, reach, unit. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"proof_glass\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"340\", \"reach\": \"2.4\", \"metric\": \"PROFILE VISITS\", \"label\": \"/edit proof-glass\"}}"
+      "usage": "{\"name\": \"proof_glass\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"340\", \"reach\": \"2.4\", \"metric\": \"VISITAS AL PERFIL\", \"label\": \"/editar resultados\"}}"
     },
     {
       "id": "do_dont_cards",
@@ -175,7 +175,7 @@
       "src": "clips/do_dont_cards.mp4",
       "portrait": true,
       "description": "A solid DO and an outlined DON'T slam in behind her head and a marker strikes through DON'T; under her face two taped index cards fly up, the handwritten rules write on and the don'ts get crossed out. Options: kicker, tag, do, dont, do1, do2, dont1, dont2. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"do_dont_cards\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"kicker\": \"HOOK RULES\", \"do1\": \"Start mid-action\", \"dont1\": \"Say hi first\", \"label\": \"/edit do-dont-cards\"}}"
+      "usage": "{\"name\": \"do_dont_cards\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"kicker\": \"REGLAS DEL GANCHO\", \"do1\": \"Empieza en acción\", \"dont1\": \"Saludar primero\", \"label\": \"/editar si-y-no\"}}"
     },
     {
       "id": "launch_shipping",
@@ -184,7 +184,7 @@
       "src": "clips/launch_shipping.mp4",
       "portrait": true,
       "description": "Orange rays burst and turn behind her head while the product name slams in letter by letter; a shipping label slides in across her chest, PRIORITY 01 pops, NOW SHIPPING rises, \"finally.\" springs in and the barcode prints. Options: kicker, tag, name, priority, number, shipto, headline, accent, weight, code, date. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"launch_shipping\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"name\": \"STUDIO KIT\", \"headline\": \"OUT TODAY\", \"accent\": \"at last.\", \"label\": \"/edit launch-shipping\"}}"
+      "usage": "{\"name\": \"launch_shipping\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"name\": \"KIT DE ESTUDIO\", \"headline\": \"SALE HOY\", \"accent\": \"por fin.\", \"label\": \"/editar lanzamiento\"}}"
     },
     {
       "id": "podcast_wave",
@@ -193,7 +193,7 @@
       "src": "clips/podcast_wave.mp4",
       "portrait": true,
       "description": "A teal waveform draws across and pulses behind her head under a big condensed SLOW HOURS with an ON AIR line typing on; under her face a glass player opens, the play button spins in, the episode line rises and the progress bar runs while the time counts up. Options: live, show, episode, title, meta, line, accent, now, left. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"podcast_wave\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"LATE NIGHTS\", \"line\": \"Why sleep is a\", \"accent\": \"strategy\", \"label\": \"/edit podcast-wave\"}}"
+      "usage": "{\"name\": \"podcast_wave\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"SIN SUEÑO\", \"line\": \"Dormir bien es\", \"accent\": \"estrategia\", \"label\": \"/editar podcast\"}}"
     },
     {
       "id": "hot_take_fire",
@@ -202,7 +202,7 @@
       "src": "clips/hot_take_fire.mp4",
       "portrait": true,
       "description": "HOT TAKE slams in tilted, in a fire gradient, behind her head with a shake, a temperature counts up and a thermometer fills; under her face the take rises with its key word flaring orange and a 10-segment heat meter lights up. Options: kicker, degrees, title, line, accent, rest, sub, score, max. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"hot_take_fire\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"HOT TAKE\", \"line\": \"Posting daily is\", \"accent\": \"burning\", \"rest\": \"you out.\", \"score\": \"8\", \"label\": \"/edit hot-take-fire\"}}"
+      "usage": "{\"name\": \"hot_take_fire\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"POLÉMICA\", \"line\": \"Publicar a diario te\", \"accent\": \"quema\", \"rest\": \"la energía.\", \"score\": \"8\", \"label\": \"/editar polemica\"}}"
     },
     {
       "id": "cheat_sheet_chalk",
@@ -211,7 +211,7 @@
       "src": "clips/cheat_sheet_chalk.mp4",
       "portrait": true,
       "description": "A chalky CHEAT SHEET slams in behind her head and gets a pink chalk double underline; under her face a wood-framed chalkboard flies up, its grid draws on, six handwritten values are chalked in one by one and one gets a pink circle. Options: topic, save, count, word1, word2, value1-value6, label1-label6, circle (1-6). Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"cheat_sheet_chalk\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"topic\": \"AUDIO\", \"value1\": \"-12 dB\", \"label1\": \"PEAK LEVEL\", \"circle\": \"1\", \"label\": \"/edit cheat-sheet-chalk\"}}"
+      "usage": "{\"name\": \"cheat_sheet_chalk\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"topic\": \"AUDIO\", \"value1\": \"-12 dB\", \"label1\": \"NIVEL MÁXIMO\", \"circle\": \"1\", \"label\": \"/editar pizarra\"}}"
     },
     {
       "id": "series_part_rail",
@@ -220,7 +220,7 @@
       "src": "clips/series_part_rail.mp4",
       "portrait": true,
       "description": "A big PART slams in behind her head and a violet serif \"two\" swings up over a drawn swoosh; under her face a row of episode chips pops up (watched ones ticked, the current one pulsing), NOW PLAYING types on, the title rises and a series bar fills. Options: series, kind, of, part, number, current, total (1-8), ep, playing, title, accent. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"series_part_rail\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"three\", \"current\": \"3\", \"title\": \"The day we\", \"accent\": \"launched.\", \"label\": \"/edit series-part-rail\"}}"
+      "usage": "{\"name\": \"series_part_rail\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"tres\", \"current\": \"3\", \"title\": \"El día que\", \"accent\": \"lanzamos.\", \"label\": \"/editar serie\"}}"
     },
     {
       "id": "gauge_dial",
@@ -229,7 +229,7 @@
       "src": "clips/gauge_dial.mp4",
       "portrait": true,
       "description": "THEY STAYED slams in behind her head, a neon-red speedometer arc draws over her head, its needle overshoots and settles; under her face a glowing percentage counts up beside the line and a note types on. Options: kicker, scope, title, value, unit, max, line, accent, note. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"gauge_dial\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"THEY CLICKED\", \"value\": \"64\", \"line\": \"of viewers tapped\", \"accent\": \"the link.\", \"label\": \"/edit gauge-dial\"}}"
+      "usage": "{\"name\": \"gauge_dial\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"HICIERON CLIC\", \"value\": \"64\", \"line\": \"de la gente tocó\", \"accent\": \"el enlace.\", \"label\": \"/editar medidor\"}}"
     },
     {
       "id": "chapter_cinema",
@@ -238,7 +238,7 @@
       "src": "clips/chapter_cinema.mp4",
       "portrait": true,
       "description": "The room gets a teal-and-amber film grade and \"The Quiet Part\" rises in big serif behind her head under an amber CHAPTER THREE kicker; under her face a dark panel unfolds into a five-part chapter scrubber whose current part fills amber. Options: kicker, title1, accent, title2, tag1, tag2, status, time, ch1-ch5, current (1-5). Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"chapter_cinema\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"kicker\": \"CHAPTER TWO\", \"accent\": \"Hard\", \"ch2\": \"The hard part\", \"current\": \"2\", \"label\": \"/edit chapter-cinema\"}}"
+      "usage": "{\"name\": \"chapter_cinema\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"kicker\": \"CAPÍTULO DOS\", \"title1\": \"Lo\", \"accent\": \"Más\", \"title2\": \"Difícil\", \"ch2\": \"Lo difícil\", \"current\": \"2\", \"label\": \"/editar capitulo\"}}"
     },
     {
       "id": "poll_glass",
@@ -247,7 +247,7 @@
       "src": "clips/poll_glass.mp4",
       "portrait": true,
       "description": "The question RESULT FIRST or STORY? slams in behind her head with a pink serif \"or\"; under her face a frosted results panel pops up, two bars race, the winner's percentage counts up and gets a check. Options: kicker, votes, line1, or, line2, header, status, option1, pct1, option2, pct2 (option1 is the winner). Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"poll_glass\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"SHORT VIDEO\", \"line2\": \"LONG VIDEO?\", \"option1\": \"Short video\", \"pct1\": \"74\", \"option2\": \"Long video\", \"pct2\": \"26\", \"label\": \"/edit poll-glass\"}}"
+      "usage": "{\"name\": \"poll_glass\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"¿VIDEO CORTO\", \"line2\": \"LARGO?\", \"option1\": \"Video corto\", \"pct1\": \"74\", \"option2\": \"Video largo\", \"pct2\": \"26\", \"label\": \"/editar encuesta\"}}"
     },
     {
       "id": "unpopular_acid",
@@ -256,7 +256,7 @@
       "src": "clips/unpopular_acid.mp4",
       "portrait": true,
       "description": "The room drains to grey, a solid acid-lime UNPOPULAR and an outlined OPINION slam in behind her head with a jolt; under her face the take rises, its last word springs in lime with a hand-drawn scribble and a sign-off types on. Options: kicker, number, tag, word1, word2, line, accent, signoff. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"unpopular_acid\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line\": \"Hashtags are\", \"accent\": \"pointless.\", \"signoff\": \"FIGHT ME IN THE COMMENTS\", \"label\": \"/edit unpopular-acid\"}}"
+      "usage": "{\"name\": \"unpopular_acid\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line\": \"Los hashtags no\", \"accent\": \"sirven.\", \"signoff\": \"DISCUTAMOS EN LOS COMENTARIOS\", \"label\": \"/editar impopular\"}}"
     },
     {
       "id": "live_onair",
@@ -265,7 +265,7 @@
       "src": "clips/live_onair.mp4",
       "portrait": true,
       "description": "A wall-mounted ON AIR lightbox swings in behind her head, flickers on and spills red light into the room; under her face a broadcast chyron slides up with a blinking LIVE tab, the schedule types on, the title rises and a ticker crawls. Options: studio, cam, rec, sign, tab, when, title, accent, tick1-tick5. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"live_onair\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"when\": \"FRIDAY · 6 PM · 30 MIN\", \"title\": \"Your questions,\", \"accent\": \"answered.\", \"label\": \"/edit live-onair\"}}"
+      "usage": "{\"name\": \"live_onair\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"when\": \"VIERNES · 6 PM · 30 MIN\", \"title\": \"Tus preguntas,\", \"accent\": \"respondidas.\", \"label\": \"/editar en-vivo\"}}"
     },
     {
       "id": "pros_cons_split",
@@ -274,7 +274,7 @@
       "src": "clips/pros_cons_split.mp4",
       "portrait": true,
       "description": "WORKING FROM slams in behind her head, a serif \"home\" springs in and a giant + and − spin in from the sides; under her face a frosted two-column ledger opens, pro and con rows slide in with popping icons and the counts tick up. Options: kicker, tag, title, accent, pros, cons, pro1-pro3, con1-con3 (empty items are left out). Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"pros_cons_split\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"LIVING IN THE\", \"accent\": \"city\", \"pro1\": \"Everything nearby\", \"con1\": \"Noise at night\", \"label\": \"/edit pros-cons-split\"}}"
+      "usage": "{\"name\": \"pros_cons_split\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"VIVIR EN LA\", \"accent\": \"ciudad\", \"pro1\": \"Todo está cerca\", \"con1\": \"Ruido de noche\", \"label\": \"/editar pros-y-contras\"}}"
     },
     {
       "id": "checklist_notebook",
@@ -283,7 +283,7 @@
       "src": "clips/checklist_notebook.mp4",
       "portrait": true,
       "description": "BEFORE YOU HIT slams in behind her head and a lime serif \"post.\" springs up; under her face a torn ruled notebook sheet flies up, marker boxes pop, three handwritten items get ticked and the last gets a lime highlight, \"3 / 4 DONE\" types on. Options: kicker, count, line, word, item1-item4, date, done. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"checklist_notebook\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line\": \"BEFORE YOU HIT\", \"word\": \"send.\", \"item4\": \"Proofread twice\", \"label\": \"/edit checklist-notebook\"}}"
+      "usage": "{\"name\": \"checklist_notebook\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line\": \"ANTES DE DAR A\", \"word\": \"enviar.\", \"item4\": \"Leerlo dos veces\", \"label\": \"/editar lista\"}}"
     },
     {
       "id": "newsletter_airmail",
@@ -292,7 +292,7 @@
       "src": "clips/newsletter_airmail.mp4",
       "portrait": true,
       "description": "A huge SUNDAY rises behind her head and a sage serif \"letters\" writes on; under her face an airmail envelope flies up, the subject line rises word by word, address lines type on, a perforated \"52\" stamp slams on and a postmark draws over it. Options: kicker, issue, word, accent, to, title, when, stamp, stampLabel. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"newsletter_airmail\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"FRIDAY\", \"title\": \"Three things I tried\", \"label\": \"/edit newsletter-airmail\"}}"
+      "usage": "{\"name\": \"newsletter_airmail\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"CARTAS\", \"accent\": \"del viernes\", \"title\": \"Tres cosas que probé\", \"label\": \"/editar boletin\"}}"
     },
     {
       "id": "routine_sunpath",
@@ -301,7 +301,7 @@
       "src": "clips/routine_sunpath.mp4",
       "portrait": true,
       "description": "SLOW slams in and an orange serif \"mornings\" springs up behind her head; a dotted sun path draws an arc over her head with four times while a glowing sun climbs; under her face a warm glass lane opens with four timed steps and the current one pops out as an orange NOW card. Options: kicker1-3, word, accent, arc1-arc4, time1-time4, step1-step4, now. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"routine_sunpath\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"CALM\", \"accent\": \"evenings\", \"step3\": \"Phone in a drawer\", \"label\": \"/edit routine-sunpath\"}}"
+      "usage": "{\"name\": \"routine_sunpath\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"CALMA\", \"accent\": \"en casa\", \"step3\": \"Teléfono en un cajón\", \"label\": \"/editar rutina\"}}"
     },
     {
       "id": "stop_doing_tape",
@@ -310,7 +310,7 @@
       "src": "clips/stop_doing_tape.mp4",
       "portrait": true,
       "description": "A yellow caution tape and a hazard band snap across behind her head from opposite sides and shake the frame; under her face the habit lands in big quotes, first words in yellow serif, over a crawling hazard bar. Options: tape, kicker, note, sub, quote, rest. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"stop_doing_tape\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"tape\": \"QUIT SCROLLING\", \"sub\": \"STOP ENDING WITH\", \"quote\": \"Like and subscribe,\", \"rest\": \"ok…\", \"label\": \"/edit stop-doing-tape\"}}"
+      "usage": "{\"name\": \"stop_doing_tape\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"tape\": \"DEJA DE HACER ESTO\", \"sub\": \"NO TERMINES CON\", \"quote\": \"Dale like y\", \"rest\": \"sígueme…\", \"label\": \"/editar basta\"}}"
     },
     {
       "id": "streak_grid",
@@ -319,7 +319,7 @@
       "src": "clips/streak_grid.mp4",
       "portrait": true,
       "description": "DAY slams in behind her head while the number counts up in a magenta gradient and a serif \"/100\" swings in; under her face a glass panel opens and a 100-cell grid lights up to today's cell, which pops with a pulsing ring, and the days left count down. Options: kicker, note, word, day, total, started, today, left. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"streak_grid\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"day\": \"128\", \"total\": \"365\", \"started\": \"STARTED 1 JAN\", \"label\": \"/edit streak-grid\"}}"
+      "usage": "{\"name\": \"streak_grid\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"VAN\", \"day\": \"128\", \"total\": \"365\", \"started\": \"DESDE EL 1 ENE\", \"label\": \"/editar racha\"}}"
     },
     {
       "id": "top_3_podium",
@@ -328,7 +328,7 @@
       "src": "clips/top_3_podium.mp4",
       "portrait": true,
       "description": "Under a violet stage light THE TOP slams in behind her head and a gradient \"3\" springs in; under her face a 2-1-3 podium rises step by step, ranks pop, labels rise, each stat counts up and a flare sweeps the winning step. Options: kicker, sub, title, num, first, second, third, stat1-stat3, statLabel, unit. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"top_3_podium\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"THE TOP\", \"num\": \"5\", \"first\": \"A bold claim\", \"stat1\": \"12.4\", \"label\": \"/edit top-3-podium\"}}"
+      "usage": "{\"name\": \"top_3_podium\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"EL TOP\", \"num\": \"3\", \"first\": \"Una frase audaz\", \"stat1\": \"12.4\", \"label\": \"/editar top-3\"}}"
     },
     {
       "id": "toolkit_dock",
@@ -337,7 +337,7 @@
       "src": "clips/toolkit_dock.mp4",
       "portrait": true,
       "description": "MY EDIT slams in behind her head and a glowing blue serif \"stack\" springs in; under her face a frosted dock opens and five app tiles pop in with drawn glyphs and typed labels, the middle one pulsing as the favourite. Options: kicker, count, title, accent, app1-app5. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"toolkit_dock\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"MY EDIT\", \"accent\": \"kit\", \"app3\": \"SUBTITLES\", \"label\": \"/edit toolkit-dock\"}}"
+      "usage": "{\"name\": \"toolkit_dock\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"MI KIT DE\", \"accent\": \"edición\", \"app3\": \"SUBTÍTULOS\", \"label\": \"/editar herramientas\"}}"
     },
     {
       "id": "notes_app_phone",
@@ -346,7 +346,7 @@
       "src": "clips/notes_app_phone.mp4",
       "portrait": true,
       "description": "A phone note springs up into a big white page behind her head and its title types on with a blinking cursor, the second word in yellow serif; under her face a checklist card drops in and three rows get yellow ticks drawn on. Options: app, stamp, title, accent, item1-item3, date1-date3. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"notes_app_phone\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"Stop\", \"accent\": \"overthinking\", \"item1\": \"Fancy gear\", \"label\": \"/edit notes-app-phone\"}}"
+      "usage": "{\"name\": \"notes_app_phone\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"Deja de\", \"accent\": \"pensarlo\", \"item1\": \"El equipo caro\", \"label\": \"/editar notas\"}}"
     },
     {
       "id": "bts_film",
@@ -355,7 +355,7 @@
       "src": "clips/bts_film.mp4",
       "portrait": true,
       "description": "Two film strips swing in down both sides and roll while a huge UNCUT flickers on above her head like a projector; under her face a clapperboard slate drops in, its stick claps with a shake and the take counts up. Options: kicker, day, word, roll, prodLabel, prod, prodAccent, note, sceneLabel, scene, takeLabel, take. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"bts_film\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"UNCUT\", \"prod\": \"Morning\", \"prodAccent\": \"Talks\", \"take\": \"07\", \"label\": \"/edit bts-film\"}}"
+      "usage": "{\"name\": \"bts_film\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"CRUDO\", \"prod\": \"Charlas\", \"prodAccent\": \"de hoy\", \"take\": \"07\", \"label\": \"/editar detras-de-camaras\"}}"
     },
     {
       "id": "secret_redacted",
@@ -364,7 +364,7 @@
       "src": "clips/secret_redacted.mp4",
       "portrait": true,
       "description": "A dark declassified file: the file line types on, EYES ONLY stamps in, a black redaction bar drops with a shake behind her head; under her face a black cover peels off the answer, which rises word by word with its last words in gold serif. Options: file, tag, word, hidden, rest, sub, answer, accent. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"secret_redacted\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"rest\": \"NOBODY TALKS ABOUT\", \"answer\": \"It's your\", \"accent\": \"first second.\", \"label\": \"/edit secret-redacted\"}}"
+      "usage": "{\"name\": \"secret_redacted\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"rest\": \"QUE NADIE CUENTA\", \"answer\": \"Es tu\", \"accent\": \"primer segundo.\", \"label\": \"/editar secreto\"}}"
     },
     {
       "id": "hook_bigtype",
@@ -373,7 +373,7 @@
       "src": "clips/hook_bigtype.mp4",
       "portrait": true,
       "description": "A two-line headline (NOBODY / TELLS YOU) slams in letter by letter behind her head with a typed kicker; under her face the setup line rises word by word and the payoff lands, its last words in pink serif with a hand-drawn underline and a timing bar. Options: kicker, sub, line1, line2, setup, payoff, accent, note. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"hook_bigtype\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"NOBODY\", \"line2\": \"TELLS YOU\", \"accent\": \"first second.\", \"label\": \"/edit hook-bigtype\"}}"
+      "usage": "{\"name\": \"hook_bigtype\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"NADIE\", \"line2\": \"TE LO DICE\", \"accent\": \"primer segundo.\", \"label\": \"/editar gancho\"}}"
     },
     {
       "id": "steps_numeral",
@@ -382,7 +382,7 @@
       "src": "clips/steps_numeral.mp4",
       "portrait": true,
       "description": "A giant tangerine 3 drops in behind her shoulder while HOOK THAT HOLDS slams in beside it and gets an underline; under her face three glass step rows swing in from alternate sides, number chips spin in, times type on and a spine draws down them. Options: number, kicker, title1, title2, step1-step3, time1-time3. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"steps_numeral\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"3\", \"title1\": \"HOOK THAT\", \"title2\": \"HOLDS\", \"step1\": \"Say the result first\", \"label\": \"/edit steps-numeral\"}}"
+      "usage": "{\"name\": \"steps_numeral\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"3\", \"title1\": \"GANCHO\", \"title2\": \"QUE ATRAPA\", \"step1\": \"Di primero el resultado\", \"label\": \"/editar pasos\"}}"
     },
     {
       "id": "coming_soon_splitflap",
@@ -391,7 +391,7 @@
       "src": "clips/coming_soon_splitflap.mp4",
       "portrait": true,
       "description": "ALMOST slams in behind her head in cyan-lit type that flickers like a sign and a serif \"here.\" springs onto it; under her face a black split-flap board opens, flaps fall into place, digits spin down to the countdown and the seconds tick. Options: kicker, sub, word, accent, days, hours, mins, secs, daysLabel, hoursLabel, minsLabel, secsLabel. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"coming_soon_splitflap\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"ALMOST\", \"accent\": \"here.\", \"days\": \"03\", \"hours\": \"14\", \"label\": \"/edit coming-soon-splitflap\"}}"
+      "usage": "{\"name\": \"coming_soon_splitflap\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"FALTA\", \"accent\": \"poco.\", \"days\": \"03\", \"hours\": \"14\", \"label\": \"/editar muy-pronto\"}}"
     },
     {
       "id": "milestone_chrome",
@@ -400,7 +400,7 @@
       "src": "clips/milestone_chrome.mp4",
       "portrait": true,
       "description": "A ray burst spins open behind her head and a chrome 100K counts up inside it, pops and catches a glint; under her face a brushed-steel plaque bounces down, rivets pop, the full number counts up, a gold track fills past four ticks and a gold serif \"of you.\" springs in. Options: kicker, sub, number, unit, since, full, accent, tick1-tick4. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"milestone_chrome\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"100\", \"unit\": \"K\", \"full\": \"100,000\", \"kicker\": \"FOLLOWERS\", \"label\": \"/edit milestone-chrome\"}}"
+      "usage": "{\"name\": \"milestone_chrome\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"number\": \"100\", \"unit\": \"K\", \"full\": \"100,000\", \"kicker\": \"SEGUIDORES\", \"label\": \"/editar meta\"}}"
     },
     {
       "id": "collab_venn",
@@ -409,7 +409,7 @@
       "src": "clips/collab_venn.mp4",
       "portrait": true,
       "description": "Two cobalt circles slide in from both sides and lock into a Venn behind her while YOU × BRAND whips in above her head; under her face a glass card rises out of a blur, its mark draws on, the brand name rises and a signature writes itself in. Options: kicker, sub, creator, brand, detail, signature, signed. Built in HTML and SVG behind her head and under her face; every piece enters with overshoot.",
-      "usage": "{\"name\": \"collab_venn\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"creator\": \"YOU\", \"brand\": \"BRAND\", \"signature\": \"You\", \"detail\": \"6 PIECES · DEC 14\", \"label\": \"/edit collab-venn\"}}"
+      "usage": "{\"name\": \"collab_venn\", \"at\": 0, \"seconds\": 3.4, \"where\": \"all\", \"amount\": 1, \"props\": {\"creator\": \"TÚ\", \"brand\": \"MARCA\", \"signature\": \"Tú\", \"detail\": \"6 PIEZAS · 14 DIC\", \"label\": \"/editar colaboracion\"}}"
     },
     {
       "id": "inbox_bury",
@@ -418,7 +418,7 @@
       "src": "clips/inbox_bury.mp4",
       "portrait": true,
       "description": "Toy chat bubbles rain down with real physics and bury the person to the chin; \"can you edit this?\" thuds onto the head, a gust blows everything away on the hit and a calm \"Done.\" bubble with a check lands on the head. Options: ask, pile, chatter (split with |), done. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"inbox_bury\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"ask\": \"can you edit this?\", \"done\": \"Done.\", \"label\": \"/edit inbox\"}}"
+      "usage": "{\"name\": \"inbox_bury\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"ask\": \"¿puedes/editar esto?\", \"done\": \"Listo.\", \"label\": \"/editar mensajes\"}}"
     },
     {
       "id": "voice_wall",
@@ -427,7 +427,7 @@
       "src": "clips/voice_wall.mp4",
       "portrait": true,
       "description": "The room behind the person becomes a wall of soft blocks rippling out from the mouth like a voice meter (a speech-like rhythm, not the real sound); \"SAY IT\" punches out in relief, then the wall flips colour and \"LOUD\" stands out. Options: line1, line2, line3. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"voice_wall\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"SAY\", \"line2\": \"IT\", \"line3\": \"LOUD\", \"label\": \"/edit voice\"}}"
+      "usage": "{\"name\": \"voice_wall\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"DILO\", \"line2\": \"BIEN\", \"line3\": \"FUERTE\", \"label\": \"/editar voz\"}}"
     },
     {
       "id": "keys_spell",
@@ -436,7 +436,7 @@
       "src": "clips/keys_spell.mp4",
       "portrait": true,
       "description": "Studio paper rolls down, a chunky keyboard plays itself, every keycap blasts off on the hit and the line flies round the person and slams in as two rows of big caps behind the head. Options: word1, word2 (up to 4 letters each). Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"keys_spell\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"JUST\", \"word2\": \"TYPE\", \"label\": \"/edit keys\"}}"
+      "usage": "{\"name\": \"keys_spell\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word1\": \"SOLO\", \"word2\": \"PIDE\", \"label\": \"/editar teclas\"}}"
     },
     {
       "id": "windows_snap",
@@ -445,7 +445,7 @@
       "src": "clips/windows_snap.mp4",
       "portrait": true,
       "description": "A desktop opens behind the person and messy app windows pile up; on the click they snap into a grid that becomes one poster, a colour wave flips them and a \"reel_done\" window playing this very shot pops up. Options: line1, line2, done, names (split with |). Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"windows_snap\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"JUST ONE\", \"line2\": \"PROMPT.\", \"label\": \"/edit windows\"}}"
+      "usage": "{\"name\": \"windows_snap\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"SOLO UN\", \"line2\": \"PEDIDO.\", \"label\": \"/editar ventanas\"}}"
     },
     {
       "id": "focus_lens",
@@ -454,7 +454,7 @@
       "src": "clips/focus_lens.mp4",
       "portrait": true,
       "description": "A lens hunts for focus: a focus ring with a distance scale turns at the foot of the frame, the iris blades snap shut and fire open, then black-and-white copies of the person fan out on a yellow wall under a heavy word. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"focus_lens\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"IN FOCUS\", \"label\": \"/edit focus\"}}"
+      "usage": "{\"name\": \"focus_lens\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EN FOCO\", \"label\": \"/editar enfoque\"}}"
     },
     {
       "id": "route_map",
@@ -463,7 +463,7 @@
       "src": "clips/route_map.mp4",
       "portrait": true,
       "description": "The room becomes a miniature town: turf tiles flip up, trees and houses pop up, a route draws itself round the person, a map pin drops beside the head and signposts and a tag spring up. Options: word, sign1, sign2, tag. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"route_map\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"YOU ARE HERE\", \"sign1\": \"idea\", \"sign2\": \"edit\", \"tag\": \"posted\", \"label\": \"/edit route\"}}"
+      "usage": "{\"name\": \"route_map\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"ESTÁS AQUÍ\", \"sign1\": \"idea\", \"sign2\": \"edición\", \"tag\": \"publicado\", \"label\": \"/editar ruta\"}}"
     },
     {
       "id": "relay_slab",
@@ -472,7 +472,7 @@
       "src": "clips/relay_slab.mp4",
       "portrait": true,
       "description": "Planks turn in like a blind; a slab above the head flips like a split-flap sign (comment, DM, post with the live picture, then \"SCHEDULED with Blotato\") while light pulses run along a cable looped round the person. Options: step1, step2, step3, done, by. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"relay_slab\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"step1\": \"comment\", \"step2\": \"DM\", \"step3\": \"post\", \"done\": \"SCHEDULED\", \"by\": \"with Blotato\", \"label\": \"/edit relay\"}}"
+      "usage": "{\"name\": \"relay_slab\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"step1\": \"comentario\", \"step2\": \"DM\", \"step3\": \"post\", \"done\": \"PROGRAMADO\", \"by\": \"con Blotato\", \"label\": \"/editar relevo\"}}"
     },
     {
       "id": "marble_statue",
@@ -481,7 +481,7 @@
       "src": "clips/marble_statue.mp4",
       "portrait": true,
       "description": "Stone climbs up the person with a burning edge as the room burns away into a sunlit colonnade with a carved frieze; the person becomes a living marble statue, then gold-filled cracks spread and the letters gild. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"marble_statue\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"SET IN STONE\", \"label\": \"/edit marble\"}}"
+      "usage": "{\"name\": \"marble_statue\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"EN PIEDRA\", \"label\": \"/editar estatua\"}}"
     },
     {
       "id": "popart_print",
@@ -490,7 +490,7 @@
       "src": "clips/popart_print.mp4",
       "portrait": true,
       "description": "A silk-screen print pulled colour by colour by a real squeegee; a comic burst with the words pops behind the head, the palette swaps, then the print multiplies into framed panels, 2x2 then 3x3. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"popart_print\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"ONE PROMPT!\", \"label\": \"/edit popart\"}}"
+      "usage": "{\"name\": \"popart_print\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"¡UN PEDIDO!\", \"label\": \"/editar popart\"}}"
     },
     {
       "id": "mosaic_flood",
@@ -499,7 +499,7 @@
       "src": "clips/mosaic_flood.mp4",
       "portrait": true,
       "description": "The shot breaks into thousands of real 3D tiles laid in rings that flip to stone, glass and gold; the words slam down in raised glass tiles, then clear water floods over it with caustics and drifting petals. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"mosaic_flood\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"BIT BY BIT\", \"label\": \"/edit mosaic\"}}"
+      "usage": "{\"name\": \"mosaic_flood\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"POCO A POCO\", \"label\": \"/editar mosaico\"}}"
     },
     {
       "id": "woodblock_print",
@@ -508,7 +508,7 @@
       "src": "clips/woodblock_print.mp4",
       "portrait": true,
       "description": "The shot becomes a carved wooden block that a roller inks; paper swings down and lands as the print, colour blocks go on one by one and a seal stamps, then the print opens into paper layers and leaves blow out. Options: line1, line2, seal. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"woodblock_print\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"FRESH OFF\", \"line2\": \"THE BLOCK\", \"seal\": \"EDIT\", \"label\": \"/edit woodblock\"}}"
+      "usage": "{\"name\": \"woodblock_print\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"line1\": \"RECIÉN\", \"line2\": \"IMPRESO\", \"seal\": \"EDITA\", \"label\": \"/editar grabado\"}}"
     },
     {
       "id": "oil_portrait",
@@ -517,7 +517,7 @@
       "src": "clips/oil_portrait.mp4",
       "portrait": true,
       "description": "A sketch, then big, mid and fine oil strokes from the live picture; the camera pulls back to a gilded frame on a damask wall with a picture light, velvet rope and brass plate, then the portrait grows out of the frame. Options: title, subtitle. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"oil_portrait\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"UNTITLED\", \"subtitle\": \"OIL ON PROMPT\", \"label\": \"/edit oilpaint\"}}"
+      "usage": "{\"name\": \"oil_portrait\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"title\": \"SIN TÍTULO\", \"subtitle\": \"ÓLEO SOBRE PROMPT\", \"label\": \"/editar oleo\"}}"
     },
     {
       "id": "stained_glass",
@@ -526,7 +526,7 @@
       "src": "clips/stained_glass.mp4",
       "portrait": true,
       "description": "A stone arch closes around the shot, lead lines grow and panes turn to glass (the person cut along their own shapes, the room a sunburst); the sun rises behind on the hit with coloured light on the wall, and glass butterflies fly out. Option: word. Real 3D, drawn around the person (about 1 s a frame on a GPU).",
-      "usage": "{\"name\": \"stained_glass\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"LIGHT IT UP\", \"label\": \"/edit stainedglass\"}}"
+      "usage": "{\"name\": \"stained_glass\", \"at\": 0, \"seconds\": 3.7, \"where\": \"all\", \"amount\": 1, \"props\": {\"word\": \"QUE BRILLE\", \"label\": \"/editar vitral\"}}"
     }
   ]
 }

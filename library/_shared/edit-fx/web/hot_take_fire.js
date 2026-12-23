@@ -21,7 +21,7 @@
   StageWeb.define("hot_take_fire", {
     duration: 3.4,
     frontTop: 1226,
-    css: "#title .ch{background:linear-gradient(180deg,#FFF6C9 0%,#FFC23A 36%,#FF6A1F 70%,#E2261B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}",
+    css: "#title .ch{padding-top:.25em;margin-top:-.25em;background:linear-gradient(180deg,#FFF6C9 0%,#FFC23A 36%,#FF6A1F 70%,#E2261B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}",
     defaults: { kicker: "TEMPERATURE CHECK", degrees: "98", title: "HOT TAKE", line: "Trending audio is", accent: "killing", rest: "your reach.", sub: "HEAT", score: "9", max: "10" },
     grade: () => `<div class="full" style="background:linear-gradient(180deg,rgba(40,12,4,.62) 0%,rgba(40,12,4,.25) 24%,rgba(0,0,0,0) 36%)"></div><div class="full low"></div>
 <div class="full" style="background:radial-gradient(700px 480px at 540px 380px,rgba(255,110,30,.36),transparent 70%);mix-blend-mode:screen"></div>`,

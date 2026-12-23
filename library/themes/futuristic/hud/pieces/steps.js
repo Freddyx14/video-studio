@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   defs.append('clipPath').attr('id', id + '-num').append('rect').attr('x', 20).attr('y', 30).attr('width', 220).attr('height', 124);
   const reel = g.append('g').attr('clip-path', `url(#${id}-num)`), digit = v => text(reel, 36, 0, pad(v), {size: 124, font: F.display, weight: 900, color: C.cyan, spacing: '0'}), prev = digit(Math.max(0, step - 1)), now = digit(step);
   const of = text(g, 246, 140, `/${pad(total)}`, {size: 48, font: F.display, weight: 700, color: C.dim, spacing: '0'}), divider = line(g, 'M400 40V150', C.dim, 2);
-  const kicker = text(g, 430, 72, `${props.kicker} ${pad(step)} OF ${pad(total)}`, {size: 26, color: C.amber, spacing: '.22em'});
+  const kicker = text(g, 430, 72, `${props.kicker} ${pad(step)} DE ${pad(total)}`, {size: 26, color: C.amber, spacing: '.22em'});
   const name = text(g, 430, 136, '', {size: Math.min(58, 470 / (props.label.length * .55)), font: F.text, weight: 700, color: C.white, spacing: '.03em'});
   const gap = 14, sw = (w - 68 - gap * (total - 1)) / total, segs = Array.from({length: total}, (_, i) => { const sx = 34 + i * (sw + gap);
     line(g, chamfer(sx, 186, sw, 30, 8), i < step ? C.cyan : C.dim, 2); return {i, sx, fill: g.append('path').attr('d', chamfer(sx, 186, sw, 30, 8)).attr('fill', i === step - 1 ? C.amber : C.cyan), clip: null}; });

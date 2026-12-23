@@ -11,7 +11,7 @@ export const defaults = {num: '01', title: 'Anime explainer', expandAt: .9, coll
 export function mount(el, props = defaults) {
   const T = {...defaults, ...props};
   return shell(el, T, (st, cg) => {
-    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'your topic', at: T.typeAt, dur: .8}, {text: ' + anime explainer', at: T.kwAt, dur: .85, color: C.accent}]});
+    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'tu tema', at: T.typeAt, dur: .8}, {text: ' + explicación anime', at: T.kwAt, dur: .85, color: C.accent}]});
     const PX = 240, PY = 628, PW = 600, PH = 812, M = 26;
     const page = cg.append('g'), pageBody = page.append('rect').attr('width', PW).attr('height', PH).attr('rx', 30).attr('fill', C.cream).attr('filter', st.url('lift'));
     page.append('rect').attr('x', 1.5).attr('y', 1.5).attr('width', PW - 3).attr('height', PH - 3).attr('rx', 29).attr('fill', 'none').attr('stroke', C.ink).attr('stroke-opacity', .2).attr('stroke-width', 3);
@@ -45,7 +45,7 @@ export function mount(el, props = defaults) {
     c2.append('path').attr('d', 'M96 158 L72 214 L150 170 Z').attr('fill', C.cream).attr('stroke', C.deep).attr('stroke-width', 5).attr('stroke-linejoin', 'round');
     c2.append('ellipse').attr('cx', 133).attr('cy', 104).attr('rx', 108).attr('ry', 66).attr('fill', C.cream).attr('stroke', C.deep).attr('stroke-width', 5);
     c2.append('path').attr('d', 'M96 156 L150 166 L150 150 Z').attr('fill', C.cream);
-    text(c2, 133, 120, 'I get it!', {font: F.italic, size: 48, color: C.deep, anchor: 'middle'});
+    text(c2, 133, 120, '¡Ya entendí!', {font: F.italic, size: 48, color: C.deep, anchor: 'middle'});
     // P3: lightbulb burst
     const c3 = panel(282, 304, 266, 230, 2, C.deep);
     const bu = c3.append('g').attr('transform', 'translate(133 108)');
@@ -58,7 +58,7 @@ export function mount(el, props = defaults) {
     for (let k = 0; k < 22; k++) c4.append('rect').attr('x', k * 26 - 6).attr('y', -40).attr('width', 12).attr('height', 330).attr('transform', `rotate(18 ${k * 26} 110)`).attr('fill', C.rose).attr('fill-opacity', .13);
     const cap = c4.append('g'); cap.append('rect').attr('x', 22).attr('y', 22).attr('width', 190).attr('height', 74).attr('rx', 16).attr('fill', C.cream);
     skel(cap, 40, 42, 130, 12, C.deep, .55); skel(cap, 40, 66, 96, 12, C.deep, .4);
-    text(c4, 300, 176, 'WOW!', {font: F.grot, weight: 900, size: 132, color: C.cream, anchor: 'middle'}).attr('transform', 'skewX(-10) translate(26 0)');
+    text(c4, 300, 176, '¡GUAU!', {font: F.grot, weight: 900, size: 132, color: C.cream, anchor: 'middle'}).attr('transform', 'skewX(-10) translate(26 0)');
     c4.append('rect').attr('x', 214).attr('y', 192).attr('width', 170).attr('height', 8).attr('rx', 4).attr('fill', C.accent);
     // the remembered sticker
     const st1 = page.append('g'), stDisc = st1.append('circle').attr('r', 58).attr('fill', C.accent).attr('filter', st.url('lift'));

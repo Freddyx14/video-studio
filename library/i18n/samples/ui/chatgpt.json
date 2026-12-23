@@ -1,0 +1,4 @@
+{
+  "overlays/chat": {"statuses": ["Pensando", "Haciendo un boceto"], "placeholder": "Pregunta a ChatGPT"},
+  "overlays/composer": {"placeholder": "Pregunta a ChatGPT", "tabs": ["Chat", "Trabajo"]}
+}

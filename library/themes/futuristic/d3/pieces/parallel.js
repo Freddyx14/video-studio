@@ -19,7 +19,7 @@ export function mount(el, props = defaults) {
     const key = root.append('g').attr('transform', `translate(${84 + (k % cols) * (832 / cols)} ${846 + Math.floor(k / cols) * 38})`), sw = key.append('rect').attr('width', 18).attr('height', 18).attr('fill', color);
     return {r, k, color, path, dots, key, name: text(key, 28, 17, String(r.label).toUpperCase(), {size: keySize, font: F.text, weight: 700, color: C.white, spacing: '.04em'}), at: build + k * each}; });
   const chips = A.map((_, i) => { const g = root.append('g'); g.append('path').attr('d', chamfer(-36, -18, 72, 36, 8)).attr('fill', C.bg); const edge = line(g, chamfer(-36, -18, 72, 36, 8), C.white, 2); return {g, edge, num: text(g, 0, 8, '', {size: 22, color: C.white, anchor: 'middle', spacing: '0'})}; });
-  const done = build + R.length * each + .6, spot = text(root, 84, 250, '', {size: 24, color: C.amber, spacing: '.14em'}), hint = text(root, 916, 250, 'ONE LINE = ONE FORMAT', {size: 20, color: C.dim, anchor: 'end', spacing: '.16em'});
+  const done = build + R.length * each + .6, spot = text(root, 84, 250, '', {size: 24, color: C.amber, spacing: '.14em'}), hint = text(root, 916, 250, '1 LÍNEA = 1 FORMATO', {size: 20, color: C.dim, anchor: 'end', spacing: '.16em'});
   return {seek(t) {
     draw(frame, span(t, 0, .5)); hint.attr('opacity', flicker(t, 1));
     for (const a of axes) { draw(a.rule, span(t, .3 + a.i * .12, .5)); a.name.text(typed(a.label, span(t, .5 + a.i * .12, .3))); a.top.attr('opacity', flicker(t, .7 + a.i * .12)); a.zero.attr('opacity', flicker(t, .7 + a.i * .12)); }
@@ -27,6 +27,6 @@ export function mount(el, props = defaults) {
     for (const r of rows) { const hot = on && r.k === cur; draw(r.path, span(t, r.at, .7)); r.path.attr('opacity', on && !hot ? .25 : 1).attr('stroke-width', hot ? 7 : 4);
       r.dots.forEach((d, i) => d.attr('opacity', (t > r.at + .7 * i / (n - 1) ? 1 : 0) * (on && !hot ? .25 : 1))); r.key.attr('opacity', flicker(t, r.at) * (on && !hot ? .45 : 1)); r.name.attr('fill', hot ? r.color : C.white); }
     chips.forEach((c, i) => { const from = slot < 1 ? R[cur].values[i] : R[prev].values[i], v = mix(from, R[cur].values[i], glide); c.g.attr('transform', `translate(${x(i) + (i === n - 1 ? -52 : 52)} ${y(v)})`).attr('opacity', on ? 1 : 0); c.edge.attr('stroke', rows[cur].color); c.num.text(Math.round(v)); });
-    spot.text(on ? typed(`> ${String(R[cur].label).toUpperCase()}`, span(slot % 1, 0, .3)) : typed('READ EACH LINE LEFT TO RIGHT', span(t, .6, .6)));
+    spot.text(on ? typed(`> ${String(R[cur].label).toUpperCase()}`, span(slot % 1, 0, .3)) : typed('LEE CADA LÍNEA DE IZQ. A DER.', span(t, .6, .6)));
   }};
 }

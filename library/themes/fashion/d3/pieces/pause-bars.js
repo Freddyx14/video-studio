@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   const num = txt(g, 90, 420, '', {size: 190, role: 'num', color: ink.accent}).style('font-variant-numeric', 'tabular-nums'), count = txt(g, 910, 340, '', {size: 120, role: 'num', color: ink.head, anchor: 'end'}), note = label(g, 910, 392, props.note, {size: 28, color: ink.head, anchor: 'end'});
   const floor = rule(g, 90, base, 820, ink.line, 2), bars = data.map(d => ({d, hot: hot.has(d.i), bar: g.append('rect').attr('x', x(d.i)).attr('width', x.bandwidth()).attr('fill', hot.has(d.i) ? ink.accent : ink.head),
     tag: hot.has(d.i) ? txt(g, x(d.i) + x.bandwidth() / 2, 0, d.v.toFixed(1), {size: 42, role: 'num', color: ink.head, anchor: 'middle'}) : null}));
-  const ends = [label(g, 90, base + 50, 'start of the take', {size: 22, color: ink.dim}), label(g, 910, base + 50, 'end', {size: 22, color: ink.dim, anchor: 'end'})], scan = g.append('rect').attr('y', base - 350).attr('width', 3).attr('height', 350).attr('fill', ink.accent);
+  const ends = [label(g, 90, base + 50, 'inicio de la toma', {size: 22, color: ink.dim}), label(g, 910, base + 50, 'fin', {size: 22, color: ink.dim, anchor: 'end'})], scan = g.append('rect').attr('y', base - 350).attr('width', 3).attr('height', 350).attr('fill', ink.accent);
   return {seek(t) {
     hold(st, t); floor.set(glide(span(t, .05, .4))); floor.node.attr('opacity', .6);
     let shown = 0, risen = 0;

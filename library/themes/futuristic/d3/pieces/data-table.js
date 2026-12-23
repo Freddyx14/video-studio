@@ -30,6 +30,6 @@ export function mount(el, props = defaults) {
     for (const r of rows) { const since = t - r.at, q = easeOut(span(since, .15, .5));
       r.g.attr('opacity', since > 0 ? 1 : 0); r.label.text(scramble(r.name, span(since, 0, .4), t) + (since > 0 && since < .45 && blink(t, 5) ? '_' : ''));
       r.num.text(since > .12 ? comma(r.value * q) : ''); draw(r.bar, span(since, .15, .5)); r.chip.attr('opacity', flicker(t, r.at + .42)); }
-    foot.text(typed(`${n} ROWS · SYNC OK`, span(t, end, .5)) + (t > end && blink(t, 1.5) ? ' _' : ''));
+    foot.text(typed(`${n} FILAS · AL DÍA`, span(t, end, .5)) + (t > end && blink(t, 1.5) ? ' _' : ''));
   }};
 }

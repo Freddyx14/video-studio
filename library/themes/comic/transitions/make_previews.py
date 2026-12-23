@@ -41,13 +41,13 @@ def graphic():
         cv2.putText(target, label, (x + s * 2, y * s + s * 2), cv2.FONT_HERSHEY_DUPLEX, scale * s, INK, (thick + 4) * s, cv2.LINE_AA)
         cv2.putText(target, label, (x, y * s), cv2.FONT_HERSHEY_DUPLEX, scale * s, INK, (thick + 4) * s, cv2.LINE_AA)
         cv2.putText(target, label, (x, y * s), cv2.FONT_HERSHEY_DUPLEX, scale * s, color, thick * s, cv2.LINE_AA)
-    text('NEXT', int(H * .42), 1.35, WHITE, 3); text('SHOT', int(H * .42) + 40, 1.35, WHITE, 3)
+    text('OTRA', int(H * .42), 1.35, WHITE, 3); text('TOMA', int(H * .42) + 40, 1.35, WHITE, 3)
     def plate(points, fill, label, scale, color):
         pts = np.int32([[x * w, y * h] for x, y in points])
         cv2.fillPoly(inside, [pts + s * 2], INK, cv2.LINE_AA); cv2.fillPoly(inside, [pts], fill, cv2.LINE_AA); cv2.polylines(inside, [pts], True, INK, s * 2, cv2.LINE_AA)
         cv2.putText(inside, label, (pts[0][0] + s * 5, pts[3][1] - s * 6), cv2.FONT_HERSHEY_DUPLEX, scale * s, color, s, cv2.LINE_AA)
-    plate([(.1, .075), (.56, .07), (.56, .125), (.1, .13)], WHITE, 'MEANWHILE...', .42, INK)
-    plate([(.2, .76), (.84, .765), (.79, .845), (.21, .855)], RED, 'TO BE CONTINUED', .46, WHITE)
+    plate([(.1, .075), (.56, .07), (.56, .125), (.1, .13)], WHITE, 'MIENTRAS...', .42, INK)
+    plate([(.2, .76), (.84, .765), (.79, .845), (.21, .855)], RED, 'ESTO SIGUE...', .46, WHITE)
     image[panel > 127] = inside[panel > 127]
     cv2.polylines(image, [box], True, INK, s * 3, cv2.LINE_AA)
     return cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)

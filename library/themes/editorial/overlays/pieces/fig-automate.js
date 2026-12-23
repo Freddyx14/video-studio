@@ -3,8 +3,8 @@ import {tool, rrD, circD, put, REG, HAIR} from './_tool.js';
 import {sp4} from './_obj.js';
 
 // One printed illustration per phrase for the script "three questions before you automate anything" (editorial hand: 3 px cream outline drawn on stroke by
-// stroke, flat fills offset against it, hatching for shade, ONE gold spot on the focal part), plus the video's own device: a three-box rail ("Q1 WEEKLY",
-// "Q2 SAME", "Q3 EASY") at the bottom of the figure area that is asked, answered yes (gold) or no (alert) as the script goes. The rail is the same in
+// stroke, flat fills offset against it, hatching for shade, ONE gold spot on the focal part), plus the video's own device: a three-box rail ("P1 SEMANAL",
+// "P2 IGUAL", "P3 FÁCIL") at the bottom of the figure area that is asked, answered yes (gold) or no (alert) as the script goes. The rail is the same in
 // every shot (same place, same look) and only changes state on its own times, so a cut between shots never moves it.
 // props: beat (hooka hookb seal q1b q2b q3b yeses auto else hand start hate), ev (seconds into the shot where the spoken words land), n (figure number),
 // dur, roman (seal numeral), rail {from:[s,s,s], to:[s,s,s], at:[t,t,t]} with s in idle|ask|yes|no, railIn (true on the first shot: the rail draws in).
@@ -58,7 +58,7 @@ const BEATS = {
     T.shape(sg, `M52 100L84 192L48 176L22 196L6 110Z`, {fill: C.wine, reg: REG, t0: ev.stamp + .08, t1: ev.stamp + .33, f0: ev.stamp + .18});
     T.shape(sg, a, {fill: C.accent, reg: REG, t0: ev.stamp - .05, t1: ev.stamp + .3, f0: ev.stamp});
     T.shape(sg, ring, {stroke: C.ink, sw: 2.5, t0: ev.stamp + .1, t1: ev.stamp + .35});
-    T.fade(text(sg, 0, -46, 'QUESTION', {font: F.mono, size: 28, weight: 500, track: .12, color: C.ink, anchor: 'middle', opacity: 0}), ev.stamp + .15, .12);
+    T.fade(text(sg, 0, -46, 'PREGUNTA', {font: F.mono, size: 28, weight: 500, track: .12, color: C.ink, anchor: 'middle', opacity: 0}), ev.stamp + .15, .12);
     T.fade(text(sg, 0, 80, p.roman, {font: F.head, size: 124, color: C.ink, anchor: 'middle', opacity: 0}), ev.stamp + .12, .15);
     T.shape(sg, 'M-64 -28H64', {stroke: C.ink, sw: HAIR, sop: .7, t0: ev.stamp + .2, t1: ev.stamp + .4});
     const sparks = [[-150, -120, 24], [150, -90, 18]].map(([x, y, r], i) => ({n: g.append('path').attr('d', sp4(r)).attr('fill', C.surface).attr('opacity', 0), x, y, i}));
@@ -75,7 +75,7 @@ const BEATS = {
     [-72, 72].forEach((x, i) => T.shape(g, rrD(x - 8, -150, 16, 40, 8), {fill: C.stone, reg: [2, 3], t0: .15 + i * .04, t1: .35 + i * .04, f0: .3}));
     let d = ''; for (let r = 0; r < 5; r++) d += `M-147 ${Y(r) - 22}H147`; for (let c = 0; c < 8; c++) d += `M${-147 + c * 42} -66V110`;
     T.shape(g, d, {stroke: C.ink, sw: HAIR, sop: .35, t0: .25, t1: .6});
-    'MTWTFSS'.split('').forEach((ch, i) => T.fade(text(g, X(i), -90, ch, {font: F.mono, size: 28, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .3 + i * .02, .12));
+    'LMMJVSD'.split('').forEach((ch, i) => T.fade(text(g, X(i), -90, ch, {font: F.mono, size: 28, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .3 + i * .02, .12));
     const marks = []; for (let r = 0; r < 4; r++) { const t0 = ev.d0 + r * ev.step, n = g.append('g'); marks.push({n, t0, y: Y(r)}); T.shape(n, circD(0, 0, 16), {fill: C.accent, reg: [2, 3], t0, t1: t0 + .12, f0: t0, fd: .1}); }
     T.shape(g, `M${X(0)} ${Y(0)}V${Y(3)}`, {stroke: C.accent, sw: 4, t0: ev.d0 + 3 * ev.step + .1, t1: ev.d0 + 3 * ev.step + .4});
     return {sc: 2.0, anchor: [540 + X(0) * 2, 960 + Y(0) * 2], tick: t => marks.forEach(({n, t0, y}) => put(n, X(0), y, Math.max(0, POP(span(t, t0, .28), 1.8))))};
@@ -128,7 +128,7 @@ const BEATS = {
     const on = T.shape(g, rrD(-130, 36, 260, 120, 60), {fill: C.accent, reg: REG, stroke: null, t0: ev.on, t1: ev.on + .1, f0: ev.on, fd: .2}), knob = g.append('g');
     T.shape(knob, circD(0, 0, 46), {fill: C.surface, reg: REG, t0: .25, t1: .5, f0: .4});
     T.shape(knob, circD(0, 0, 26), {stroke: C.ink, sw: 2, sop: .5, t0: .45, t1: .6});
-    T.fade(text(g, -48, 106, 'ON', {font: F.mono, size: 28, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), ev.on + .2, .15);
+    T.fade(text(g, -48, 106, 'SÍ', {font: F.mono, size: 28, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), ev.on + .2, .15);
     return {sc: 1.8, anchor: [540, 960 - 112 * 1.8], tick: t => { const q = MAIN(span(t, ev.on, .3)); put(knob, -70 + 140 * q, 96, 1); spin(ci, 0, 0, ease(span(t, ev.on + .2, .4)) * 120 * (t - ev.on - .2 > 0 ? t - ev.on - .2 + .3 : .3)); }};
   },
   // "Anything else,": a traffic light, the red lamp lights
@@ -184,7 +184,7 @@ const BEATS = {
   },
 };
 
-const RAIL = [['Q1 WEEKLY'], ['Q2 SAME'], ['Q3 EASY']], ST = {idle: [0, 0, 0], ask: [1, 0, 0], yes: [0, 1, 0], no: [0, 0, 1]}, RAIL_Y = 1394, RW = 276, RH = 66, RG = 20, RX = 72;
+const RAIL = [['P1 SEMANAL'], ['P2 IGUAL'], ['P3 FÁCIL']], ST = {idle: [0, 0, 0], ask: [1, 0, 0], yes: [0, 1, 0], no: [0, 0, 1]}, RAIL_Y = 1394, RW = 276, RH = 66, RG = 20, RX = 72;
 
 function rail(st, parent, p) {
   const g = parent.append('g'), boxes = RAIL.map(([lab], i) => { const x = RX + i * (RW + RG), n = g.append('g');

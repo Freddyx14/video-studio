@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   const bh = arr.length * size * lead, total = hh + logH + kh + bh + loadH + nh, top = pg.mid - total / 2;
   const win = mast ? card(st, st.root, {field: st.field.name, x: M, y: top, w, h: hh - 34}) : null;
   const mh = mast ? letters(win.body, mast, W / 2, top + (hh - 34) / 2 + ms * .4, ms, {...mo, color: st.fg}) : null;
-  const log = sq ? [] : [`> boot ${slug(props.masthead) || 'session'}`, '  mount modules ........ ok', '  link signal .......... ok'].map((s, i) => typer(st.root, M, top + hh + 34 + i * 48, s, {size: 30, color: i ? dim(st) : st.fg}));
+  const log = sq ? [] : [`> iniciar ${slug(props.masthead) || 'session'}`, '  montar módulos ....... ok', '  enlazar señal ........ ok'].map((s, i) => typer(st.root, M, top + hh + 34 + i * 48, s, {size: 30, color: i ? dim(st) : st.fg}));
   const ky = top + hh + logH, kick = props.kicker ? typer(st.root, M, ky + 30, `$ ${props.kicker}`, {size: 34, color: st.accent, weight: 700}) : null;
   const hd = lines(st, st.root, arr, M, ky + kh + 8, size, {leading: lead});
   const ly = ky + kh + bh + (sq ? 36 : 56), loader = g(st), bar = segments(loader, M, ly, w - 150, 34, 24, lit(st)), pct = text(loader, W - M, ly + 30, '', {font: F.mono, weight: 700, size: 34, anchor: 'end', color: st.fg});

@@ -38,7 +38,7 @@ export function mount(el, props = defaults) {
   front.append('path').attr('d', 'M26 -4L64 -34L88 -14L116 -42L152 -4Z').attr('fill', C.wine).attr('stroke', C.ink).attr('stroke-width', 3).attr('stroke-linejoin', 'round');
   front.append('path').attr('d', lines(28, 24, [124, 96, 112], 20)).attr('stroke', C.ink).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('opacity', .7);
   back.append('path').attr('d', lines(28, -62, [116, 124, 100, 124, 80], 20)).attr('stroke', C.ink).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('opacity', .7);
-  T.note({dot: [6, 148], to: [-150, 40], part: 'ribbon', anchor: 'end', caption: 'Turn the page. Keep your place.'});
+  T.note({dot: [6, 148], to: [-150, 40], part: 'cinta', anchor: 'end', caption: 'Pasa la página. Guarda tu lugar.'});
 
   return {seek(t) {
     T.frame(t);

@@ -7,13 +7,13 @@ import {scene, glass, rr, pathD, draw, ring, burst, twinkle, xf, sparkD, lerp, T
 export const meta = {duration: 6.35, live: true};
 export const defaults = {num: 4, title: 'Mind map', sub: 'VISUAL POWER WORD', dur: 6.35, expandAt: 1.4, collapseAt: 5.85,
   t: {type: 1.55, center: 2.0, branch: 2.2, link: 3.55, leaf: 4.7}};
-const BR = ['Causes', 'Effects', 'Parts', 'Examples', 'Links', 'Why it matters'];
+const BR = ['Causas', 'Efectos', 'Partes', 'Ejemplos', 'Vínculos', 'Por qué importa'];
 
 export function mount(el, props = defaults) {
   return scene(el, {...defaults, ...props}, (st, cg, p) => {
     const T = {...defaults.t, ...(props.t ?? {})}, CX = 540, CY = 1040, RX = 340, RY = 335;
-    const bar = glass(st, cg, 880, 100, {r: 50}); label(bar.g, -400, -28, 'PROMPT', {size: 20, color: C.rose, font: F.mono, weight: 500, track: .16});
-    const ptxt = text(bar.g, -392, 22, '', {font: F.sans, weight: 600, size: 46, color: C.cream}); const caret = rr(bar.g, 0, -24, 4, 48, 2, C.cream); const PROMPT = 'Mind map of your topic';
+    const bar = glass(st, cg, 880, 100, {r: 50}); label(bar.g, -400, -28, 'PEDIDO', {size: 20, color: C.rose, font: F.mono, weight: 500, track: .16});
+    const ptxt = text(bar.g, -392, 22, '', {font: F.sans, weight: 600, size: 46, color: C.cream}); const caret = rr(bar.g, 0, -24, 4, 48, 2, C.cream); const PROMPT = 'Mapa mental de tu tema';
     const orbit = cg.append('g'); orbit.append('ellipse').attr('rx', RX).attr('ry', RY).attr('fill', 'none').attr('stroke', C.cream).attr('stroke-opacity', .16).attr('stroke-width', 2).attr('stroke-dasharray', '3 16').attr('stroke-linecap', 'round');
     const nodeAt = i => { const a = -Math.PI / 2 + i * TAU / 6; return [CX + Math.cos(a) * RX, CY + Math.sin(a) * RY, a]; };
     const links = BR.map((_, i) => { const [x1, y1] = nodeAt(i), [x2, y2] = nodeAt((i + 1) % 6); const mx = CX + ((x1 + x2) / 2 - CX) * 1.28, my = CY + ((y1 + y2) / 2 - CY) * 1.28; return pathD(cg, `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`, {stroke: C.accent, sw: 5}).attr('stroke-dasharray', '12 9'); });
@@ -26,7 +26,7 @@ export function mount(el, props = defaults) {
       return {x, y, g, curve, node, halo, leaves, w, i};
     });
     const center = cg.append('g'); const cglow = center.append('circle').attr('r', 140).attr('fill', C.accent).attr('opacity', .16); center.append('circle').attr('r', 100).attr('fill', C.accent); center.append('circle').attr('r', 100).attr('fill', 'none').attr('stroke', C.glow).attr('stroke-width', 3);
-    text(center, 0, -2, 'Your', {font: F.italic, size: 44, anchor: 'middle', color: C.deep}); text(center, 0, 44, 'topic', {font: F.head, size: 58, anchor: 'middle', color: C.deep});
+    text(center, 0, -2, 'Tu', {font: F.italic, size: 44, anchor: 'middle', color: C.deep}); text(center, 0, 44, 'tema', {font: F.head, size: 58, anchor: 'middle', color: C.deep});
     const cring = [ring(cg, C.accent, 4), ring(cg, C.glow, 3)]; const sp = [0, 1, 2].map(i => twinkle(cg, i ? C.rose : C.glow));
     return {seek(t, e, A) {
       const bq = RISE(span(t, T.type - .45, .45)) * e; bar.g.attr('opacity', clamp(bq * 2)); xf(bar.g, 540, 570 - (1 - bq) * 40, .94 + .06 * bq);

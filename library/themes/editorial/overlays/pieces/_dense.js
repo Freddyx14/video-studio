@@ -67,7 +67,7 @@ export const typedStr = (s, q) => String(s).slice(0, Math.round(String(s).length
 /** The scene shell. build(st, g, p, api) draws into g (a group clipped to the growing field, 1080x1920 coordinates) and returns {seek(t, e)}
  *  where e is how open the field is (0 chip .. 1 full) so content can hold back until the field is open. */
 export function scene(el, props, build) {
-  const st = stage(el, {mode: 'overlay'}), id = st.uid('ds'), p = {num: 1, title: 'Title', sub: '', dur: 6, drift: 0, expandAt: 1.4, collapseAt: 5.2, rollIn: .32, ...props};
+  const st = stage(el, {mode: 'overlay'}), id = st.uid('ds'), p = {num: 1, title: 'Título', sub: '', dur: 6, drift: 0, expandAt: 1.4, collapseAt: 5.2, rollIn: .32, ...props};
   const grad = st.defs.append('linearGradient').attr('id', `${id}-bg`).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 1920);
   [[0, C.deep], [.5, C.wine], [.78, C.ink], [1, C.deep]].forEach(([o, c]) => grad.append('stop').attr('offset', o).attr('stop-color', c));
   const pool = (name, color, op) => { const r = st.defs.append('radialGradient').attr('id', `${id}-${name}`); r.append('stop').attr('offset', 0).attr('stop-color', color).attr('stop-opacity', op); r.append('stop').attr('offset', 1).attr('stop-color', color).attr('stop-opacity', 0); };

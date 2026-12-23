@@ -9,11 +9,11 @@ export const defaults = {quote: 'Done beats *perfect* every single time', by: 'n
 
 export function mount(el, props = defaults) {
   const st = stage(el, {field: props.field}), {W, sq} = st, w = W - 2 * M, pg = page(st, props.labels), out = outOf(props);
-  const sh = sq ? 150 : 270, gap = sq ? 40 : 76, rows = [['from', props.by], ['meta', props.role]].filter(r => r[1]), ah = rows.length ? rows.length * 54 + 44 : 0, lead = 1.18;
+  const sh = sq ? 150 : 270, gap = sq ? 40 : 76, rows = [['de', props.by], ['info', props.role]].filter(r => r[1]), ah = rows.length ? rows.length * 54 + 44 : 0, lead = 1.18;
   const {size, lines: ls} = fitWrap(sc(props.quote), w - 54, sq ? 110 : 140, 8, {}, {maxH: pg.h - 110 - sh - 2 * gap - ah, leading: lead});
   const bh = ls.length * size * lead, top = pg.mid - (sh + gap + bh + gap + ah) / 2;
   const scope = card(st, st.root, {field: st.field.name, x: M, y: top, w, h: sh});
-  const head = typer(scope.body, M + 30, top + 46, '[ RX ] incoming message', {size: 28, color: st.accent, weight: 700});
+  const head = typer(scope.body, M + 30, top + 46, '[ RX ] mensaje entrante', {size: 28, color: st.accent, weight: 700});
   const n = 56, bw = (w - 60) / n, cy = top + 44 + (sh - 44) / 2, amp = (sh - 104) / 2;
   const bars = Array.from({length: n}, (_, i) => scope.body.append('rect').attr('x', M + 30 + i * bw).attr('width', bw * .55).attr('fill', st.accent));
   const qy = top + sh + gap, gutter = st.root.append('path').attr('stroke', st.accent).attr('stroke-width', 8).attr('fill', 'none').attr('stroke-dasharray', '22 8');

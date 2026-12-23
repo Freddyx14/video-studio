@@ -24,7 +24,7 @@ export function mount(el, props = defaults) {
       const s = t * props.speed, first = Math.floor(s), frac = s - first;
       rows.forEach((row, k) => { const i = first + k, flag = hash(i, 9) > .84, newest = k >= n - 1, tone = flag ? C.amber : newest ? C.white : color, level = 12 + hash(i, 4) * 46;
         row.r.attr('transform', `translate(0 ${(k - frac) * rh})`).attr('opacity', .45 + .55 * Math.min(1, (k - frac + 1) / 3));
-        row.label.text(`${hex(i, 4)} ${hex(i + .5, 2)} ${flag ? 'FLAG' : pad(hash(i, 6) * 1000, 3)}`).attr('fill', tone); row.bar.attr('x', w - level).attr('width', level).attr('fill', tone).attr('opacity', .55); });
+        row.label.text(`${hex(i, 4)} ${hex(i + .5, 2)} ${flag ? 'ALERTA' : pad(hash(i, 6) * 1000, 3)}`).attr('fill', tone); row.bar.attr('x', w - level).attr('width', level).attr('fill', tone).attr('opacity', .55); });
       lamp.attr('opacity', blink(t, 3) ? 1 : .25); title.attr('opacity', span(t, .2, .1)); count.text(`PKT ${pad(first + 1, 5)}  RX`).attr('opacity', span(t, .5, .1));
     },
   };

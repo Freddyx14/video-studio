@@ -11,7 +11,7 @@ const NOZ = 'M-62 130L-84 188Q0 204 84 188L62 130Z';
 const SHADE = 'M0 -310C100 -230 125 -90 112 70L112 130H62L62 70C68 -80 58 -220 0 -310Z';
 const o = makeObject({
   dur: 4.2, cy: 860, tilt: 36, lift: {x: 18, y: -26},
-  notes: {fig: 'FIG. 3', caption: 'Lift-off, line by line.', leaders: [{p: [0, -50], to: [-300, -190], side: 'l', text: 'PORTHOLE'}, {p: [-170, 150], to: [-300, 60], side: 'l', text: 'FIN'}]},
+  notes: {fig: 'FIG. 3', caption: 'Despegue, línea a línea.', leaders: [{p: [0, -50], to: [-300, -190], side: 'l', text: 'VENTANA'}, {p: [-170, 150], to: [-300, 60], side: 'l', text: 'ALETA'}]},
   clips: {hull: [HULL]},
   items: () => [
     {k: 'x', init: g => {

@@ -29,7 +29,7 @@ export function mount(el, props = defaults) {
   slab(st, toast, tx, ty, tw, 118, {r: 26}); rect(toast, tx + 18, ty + 27, 64, 64, ink.hot, 16);
   path(toast, `M${tx + 34} ${ty + 74}L${tx + 66} ${ty + 44}M${tx + 44} ${ty + 44}h22v22`, {stroke: C.card, width: 7});
   say(toast, tx + 100, ty + 58, `${diff < 0 ? '−' : '+'}${fmt(Math.abs(diff), p)}`, tw - 120, {size: 42, weight: 900});
-  say(toast, tx + 100, ty + 94, `since ${String(props.labels?.[0] ?? 'the start').toLowerCase()}`, tw - 118, {size: 26, weight: 700, color: C.umber});
+  say(toast, tx + 100, ty + 94, `desde ${String(props.labels?.[0] ?? 'el inicio').toLowerCase()}`, tw - 118, {size: 26, weight: 700, color: C.umber});
   return {seek(t) {
     pg.seek(t); enter(app, t, pg.T - .08, 500, Y + H / 2, {tilt: 4, dy: 120, from: .8});
     const q = grow(t, pg.T + .12, .85), xq = xa + (xb - xa) * q;

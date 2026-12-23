@@ -28,7 +28,7 @@ def graphic():
     def text(label, cx, cy, scale, thick, font=cv2.FONT_HERSHEY_DUPLEX):
         (tw, th), _ = cv2.getTextSize(label, font, scale * s, thick * s)
         cv2.putText(image, label, (int(cx * s - tw / 2), int(cy * s + th / 2)), font, scale * s, WHITE, thick * s, cv2.LINE_AA)
-    text('LESSON', W / 2, H / 2, 1.25, 4); text('TODAY', W / 2, H / 2 - 42, .3, 1); text('PART ONE  |  ON THE BOARD', W / 2, H - 30, .27, 1)
+    text('CLASE', W / 2, H / 2, 1.25, 4); text('HOY', W / 2, H / 2 - 42, .3, 1); text('PARTE UNO  |  EN LA PIZARRA', W / 2, H - 30, .27, 1)
     cv2.rectangle(image, (int((W / 2 - 14) * s), int((H / 2 + 34) * s)), (int((W / 2 + 14) * s), int((H / 2 + 35.5) * s)), POPPY, -1)
     return cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)
 

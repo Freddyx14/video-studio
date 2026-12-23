@@ -38,7 +38,7 @@ export function mount(el, props = defaults) {
     for (const p of tiles) { const q = easeOut(span(t, p.at + .1, .8)), hot = p.rank === active;
       p.g.attr('opacity', flicker(t, p.at)); p.fill.attr('opacity', (hot ? .42 : .15 + .04 * Math.sin(t * 2.5 + p.rank)) * span(t, p.at, .3)); draw(p.edge, span(t, p.at, .5));
       p.label?.text(scramble(p.name, span(t, p.at + .15, .45), t)); p.num.text(Math.round(p.c.value * q) + (props.suffix ?? '')); p.mark.attr('opacity', hot ? flicker(slot % 1, 0, .25) : 0); }
-    foot.text(typed(`${tiles.length} SEGMENTS · TOTAL ${Math.round(total)}${props.suffix ?? ''}`, span(t, built - .5, .5)));
+    foot.text(typed(`${tiles.length} BLOQUES · TOTAL ${Math.round(total)}${props.suffix ?? ''}`, span(t, built - .5, .5)));
     spot.text(active < 0 ? '' : typed(`> ${String(active + 1).padStart(2, '0')} ${tiles[active].name} ${Math.round(tiles[active].c.value)}${props.suffix ?? ''}`, span(slot % 1, 0, .3)));
   }};
 }

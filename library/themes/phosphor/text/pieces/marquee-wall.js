@@ -32,8 +32,8 @@ export function mount(el, props = defaults) {
     words.forEach((wd, i) => { if (i === k) { wd.seek(t, {at: t0, step: .025, dur: .22}); wd.root.attr('opacity', 1); } else wd.root.attr('opacity', 0); });
     const a = glide(span(t, t0, .3)), bw = Math.min(words[k].w + 60 + (1 - a) * 90, w - 36), bh = (sq ? 150 : 220) + (1 - a) * 50;
     ret.set(W / 2 - bw / 2, top + ph / 2 + 35 - bh / 2, bw, bh); ret.g.attr('opacity', t < start ? 0 : 1);
-    addr.text(t < start ? '> seeking' + '.'.repeat(1 + Math.floor(t * 8) % 3) : `> read 0x${pad(k * 16 + 10, 3)}  ${pad(k + 1)}/${pad(n)}${blink(t) ? ' █' : ''}`);
+    addr.text(t < start ? '> buscando' + '.'.repeat(1 + Math.floor(t * 8) % 3) : `> leer 0x${pad(k * 16 + 10, 3)}  ${pad(k + 1)}/${pad(n)}${blink(t) ? ' █' : ''}`);
     rows.forEach((r, i) => { const on = t >= start && i === k, p = glide(span(t, t0, .22)), full = on && p > .9; r.grp.attr('opacity', fade(t, .35 + i * .06, out)); r.bar.attr('opacity', on ? 1 : 0).attr('width', (w - 28) * p);
-      r.id.attr('fill', full ? st.field.bg : C.mute); r.tx.attr('fill', full ? st.field.bg : st.fg); r.st.attr('fill', full ? st.field.bg : C.mute).text(on ? 'RUN' : step >= n || i < k ? 'OK' : 'WAIT'); });
+      r.id.attr('fill', full ? st.field.bg : C.mute); r.tx.attr('fill', full ? st.field.bg : st.fg); r.st.attr('fill', full ? st.field.bg : C.mute).text(on ? 'CORRE' : step >= n || i < k ? 'OK' : 'ESPERA'); });
   }};
 }

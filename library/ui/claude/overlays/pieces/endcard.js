@@ -40,7 +40,7 @@ export function mount(el, props = defaults) {
   const w = pill.getComputedTextLength ? pill.getComputedTextLength() : p.keyword.length * 21;
   chat.insertBefore(rr(chat, 1012 - w - 60, 192, 1012, 266, 37, C.surf2), pill);
   rr(chat, 24, 1748, 1056, 1868, 60, C.surf, EDGE); iconPlus(chat, 80, 1808, 20);
-  text(chat, 122, 1808, 'Reply to Claude...', 38, 450, C.placeholder); iconMic(chat, 880, 1808);
+  text(chat, 122, 1808, 'Responde a Claude...', 38, 450, C.placeholder); iconMic(chat, 880, 1808);
   circle(chat, 988, 1808, 40, C.surf2); iconArrowUp(chat, 988, 1808, C.muted, 17);
   const live = group(svg);
 

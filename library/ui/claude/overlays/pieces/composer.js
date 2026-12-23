@@ -46,7 +46,7 @@ export function mount(el, props = defaults) {
     if (p.dropAt != null) {                                                         // dragged in from above, then dropped
       const zone = rr(base, 46, 823, 1040, 1212, 42, 'none', {stroke: '#D97757', 'stroke-width': 5, 'stroke-dasharray': '18 12'});
       const fly = group(svg); image(fly, p.thumb, -110, -154, 220, 308, 22);
-      const tag = text(fly, 0, 190, 'edit-this-one.MOV', 30, 600, '#fafaf8', 'middle');
+      const tag = text(fly, 0, 190, 'edita-este.MOV', 30, 600, '#fafaf8', 'middle');
       drop = {att, zone, fly, tag};
     }
   }
@@ -82,7 +82,7 @@ export function mount(el, props = defaults) {
         const w = tx.getComputedTextLength ? tx.getComputedTextLength() : typed.length * 25;
         rr(live, 66 + w + 4, ty - 30, 70 + w + 4, ty + 30, 0, C.orange);
       } else {
-        rr(live, 66, ty - 30, 70, ty + 30, 0, C.orange); text(live, 80, ty, 'Reply to Claude...', 44, 450, C.placeholder);
+        rr(live, 66, ty - 30, 70, ty + 30, 0, C.orange); text(live, 80, ty, 'Responde a Claude...', 44, 450, C.placeholder);
       }
       rr(live, 936, 1110, 1020, 1194, 26, key === 'send' ? C.orangeHot : C.orange); iconArrowUp(live, 978, 1152);
       if (word) text(live, 260, KB_Y + 44, `“${word}”`, 38, 500, C.text);

@@ -24,7 +24,7 @@ function sheet(T, g, i, o = {}) {
   return n;
 }
 /** the big card (the task / its answer): body, chip, four lines */
-function card(T, g, {now = true, t0 = .1, chip = 'TASK', chipFill = C.accent, lines = true, skip = -1, lineCol = C.ink} = {}) {
+function card(T, g, {now = true, t0 = .1, chip = 'TAREA', chipFill = C.accent, lines = true, skip = -1, lineCol = C.ink} = {}) {
   const n = g.append('g'), ls = [];
   T.shape(n, rrD(CD.x, CD.y, CD.w, CD.h, CD.r), {fill: C.stone, reg: REG, ...tm(now, t0, .35)});
   T.shape(n, rrD(-92, -136, 124, 40, 13), {fill: chipFill, stroke: C.ink, sw: 2.5, reg: [3, 3], ...tm(now, t0 + .1, .2)});
@@ -38,7 +38,7 @@ const BEATS = {
   ask(T, g, ev) {
     const bar = g.append('g');
     T.shape(bar, rrD(-172, 66, 344, 88, 44), {fill: C.stone, reg: REG, t0: .05, t1: .4, f0: .25});
-    T.fade(text(bar, -134, 118, 'ASK AI', {font: F.mono, size: 22, weight: 500, color: C.ink, opacity: 0}), .3, .15);
+    T.fade(text(bar, -134, 118, 'PREGUNTA', {font: F.mono, size: 22, weight: 500, color: C.ink, opacity: 0}), .3, .15);
     T.shape(bar, circD(124, 110, 28), {fill: C.accent, reg: [3, 3], t0: .25, t1: .5, f0: .4});
     T.shape(bar, 'M112 110H136M127 99L138 110L127 121', {stroke: C.ink, sw: 4, t0: .45, t1: .65});
     const glyph = [
@@ -61,7 +61,7 @@ const BEATS = {
     let d = ''; for (let x = -210; x < 200; x += 28) d += `M${x} 8h16`;
     T.shape(g, d, {stroke: C.accent, sw: 5, t0: ev.avg, t1: ev.avg + .3});
     T.shape(g, rrD(-84, 84, 168, 44, 14), {fill: C.surface, stroke: C.ink, sw: 2.5, reg: [3, 3], t0: ev.avg + .25, t1: ev.avg + .45, f0: ev.avg + .35});
-    T.fade(text(g, 0, 115, 'AVERAGE', {font: F.mono, size: 22, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), ev.avg + .4, .15);
+    T.fade(text(g, 0, 115, 'NORMAL', {font: F.mono, size: 22, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), ev.avg + .4, .15);
     const marks = ss.map(({i}) => { const m = g.append('g'); T.shape(m, 'M-14 0q7 -9 14 0t14 0', {stroke: C.surface, sw: 4, t0: ev.ans + i * .05, t1: ev.ans + i * .05 + .18}); return {m, i}; });
     return {sc: 1.8, anchor: [540, 850], tick: t => { ss.forEach(({n, i, t0}) => { const a = POP(span(t, t0, .3), 1.4); put(n, SX(i), 0, Math.max(0, a)); n.attr('opacity', clamp(a * 3).toFixed(3)); });
       marks.forEach(({m, i}) => put(m, SX(i), -68, 1)); }};
@@ -70,7 +70,7 @@ const BEATS = {
   one(T, g, ev) {
     const ex = g.append('g'); let d = ''; for (let x = -210; x < 200; x += 28) d += `M${x} 8h16`;
     T.shape(ex, d, {stroke: C.accent, sw: 5, ...NOW}); T.shape(ex, rrD(-84, 84, 168, 44, 14), {fill: C.surface, stroke: C.ink, sw: 2.5, reg: [3, 3], ...NOW});
-    T.fade(text(ex, 0, 115, 'AVERAGE', {font: F.mono, size: 22, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), -1, .01);
+    T.fade(text(ex, 0, 115, 'NORMAL', {font: F.mono, size: 22, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), -1, .01);
     [0, 1, 2, 3, 4].forEach(i => { const m = ex.append('g'); T.shape(m, 'M-14 0q7 -9 14 0t14 0', {stroke: C.surface, sw: 4, ...NOW}); put(m, SX(i), -68, 1); });
     const ss = [0, 1, 2, 3, 4].map(i => ({n: sheet(T, g, i, {now: true}), i}));
     const mf = g.append('path').attr('fill', C.stone).attr('opacity', 0), ms = g.append('path').attr('fill', 'none').attr('stroke', C.surface).attr('stroke-width', 3).attr('stroke-linejoin', 'round').attr('opacity', 0);
@@ -86,7 +86,7 @@ const BEATS = {
   },
   // the same card, a loupe scans the answer, a gold tick lands on "answer"
   check(T, g, ev) {
-    card(T, g, {chip: 'ANSWER'});
+    card(T, g, {chip: 'RESPUESTA'});
     T.shape(g, circD(68, 112, 30), {fill: C.accent, reg: [3, 3], stroke: C.ink, sw: 2.5, t0: ev.ans, t1: ev.ans + .2, f0: ev.ans + .1});
     T.shape(g, 'M54 112L64 123L84 100', {stroke: C.ink, sw: 7, t0: ev.ans + .1, t1: ev.ans + .35});
     const lp = g.append('g'); lp.append('circle').attr('r', 34).attr('fill', C.surface).attr('fill-opacity', .45).attr('stroke', C.ink).attr('stroke-width', 5);
@@ -96,7 +96,7 @@ const BEATS = {
   },
   // one wrong line struck in red, rewritten in gold with a pencil; the rest of the answer is untouched
   fix(T, g, ev) {
-    const c = card(T, g, {chip: 'ANSWER', skip: 2}), wrong = g.append('g');
+    const c = card(T, g, {chip: 'RESPUESTA', skip: 2}), wrong = g.append('g');
     T.shape(wrong, `M-88 ${LY[2]}h${LW[2]}`, {stroke: C.ink, sw: 5, ...NOW});
     const strike = T.shape(g, `M-96 ${LY[2] + 3}L-6 ${LY[2] - 7}`, {stroke: C.alert, sw: 7, t0: ev.fix, t1: ev.fix + .2}).g;
     T.shape(g, `M-88 ${LY[2]}h150`, {stroke: C.accent, sw: 7, t0: ev.one, t1: ev.thing + .1});
@@ -111,8 +111,8 @@ const BEATS = {
   },
   // the finished card slides away, the next task glides in from the same track
   next(T, g, ev) {
-    const A = g.append('g'), B = g.append('g'); card(T, A, {chip: 'ANSWER', skip: 2}); T.shape(A, `M-88 ${LY[2]}h150`, {stroke: C.accent, sw: 7, ...NOW});
-    card(T, B, {chip: 'TASK', now: false, t0: ev.give + .1, lines: true});
+    const A = g.append('g'), B = g.append('g'); card(T, A, {chip: 'RESPUESTA', skip: 2}); T.shape(A, `M-88 ${LY[2]}h150`, {stroke: C.accent, sw: 7, ...NOW});
+    card(T, B, {chip: 'TAREA', now: false, t0: ev.give + .1, lines: true});
     T.shape(g, 'M-200 196H200M180 184L200 196L180 208', {stroke: C.surface, sw: 3.5, t0: ev.give - .05, t1: ev.give + .35});
     return {sc: 1.5, anchor: [540, 800], tick: t => { const q = MAIN(span(t, ev.give - .05, .6));
       put(A, lerp(0, -205, q), lerp(0, -10, q), lerp(1, .5, q)); A.attr('opacity', lerp(1, .55, q).toFixed(3));
@@ -144,7 +144,7 @@ const BEATS = {
     const e = arc[50], tg = (-70 + 270) * Math.PI / 180 + Math.PI / 2, hd = (s) => [e[0] + Math.cos(tg + s) * -26, e[1] + Math.sin(tg + s) * -26];
     const h1 = hd(.5), h2 = hd(-.5);
     T.shape(lp, 'M' + arc.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + `M${h1[0].toFixed(1)} ${h1[1].toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}L${h2[0].toFixed(1)} ${h2[1].toFixed(1)}`, {stroke: C.surface, sw: 6, t0: .1, t1: .6});
-    T.fade(text(lp, 0, -176, 'REDO', {font: F.mono, size: 22, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .5, .15);
+    T.fade(text(lp, 0, -176, 'REHACER', {font: F.mono, size: 22, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .5, .15);
     T.shape(lp, 'M-132 -150L138 150', {stroke: C.alert, sw: 10, t0: ev.redo, t1: ev.redo + .25});
     const bd = g.append('g'); T.shape(bd, circD(0, 0, 38), {fill: C.accent, stroke: C.ink, sw: 3, reg: [3, 3], t0: ev.end, t1: ev.end + .2, f0: ev.end + .1}); T.shape(bd, 'M-16 2L-4 15L18 -12', {stroke: C.ink, sw: 8, t0: ev.end + .12, t1: ev.end + .35});
     return {sc: 1.4, anchor: [540, 780], tick: t => {
@@ -168,7 +168,7 @@ const BEATS = {
     T.shape(n2, circD(0, 0, 44), {fill: C.accent, reg: REG, stroke: C.surface, t0: 0, t1: .3, f0: .15}); T.shape(n2, 'M-16 1L-4 14L17 -12', {stroke: C.ink, sw: 8, t0: .12, t1: .38});
     T.shape(n3, circD(0, 0, 44), {fill: C.stone, reg: REG, t0: 0, t1: .3, f0: .15}); T.shape(n3, 'M-17 -3A17 17 0 0 1 13 -11M13 -22V-10H1M17 3A17 17 0 0 1 -13 11M-13 22V10H-1', {stroke: C.ink, sw: 4, t0: .1, t1: .4});
     const lab = (s, x, y, t0) => T.fade(text(g, x, y, s, {font: F.mono, size: 22, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), t0 + .2, .15);
-    lab('TASK', 0, -188, ev.task); lab('CHECK', nodes[1][0], nodes[1][1] + 78, ev.check); lab('REPEAT', nodes[2][0], nodes[2][1] + 78, ev.rep);
+    lab('TAREA', 0, -188, ev.task); lab('REVISA', nodes[1][0], nodes[1][1] + 78, ev.check); lab('REPITE', nodes[2][0], nodes[2][1] + 78, ev.rep);
     const dot = g.append('circle').attr('r', 11).attr('fill', C.glow).attr('opacity', 0);
     return {sc: 1.5, anchor: [540, 780], tick: t => {
       [[n1, ev.task, 0], [n2, ev.check, 1], [n3, ev.rep, 2]].forEach(([n, t0, k]) => { const a = POP(span(t, t0 - .02, .3), 1.5); put(n, nodes[k][0], nodes[k][1], Math.max(0, a)); n.attr('opacity', clamp(a * 3).toFixed(3)); });

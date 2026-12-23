@@ -25,7 +25,7 @@ export function mount(el, props = defaults) {
   const ticks = h(card, 'a', {left: 30, top: 370, right: 30, height: 40, background: `repeating-linear-gradient(90deg, ${M.faint} 0 2px, transparent 2px 34px)`, opacity: .7});
   const target = blocks[p.index], tx = x + 30 + p.index * (bw + gap) + bw / 2, ty = y + 110 + bh / 2;
   const c1 = chip(root, `✎ ${p.change}`, 'red', {dot: false}); set(c1, {position: 'absolute', left: tx, top: y - 50});
-  const done = chip(root, '✓ FIXED', 'green', {dot: false}); set(done, {position: 'absolute', left: tx, top: y - 50});
+  const done = chip(root, '✓ LISTO', 'green', {dot: false}); set(done, {position: 'absolute', left: tx, top: y - 50});
   const watch = h(root, 'c', {left: HERO.x, top: y + 600, font: '800 120px/1 "JetBrains Mono"', color: M.fieldInk, letterSpacing: '-.04em'});
   const cur = cursor(root), rip = ripple(root);
   return {

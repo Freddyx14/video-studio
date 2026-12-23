@@ -14,7 +14,7 @@ export async function mount(el, props = defaults) {
   const items = (props.items ?? []).slice().sort((a, b) => b.value - a.value).slice(0, 3), n = items.length, max = Math.max(1e-6, ...items.map(d => d.value));
   const imgs = await loadImages(items.map(d => d.image ?? null), 240, 300);
   const fmt = v => `${props.prefix ?? ''}${v.toFixed(props.decimals ?? 1)}${props.suffix ?? ''}`, at = props.first ?? .2, every = props.every ?? .34, life = props.life ?? meta.duration;
-  const top = panel(st, {x, y, w, h: 70, field: props.field, title: `rank: ${clean(props.title)}`});
+  const top = panel(st, {x, y, w, h: 70, field: props.field, title: `puesto: ${clean(props.title)}`});
   const rows = items.map((d, k) => {
     const ry = y + 92 + k * (rh + gap), p = panel(st, {x, y: ry, w, h: rh, field: props.field}), f = p.f, tw = Math.round(rh * .76), tx = x + tw + 52;
     picture(st, p.body, {x: x + 16, y: ry + 16, w: tw, h: rh - 32, image: imgs[k], tint: ['plaid', 'ink', 'shade'][k % 3], seed: k + 1});

@@ -1,0 +1,6 @@
+{
+  "overlays/comment-dm": {"message": "¡Así armo mis reels! Toca el enlace y llévatelo"},
+  "overlays/dm-send": {"messages": ["Hola 👋", "Me encanta lo que hace tu equipo", "¿Te puedo mostrar algo?"], "to": "Nuevo mensaje"},
+  "overlays/feed-scroll": {},
+  "overlays/insights-zoom": {"rows": [{"label": "Vistas", "value": "212,480"}, {"label": "Guardados", "value": "9,312"}, {"label": "Envíos", "value": "4,077"}], "title": "Datos del reel", "sub": "Últimos 30 días"}
+}

@@ -10,7 +10,7 @@ export function mount(el, props = defaults, {look} = {}) {
   const p = {...defaults, ...props}, st = stageG(el, look, p), g = st.root.append('g'), n = p.items.length, rowH = 120, H = 210 + n * rowH, W = p.w, r = Math.max((look.radius ?? 14), 16);
   const sheet = g.append('g');
   sheet.append('rect').attr('x', -W / 2).attr('y', -H / 2).attr('width', W).attr('height', H).attr('rx', r).attr('fill', look.surface).attr('filter', st.lift);
-  text(sheet, -W / 2 + 56, -H / 2 + 62, 'CHECKLIST', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
+  text(sheet, -W / 2 + 56, -H / 2 + 62, 'LISTA', {size: 22, role: 'mono', color: look.dim, weight: 500}, look);
   text(sheet, -W / 2 + 56, -H / 2 + 150, p.title, {size: 84, role: 'head', color: look.ink}, look);
   sheet.append('line').attr('x1', -W / 2 + 56).attr('x2', W / 2 - 56).attr('y1', -H / 2 + 184).attr('y2', -H / 2 + 184).attr('stroke', look.line).attr('stroke-width', 3);
   const rows = p.items.map((s, i) => {

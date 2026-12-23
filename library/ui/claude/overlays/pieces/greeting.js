@@ -37,7 +37,7 @@ export function mount(el, props = defaults) {
         lines.forEach((line, i) => { const tx = text(live, 76, ty + i * LINE, line, 50, 450, C.text); w = tx.getComputedTextLength ? tx.getComputedTextLength() : line.length * 25; });
         const cy = ty + (lines.length - 1) * LINE;
         if (!sent) rr(live, 76 + w + 4, cy - 30, 80 + w + 4, cy + 30, 0, C.orange);
-      } else { rr(live, 76, ty - 30, 80, ty + 30, 0, C.orange); text(live, 90, ty, 'Chat with Claude', 44, 450, C.placeholder); }
+      } else { rr(live, 76, ty - 30, 80, ty + 30, 0, C.orange); text(live, 90, ty, 'Habla con Claude', 44, 450, C.placeholder); }
       rr(live, 936, 1110, 1020, 1194, 26, sent ? C.orangeHot : C.orange); iconArrowUp(live, 978, 1152);
       if (typed && !sent) text(live, 260, KB_Y + 44, `“${typed.length > 30 ? '…' + typed.slice(-29) : typed}”`, 38, 500, C.text);
       const key = n > 0 && !sent ? msg[n - 1].toLowerCase() : null, keyAt = p.typeAt + (n - 1) * p.typeFor / msg.length;

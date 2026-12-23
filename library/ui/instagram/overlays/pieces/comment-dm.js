@@ -22,7 +22,7 @@ export async function mount(el, props = defaults) {
   const face = (g, cx, cy, d) => viewerPhoto ? avatar(svg, g, viewerPhoto, p.viewer, cx, cy, d) : person(svg, g, cx, cy, d, p.viewer);
   const W = p.width, hh = 100, rh = 140, eh = 74, ih = 112, H = hh + rh + eh + ih, kw = String(p.keyword);
   const ax = 58, tx = 112, typedW = [...Array(kw.length + 1)].map((_, n) => measure(svg, kw.slice(0, n), 32, 400, IGF));
-  const nameW = measure(svg, p.viewer, 29, 700, IGF), replyW = measure(svg, 'Reply', 27, 600, IGF);
+  const nameW = measure(svg, p.viewer, 29, 700, IGF), replyW = measure(svg, 'Responder', 27, 600, IGF);
 
   // The notification, drawn once (iOS banner: rounded, frosted, app badge on the photo).
   const nh = 205, note = group(noteG), na = nh * .6;
@@ -30,7 +30,7 @@ export async function mount(el, props = defaults) {
   avatar(svg, note, photo, p.handle, 38 + na / 2, nh / 2, na);
   appIcon(svg, note, 38 + na - nh * .26 * .75, (nh + na) / 2 - nh * .26 * .8, nh * .26);
   const nx = 38 + na + 38;
-  T(note, nx, nh * .34, p.handle, 36, 700, IG.black); T(note, W - 38, nh * .34, 'now', 28, 400, IG.grey, 'end');
+  T(note, nx, nh * .34, p.handle, 36, 700, IG.black); T(note, W - 38, nh * .34, 'ahora', 28, 400, IG.grey, 'end');
   T(note, nx, nh * .66, fit(svg, p.message, W - nx - 38, 32, 400, IGF), 32, 400, IG.text);
 
   return {
@@ -46,13 +46,13 @@ export async function mount(el, props = defaults) {
       rr(live, 0, top, W, bottom - top, 40, IG.white, {filter: svg.shadow});
       const head = group(live, {opacity: 1 - m}), foot = group(live, {opacity: 1 - m});
       rr(head, W / 2 - 36, 18, 72, 7, 3.5, IG.handle);
-      T(head, W / 2, 62, 'Comments', 34, 700, IG.black, 'middle');
+      T(head, W / 2, 62, 'Comentarios', 34, 700, IG.black, 'middle');
 
       // the list: empty state until the comment lands, then the viewer's own comment (tinted, like the app shows yours)
       const kNew = posted ? easeOut((t - p.postAt) / .3) : 0, y = hh;
       if (kNew < 1) {
         const e = group(live, {opacity: 1 - kNew});
-        T(e, W / 2, y + rh * .4, 'No comments yet', 32, 700, IG.black, 'middle'); T(e, W / 2, y + rh * .68, 'Start the conversation.', 27, 400, IG.meta, 'middle');
+        T(e, W / 2, y + rh * .4, 'Aún no hay comentarios', 32, 700, IG.black, 'middle'); T(e, W / 2, y + rh * .68, 'Inicia la conversación.', 27, 400, IG.meta, 'middle');
       }
       if (kNew > 0) {
         const r = group(live, {opacity: kNew, transform: `translate(0 ${(1 - kNew) * 18})`});
@@ -61,7 +61,7 @@ export async function mount(el, props = defaults) {
         face(r, ax, y + 44, 66);
         T(r, tx, y + 32, p.viewer, 29, 700, IG.name); T(r, tx + nameW + 10, y + 32, '1s', 29, 400, IG.meta);
         T(r, tx, y + 72, kw, 32, 400, IG.black);
-        T(r, tx, y + 112, 'Reply', 27, 600, IG.meta); T(r, tx + replyW + 34, y + 112, 'Edit', 27, 600, IG.meta);
+        T(r, tx, y + 112, 'Responder', 27, 600, IG.meta); T(r, tx + replyW + 34, y + 112, 'Editar', 27, 600, IG.meta);
         heart(r, W - 46, y + 66, 17, IG.name, 2.4);
       }
 
@@ -74,7 +74,7 @@ export async function mount(el, props = defaults) {
       rr(foot, bx0, cy - bh / 2, bx1 - bx0, bh, bh / 2, IG.white, {stroke: IG.line, 'stroke-width': 2});
       const fx = bx0 + 28, typing = n > 0 && !posted;
       if (!typing) {
-        T(foot, fx, cy, fit(svg, `Add a comment for ${p.handle}`, bx1 - fx - 90, 30, 400, IGF), 30, 400, IG.meta);
+        T(foot, fx, cy, fit(svg, `Comenta para ${p.handle}`, bx1 - fx - 90, 30, 400, IGF), 30, 400, IG.meta);
         const gx = bx1 - 62;                                            // GIF button
         rr(foot, gx - 22, cy - 17, 44, 34, 8, 'none', {stroke: IG.name, 'stroke-width': 2.6});
         T(foot, gx, cy + 1, 'GIF', 17, 800, IG.name, 'middle');

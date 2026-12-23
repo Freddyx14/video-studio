@@ -18,14 +18,14 @@ export function mount(el, props = defaults) {
   const pillBg = rr(base, 1012 - w - 60, py - 37, 1012, py + 37, 37, chatty ? C.surf2 : C.pillBg); base.insertBefore(pillBg, pill);
   const ry = py + 76;
   if (!chatty) {
-    say(base, 110, 505, `Editing with ${p.name}...`, 37);
+    say(base, 110, 505, `Editando con ${p.name}...`, 37);
     text(base, 1010, 505, p.label, 24, 700, C.muted, 'end', {'letter-spacing': 7});
   }
   const words = String(p.reply).split(/\s+/).filter(Boolean), lines = [];
   for (const wd of words) { const last = lines[lines.length - 1]; if (last && (last + ' ' + wd).length <= 44) lines[lines.length - 1] = last + ' ' + wd; else lines.push(wd); }
   if (p.card !== false) rr(base, CARD.x, CARD.y, CARD.x + CARD.width, CARD.y + CARD.height, 30, C.card);   // card: false, just the conversation
   rr(base, 24, 1748, 1056, 1868, 60, C.surf, EDGE); iconPlus(base, 80, 1808, 20);
-  text(base, 122, 1808, 'Reply to Claude...', 38, 450, C.placeholder); iconMic(base, 880, 1808);
+  text(base, 122, 1808, 'Responde a Claude...', 38, 450, C.placeholder); iconMic(base, 880, 1808);
   circle(base, 988, 1808, 40, C.surf2); iconArrowUp(base, 988, 1808, C.muted, 17);
   return {seek(t) {
     live.replaceChildren(); spark(live, 68, chatty ? ry : 505, 23, t * 5);

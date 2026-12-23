@@ -12,7 +12,7 @@ export const CHIP = {x: 170, y: 250, w: 740, h: 150, r: 44};
 export const AREA = {x: 70, y: 470, w: 940, h: 970};   // the scene's working area under the header (captions live below y 1480)
 
 export function shell(el, props, build) {
-  const st = stage(el, {mode: 'overlay'}), id = st.uid('sh'), p = {num: '01', title: 'Step', expandAt: 1, collapseAt: 6, rollOut: 6.45, drift: 0, ...props};
+  const st = stage(el, {mode: 'overlay'}), id = st.uid('sh'), p = {num: '01', title: 'Paso', expandAt: 1, collapseAt: 6, rollOut: 6.45, drift: 0, ...props};
   const gr = st.defs.append('linearGradient').attr('id', `${id}-bg`).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 1920);
   [[0, C.deep], [.58, C.wine], [1, C.ink]].forEach(([o, c]) => gr.append('stop').attr('offset', o).attr('stop-color', c));
   const pool = (name, color, op) => { const r = st.defs.append('radialGradient').attr('id', `${id}-${name}`); r.append('stop').attr('offset', 0).attr('stop-color', color).attr('stop-opacity', op); r.append('stop').attr('offset', 1).attr('stop-color', color).attr('stop-opacity', 0); };

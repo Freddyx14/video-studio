@@ -90,7 +90,7 @@ export function keyboard(p) {
   rr(p, 0, KB_Y, 1080, 1920, 0, C.kbBg); rr(p, 0, KB_Y + 86, 1080, KB_Y + 88, 0, '#2c2c2c');
   for (const [k, [x0, y0, x1, y1]] of Object.entries(KEYS)) {
     const special = ['shift', 'back', '123'].includes(k); rr(p, x0, y0, x1, y1, 14, special ? C.key2 : C.key);
-    const label = {shift: '⇧', back: '⌫', '123': '123', ' ': 'space'}[k] ?? k, big = label.length === 1 && !['shift', 'back'].includes(k);
+    const label = {shift: '⇧', back: '⌫', '123': '123', ' ': 'espacio'}[k] ?? k, big = label.length === 1 && !['shift', 'back'].includes(k);
     text(p, (x0 + x1) / 2, (y0 + y1) / 2 - (big ? 4 : 0), label, big ? 52 : 38, 400, '#ececea', 'middle');
   }
 }

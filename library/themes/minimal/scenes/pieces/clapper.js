@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   const board = h(root, 'a', {left: x, top: y, width: W, height: 520, borderRadius: 24, background: '#1d1d1b', border: '4px solid #faf9f5', padding: '50px 50px', boxShadow: '0 40px 90px rgba(0,0,0,.6)'});
   const row = (k, v, big) => h(board, '', {display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '3px solid rgba(250,249,245,.35)', padding: '18px 0', font: `600 34px/1 "JetBrains Mono"`, color: 'rgba(250,249,245,.7)'},
     `<span>${esc(k)}</span><b style="font:900 ${big ? 120 : 52}px/1 Inter;color:${big ? '#d97757' : '#faf9f5'};letter-spacing:-.02em">${esc(v)}</b>`);
-  row('ROLE', p.role, false); const name = row('NAME', p.name, true); row('TAKE', p.scene, false);
+  row('ROL', p.role, false); const name = row('NOMBRE', p.name, true); row('TOMA', p.scene, false);
   const stick = h(root, 'a', {left: x, top: y - 110, width: W, height: 100, borderRadius: 14, transformOrigin: '0% 100%', border: '4px solid #faf9f5',
     background: 'repeating-linear-gradient(-55deg, #faf9f5 0 50px, #1d1d1b 50px 100px)'});
   h(root, 'a', {left: x, top: y - 14, width: W, height: 24, background: 'repeating-linear-gradient(-55deg, #1d1d1b 0 50px, #faf9f5 50px 100px)', borderRadius: 4});

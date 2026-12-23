@@ -16,7 +16,7 @@ export function mount(el, props = defaults) {
   const ret = brackets(grp, bx, by, bw, bh, {len: 58, width: 7});
   const ticks = [line(grp, x, by - 40, x, by - 8, C.crimson, 4), line(grp, x, by + bh + 8, x, by + bh + 40, C.crimson, 4)];
   const label = props.kicker ? mono(grp, bx, by - 52, '', {size: 28, color: C.ink}) : null;
-  const lock = mono(grp, bx + bw, by - 52, '[ LOCK ]', {size: 28, color: C.crimson, anchor: 'end', weight: 700});
+  const lock = mono(grp, bx + bw, by - 52, '[ FIJO ]', {size: 28, color: C.crimson, anchor: 'end', weight: 700});
   const read = mono(grp, bx + bw, by + bh + 48, '', {size: 24, color: C.ink, anchor: 'end'});
   const life = props.life ?? meta.duration, out = life - (props.outFor ?? .34), step = props.step ?? .06, dur = props.dur ?? .32, locked = .05 + Math.max(0, word.length - 1) * step + dur * .75;
   return {seek(t) {

@@ -24,12 +24,12 @@ export async function mount(el, props = defaults) {
   add(avatar, -1.13, 1.95, .7, .2, {w: .6, d: .6});
   const bar = slab(1.85, .46, {thick: .1, radius: .22, color: 'card', side: 'rule'}); for (const [y, w, c] of [[.07, 1.3, 'ink'], [-.09, .85, 'rule']]) { const line = slab(w, .07, {thick: .03, radius: .034, color: c, side: c}); line.position.set(-(1.85 - w) / 2 + .18, y, .07); bar.add(line); }
   add(bar, .42, 1.95, .46, .28, {w: 1.85, d: .46});
-  add(slab(2.86, .99, {thick: .13, radius: .24, face: noteTexture(1, {title: 'Your reel is live'}), side: 'rule'}), 0, 1.02, .95, .38, {w: 2.86, d: .99, tilt: -.25});
+  add(slab(2.86, .99, {thick: .13, radius: .24, face: noteTexture(1, {title: 'Tu reel ya salió'}), side: 'rule'}), 0, 1.02, .95, .38, {w: 2.86, d: .99, tilt: -.25});
   const toggle = new T.Group(), off = slab(1.1, .56, {thick: .14, radius: .275, color: 'fog', side: 'rule'}), on = slab(1.1, .56, {thick: .15, radius: .275, color: 'crimson', side: 'wine'});
   const knob = new T.Mesh(new T.CylinderGeometry(.22, .22, .16, 36), matte('card')); knob.rotation.x = Math.PI / 2; knob.position.z = .14; toggle.add(off, on, knob);
   add(toggle, .78, .12, .6, .48, {w: 1.1, d: .56});
   add(slab(1.45, .56, {thick: .1, radius: .26, color: 'card', side: 'rule'}), -.7, .12, .32, .52, {w: 1.45, d: .56});
-  const big = add(slab(1.7, 1.7, {thick: .2, radius: .26, face: stickyTexture(4, {field: accent, word: 'ship'}), color: accent, side: 'ink'}), -.55, -1.12, 1.35, .62, {w: 1.7, d: 1.7, tilt: .4});
+  const big = add(slab(1.7, 1.7, {thick: .2, radius: .26, face: stickyTexture(4, {field: accent, word: 'envía'}), color: accent, side: 'ink'}), -.55, -1.12, 1.35, .62, {w: 1.7, d: 1.7, tilt: .4});
   add(slab(.86, .8, {thick: .13, radius: .22, face: stickyTexture(2, {field: 'blush'}), color: 'blush', side: 'rule'}), .95, -.67, .62, .72, {w: .86, d: .8});
   add(slab(.86, .8, {thick: .13, radius: .22, face: stickyTexture(7, {field: 'paper'}), side: 'rule'}), .95, -1.56, .42, .8, {w: .86, d: .8, tilt: -.3});
   const tabs = new T.Group(); tabs.add(slab(2.86, .55, {thick: .1, radius: .27, color: 'card', side: 'rule'}));

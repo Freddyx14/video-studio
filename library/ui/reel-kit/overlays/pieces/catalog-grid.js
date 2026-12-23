@@ -13,8 +13,8 @@ export async function mount(el, props = defaults) {
   const p = {...defaults, ...props}, b = brand(p), svg = stage(el), bgLayer = group(svg), bg = backdrop(svg, bgLayer, b), fg = group(svg);
   const n = Math.min(p.cols * p.rows, Math.max(1, p.total)), left = SAFE.left, right = SAFE.right, bottom = SAFE.bottom;
   const gap = 27, labH = 43, tw = ((right - left) - gap * (p.cols - 1)) / p.cols;
-  const y = SAFE.top + 19, ttlSize = 92, title = `Comment “${p.keyword}”`;
-  const sub = p.sub || `and I'll send all ${p.total} effects`, subW = measure(svg, sub, 39, 700), pillW = subW + 65, pillH = 39 * 1.25 + 32;
+  const y = SAFE.top + 19, ttlSize = 92, title = `Comenta “${p.keyword}”`;
+  const sub = p.sub || `y te envío los ${p.total} efectos`, subW = measure(svg, sub, 39, 700), pillW = subW + 65, pillH = 39 * 1.25 + 32;
   const py = y + ttlSize * 1.15 + 32 + pillH / 2, gy0 = py + pillH / 2 + 54;
   const rowsShown = Math.ceil(n / p.cols), th = Math.min(tw * 1.33, ((bottom - gy0) - (gap + labH) * (rowsShown - 1) - labH) / rowsShown);
   const pics = await loadImages(p.images.slice(0, n), Math.round(tw * 2), Math.round(th * 2));

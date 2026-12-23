@@ -28,7 +28,7 @@ export function mount(el, props = defaults) {
     kick?.set(span(t, .15, .3)); if (q > 0) kick?.g.attr('opacity', fade(t, -1, out));
     crt(dial, cx, cy, q); if (q <= 0) dial.attr('opacity', fade(t, .12));
     tk.set(Math.floor(p * 72) / 72); outer.attr('transform', `rotate(${(t * 9).toFixed(2)} ${cx} ${cy})`); sweep.attr('transform', `rotate(${((t * 140) % 360).toFixed(1)} ${cx} ${cy})`);
-    num.text(count(value, p)); status.text(p < .999 ? `counting ${Math.round(p * 100)}%` : `locked ${blink(t) ? '█' : ' '}`);
+    num.text(count(value, p)); status.text(p < .999 ? `counting ${Math.round(p * 100)}%` : `fijo ${blink(t) ? '█' : ' '}`);
     hd?.seek(t, 1.2, out, .22); note?.seek(t, 1.9, out);
   }};
 }

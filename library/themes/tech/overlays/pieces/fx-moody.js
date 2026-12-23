@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
   const vig = st.root.append('rect').attr('x', -250).attr('y', -250).attr('width', W + 500).attr('height', H + 500).attr('rx', 320).attr('fill', 'none').attr('stroke', C.ink).attr('stroke-width', 2 * 330).attr('filter', fx('blurBig'));
   const tag = chip(st, st.root, p.tag, {x: W / 2, y: 262, size: 22, dot: 'accent', align: 'middle'});
   const X = 110, Y = 1290, card = unit(st, st.root, {x: X, y: Y, w: 820, h: 150, r: 32, from: [0, 30]});
-  const names = ['SHADOWS', 'MIDS', 'HIGHS'], lv = [.72, .46, .3], bars = names.map((nm, i) => {
+  const names = ['SOMBRAS', 'MEDIOS', 'LUCES'], lv = [.72, .46, .3], bars = names.map((nm, i) => {
     const bx = X + 36 + i * 260;
     label(card.g, bx, Y + 50, nm, {size: 16, track: .3, color: 'dim'});
     return bar(st, card.g, {x: bx, y: Y + 74, w: 224, h: 22, color: 'accent'});

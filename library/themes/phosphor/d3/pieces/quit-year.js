@@ -10,7 +10,7 @@ export const defaults = {title: 'Six tries, *one* year', unit: 'ps --year --stat
   rowAt: .3, step: .35, growFor: .3, quitAt: .45,
   tries: [0, 9, 18, 27, 36, 45].map((s, i) => ({label: `try_0${i + 1}`, start: s, weeks: 3}))};
 
-const MONTHS = 'JFMAMJJASOND';
+const MONTHS = 'EFMAMJJASOND';
 
 export function mount(el, props = defaults) {
   const p = {...defaults, ...props}, pg = card(el, p), {ink, body: g, st} = pg, tries = p.tries, n = tries.length;
@@ -25,7 +25,7 @@ export function mount(el, props = defaults) {
     return {grp, name, cells, d, end, kill, label, at: p.rowAt + i * p.step};
   });
   const log = mono(g, pg.x0, pg.y1 - 8, '', {size: 28, color: ink.sub});
-  const word = '0 running', cp = chip(st, g, pg.x1 - (monoW(`[ ${word.toUpperCase()} ]`, 26, 700) + 26) / 2, pg.y1 - 18, word, {size: 26});
+  const word = '0 activos', cp = chip(st, g, pg.x1 - (monoW(`[ ${word.toUpperCase()} ]`, 26, 700) + 26) / 2, pg.y1 - 18, word, {size: 26});
   return {seek(t) {
     pg.seek(t); months.forEach((m, i) => m.attr('opacity', flick(t, pg.T + i * .025)));
     let last = null;

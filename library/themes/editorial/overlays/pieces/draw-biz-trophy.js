@@ -33,7 +33,7 @@ export function mount(el, props = defaults) {
   sprig(-1, 2.0); sprig(1, 2.05);
   const star = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 19 : 46, a = -Math.PI / 2 + i * Math.PI / 5; star.push([r * Math.cos(a), -150 + r * Math.sin(a)]); }
   P(g, poly(star), {fill: C.ink, a: 1.85, b: 2.25, fa: 2.2, fb: 2.5});
-  R.annotate({fig: 'Fig. 5 — The win', cap: 'what the work was for', dot: [22, -170], via: [[70, -332], [150, -332]], lab: 'Cast star', bottom: 244});
+  R.annotate({fig: 'Fig. 5 — El logro', cap: 'para esto era el trabajo', dot: [22, -170], via: [[70, -332], [150, -332]], lab: 'Estrella fundida', bottom: 244});
 
   return {seek(t) { R.frame(t); }};
 }

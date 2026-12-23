@@ -8,7 +8,7 @@ const BODY = 'M-200 -50C-205 70-170 160-105 195Q0 225 105 195C170 160 205 70 200
 const SHADE = 'M200 -50C205 70 170 160 105 195Q70 207 40 212C120 160 165 60 165 -24Z';
 const o = makeObject({
   dur: 4.2, cy: 900,
-  notes: {fig: 'FIG. 1', caption: 'Steam, slowly rising.', leaders: [{p: [130, 68], to: [300, -40], side: 'r', text: 'GILT BAND'}, {p: [40, -46], to: [-300, -190], side: 'l', text: 'ROSETTE'}]},
+  notes: {fig: 'FIG. 1', caption: 'El vapor sube despacio.', leaders: [{p: [130, 68], to: [300, -40], side: 'r', text: 'BORDE DORADO'}, {p: [40, -46], to: [-300, -190], side: 'l', text: 'ROSETA'}]},
   items: () => [
     // fills, back to front
     {k: 'f', d: 'M-300 205C-300 252-150 266 0 266C150 266 300 252 300 205Z', c: C.stone, a: 1.2, b: 1.8},

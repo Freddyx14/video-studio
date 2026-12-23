@@ -26,7 +26,7 @@ export function mount(el, props = defaults) {
   const along = s => { let i = 0; while (i < len.length - 1 && s > len[i]) s -= len[i++]; const u = clamp(s / (len[i] || 1)); return [mix(x(i), x(i + 1), u), mix(y(v[i]), y(v[i + 1]), u)]; };
   const big = mono(g, pg.x0, pg.y0 + 106, '', {size: monoFit(fmt(max, p), 380, 118, 60, 700), weight: 700, color: ink.accent}).attr('filter', st.url('glow'));
   const cap = mono(g, pg.x1, pg.y0 + 56, `[ ${props.caption ?? ''} ]`, {size: 30, anchor: 'end', color: ink.fg});
-  const delta = v[n - 1] - v[0], from = mono(g, pg.x1, pg.y0 + 102, `from ${fmt(v[0], p)}  ${delta >= 0 ? '▲ +' : '▼ -'}${fmt(Math.abs(delta), {decimals: p.decimals})}`, {size: 28, anchor: 'end', color: ink.sub});
+  const delta = v[n - 1] - v[0], from = mono(g, pg.x1, pg.y0 + 102, `desde ${fmt(v[0], p)}  ${delta >= 0 ? '▲ +' : '▼ -'}${fmt(Math.abs(delta), {decimals: p.decimals})}`, {size: 28, anchor: 'end', color: ink.sub});
   const ends = [0, 1].map(i => mono(g, i ? pg.x1 : pg.x0, sy + sh + 40, String(props.labels?.[i] ?? '').toLowerCase(), {size: 28, anchor: i ? 'end' : 'start', color: ink.sub}));
   return {seek(t) {
     pg.seek(t); g.attr('opacity', flick(t, pg.T - .1));

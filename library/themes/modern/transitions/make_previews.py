@@ -36,9 +36,9 @@ def graphic():
         sizes = [cv2.getTextSize(c, font, scale * s, thick * s)[0][0] for c in label]; total = sum(sizes) + gap * s * (len(label) - 1); xx = (w - total) // 2
         for i, c in enumerate(label):
             cv2.putText(image, c, (xx, int(yy * s)), font, scale * s, color, thick * s, cv2.LINE_AA); xx += sizes[i] + gap * s
-    text('NEXT', 262, 1.9, WHITE, 5, 3)
-    text('CHAPTER 02', 64, .3, WHITE, 1, 4, cv2.FONT_HERSHEY_SIMPLEX)
-    text('ILLUSTRATIVE', 440, .26, DIM, 1, 4, cv2.FONT_HERSHEY_SIMPLEX)
+    text('SIGUE', 262, 1.9, WHITE, 5, 3)
+    text('PARTE 02', 64, .3, WHITE, 1, 4, cv2.FONT_HERSHEY_SIMPLEX)
+    text('EJEMPLO', 440, .26, DIM, 1, 4, cv2.FONT_HERSHEY_SIMPLEX)
     return cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':

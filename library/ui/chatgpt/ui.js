@@ -114,7 +114,7 @@ export const pageOf = ch => !ch ? 'upper' : /[a-z]/i.test(ch) ? 'lower' : 'digit
  * signs) and the key pop-up. Returns {seek(typed, pressed)}: `typed` is the text so far (the page follows its last
  * character, the suggestion bar quotes its last word), `pressed` the letter whose key pops, or null.
  */
-export function keyboard(g, svg, {suggestions = ['I', 'The', 'I’m']} = {}) {
+export function keyboard(g, svg, {suggestions = ['Yo', 'El', 'Hola']} = {}) {
   rr(g, 5, KB_Y, SCREEN.width - 10, SCREEN.height, 46, C.keyboard);
   const idle = group(g), busy = group(g);
   suggestions.slice(0, 3).forEach((s, i) => text(idle, 137 + i * 273, 1052, s, 32, 400, C.text, 'middle'));

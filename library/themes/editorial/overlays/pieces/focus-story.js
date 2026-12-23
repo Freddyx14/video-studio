@@ -16,8 +16,8 @@ export const defaults = {base: 0, ev: {
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixHex = (a, b, q) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * clamp(q)).toString(16).padStart(2, '0')).join('');
 const mixS = (a, b, q) => ({x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q), w: lerp(a.w, b.w, q), h: lerp(a.h, b.h, q), rad: lerp(a.rad, b.rad, q), fill: mixHex(a.fill, b.fill, q)});
-const LABELS_A = ['Reply to emails', 'Book the flights', 'Ship the proposal', 'Tidy the desk', 'Update the deck', 'Pay the invoices'];
-const LABELS_B = ['Answer messages', 'Renew the plan', 'Write the outline', 'Clear the inbox', 'Plan the launch', 'Pay the invoices'];
+const LABELS_A = ['Responder correos', 'Comprar vuelos', 'Enviar propuesta', 'Ordenar la mesa', 'Ajustar láminas', 'Pagar facturas'];
+const LABELS_B = ['Leer mensajes', 'Renovar el plan', 'Hacer el esquema', 'Vaciar correo', 'Planear lanzamiento', 'Pagar facturas'];
 const HERO = 2, HERO_B = 4, CX = 540;
 const rowPos = i => ({x: 140, y: 580 + i * 134, w: 800, h: 112, rad: 36});
 const restPos = k => ({x: 140, y: 790 + k * 118, w: 800, h: 100, rad: 34});
@@ -37,28 +37,28 @@ export function mount(el, props = defaults) {
   const grid = pathD(field, gd, {stroke: C.surface, sw: 1.2, op: .05}), g = st.root.append('g');
 
   // ---- running head (mono folio + hairline) ----
-  const heads = [[0, "TODAY'S LIST"], [E.find, 'FIND IT'], [E.just, 'JUST ONE'], [E.window, 'GIVE IT A WINDOW'], [E.compass, 'CHECK THE HEADING'], [E.steps, 'SMALL STEPS'], [E.finish, 'FINISHED'], [E.tomorrow, 'TOMORROW']];
+  const heads = [[0, "LISTA DE HOY"], [E.find, 'ENCUÉNTRALA'], [E.just, 'SOLO UNA'], [E.window, 'DALE UN ESPACIO'], [E.compass, 'REVISA EL RUMBO'], [E.steps, 'PASOS CORTOS'], [E.finish, 'TERMINADO'], [E.tomorrow, 'MAÑANA']];
   const headTxt = text(g, 72, 288, '', {font: F.mono, size: 28, weight: 500, track: .06, color: C.rose}), numTxt = text(g, 1008, 288, '', {font: F.mono, size: 28, weight: 500, track: .06, color: C.rose, anchor: 'end'});
   const headRule = pathD(g, 'M72 312H1008', {stroke: C.rose, sw: 2, op: .6});
 
   // ---- the headline slot ----
   const fitW = (s, font, w, max) => Math.min(max, 100 * w / measure(s, 100, {font}));
   const SLOT_Y = 480, words = [
-    [.08, [['your', C.surface, F.head], ['list', C.rose, F.italic]]],
-    [E.notAt ?? 1.2, [['not the', C.surface, F.head], ['problem.', C.accent, F.italic]]],
-    [E.every, [['every', C.surface, F.head], ['task.', C.accent, F.italic]]],
-    [E.same, [['same', C.surface, F.head], ['size.', C.accent, F.italic]]],
-    [E.find + .66, [['find the', C.surface, F.head], ['one', C.accent, F.italic]]],
-    [E.just, [['just', C.surface, F.head], ['one.', C.accent, F.italic]]],
-    [E.window, [['a', C.surface, F.head], ['window.', C.accent, F.italic]]],
-    [E.protect + .75, [['like a', C.surface, F.head], ['meeting.', C.accent, F.italic]]],
-    [E.compass, [['your', C.surface, F.head], ['heading.', C.accent, F.italic]]],
-    [E.steps, [['small', C.surface, F.head], ['steps.', C.accent, F.italic]]],
-    [E.fast - .35, [['add up', C.surface, F.head], ['fast.', C.accent, F.italic]]],
-    [E.finish, [['finish', C.surface, F.head], ['one.', C.accent, F.italic]]],
-    [E.rest + .3, [['the rest,', C.surface, F.head], ['lighter.', C.accent, F.italic]]],
-    [E.tomorrow, [['tomorrow', C.surface, F.head], ['.', C.accent, F.italic]]],
-    [E.pickAgain - .1, [['pick', C.surface, F.head], ['again.', C.accent, F.italic]]]].map(([at, parts], i, a) => {
+    [.08, [['tu', C.surface, F.head], ['lista', C.rose, F.italic]]],
+    [E.notAt ?? 1.2, [['no es el', C.surface, F.head], ['problema.', C.accent, F.italic]]],
+    [E.every, [['cada', C.surface, F.head], ['tarea.', C.accent, F.italic]]],
+    [E.same, [['mismo', C.surface, F.head], ['tamaño.', C.accent, F.italic]]],
+    [E.find + .66, [['busca', C.surface, F.head], ['la clave', C.accent, F.italic]]],
+    [E.just, [['solo', C.surface, F.head], ['una.', C.accent, F.italic]]],
+    [E.window, [['un', C.surface, F.head], ['espacio.', C.accent, F.italic]]],
+    [E.protect + .75, [['como una', C.surface, F.head], ['reunión.', C.accent, F.italic]]],
+    [E.compass, [['tu', C.surface, F.head], ['rumbo.', C.accent, F.italic]]],
+    [E.steps, [['pasos', C.surface, F.head], ['cortos.', C.accent, F.italic]]],
+    [E.fast - .35, [['suman', C.surface, F.head], ['rápido.', C.accent, F.italic]]],
+    [E.finish, [['termina', C.surface, F.head], ['una.', C.accent, F.italic]]],
+    [E.rest + .3, [['el resto,', C.surface, F.head], ['más fácil.', C.accent, F.italic]]],
+    [E.tomorrow, [['mañana', C.surface, F.head], ['.', C.accent, F.italic]]],
+    [E.pickAgain - .1, [['elige', C.surface, F.head], ['otra vez.', C.accent, F.italic]]]].map(([at, parts], i, a) => {
     const joined = parts.map(q => q[0]).join(' '), size = fitW(joined, F.head, 880, 196), gap = size * .16, ws = parts.map(([s, , f]) => measure(s, size, {font: f})), tot = ws.reduce((x, y) => x + y, 0) + gap * (parts.length - 1);
     let x = CX - tot / 2; const gg = g.append('g'), nodes = parts.map(([s, col, f], j) => { const n = text(gg, x, SLOT_Y, s, {font: f, size, color: col}), cx = x + ws[j] / 2; x += ws[j] + gap; return {n, cx}; });
     const ul = pathD(gg, `M${(CX - tot / 2).toFixed(1)} ${SLOT_Y + 34}H${(CX + tot / 2).toFixed(1)}`, {stroke: C.accent, sw: 4, op: .85});
@@ -92,12 +92,12 @@ export function mount(el, props = defaults) {
   const ruler = pathD(g, 'M104 580V1362', {stroke: C.surface, sw: 2, op: .55}), rulerTicks = pathD(g, Array.from({length: 12}, (_, i) => `M92 ${580 + Math.floor(i / 2) * 134 + (i % 2) * 112}H116`).join(''), {stroke: C.surface, sw: 2, op: .6});
   const stairs = g.append('g'), steps = Array.from({length: 5}, (_, i) => { const n = stairs.append('g'), s = STEP(i); rr(n, 0, 0, 164, 1400 - s.top, 26, i === 4 ? C.umber : C.wine); rr(n, .75, .75, 162.5, 1400 - s.top - 1.5, 25, 'none', {stroke: C.surface, sw: 1.5, so: .35}); return n; });
   const stairPath = pathD(stairs, 'M150 1170L905 665', {stroke: C.surface, sw: 5, op: .6}).attr('stroke-dasharray', '14 18'), stairHead = pathD(stairs, 'M870 668L905 665L890 697', {stroke: C.surface, sw: 5, op: .85});
-  const block = g.append('g'), bLabel = text(block, 0, 0, 'FOCUS', {font: F.mono, size: 28, weight: 500, track: .06, color: C.ink}), bTitle = text(block, 0, 0, LABELS_A[HERO], {font: F.sans, size: 42, weight: 600, color: C.ink}), bBusy = text(block, 0, 0, 'BUSY', {font: F.mono, size: 28, weight: 500, track: .06, color: C.ink, anchor: 'end'});
+  const block = g.append('g'), bLabel = text(block, 0, 0, 'ENFOQUE', {font: F.mono, size: 28, weight: 500, track: .06, color: C.ink}), bTitle = text(block, 0, 0, LABELS_A[HERO], {font: F.sans, size: 42, weight: 600, color: C.ink}), bBusy = text(block, 0, 0, 'OCUPADO', {font: F.mono, size: 28, weight: 500, track: .06, color: C.ink, anchor: 'end'});
   const lock = block.append('g'), lockBody = rr(lock, -26, 0, 52, 42, 11, C.ink), lockSh = pathD(lock, 'M-14 0V-12A14 14 0 0 1 14 -12V0', {stroke: C.ink, sw: 7}), guests = [C.surface, C.rose, C.line].map(c => block.append('circle').attr('r', 22).attr('fill', c).attr('stroke', C.ink).attr('stroke-width', 3));
   const comp = g.append('g'), ticks = pathD(comp, Array.from({length: 24}, (_, i) => { const a = i / 24 * TAU, r0 = i % 6 ? 176 : 164, r1 = 190; return `M${(Math.sin(a) * r0).toFixed(1)} ${(-Math.cos(a) * r0).toFixed(1)}L${(Math.sin(a) * r1).toFixed(1)} ${(-Math.cos(a) * r1).toFixed(1)}`; }).join(''), {stroke: C.ink, sw: 4}),
     star = comp.append('path').attr('d', sparkD(30)).attr('fill', C.accent), needle = comp.append('g');
   needle.append('path').attr('d', 'M0 -128L22 0L-22 0Z').attr('fill', C.accent); needle.append('path').attr('d', 'M0 128L22 0L-22 0Z').attr('fill', C.ink); needle.append('circle').attr('r', 14).attr('fill', C.ink);
-  const busy = g.append('g'), busyLbl = text(busy, 180, 1222, 'BUSY', {font: F.mono, size: 28, weight: 500, track: .06, color: C.rose}), bars = Array.from({length: 9}, (_, i) => rr(busy, 180 + i * 80, 1390, 56, 20, 16, C.rose));
+  const busy = g.append('g'), busyLbl = text(busy, 180, 1222, 'OCUPADO', {font: F.mono, size: 28, weight: 500, track: .06, color: C.rose}), bars = Array.from({length: 9}, (_, i) => rr(busy, 180 + i * 80, 1390, 56, 20, 16, C.rose));
   const ringA = ring(g, C.accent, 6), ringB = ring(g, C.surface, 4), bu = burst(g, 12, C.accent, 5), sp = [0, 1, 2, 3].map(i => twinkle(g, i % 2 ? C.rose : C.glow));
   const rest = Array.from({length: 5}, (_, k) => twinkle(g, k % 2 ? C.surface : C.glow));
 

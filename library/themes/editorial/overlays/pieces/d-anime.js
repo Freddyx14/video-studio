@@ -14,9 +14,9 @@ export function mount(el, props = defaults) {
     const T = {...defaults.t, ...(props.t ?? {})};
     // prompt bar
     const bar = glass(st, cg, 880, 124, {r: 62, fill: C.ink, light: C.umber}); const barG = bar.g;
-    label(barG, -400, -34, 'PROMPT', {size: 17, color: C.rose, font: F.mono, weight: 500, track: .16});
+    label(barG, -400, -34, 'PEDIDO', {size: 17, color: C.rose, font: F.mono, weight: 500, track: .16});
     const topic = text(barG, -392, 26, '', {font: F.sans, weight: 600, size: 46, color: C.cream});
-    const keyW = measure('Your topic  ', 46, {font: F.sans, weight: 600});
+    const keyW = measure('Tu tema  ', 46, {font: F.sans, weight: 600});
     const chipG = barG.append('g'); const kw = measure('manga', 44, {font: F.italic}); const chipW = kw + 56;
     rr(chipG, 0, -40, chipW, 80, 40, C.accent); text(chipG, chipW / 2, 15, 'manga', {font: F.italic, size: 54, anchor: 'middle', color: C.deep});
     const caret = rr(barG, 0, -30, 4, 60, 2, C.cream);
@@ -25,7 +25,7 @@ export function mount(el, props = defaults) {
     const sendRing = ring(cg, C.accent, 5), keyBurst = burst(cg, 12, C.accent, 5);
     const sparks = [0, 1, 2, 3].map(i => twinkle(cg, i % 2 ? C.glow : C.rose));
     // three-step strip
-    const steps = [['1', 'Type a topic', T.type], ['2', 'Add the keyword', T.key], ['3', 'Get a manga', T.p1]].map(([n, s, at], i) => {
+    const steps = [['1', 'Escribe un tema', T.type], ['2', 'Suma la palabra', T.key], ['3', 'Recibe un manga', T.p1]].map(([n, s, at], i) => {
       const g = cg.append('g'), w = 290; const base = rr(g, -w / 2, -34, w, 68, 34, C.ink, {stroke: C.cream, sw: 1.5, so: .2}); const fill = rr(g, -w / 2, -34, 68, 68, 34, C.accent);
       text(g, -w / 2 + 34, 15, n, {font: F.grot, weight: 900, size: 38, anchor: 'middle', color: C.deep}); text(g, -w / 2 + 88, 12, s, {font: F.sans, weight: 600, size: 25, color: C.cream});
       return {g, at, x: 540 + (i - 1) * 310, base, fill, w};
@@ -40,14 +40,14 @@ export function mount(el, props = defaults) {
     });
     // panel 1: speed lines + AHA
     { const pn = panels[0], g = pn.inner; rr(g, 0, 0, pn.w, pn.h, 0, C.wine); const lines = Array.from({length: 34}, (_, k) => g.append('line').attr('stroke', C.cream).attr('stroke-linecap', 'round'));
-      const aha = text(g, pn.w / 2, pn.h / 2 + 46, 'AHA!', {font: F.grot, weight: 900, size: 136, anchor: 'middle', color: C.accent}); const sp = g.append('path').attr('d', sparkD(34)).attr('fill', C.cream);
+      const aha = text(g, pn.w / 2, pn.h / 2 + 46, '¡AJÁ!', {font: F.grot, weight: 900, size: 136, anchor: 'middle', color: C.accent}); const sp = g.append('path').attr('d', sparkD(34)).attr('fill', C.cream);
       pn.seek = (q, t) => { lines.forEach((l, k) => { const a = k / 34 * TAU + t * .08, r0 = 120 + hash(k, 3) * 40, r1 = 360; l.attr('x1', pn.w / 2 + Math.cos(a) * r0).attr('y1', pn.h / 2 + Math.sin(a) * r0).attr('x2', pn.w / 2 + Math.cos(a) * r1).attr('y2', pn.h / 2 + Math.sin(a) * r1).attr('stroke-width', 2 + hash(k, 4) * 5).attr('opacity', .35 * RISE(q)); });
         xf(aha, 0, 0, 1); aha.attr('transform', `translate(0 ${((1 - POP(span(q, .15, .5))) * 40).toFixed(1)}) rotate(-5 ${pn.w / 2} ${pn.h / 2})`).attr('opacity', clamp(q * 4)); xf(sp, 420 + Math.sin(t * 3) * 6, 60, .6 + .4 * Math.sin(t * 4) ** 2, t * 40); }; }
     // panel 2: halftone + speech bubble
     { const pn = panels[1], g = pn.inner; rr(g, 0, 0, pn.w, pn.h, 0, C.rose); const dots = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 8; c++) dots.push([c * 46 + (r % 2) * 23, r * 36, c, r]);
       const dg = g.append('g'); const ds = dots.map(([x, y, c, r]) => dg.append('circle').attr('cx', x).attr('cy', y).attr('fill', C.wine));
       const b = g.append('g'); b.append('ellipse').attr('rx', 140).attr('ry', 86).attr('fill', C.cream).attr('stroke', C.deep).attr('stroke-width', 5); b.append('path').attr('d', 'M-30 76 L-62 124 L10 84Z').attr('fill', C.cream).attr('stroke', C.deep).attr('stroke-width', 5).attr('stroke-linejoin', 'round');
-      b.append('ellipse').attr('rx', 134).attr('ry', 80).attr('fill', C.cream); text(b, 0, -6, 'So THAT\'S', {font: F.grot, weight: 900, size: 38, anchor: 'middle', color: C.deep}); text(b, 0, 44, 'how it works!', {font: F.italic, size: 40, anchor: 'middle', color: C.wine});
+      b.append('ellipse').attr('rx', 134).attr('ry', 80).attr('fill', C.cream); text(b, 0, -6, 'Así que ESO', {font: F.grot, weight: 900, size: 38, anchor: 'middle', color: C.deep}); text(b, 0, 44, '¡así funciona!', {font: F.italic, size: 40, anchor: 'middle', color: C.wine});
       pn.seek = (q, t) => { ds.forEach((d, k) => { const [x, y, c, r] = dots[k]; d.attr('r', (3 + 11 * clamp(1 - Math.hypot(x - 190, y - 40) / 330 + .15 * Math.sin(t * 2 + c))).toFixed(1)); }); xf(b, pn.w / 2, pn.h / 2 - 4, .4 + .6 * POP(span(q, .1, .45)), 0); b.attr('opacity', clamp(q * 5)); }; }
     // panel 3: anime face that blinks
     { const pn = panels[2], g = pn.inner; rr(g, 0, 0, pn.w, pn.h, 0, C.deep); const halo = g.append('circle').attr('cx', pn.w / 2).attr('cy', pn.h / 2).attr('fill', C.umber).attr('opacity', .8);
@@ -60,7 +60,7 @@ export function mount(el, props = defaults) {
       pn.seek = (q, t) => { halo.attr('r', 130 + 14 * Math.sin(t * 3)); xf(f, pn.w / 2, pn.h / 2 + 22 + (1 - RISE(q)) * 160, .92 + .03 * Math.sin(t * 2)); const bl = (t % 2.1) < .14 ? .1 : 1; eyes.forEach(e => e.select('ellipse').attr('ry', 34 * bl)); xf(st1, 56, 56, .5 + .5 * Math.sin(t * 5) ** 2, t * 60); xf(st2, pn.w - 52, 120, .4 + .6 * Math.sin(t * 4 + 1) ** 2, -t * 50); }; }
     // panel 4: topic -> story -> memory
     { const pn = panels[3], g = pn.inner; rr(g, 0, 0, pn.w, pn.h, 0, C.ink);
-      const nodes = [['topic', C.cream, C.deep], ['story', C.rose, C.deep], ['memory', C.accent, C.deep]].map(([s, f, k], i) => { const n = g.append('g'); n.append('circle').attr('r', 66).attr('fill', f); text(n, 0, 11, s, {font: F.italic, size: 40, anchor: 'middle', color: k}); return n; });
+      const nodes = [['tema', C.cream, C.deep], ['historia', C.rose, C.deep], ['memoria', C.accent, C.deep]].map(([s, f, k], i) => { const n = g.append('g'); n.append('circle').attr('r', 66).attr('fill', f); text(n, 0, 11, s, {font: F.italic, size: 40, anchor: 'middle', color: k}); return n; });
       const arrows = [0, 1].map(() => pathD(g, '', {stroke: C.cream, sw: 5})); const tick = pathD(g, 'M-22 2 L-6 20 L26 -18', {stroke: C.deep, sw: 9});
       pn.seek = (q, t) => { nodes.forEach((n, i) => { const k = POP(span(q, .1 + i * .22, .4)); xf(n, 92 + i * 168, pn.h / 2 - 6 + Math.sin(t * 2.4 + i) * 5, k); }); arrows.forEach((a, i) => { const x0 = 92 + i * 168 + 74, x1 = x0 + 20; a.attr('d', `M${x0} ${pn.h / 2 - 6} H${x1}M${x1 - 12} ${pn.h / 2 - 18} L${x1} ${pn.h / 2 - 6} L${x1 - 12} ${pn.h / 2 + 6}`); draw(a, span(q, .25 + i * .22, .25), 60); });
         xf(tick, 92 + 2 * 168, pn.h / 2 - 6, 1); draw(tick, span(q, .8, .3), 80); }; }
@@ -70,13 +70,13 @@ export function mount(el, props = defaults) {
     // bulb
     const bulb = cg.append('g'); bulb.append('circle').attr('r', 70).attr('fill', C.accent).attr('stroke', C.cream).attr('stroke-width', 4);
     pathD(bulb, 'M0 -38 C-28 -38 -40 -12 -29 9 C-21 22 -17 25 -17 38 H17 C17 25 21 22 29 9 C40 -12 28 -38 0 -38Z', {fill: C.cream}); pathD(bulb, 'M-13 50 H13', {stroke: C.deep, sw: 7}); pathD(bulb, 'M-6 20 L0 4 L6 20', {stroke: C.deep, sw: 5});
-    const bulbRing = ring(cg, C.accent, 5), bulbBurst = burst(cg, 12, C.glow, 5), memChip = glass(st, cg, 400, 78, {r: 39, fill: C.ink}); text(memChip.g, 0, 14, 'now you remember it', {font: F.italic, size: 40, anchor: 'middle', color: C.cream});
+    const bulbRing = ring(cg, C.accent, 5), bulbBurst = burst(cg, 12, C.glow, 5), memChip = glass(st, cg, 400, 78, {r: 39, fill: C.ink}); text(memChip.g, 0, 14, 'ahora sí lo recuerdas', {font: F.italic, size: 40, anchor: 'middle', color: C.cream});
     // seek
     return {seek(t, e, A) {
       const pop = (a, d = .42) => POP(span(t, a, d)), tk = (a, b) => span(t, a, b - a);
       // prompt bar
       const bq = RISE(span(t, T.type - .5, .45)) * e; barG.attr('opacity', clamp(bq * 2).toFixed(3)); xf(barG, 540, 585 - (1 - bq) * 50, .94 + .06 * bq);
-      const tq = tk(T.type, T.key - .15), shown = 'Your topic'.slice(0, Math.round(10 * clamp(tq))); topic.text(shown);
+      const tq = tk(T.type, T.key - .15), shown = 'Tu tema'.slice(0, Math.round(10 * clamp(tq))); topic.text(shown);
       const afterKey = T.key - .1; chipG.attr('opacity', clamp(span(t, T.key - .05, .12))); xf(chipG, -392 + keyW + 6 + (1 - pop(T.key, .35)) * 16, 0, .6 + .4 * pop(T.key, .35));
       const cx = t < afterKey ? -392 + measure(shown, 46, {font: F.sans, weight: 600}) + 6 : -392 + keyW + 6 + chipW + 12; caret.attr('x', cx).attr('opacity', (Math.floor(A * 2.4) % 2 ? .2 : 1) * (t < T.send ? 1 : 0));
       const sq = pop(T.send, .35); xf(send, 396, 0, 1 + .22 * Math.sin(clamp(span(t, T.send - .1, .3)) * Math.PI)); sendRing.set(span(t, T.send, .6), 540 + 396, 585, 40, 160);

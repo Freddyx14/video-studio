@@ -10,7 +10,7 @@ export const defaults = {title: 'this video', items: ['The raw take', 'The cut',
 export function mount(el, props = defaults) {
   const st = stage(el, {mode: 'overlay'}), x = props.x ?? 110, y = props.y ?? 250, w = props.w ?? 860, pd = 40, items = [].concat(props.items ?? []);
   const size = fit(items, w - pd * 2 - 230, props.size ?? 68), pitch = size + 62, top = 162, h = top + items.length * pitch + 18;
-  const p = panel(st, {x, y, w, h, field: props.field, title: 'tree', tag: `${items.length} files`}), f = p.f, tx = x + pd + 12;
+  const p = panel(st, {x, y, w, h, field: props.field, title: 'índice', tag: `${items.length} archivos`}), f = p.f, tx = x + pd + 12;
   const root = mono(p.body, x + pd, y + 124, `▼ ${slug(props.title)}/`, {size: 32, color: f.accent, weight: 700});
   const sel = box(p.body, x + pd + 84, 0, w - pd * 2 - 76, pitch - 20, {fill: f.accent, op: .14, stroke: f.accent});
   const trunk = box(p.body, tx - 2, y + 140, 4, 0, {fill: f.line});

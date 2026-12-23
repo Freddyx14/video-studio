@@ -24,7 +24,7 @@ const BEATS = {
     T.shape(g, rrD(-42, -172, 84, 42, 14), {fill: C.accent, reg: REG, t0: .15, t1: .45, f0: .35});
     for (let i = 0; i < 6; i++) { const y = -92 + i * 44; T.shape(g, rrD(-84, y - 13, 26, 26, 7), {stroke: C.ink, sw: 2.5, t0: .25 + i * .05, t1: .4 + i * .05}); T.shape(g, `M-40 ${y}H72`, {stroke: C.ink, sw: 3, t0: .3 + i * .05, t1: .46 + i * .05}); }
     const tg = g.append('g'); T.shape(tg, rrD(-88, -28, 176, 56, 14), {fill: C.surface, reg: REG, t0: ev.tag, t1: ev.tag + .22, f0: ev.tag + .1});
-    T.fade(text(tg, 0, 10, 'PROBLEM', {font: F.mono, size: 28, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), ev.tag + .12, .15);
+    T.fade(text(tg, 0, 10, 'PROBLEMA', {font: F.mono, size: 28, weight: 500, color: C.ink, anchor: 'middle', opacity: 0}), ev.tag + .12, .15);
     T.shape(tg, 'M-102 6L102 -8', {stroke: C.alert, sw: 7, t0: ev.strike, t1: ev.strike + .22});
     return {sc: 1.5, anchor: [540, 760], tick: t => put(tg, 150, -40, Math.max(0, POP(span(t, ev.tag, .3), 1.4)), 9)};
   },
@@ -68,7 +68,7 @@ const BEATS = {
   protect(T, g, ev) {
     T.shape(g, rrD(-130, -120, 260, 230, 20), {fill: C.stone, reg: REG, t0: .05, t1: .42, f0: .28});
     T.shape(g, 'M-130 -62H130', {stroke: C.ink, sw: 2.5, t0: .25, t1: .45});
-    T.fade(text(g, -104, -80, 'MEETING', {font: F.mono, size: 28, weight: 500, color: C.wine, opacity: 0}), .3, .15);
+    T.fade(text(g, -104, -80, 'REUNIÓN', {font: F.mono, size: 28, weight: 500, color: C.wine, opacity: 0}), .3, .15);
     T.shape(g, 'M-100 -20H40M-100 12H10', {stroke: C.ink, sw: 4, t0: .35, t1: .6});
     [-96, -50, -4].forEach((x, i) => T.shape(g, circD(x, 66, 19), {fill: [C.surface, C.rose, C.line][i], stroke: C.ink, sw: 2.5, t0: .45 + i * .08, t1: .6 + i * .08, f0: .55 + i * .08}));
     const sh = g.append('g'); T.shape(sh, 'M0 -100C36 -80 74 -74 88 -70V-6C88 52 40 88 0 108C-40 88 -88 52 -88 -6V-70C-74 -74 -36 -80 0 -100Z', {fill: C.accent, reg: REG, t0: ev.shield, t1: ev.shield + .3, f0: ev.shield + .22, sw: 3.5});
@@ -130,10 +130,10 @@ const BEATS = {
   again(T, g, ev) {
     const under = g.append('g'), sheet = g.append('g'), cells = [];
     T.shape(under, rrD(-120, -140, 240, 280, 18), {fill: C.surface, reg: REG, t0: .05, t1: .4, f0: .25}); T.shape(under, rrD(-120, -140, 240, 56, 18), {fill: C.wine, stroke: null, t0: .2, f0: .3});
-    T.fade(text(under, 0, -100, 'TOMORROW', {font: F.mono, size: 28, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .5, .2);
+    T.fade(text(under, 0, -100, 'MAÑANA', {font: F.mono, size: 28, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .5, .2);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = -78 + c * 52, y = -48 + r * 56; T.shape(under, rrD(x - 18, y - 18, 36, 36, 8), {stroke: C.ink, sw: 2.2, t0: .55 + (r * 4 + c) * .025, t1: .7 + (r * 4 + c) * .025}); }
     T.shape(sheet, rrD(-120, -140, 240, 280, 18), {fill: C.stone, reg: REG, t0: .02, t1: .25, f0: .1}); T.shape(sheet, rrD(-120, -140, 240, 56, 18), {fill: C.umber, stroke: null, t0: .1, f0: .15});
-    T.fade(text(sheet, 0, -100, 'TODAY', {font: F.mono, size: 28, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .15, .1);
+    T.fade(text(sheet, 0, -100, 'HOY', {font: F.mono, size: 28, weight: 500, color: C.surface, anchor: 'middle', opacity: 0}), .15, .1);
     const loop = T.shape(g, loopD(34, 32, 2), {stroke: C.accent, sw: 5, t0: ev.pick, t1: ev.pick + .28}).g;
     const star = g.append('path').attr('d', sp4(26)).attr('fill', C.accent).attr('opacity', 0);
     return {sc: 1.5, anchor: [540, 900], tick: t => {

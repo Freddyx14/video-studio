@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   const rows = S.map((s, k) => { const color = series[k % series.length], path = line(plot, d3.line().x((d, i) => x(i)).y(d => y(d)).curve(d3.curveBumpX)(s.ranks), color, 6), ghost = line(root, path.attr('d'), color, 6).attr('opacity', 0);
     const dots = s.ranks.map((r, i) => { const g = root.append('g'); g.append('circle').attr('r', 19).attr('fill', C.bg).attr('stroke', color).attr('stroke-width', 3); text(g, 0, 8, r, {size: 22, color: C.white, anchor: 'middle', spacing: '0'}); return {g, i, r}; });
     const move = s.ranks[0] - s.ranks.at(-1), tag = root.append('g'), ly = y(s.ranks.at(-1));
-    const name = text(tag, x1 + 40, ly + 2, '', {size: 28, font: F.text, weight: 700, color: C.white, spacing: '.05em'}); text(tag, x1 + 40, ly + 30, move > 0 ? `UP ${move}` : move < 0 ? `DOWN ${-move}` : 'HELD', {size: 20, color: move > 0 ? C.amber : C.dim, spacing: '.14em'});
+    const name = text(tag, x1 + 40, ly + 2, '', {size: 28, font: F.text, weight: 700, color: C.white, spacing: '.05em'}); text(tag, x1 + 40, ly + 30, move > 0 ? `SUBE ${move}` : move < 0 ? `BAJA ${-move}` : 'IGUAL', {size: 20, color: move > 0 ? C.amber : C.dim, spacing: '.14em'});
     return {s, k, color, path, ghost, len: ghost.node().getTotalLength(), dots, tag, name, label: String(s.label).toUpperCase(), packet: root.append('rect').attr('width', 16).attr('height', 16).attr('fill', C.white)}; });
   const cursor = line(root, `M0 ${yt - 44}V${yb + 34}`, C.white, 2), spot = text(root, 84, 250, '', {size: 24, color: C.amber, spacing: '.14em'});
   return {seek(t) {
@@ -30,6 +30,6 @@ export function mount(el, props = defaults) {
       for (const d of r.dots) { const hit = (x(d.i) - x0 + 30) / (x1 - x0 + 60), at = build[0] + hit * (build[1] - build[0]); d.g.attr('transform', `translate(${x(d.i)} ${y(d.r)}) scale(${q >= hit ? spring(span(t, at, .45)) : 0})`).attr('opacity', dim ? .4 : 1); }
       r.tag.attr('opacity', flicker(t, build[1] + r.k * .1) * (dim ? .4 : 1)); r.name.text(typed(r.label, span(t, build[1] + r.k * .1, .3))).attr('fill', hot ? r.color : C.white);
       const u = slot % 1, p = r.ghost.node().getPointAtLength(r.len * easeInOut(Math.max(0, u))); r.packet.attr('x', p.x - 8).attr('y', p.y - 8).attr('transform', `rotate(45 ${p.x} ${p.y})`).attr('opacity', hot ? 1 : 0); }
-    const a = active >= 0 ? rows[active] : null; spot.text(a ? typed(`> ${a.label}: #${a.s.ranks[0]} TO #${a.s.ranks.at(-1)}`, span(slot % 1, 0, .3)) : typed('RANK 1 = MOST REACH', span(t, .5, .5)));
+    const a = active >= 0 ? rows[active] : null; spot.text(a ? typed(`> ${a.label}: #${a.s.ranks[0]} A #${a.s.ranks.at(-1)}`, span(slot % 1, 0, .3)) : typed('PUESTO 1 = MÁS ALCANCE', span(t, .5, .5)));
   }};
 }

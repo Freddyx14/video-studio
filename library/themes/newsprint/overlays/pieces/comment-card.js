@@ -17,7 +17,7 @@ export function mount(el, props = defaults) {
   cd.body.append('path').attr('d', `M${bx + 8} ${top + 36}q-18 18 -38 20q24 20 46 18z`).attr('fill', f.bg);
   mono(cd.body, bx + 40, top + 58, `@${strip(props.name ?? '').toLowerCase()}`, {size: 28, weight: 700, color: f.fg}); mono(cd.body, bx + bw - 36, top + 58, `// ${strip(props.label ?? '').toLowerCase()}`, {size: 26, color: f.sub, anchor: 'end'});
   const by = top + 74 + size * .82, tx = grot(cd.body, bx + 38, by, '', {size, weight: 900, color: f.fg}), caret = cd.body.append('rect').attr('y', by - size * .76).attr('width', 8).attr('height', size * .84).attr('rx', 4).attr('fill', C.crimson);
-  const stamp = rubber(all, bx + bw - 170, top + h - 40, 'posted', {size: 46});
+  const stamp = rubber(all, bx + bw - 170, top + h - 40, 'publicado', {size: 46});
   const hearts = [0, 1, 2].map(i => ({g: all.append('g'), i})); hearts.forEach(k => heart(k.g, 0, 0, 56 - k.i * 10)); const sp = burst(all, bx + bw - 60, top, {r: 20, len: 30});
   let rg = null, rcx = 0, rcy = 0; if (rep) { rg = all.append('g'); const ry = top + h + 22, nm = `@${strip(rep.name ?? '').toLowerCase()}`, msg = strip(rep.text ?? ''), nw = monoW(nm, 28, 700) + 18, ms = grotFit(msg, w - 190 - nw - 84, 46), rw = nw + grotW(msg, ms) + 84, rx = x + 190;
     box(st, rg, rx, ry, rw, 104, {fill: C.night, r: 52}); mono(rg, rx + 34, ry + 63, nm, {size: 28, weight: 700, color: C.blush}); grot(rg, rx + 40 + nw, ry + 68, msg, {size: ms, color: C.paper}); rcx = rx + rw / 2; rcy = ry + 52; }

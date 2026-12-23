@@ -20,7 +20,7 @@ export function mount(el, props = defaults) {
   });
   const third = 820 / props.bands.length, labels = props.bands.map((b, i) => { const g = root.append('g'), x = x0 + i * third;
     line(g, `M${x + 4} ${base + 96}v14H${x + third - 12}v-14`, C.dim, 2); text(g, x + third / 2 - 4, base + 146, b.toUpperCase(), {size: 26, color: C.white, anchor: 'middle', spacing: '.25em'}); return g; });
-  const dot = root.append('circle').attr('cx', 96).attr('cy', 240).attr('r', 8).attr('fill', C.red), tag = text(root, 116, 249, 'LIVE INPUT', {size: 22, color: C.dim, spacing: '.2em'});
+  const dot = root.append('circle').attr('cx', 96).attr('cy', 240).attr('r', 8).attr('fill', C.red), tag = text(root, 116, 249, 'ENTRADA EN VIVO', {size: 22, color: C.dim, spacing: '.2em'});
   return {seek(t) {
     draw(frame, span(t, 0, .5));
     cols.forEach((c, i) => {

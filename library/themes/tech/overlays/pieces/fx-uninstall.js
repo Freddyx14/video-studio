@@ -10,13 +10,13 @@ export function mount(el, props = defaults) {
   const wrap = st.root.append('g'), u = unit(st, wrap, {x, y, w, h, from: [0, 36]}), g = u.g;
   g.append('rect').attr('x', x + 44).attr('y', y + 46).attr('width', 112).attr('height', 112).attr('rx', 30).attr('fill', C.accent).attr('filter', fx('glow'));
   g.append('rect').attr('x', x + 74).attr('y', y + 76).attr('width', 52).attr('height', 52).attr('rx', 14).attr('fill', C.ink).attr('fill-opacity', .8);
-  label(g, x + 188, y + 82, 'UNINSTALLING', {size: 22, track: .32, color: 'dim'});
+  label(g, x + 188, y + 82, 'DESINSTALANDO', {size: 22, track: .32, color: 'dim'});
   label(g, x + 188, y + 140, p.app, {size: 46, weight: 800, font: F.head, track: .01});
   const pct = label(g, x + w - 44, y + 130, '0%', {size: 44, anchor: 'end', font: F.mono, weight: 700, track: .02, color: 'accent'});
   const br = bar(st, g, {x: x + 44, y: y + 208, w: w - 88, h: 28});
   const bands = Array.from({length: 9}, () => st.root.append('rect').attr('width', W + 200).attr('fill', C.white));
   const tint = Array.from({length: 4}, () => st.root.append('rect').attr('width', W + 200).attr('fill', C.accent));
-  const done = chip(st, st.root, 'REMOVED', {x: W / 2, y: y + 112, size: 36, dot: 'accent', align: 'middle'});
+  const done = chip(st, st.root, 'QUITADO', {x: W / 2, y: y + 112, size: 36, dot: 'accent', align: 'middle'});
   const life = props.life ?? meta.duration, G0 = 2.5, G1 = 3.0, out = Math.max(G1 + .3, life - .35);
   return {seek(t) {
     const q = t < .5 ? 0 : Math.min(1, io(span(t, .5, 1.9)) * 1.0), pr = q < 1 ? q : 1;

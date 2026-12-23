@@ -16,7 +16,7 @@ export function card(el, props, {source = [.5, .55], note = true} = {}) {
   const rule = light(root, [[132, 178], [910, 178]], {width: 1.6, opacity: .7});
   const name = title(root, head, 140, 128, size, {...o, anchor: 'start', halo: clear ? 5 : 0});
   const unit = props.unit ? mono(root, 140, 218, up(props.unit), {size: 19, color: C.dim, track: .2, opacity: 0, halo: clear ? 4 : 0}) : null;
-  const foot = note && props.note !== false ? mono(root, 910, 948, up(props.note ?? 'Illustrative data'), {size: 15, color: C.dim, anchor: 'end', track: .22, opacity: 0, halo: clear ? 4 : 0}) : null;
+  const foot = note && props.note !== false ? mono(root, 910, 948, up(props.note ?? 'Datos de ejemplo'), {size: 15, color: C.dim, anchor: 'end', track: .22, opacity: 0, halo: clear ? 4 : 0}) : null;
   const T = 1.25;
   return {st, root, T, clear,
     seek(t) {

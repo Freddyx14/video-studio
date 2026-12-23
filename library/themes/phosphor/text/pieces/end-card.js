@@ -15,7 +15,7 @@ export function mount(el, props = defaults) {
   const end = .35 + arr.length * .35 + .15, mo = {font: F.mono, weight: 500, track: .02};
   const act = props.action ? typer(st.root, cx, top + bh + ah * .64, `// ${props.action}`, {size: Math.min(32, fit(`// ${props.action}`, w, 32, mo)), color: dim(st), anchor: 'middle'}) : null;
   const hy = top + bh + ah + 20, boxH = hh - 60;
-  const cmd = `$ follow ${props.handle}`, cs = props.handle ? Math.min(sq ? 36 : 46, fit(cmd, w - 120, 46, mo)) : 0;
+  const cmd = `$ seguir ${props.handle}`, cs = props.handle ? Math.min(sq ? 36 : 46, fit(cmd, w - 120, 46, mo)) : 0;
   const box = props.handle ? card(st, st.root, {field: st.field.name, x: M, y: hy, w, h: boxH, chrome: false}) : null;
   const ty = box ? typer(box.body, M + 44, hy + boxH / 2 + cs * .35, cmd, {size: cs, color: st.fg, caret: false}) : null;
   const cur = box ? box.body.append('rect').attr('y', hy + boxH / 2 - cs * .52).attr('width', cs * .52).attr('height', cs * 1.05).attr('fill', st.accent) : null;

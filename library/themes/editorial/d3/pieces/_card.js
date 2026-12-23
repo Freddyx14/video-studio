@@ -37,9 +37,9 @@ export const dot = (parent, x, y, r, color) => (parent.root ?? parent).append('c
 /** Push values apart so neighbours are at least `gap` apart, inside [lo, hi]; returns positions in the original order. */
 /** The page's kicker and source line for a chart that can read the project: the piece's own words when it draws real
  *  project data (unless the storyboard wrote its own), and plainly illustrative when asked for a project that is not there. */
-export function sourced(props, defaults, real, {unit, note = 'Counted from this video'} = {}) {
+export function sourced(props, defaults, real, {unit, note = 'Contado en este video'} = {}) {
   if (real) return {...props, unit: props.unit === defaults.unit ? unit : props.unit, note: props.note === defaults.note ? note : props.note};
-  return props.use === 'project' ? {...props, unit: defaults.unit, note: 'Illustrative data · no project given'} : props;
+  return props.use === 'project' ? {...props, unit: defaults.unit, note: 'Datos de ejemplo · sin proyecto'} : props;
 }
 export function spread(ys, gap, lo, hi) {
   const order = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b]), out = [...ys];
@@ -67,7 +67,7 @@ export function card(el, props = {}, {titleSize = 84} = {}) {
   let size = Math.min(titleSize, fit(props.title ?? '', W, titleSize)), arr = [props.title ?? ''];
   if (size < titleSize * .8) { size = titleSize * .82; arr = wrap(props.title, size, W).slice(0, 2); size = Math.min(size, fit(arr, W, size)); }
   const title = props.title ? lines(st, root, arr, X0, 150, size, {color: ink.fg, accent: ink.accent}) : null;
-  const note = props.note === false ? null : tag(root, X0, 950, props.note ?? 'Illustrative data', W - 20, {size: 30, weight: 500, track: .12, color: ink.sub, opacity: 0});
+  const note = props.note === false ? null : tag(root, X0, 950, props.note ?? 'Datos de ejemplo', W - 20, {size: 30, weight: 500, track: .12, color: ink.sub, opacity: 0});
   const foot = note ? rule(root, X0, FOOT + 8, X1, FOOT + 8, {width: 2, color: ink.fg, opacity: .45}) : null;
   const body = root.append('g');
   return {st, root, body, ink, clear, x0: X0, x1: X1, w: W, y0: (title ? title.bottom : 140) + 26, y1: note ? FOOT - 24 : 950, T: .18,

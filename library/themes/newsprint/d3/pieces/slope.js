@@ -21,7 +21,7 @@ export function mount(el, props = defaults) {
     const y = top + i * pitch, row = g.append('g'), hot = i === hi, c = hot ? ink.hot : C.ink, ty = y + h - (tight ? 30 : 44), nz = tight ? 32 : 44;
     slab(st, row, pg.x0, y, pg.w, h, {r: 30});
     const name = say(row, pg.x0 + 34, y + (tight ? 40 : 60), d.label, 300, {size: nz});
-    fig(row, pg.x1 - 220, y + (tight ? 38 : 56), `was ${fmt(d.a, p)}`, {size: 26, anchor: 'end', color: C.umber});
+    fig(row, pg.x1 - 220, y + (tight ? 38 : 56), `antes ${fmt(d.a, p)}`, {size: 26, anchor: 'end', color: C.umber});
     rect(row, pg.x0 + 34, ty - 8, pg.w - 68, 16, C.stone, 8);
     const trail = rect(row, 0, ty - 8, 0, 16, c, 8, .45);
     const ghost = dot(row, x(d.a), ty, 15, C.card).attr('stroke', C.mute).attr('stroke-width', 6);

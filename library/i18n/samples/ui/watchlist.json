@@ -1,0 +1,6 @@
+{
+  "overlays/clip-window": {},
+  "overlays/hook-title": {"lines": ["5 Videos para Ver", "Este Finde"]},
+  "overlays/tabs": {"lines": ["#1 Aprender"]},
+  "overlays/video-card": {"title": "Título del video", "channel": "Canal"}
+}

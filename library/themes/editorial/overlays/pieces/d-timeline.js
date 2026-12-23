@@ -3,19 +3,19 @@ import {scene, glass, rr, pathD, draw, ring, burst, twinkle, xf, sparkD, lerp, T
 
 // Item 2 for th4-merlot-dense: "timeline view". A prompt strip types the request, a spine draws down the frame and five events land on it
 // (node pop + ring, connector line draws, card slides in with its icon); a gold playhead then rides the spine lighting every node
-// ("memorize what happened") and a "now you can recall it" check lands at the foot. Times: seconds from the overlay start.
+// ("memorize what happened") and a "ahora sí lo recuerdas" check lands at the foot. Times: seconds from the overlay start.
 export const meta = {duration: 8.05, live: true};
 export const defaults = {num: 2, title: 'Timeline view', sub: 'VISUAL POWER WORD', dur: 8.05, expandAt: 1.85, collapseAt: 7.55,
   t: {type: 2.2, ev: [3.45, 3.95, 4.5, 5.05, 5.6], run: 6.0, runEnd: 7.4, done: 7.0}};
-const EV = [['The spark', 'where it all starts', 'M0 -22 L8 -4 L26 -4 L12 8 L17 26 L0 15 L-17 26 L-12 8 L-26 -4 L-8 -4Z'], ['The build-up', 'pressure keeps growing', 'M-24 14 L-8 -4 L6 6 L24 -16 M10 -16 H24 V-2'],
-  ['The turning point', 'everything shifts', 'M-22 -14 L0 0 L22 -14 M-22 6 L0 20 L22 6'], ['The fallout', 'effects spread out', 'M0 -4 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M0 -4 m-20 0 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0'], ['Where we are now', 'the result today', 'M-22 4 L-6 20 L24 -18']];
+const EV = [['La chispa', 'donde empieza todo', 'M0 -22 L8 -4 L26 -4 L12 8 L17 26 L0 15 L-17 26 L-12 8 L-26 -4 L-8 -4Z'], ['La tensión', 'la presión crece', 'M-24 14 L-8 -4 L6 6 L24 -16 M10 -16 H24 V-2'],
+  ['El giro', 'todo cambia', 'M-22 -14 L0 0 L22 -14 M-22 6 L0 20 L22 6'], ['El después', 'los efectos se notan', 'M0 -4 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M0 -4 m-20 0 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0'], ['Dónde estamos', 'el resultado hoy', 'M-22 4 L-6 20 L24 -18']];
 
 export function mount(el, props = defaults) {
   return scene(el, {...defaults, ...props}, (st, cg, p) => {
     const T = {...defaults.t, ...(props.t ?? {})}, SX = 250, Y0 = 720, DY = 140;
-    const bar = glass(st, cg, 880, 100, {r: 50}); label(bar.g, -400, -28, 'PROMPT', {size: 20, color: C.rose, font: F.mono, weight: 500, track: .16});
+    const bar = glass(st, cg, 880, 100, {r: 50}); label(bar.g, -400, -28, 'PEDIDO', {size: 20, color: C.rose, font: F.mono, weight: 500, track: .16});
     const ptxt = text(bar.g, -392, 22, '', {font: F.sans, weight: 600, size: 46, color: C.cream}); const caret = rr(bar.g, 0, -24, 4, 48, 2, C.cream);
-    const PROMPT = 'Timeline view of your topic';
+    const PROMPT = 'Línea de tiempo de tu tema';
     const spineBack = rr(cg, SX - 4, Y0, 8, DY * 4, 4, C.cream).attr('opacity', .12), spine = rr(cg, SX - 4, Y0, 8, 1, 4, C.accent), head = cg.append('g');
     head.append('circle').attr('r', 34).attr('fill', C.accent).attr('opacity', .25); head.append('circle').attr('r', 18).attr('fill', C.glow); head.append('circle').attr('r', 8).attr('fill', C.cream);
     const sp = [0, 1, 2].map(() => twinkle(cg, C.glow));
@@ -29,7 +29,7 @@ export function mount(el, props = defaults) {
       const num = text(card.g, 270, 14, String(i + 1), {font: F.grot, weight: 900, size: 46, anchor: 'middle', color: C.accent}); num.attr('opacity', .85);
       return {y, g, node, core, halo, bu, conn, card, i};
     });
-    const done = glass(st, cg, 640, 84, {r: 42, fill: C.accent, light: C.glow, op: 1}); const dk = pathD(done.g, 'M-226 2 L-210 20 L-180 -16', {stroke: C.deep, sw: 9}); text(done.g, 20, 14, 'now you can recall it', {font: F.italic, size: 46, anchor: 'middle', color: C.deep});
+    const done = glass(st, cg, 640, 84, {r: 42, fill: C.accent, light: C.glow, op: 1}); const dk = pathD(done.g, 'M-226 2 L-210 20 L-180 -16', {stroke: C.deep, sw: 9}); text(done.g, 20, 14, 'ahora sí lo recuerdas', {font: F.italic, size: 46, anchor: 'middle', color: C.deep});
     const doneR = ring(cg, C.accent, 5);
     return {seek(t, e, A) {
       const pop = (a, d = .42, s = 1.7) => POP(span(t, a, d), s);

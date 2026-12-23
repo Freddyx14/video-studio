@@ -12,7 +12,7 @@ export const defaults = {word: 'BIGGER', size: 170, x: 540, y: 400, capY: 1330, 
   slam: {text: 'sentence.', at: 2}, slamY: 1190, slamSize: 120};
 
 export function mount(el, props = defaults) {
-  const st = stage(el, {mode: 'overlay'}), og = {font: F.grot, weight: 900}, word = String(props.word ?? 'BIGGER'), W = props.width ?? 936;
+  const st = stage(el, {mode: 'overlay'}), og = {font: F.grot, weight: 900}, word = String(props.word ?? 'MÁS'), W = props.width ?? 936;
   const size = fit(word, W - 80, props.size ?? 170, og), X = props.x ?? 540, Y = props.y ?? 400, capY = props.capY ?? 1330, capSize = Math.max(34, size * .3), flyAt = props.flyAt ?? .2;
   const wordG = st.root.append('g'), rect = wordG.append('rect').attr('fill', C.ink), tx = text(wordG, 0, 0, word, {...og, size: capSize, color: C.cream, anchor: 'middle'});
   // sub: gold italic wipe on a merlot box

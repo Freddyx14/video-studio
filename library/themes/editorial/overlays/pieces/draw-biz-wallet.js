@@ -36,7 +36,7 @@ export function mount(el, props = defaults) {
   const pd = rrect(-198, 98, 100, 54, 16);
   P(g, pd, {fill: C.surface, a: 1.4, b: 1.85, fa: 1.8, fb: 2.2});
   P(g, 'M-148 108L-128 125L-148 142L-168 125ZM-186 125H-174M-122 125H-110', {stroke: C.ink, sw: FINE, a: 1.8, b: 2.2, off: null});
-  R.annotate({fig: 'Fig. 3 — Reserve', cap: 'a little money, kept close', dot: [-11, -158], via: [[-11, -266], [120, -266]], lab: 'Engraved note', bottom: 180});
+  R.annotate({fig: 'Fig. 3 — Reserva', cap: 'algo de dinero, siempre cerca', dot: [-11, -158], via: [[-11, -266], [120, -266]], lab: 'Billete grabado', bottom: 180});
 
   return {seek(t) {
     const u = R.frame(t), k = POP(span(u, 1.9, .75), 1.3);

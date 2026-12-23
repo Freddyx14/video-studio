@@ -10,7 +10,7 @@ export function mount(el, props = defaults) {
   const {st, outF} = rig(el, props), seed = props.seed ?? 26, W = props.w ?? defaults.w, h = 232, x = props.x ?? defaults.x, y = (props.y ?? defaults.y) + h / 2;
   const M = Math.max(2, Math.min(10, Math.round(props.of ?? defaults.of))), N = Math.max(1, Math.min(M, Math.round(props.n ?? defaults.n))), title = String(props.title ?? defaults.title);
   const root = st.root.append('g'), card = taped(st, root, W, h, {fill: C.card, seed, tapeFill: C.blush, tapeAt: -W / 2 + 90, tapeRot: -6});
-  text(card.body, -W / 2 + 46, -h / 2 + 68, `STEP ${N} OF ${M}`, {font: F.mono, weight: 700, size: 30, color: C.wine, track: .08});
+  text(card.body, -W / 2 + 46, -h / 2 + 68, `PASO ${N} DE ${M}`, {font: F.mono, weight: 700, size: 30, color: C.wine, track: .08});
   t(card.body, -W / 2 + 46, -h / 2 + 136, title, {size: fit(title, 62, W - 100, {font: F.head, weight: 900})});
   const cw = (W - 92 - (M - 1) * 10) / M, cells = [];
   for (let i = 0; i < M; i++) {

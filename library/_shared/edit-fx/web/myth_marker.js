@@ -28,7 +28,7 @@ StageWeb.define("myth_marker", {
       <i id="strike" data-keep style="position:absolute;left:-4px;right:-4px;top:54%;height:5px;background:#FF3B30;border-radius:3px;transform-origin:left"></i></span></div>
   <div id="rule" style="height:2px;margin:22px 0 14px;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0));transform-origin:left"></div>
   <div id="factline" style="display:flex;align-items:baseline;gap:22px">
-    <span class="mono" style="flex:none;width:100px;font-size:20px;color:#FFF8EE">FACT</span>
+    <span class="mono" style="flex:none;width:100px;font-size:20px;color:#FFF8EE">DATO</span>
     <span class="shadowtext sw" style="min-width:0;font-weight:700;font-size:${fit(V.fact + " " + V.accent, 74, 20, 46)}px;line-height:1.04;letter-spacing:-.035em">${H.esc(V.fact)}
       <em id="vol" data-keep class="serif" style="display:inline-block;font-weight:600;font-size:${fit(V.fact + " " + V.accent, 86, 20, 54)}px;color:#FF4B40">${H.esc(V.accent)}</em></span></div></div>`,
   anim(tl) {

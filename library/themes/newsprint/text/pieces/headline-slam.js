@@ -16,7 +16,7 @@ export function mount(el, props = defaults) {
   const name = sc(props.masthead ?? '').replace(/\*/g, ''), nmo = {font: F.grot, weight: 800};
   text(ban, M + 34 * u + isz / 2, ny + nh / 2 + isz * .22, name.slice(0, 1).toUpperCase(), {font: F.grot, weight: 900, size: isz * .62, color: C.card, anchor: 'middle'});
   text(ban, tx, ny + nh * .44, name, {...nmo, size: Math.min(44 * u, fit(name || ' ', tw - 110, 60, nmo)), color: C.ink});
-  text(ban, W - M - 34, ny + nh * .43, 'now', {font: F.mono, weight: 500, size: Math.max(24, 28 * u), color: C.mute, anchor: 'end'});
+  text(ban, W - M - 34, ny + nh * .43, 'ahora', {font: F.mono, weight: 500, size: Math.max(24, 28 * u), color: C.mute, anchor: 'end'});
   const kk = props.kicker ?? ''; if (kk) text(ban, tx, ny + nh * .75, kk, {font: F.grot, weight: 600, size: Math.min(36 * u, fit(kk, tw, 40, {font: F.grot, weight: 600})), color: C.umber});
   const badge = ban.append('g'), bx = M + 34 * u + isz, by = ny + (nh - isz) / 2 + 4;
   badge.append('circle').attr('cx', bx).attr('cy', by).attr('r', 27).attr('fill', C.ink).attr('stroke', C.card).attr('stroke-width', 5);

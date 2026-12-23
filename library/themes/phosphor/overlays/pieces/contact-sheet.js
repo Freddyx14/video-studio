@@ -29,7 +29,7 @@ export async function mount(el, props = defaults) {
     const hop = i => cells[Math.floor(hash(i, 9) * n)] ?? cells[0], k = Math.floor(t / .22), locked = pk && t >= pickAt;
     const q = locked ? glide(span(t, pickAt, .24)) : smooth(span(t - k * .22, 0, .12)), a0 = locked ? hop(Math.floor(pickAt / .22)) : hop(k - 1), a1 = locked ? pk : hop(k), grow = locked ? 6 + (1 - q) * 40 + Math.sin(t * 6) * 3 : 4;
     sel.set(mix(a0.cx, a1.cx, q) - grow, mix(a0.cy, a1.cy, q) - grow, fw + grow * 2, fh + grow * 2); sel.g.attr('opacity', t > s0 + .3 ? (locked ? 1 : .75) : 0);
-    nt.text(locked ? `> lock C${String(props.pick + 1).padStart(2, '0')}` : `> ${clean(props.note)}`).attr('opacity', flick(t, locked ? pickAt : .3));
+    nt.text(locked ? `> fija C${String(props.pick + 1).padStart(2, '0')}` : `> ${clean(props.note)}`).attr('opacity', flick(t, locked ? pickAt : .3));
     ctr.text(props.counter === false ? '' : `[ ${String(shown).padStart(2, '0')}/${String(n).padStart(2, '0')} ]`).attr('opacity', flick(t, .3));
   }};
 }

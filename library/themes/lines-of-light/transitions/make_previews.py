@@ -40,9 +40,9 @@ def graphic():
         sizes = [cv2.getTextSize(c, cv2.FONT_HERSHEY_SIMPLEX, scale * s, thick * s)[0][0] for c in label]; total = sum(sizes) + gap * s * (len(label) - 1); xx = (w - total) // 2
         for i, c in enumerate(label):
             cv2.putText(image, c, (xx, yy * s), cv2.FONT_HERSHEY_SIMPLEX, scale * s, color, thick * s, cv2.LINE_AA); xx += sizes[i] + gap * s
-    text('STEP 02', 150, .32, DIM, 1, 5)
-    text('NEXT SHOT', 180, .6, CORE, 1, 7)
-    text('ILLUSTRATIVE', 330, .28, DIM, 1, 4)
+    text('PASO 02', 150, .32, DIM, 1, 5)
+    text('OTRA TOMA', 180, .6, CORE, 1, 7)
+    text('EJEMPLO', 330, .28, DIM, 1, 4)
     return cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':

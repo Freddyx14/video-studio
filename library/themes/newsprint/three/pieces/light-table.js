@@ -24,7 +24,7 @@ export async function mount(el, props = defaults) {
   });
   const P = items[pick] ?? null;
   const ring = P ? marker(P.w * .66, P.h * .62, {color: props.color ?? 'crimson', width: .05}) : null;
-  const stamp = P ? plate(.98, .47, stampTexture('YES'), {transparent: true}) : null;
+  const stamp = P ? plate(.98, .47, stampTexture('SÍ'), {transparent: true}) : null;
   if (P) { ring.rotation.x = -Math.PI / 2; board.add(ring, stamp); }
   return {seek(t) {
     s.hold(1); const push = smooth(span(t, .8, meta.duration - 1.6)), tx = P ? P.x * .35 : 0, tz = P ? P.z * .35 : 0;

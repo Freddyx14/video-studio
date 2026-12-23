@@ -9,8 +9,8 @@ import {inks, plate, small} from './_ui.js';
 export const meta = {duration: 4, live: true};
 export const defaults = {title: 'This edit', use: '', show: ['cuts', 'removed', 'graphics'], items: [{value: 12, label: 'cuts'}, {value: 36.1, label: 'seconds out', decimals: 1}, {value: 30, label: 'graphics'}], cols: 3, step: .14, startAt: .2, seconds: .6, x: 70, y: 1200, w: 940, theme: 'bone', accent: 'poppy'};
 
-const NAMES = {cuts: ['jump cuts', p => p.edl?.cuts], removed: ['seconds of pauses out', p => p.edl ? p.edl.before - p.edl.after : null, 1], before: ['seconds recorded', p => p.edl?.before, 1], after: ['seconds kept', p => p.edl?.after ?? p.duration, 1],
-  graphics: ['graphics', p => p.graphics], effects: ['effects', p => p.effects], transitions: ['transitions', p => p.transitions], sounds: ['sound effects', p => p.sounds], layouts: ['layout changes', p => p.layouts], zooms: ['punch-ins', p => p.zooms]};
+const NAMES = {cuts: ['cortes', p => p.edl?.cuts], removed: ['segundos de pausas fuera', p => p.edl ? p.edl.before - p.edl.after : null, 1], before: ['segundos grabados', p => p.edl?.before, 1], after: ['segundos usados', p => p.edl?.after ?? p.duration, 1],
+  graphics: ['gráficos', p => p.graphics], effects: ['efectos', p => p.effects], transitions: ['transiciones', p => p.transitions], sounds: ['efectos de sonido', p => p.sounds], layouts: ['cambios de diseño', p => p.layouts], zooms: ['punch-ins', p => p.zooms]};
 
 export function mount(el, props = defaults) {
   const st = stage(el, {mode: 'overlay', accent: props.accent}), ink = inks(props.theme), {x, y, w} = props, live = props.use === 'project' && props.project;

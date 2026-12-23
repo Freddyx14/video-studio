@@ -46,6 +46,25 @@ describe('built-in catalog', () => {
     expect(shown.filter(({ item, category }) => category.id !== 'fonts' && !item.nameEs).map(({ at }) => at)).toEqual([]);
   });
 
+  it('gives each Spanish example text of library/i18n/samples to a piece and an effect that exist', () => {
+    const i18n = fileURLToPath(new URL('../../../library/i18n/', import.meta.url));
+    const files = readdirSync(join(i18n, 'samples'), { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.json'));
+    const missing = files.flatMap((file) => {
+      const slug = file.replace(/\\/g, '/').replace(/\.json$/, '');
+      const pieces = JSON.parse(readFileSync(join(i18n, 'samples', file), 'utf8')) as Record<string, unknown>;
+      const refs = new Set(catalog.get(slug)?.categories.flatMap((category) => category.items.map((item) => item.ref)));
+      return Object.keys(pieces).filter((ref) => !refs.has(ref)).map((ref) => `${slug}/${ref}`);
+    });
+    expect(files.length).toBeGreaterThan(20);
+    expect(missing).toEqual([]);
+
+    const effects = JSON.parse(readFileSync(join(i18n, 'effects.es.json'), 'utf8')) as Record<string, Record<string, unknown>>;
+    for (const category of ['edit-fx', 'element-fx', 'signature']) {
+      const ids = catalog.get('shared')?.categories.find((candidate) => candidate.id === category)?.items.map((item) => item.id);
+      expect(Object.keys(effects[category]!).filter((id) => !ids?.includes(id)), category).toEqual([]);
+    }
+  });
+
   it('has no two items with the same id in one category', () => {
     for (const collection of catalog.all()) {
       for (const category of collection.categories) {

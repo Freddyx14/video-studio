@@ -8,7 +8,7 @@ export const defaults = {title: 'When it happens', unit: 'Reports by hour · ill
 export function mount(el, props = defaults) {
   const c = card(el, props), g = c.area, cx = 500, cy = 545, r0 = 96, r1 = 256, max = Math.max(...props.hours), A = h => h / 24 * Math.PI * 2;
   g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', r0).attr('fill', '#000').attr('fill-opacity', .3).attr('stroke', C.bone).attr('stroke-width', 2).attr('stroke-opacity', .5); g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', r1 + 12).attr('fill', 'none').attr('stroke', C.bone).attr('stroke-width', 1).attr('opacity', .2).attr('stroke-dasharray', '2 8');
-  [0, 6, 12, 18].forEach(h => txt(g, cx + Math.sin(A(h)) * (r1 + 50), cy - Math.cos(A(h)) * (r1 + 50) + 12, ['MIDNIGHT', '6 AM', 'NOON', '6 PM'][h / 6], {size: 22, color: C.fog, spacing: .26, anchor: 'middle'}));
+  [0, 6, 12, 18].forEach(h => txt(g, cx + Math.sin(A(h)) * (r1 + 50), cy - Math.cos(A(h)) * (r1 + 50) + 12, ['MEDIANOCHE', '6 AM', 'MEDIODÍA', '6 PM'][h / 6], {size: 22, color: C.fog, spacing: .26, anchor: 'middle'}));
   const spokes = props.hours.map((v, h) => ({v, h, hot: h >= props.from && h <= props.to, node: g.append('path').attr('stroke-linecap', 'butt').attr('stroke-width', 16)}));
   const hand = hair(g, '', C.bone, 2, .7), mid = letters(g, `${pad(props.from)}–${pad(props.to)}`, cx + 4, cy + 20, 58, {spacing: .08, marks: false, color: C.rose, seed: 2}), label = txt(g, 500, BOX.y1 + 20, up(props.label), {size: 26, font: F.head, weight: 400, spacing: .24, anchor: 'middle'});
   return {seek(t) {

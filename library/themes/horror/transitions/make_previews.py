@@ -30,10 +30,10 @@ def graphic():
         sizes = [cv2.getTextSize(c, cv2.FONT_HERSHEY_DUPLEX, scale * s, thick * s)[0][0] for c in label]; total = sum(sizes) + gap * s * (len(label) - 1); xx = (w - total) // 2
         for i, c in enumerate(label):
             cv2.putText(image, c, (xx, yy * s - (5 * s if i == mark else 0)), cv2.FONT_HERSHEY_DUPLEX, scale * s, ROSE if i == mark else color, thick * s, cv2.LINE_AA); xx += sizes[i] + gap * s
-    text('MEANWHILE', 222, .34, FOG, 1, 5)
-    text('NEXT SHOT', 258, .78, BONE, 2, 5, 6)
+    text('MIENTRAS TANTO', 222, .34, FOG, 1, 5)
+    text('OTRA TOMA', 258, .78, BONE, 2, 5, 6)
     cv2.line(image, (w // 2 - 14 * s, 276 * s), (w // 2 + 14 * s, 276 * s), ROSE, s)
-    text('ILLUSTRATIVE', 300, .3, FOG, 1, 4)
+    text('EJEMPLO', 300, .3, FOG, 1, 4)
     return cv2.resize(image, (W, H), interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':

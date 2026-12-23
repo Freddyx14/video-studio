@@ -25,7 +25,7 @@ const clock = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(
 
 export async function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.segments?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'This recording · seconds', note: 'From this video’s edit list'})), {ink, body: g, st} = pg, d3 = window.d3, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
+  const pg = card(el, sourced(props, defaults, real, {unit: 'Esta grabación · segundos', note: 'De la lista de cortes de este video'})), {ink, body: g, st} = pg, d3 = window.d3, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
   let at = 0; const segs = (real ? edl.segments : props.segments ?? []).map(s => { const o = {in: s.in, out: s.out, len: s.out - s.in, at: s.at ?? at}; at = o.at + o.len; return o; }).filter(s => s.len > 0);
   const before = (real ? edl.before : props.before) || Math.max(...segs.map(s => s.out)), after = (real ? edl.after : null) ?? at, n = segs.length, cuts = (real ? edl.cuts : null) ?? Math.max(0, n - 1);
   const pauses = []; segs.forEach((s, i) => { const from = i ? segs[i - 1].out : 0; if (s.in - from > .001) pauses.push({from, to: s.in}); }); if (n && before - segs[n - 1].out > .001) pauses.push({from: segs[n - 1].out, to: before});
@@ -58,7 +58,7 @@ export async function mount(el, props = defaults) {
   // the blade: a thin line with a playhead at the top
   const blade = g.append('g').attr('opacity', 0); box(blade, -2, sy - 8, 4, band + 24, hot); blade.append('path').attr('d', `M -14 ${sy - 34} H 14 V ${sy - 20} L 0 ${sy - 4} L -14 ${sy - 20} Z`).attr('fill', hot);
   // what is left over once the takes close up
-  const free = pg.x1 - x(after), mid = x(after) + free / 2, lost = props.removed !== false && free > 300 ? [fig(g, mid, sy + band / 2 - 4, `−${fmt(before - after, p)}`, {size: 44, anchor: 'middle', color: ink.fg, opacity: 0}), tag(g, mid, sy + band / 2 + 42, props.removed ?? 'of pauses cut', free - 40, {anchor: 'middle', color: ink.sub, track: .12, opacity: 0})] : [];
+  const free = pg.x1 - x(after), mid = x(after) + free / 2, lost = props.removed !== false && free > 300 ? [fig(g, mid, sy + band / 2 - 4, `−${fmt(before - after, p)}`, {size: 44, anchor: 'middle', color: ink.fg, opacity: 0}), tag(g, mid, sy + band / 2 + 42, props.removed ?? 'de pausas quitadas', free - 40, {anchor: 'middle', color: ink.sub, track: .12, opacity: 0})] : [];
   const bladeAt = props.bladeAt ?? .3, bladeFor = props.bladeFor ?? .8, closeAt = props.closeAt ?? 1.15, closeFor = props.closeFor ?? .5, when = v => bladeAt + bladeFor * v / before, total = d3.sum(gone, q => q.len) || 1;
   return {seek(t) {
     pg.seek(t); const arrive = grow(t, pg.T - .06, .32);

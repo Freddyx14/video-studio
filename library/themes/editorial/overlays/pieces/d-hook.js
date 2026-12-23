@@ -16,13 +16,13 @@ export function mount(el, props = defaults) {
   const beam = inner.append('rect').attr('width', 200).attr('height', 700).attr('y', -350).attr('fill', `url(#${cid}-b)`);
   const big = text(inner, -300, 100, '0', {font: F.grot, weight: 900, size: 290, anchor: 'middle', color: C.accent});
   const bigRing = ring(g, C.accent, 5), bigBurst = burst(g, 12, C.glow, 5);
-  const words = [['visual', T.visual, -100, -72, C.cream, F.head], ['power', T.power, -100, 20, C.cream, F.head], ['words', T.words, -100, 112, C.accent, F.italic]].map(([s, at, x, y, col, font]) => {
+  const words = [['palabras', T.visual, -100, -72, C.cream, F.head], ['clave', T.power, -100, 20, C.cream, F.head], ['visuales', T.words, -100, 112, C.accent, F.italic]].map(([s, at, x, y, col, font]) => {
     const w = measure(s, 100, {font}), id = st.uid('wm'); st.defs.append('clipPath').attr('id', id).append('rect').attr('x', x - 6).attr('y', y - 92).attr('width', w + 40).attr('height', 130);
     const c = inner.append('g').attr('clip-path', `url(#${id})`), tx = text(c, x, y, s, {font, size: 100, color: col}); return {tx, at, y};
   });
   const ul = rr(inner, -100, 134, 1, 6, 3, C.accent);
   const pips = Array.from({length: 5}, (_, i) => { const n = inner.append('g'); n.append('circle').attr('r', 12).attr('fill', C.accent); xf(n, -318 + (i - 2) * 62 + 62 * 2 - 62 * 2 + 0, 215); return n; });
-  const learn = text(inner, 0, 172, 'to learn absolutely anything', {font: F.italic, size: 40, anchor: 'middle', color: C.rose});
+  const learn = text(inner, 0, 172, 'para aprender lo que quieras', {font: F.italic, size: 40, anchor: 'middle', color: C.rose});
   const sp = [0, 1, 2].map(i => twinkle(g, i ? C.rose : C.glow));
   return {seek(t) {
     const rin = RISE(span(t, 0, .42)), rout = ease(span(t, p.dur - .35, .35)), op = clamp(rin * 1.6) * (1 - rout);

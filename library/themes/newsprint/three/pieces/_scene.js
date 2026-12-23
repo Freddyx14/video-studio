@@ -34,7 +34,7 @@ export function inks(name = 'paper') {
   const [bg, fg, accent, sub] = map[name] ?? map.paper; return {name, bg, fg, accent, sub, red: bg === C.crimson || bg === C.wine};
 }
 
-const TITLES = ['New follower', 'Your reel is live', 'New save', 'Edit ready', 'New comment', 'Posted', 'Shared', 'Draft saved'];
+const TITLES = ['Nuevo seguidor', 'Tu reel ya salió', 'Lo guardaron', 'Edición lista', 'Comentario nuevo', 'Publicado', 'Compartido', 'Borrador listo'];
 /** An app notification: icon square, title, time and two text bars. */
 export function noteTexture(seed = 1, {field = 'paper', title = null} = {}) {
   const f = inks(field), word = title ?? TITLES[seed % TITLES.length];
@@ -42,12 +42,12 @@ export function noteTexture(seed = 1, {field = 'paper', title = null} = {}) {
     box(x, f.bg, 0, 0, 720, 250);
     box(x, f.red ? C.card : seed % 3 ? C.ink : C.crimson, 30, 34, 90, 90, 24);
     x.save(); x.strokeStyle = f.red ? C.crimson : C.card; x.lineWidth = 11; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(50, 96); x.lineTo(68, 70); x.lineTo(82, 84); x.lineTo(102, 58); x.stroke(); x.restore();
-    say(x, word, 150, 82, grot(50), f.fg, {max: 420}); say(x, 'now', 690, 76, mono(28), f.sub, {align: 'right'});
+    say(x, word, 150, 82, grot(50), f.fg, {max: 420}); say(x, 'ahora', 690, 76, mono(28), f.sub, {align: 'right'});
     box(x, rgba(f.fg, .45), 152, 108, 300 + hash(seed, 4) * 190, 18, 9); box(x, rgba(f.fg, .2), 32, 160, 420 + hash(seed, 5) * 230, 18, 9); box(x, rgba(f.fg, .2), 32, 198, 220 + hash(seed, 6) * 240, 18, 9);
   });
 }
 /** A calendar leaf: a big day number, the weekday in mono and a red italic word. */
-export function leafTexture(day = 12, {week = 'MON', word = 'today'} = {}) {
+export function leafTexture(day = 12, {week = 'LUN', word = 'hoy'} = {}) {
   return canvasTex(`leaf:${day}:${week}:${word}`, 560, 540, (x, w, h) => {
     box(x, C.card, 0, 0, w, h); dashes(x, C.rule, 18, 30, w - 18, 30, 8, [2, 22]);
     say(x, week, w / 2, 106, mono(48), C.umber, {align: 'center'});
@@ -60,7 +60,7 @@ export function ticketTexture(seed = 1, {field = 'paper', mark = null} = {}) {
   const f = inks(field), word = mark ?? String(seed).padStart(2, '0');
   return canvasTex(`ticket:${seed}:${field}:${word}`, 450, 630, (x, w, h) => {
     box(x, f.bg, 0, 0, w, h);
-    say(x, '// ticket', 44, 76, mono(32), f.sub); disc(x, f.accent, w - 62, 64, 17);
+    say(x, '// entrada', 44, 76, mono(32), f.sub); disc(x, f.accent, w - 62, 64, 17);
     say(x, word, w / 2, 292, grot(word.length > 3 ? 130 : 220), f.fg, {align: 'center', max: w - 70});
     say(x, 'reel', w / 2, 390, ital(94), f.red ? f.fg : f.accent, {align: 'center'});
     dashes(x, f.fg, 40, h * .7, w - 40, h * .7, 6, [3, 18]); bars(x, f.fg, 56, h * .76, w - 112, 82, seed);
@@ -72,10 +72,10 @@ export function printTexture(seed = 1, {tint = null} = {}) {
   const names = ['wine', 'wall', 'skin', 'plaid', 'shade', 'hair'], tn = tint ?? names[seed % names.length], [a, b] = TINTS[tn] ?? TINTS.wall;
   return canvasTex(`print:${seed}:${tn}`, 400, 480, (x, w, h) => {
     box(x, C.card, 0, 0, w, h); x.save(); x.beginPath(); x.rect(24, 24, w - 48, h - 116); x.clip(); box(x, a, 24, 24, w - 48, h - 116); dots(x, b, 24, 24, w - 48, h - 116, 17, seed); x.restore();
-    say(x, `take ${String(seed).padStart(2, '0')}`, 28, h - 34, mono(34), C.ink); disc(x, C.crimson, w - 40, h - 45, 10);
+    say(x, `toma ${String(seed).padStart(2, '0')}`, 28, h - 34, mono(34), C.ink); disc(x, C.crimson, w - 40, h - 45, 10);
   });
 }
-const WORDS = ['hook', 'cut', 'post', 'idea', 'ship', 'edit', 'test', 'save'];
+const WORDS = ['gancho', 'corta', 'publica', 'idea', 'envía', 'edita', 'prueba', 'guarda'];
 /** A sticky note with one heavy word and a marker underline. */
 export function stickyTexture(seed = 1, {field = 'blush', word = null} = {}) {
   const f = inks(field), s = word ?? WORDS[seed % WORDS.length];
@@ -86,7 +86,7 @@ export function stickyTexture(seed = 1, {field = 'blush', word = null} = {}) {
   });
 }
 /** A rubber stamp on transparent paper. */
-export function stampTexture(word = 'YES') {
+export function stampTexture(word = 'SÍ') {
   return canvasTex(`stamp:${word}`, 420, 200, x => {
     box(x, C.card, 8, 8, 404, 184, 30);
     x.strokeStyle = C.crimson; x.lineWidth = 14; x.beginPath(); x.roundRect(20, 20, 380, 160, 22); x.stroke(); x.lineWidth = 4; x.beginPath(); x.roundRect(40, 40, 340, 120, 12); x.stroke();
@@ -104,8 +104,8 @@ export function stripTexture(color = 'crimson') {
     box(x, f.bg, 0, 0, w, h);
     for (let i = 0; i < 5; i++) {
       const y = i * 512; dashes(x, f.fg, 8, y + 4, w - 8, y + 4, 8, [2, 20]); x.strokeStyle = f.fg; x.lineWidth = 6; x.beginPath(); x.roundRect(22, y + 34, w - 44, 444, 18); x.stroke();
-      say(x, '// admit one', w / 2, y + 90, mono(25), f.fg, {align: 'center'}); say(x, String(i + 1).padStart(2, '0'), w / 2, y + 280, grot(150), f.fg, {align: 'center'});
-      say(x, 'next', w / 2, y + 355, ital(76), f.fg, {align: 'center'}); bars(x, f.fg, 48, y + 390, w - 96, 56, i + 3);
+      say(x, '// vale por uno', w / 2, y + 90, mono(25), f.fg, {align: 'center'}); say(x, String(i + 1).padStart(2, '0'), w / 2, y + 280, grot(150), f.fg, {align: 'center'});
+      say(x, 'sigue', w / 2, y + 355, ital(76), f.fg, {align: 'center'}); bars(x, f.fg, 48, y + 390, w - 96, 56, i + 3);
     }
   });
 }
@@ -115,7 +115,7 @@ export function screenTexture(field = 'paper', {w = 600, h = 1100} = {}) {
   return canvasTex(`screen:${field}:${w}x${h}`, w, h, x => {
     box(x, field === 'paper' ? C.paper : f.bg, 0, 0, w, h);
     say(x, '9:41', 48, 66, mono(32), f.fg); box(x, f.fg, w - 108, 44, 60, 26, 8);
-    say(x, 'Your', 48, 190, grot(70), f.fg); say(x, 'feed', 236, 192, ital(88), f.accent);
+    say(x, 'Tu', 48, 190, grot(70), f.fg); say(x, 'feed', 236, 192, ital(88), f.accent);
     for (let i = 0; i < 5; i++) { const y = 250 + i * 160; if (y + 130 > h) break; box(x, rgba(f.fg, .09), 36, y, w - 72, 134, 30); box(x, rgba(f.fg, .22), 62, y + 30, 74, 74, 20); box(x, rgba(f.fg, .35), 164, y + 40, w * .44, 18, 9); box(x, rgba(f.fg, .18), 164, y + 78, w * .3, 18, 9); }
   });
 }

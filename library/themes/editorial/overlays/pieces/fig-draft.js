@@ -24,7 +24,7 @@ const BEATS = {
     [-150, 150].forEach((x, i) => T.shape(g, rrD(x - 16, -118, 32, 252, 10), {fill: C.stone, reg: REG, t0: .05 + i * .06, t1: .4 + i * .06, f0: .3 + i * .06}));
     T.hatch(g, rrD(134, -118, 32, 252, 10), [130, -120, 170, 140], {gap: 8, t0: .45, t1: .7, op: .6});
     T.shape(g, rrD(-134, -150, 268, 62, 14), {fill: C.surface, reg: REG, t0: .2, t1: .55, f0: .4});
-    T.fade(text(g, 0, -108, 'FINISH', {font: F.mono, size: 32, weight: 500, track: .22, color: C.ink, anchor: 'middle', opacity: 0}), .5, .2);
+    T.fade(text(g, 0, -108, 'TERMINA', {font: F.mono, size: 32, weight: 500, track: .22, color: C.ink, anchor: 'middle', opacity: 0}), .5, .2);
     const lt = g.append('g'), rt = g.append('g');
     T.shape(lt, 'M-134 30H0', {stroke: C.accent, sw: 9, t0: .3, t1: .6}); T.shape(rt, 'M0 30H134', {stroke: C.accent, sw: 9, t0: .35, t1: .65});
     const run = g.append('circle').attr('r', 20).attr('fill', C.surface).attr('stroke', C.ink).attr('stroke-width', 3).attr('opacity', 0);
@@ -44,7 +44,7 @@ const BEATS = {
     T.shape(h, poly([[32, 112], [30, 36], [84, 42], [90, 108]]), {fill: C.ink, t0: .4, t1: .65, f0: .55});
     T.hatch(h, poly([[-118, 112], [-130, -22], [-6, -20], [4, 112]]), [-140, -30, 10, 120], {gap: 9, t0: .6, t1: .9, op: .5});
     const st = g.append('g'); T.shape(st, rrD(-126, -30, 252, 60, 14), {fill: C.accent, reg: REG, t0: ev.stamp, t1: ev.stamp + .2, f0: ev.stamp + .08, fd: .1});
-    T.fade(text(st, 0, 10, 'ON PURPOSE', {font: F.mono, size: 32, weight: 500, track: .12, color: C.ink, anchor: 'middle', opacity: 0}), ev.stamp + .12, .12);
+    T.fade(text(st, 0, 10, 'A PROPÓSITO', {font: F.mono, size: 32, weight: 500, track: .12, color: C.ink, anchor: 'middle', opacity: 0}), ev.stamp + .12, .12);
     return {sc: 1.4, anchor: [540, 850], tick: t => { const k = POP(span(t, ev.stamp, .3), 1.4); put(st, 40, 92, lerp(1.7, 1, clamp(k)), -9); st.attr('opacity', clamp(span(t, ev.stamp, .1) * 3)); }};
   },
   // ask AI for a rough version: a prompt is typed, a crude sketch comes back
@@ -58,7 +58,7 @@ const BEATS = {
     T.shape(g, poly([[-80, 44], [-8, 36], [-12, 100], [-84, 108]]), {stroke: C.ink, sw: 4, t0: ev.page + .15, t1: ev.page + .4});
     T.shape(g, ell(46, 76, 26, 28), {stroke: C.ink, sw: 4, t0: ev.page + .25, t1: ev.page + .5});
     T.shape(g, 'M-84 142Q-40 130 0 146T84 140M-84 176Q-30 166 40 178', {stroke: C.ink, sw: 4, t0: ev.page + .35, t1: ev.page + .6});
-    return {sc: 1.4, anchor: [300, 830], tick: t => { const q = span(t, ev.type, ev.page - ev.type - .05), s = typedStr('rough draft', q); ty.text(s);
+    return {sc: 1.4, anchor: [300, 830], tick: t => { const q = span(t, ev.type, ev.page - ev.type - .05), s = typedStr('borrador', q); ty.text(s);
       cur.attr('x', (-102 + s.length * 19.3).toFixed(1)).attr('opacity', span(t, .2, .1) * (Math.floor(t * 5) % 2 ? .3 : 1)); }};
   },
   // do not polish it: a gem being buffed, then a red no-sign

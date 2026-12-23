@@ -47,8 +47,8 @@ export function mount(el, props = defaults, {look} = {}) {
 
   const tag = g.append('g');
   tag.append('rect').attr('x', x0).attr('y', y0).attr('width', w).attr('height', h).attr('rx', r).attr('fill', look.accent).attr('filter', st.lift);
-  text(tag, x0 + 52, y0 + 122, 'HELLO', {size: 112, role: 'head', color: onBand}, look).style('letter-spacing', '.04em');
-  text(tag, x0 + 56, y0 + BAND - 26, 'my name is', {size: 42, role: 'body', color: onBand, weight: 600}, look);
+  text(tag, x0 + 52, y0 + 122, 'HOLA', {size: 112, role: 'head', color: onBand}, look).style('letter-spacing', '.04em');
+  text(tag, x0 + 56, y0 + BAND - 26, 'me llamo', {size: 42, role: 'body', color: onBand, weight: 600}, look);
   const fy = y0 + BAND, fh = h - BAND - 40;
   tag.append('rect').attr('x', x0 + 24).attr('y', fy).attr('width', w - 48).attr('height', fh).attr('rx', Math.min(r, 18)).attr('fill', paper);
 

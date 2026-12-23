@@ -296,7 +296,7 @@ export const SPIN = color => `<svg width="34" height="34" viewBox="0 0 34 34"><c
  */
 const CLIP_BG = [['#ffb38a', '#e0603a'], ['#9ec5ff', '#3a6fd8'], ['#b9f0c9', '#2f9e5b'], ['#d9c2ff', '#8a63d2'], ['#ffe08a', '#e0a020'], ['#ffc2d6', '#d9467a']];
 const CLIP_SKIN = ['#f2c9a8', '#e0ac85', '#c98e66', '#f6d7bd', '#a8714f', '#eebb98'], CLIP_SHIRT = ['#141413', '#faf9f5', '#3a6fd8', '#2f9e5b', '#8a63d2', '#d97757'];
-export function clip(parent, {w = 260, seed = 0, caption = 'WATCH THIS', word = 1} = {}) {
+export function clip(parent, {w = 260, seed = 0, caption = 'MIRA ESTO', word = 1} = {}) {
   const hgt = w * 16 / 9, k = seed % CLIP_BG.length, [b1, b2] = CLIP_BG[k];
   const el = h(parent, 'a', {width: w, height: hgt, borderRadius: w * .09, overflow: 'hidden', background: '#2b2a27', boxShadow: '0 24px 50px rgba(0,0,0,.4)', border: '3px solid rgba(255,255,255,.85)'});
   const raw = h(el, 'a', {left: 0, top: 0, right: 0, bottom: 0, background: 'linear-gradient(180deg, #8d8d8d, #5a5a5a)'});
@@ -311,7 +311,7 @@ export function clip(parent, {w = 260, seed = 0, caption = 'WATCH THIS', word = 
     words.map((x, i) => i === word ? `<span style="background:#d97757;border-radius:6px;padding:0 .12em">${esc(x)}</span>` : esc(x)).join(' '));
   const sticker = h(el, 'c', {left: w * .82, top: hgt * .58, width: w * .26, height: w * .26, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `${Math.round(w * .14)}px/1 Inter`, boxShadow: '0 6px 14px rgba(0,0,0,.3)'}, ['🔥', '✨', '💡', '⚡', '🎬', '✅'][seed % 6]);
   const tickBadge = h(el, 'a', {right: w * .05, bottom: w * .05, width: w * .2, height: w * .2, borderRadius: '50%', background: '#2f9e5b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `900 ${Math.round(w * .12)}px/1 Inter`}, '✓');
-  const rawTag = h(el, 'a', {left: w * .06, top: w * .06, padding: `${w * .02}px ${w * .05}px`, borderRadius: 8, background: 'rgba(0,0,0,.45)', color: '#fff', font: `700 ${Math.round(w * .08)}px/1 "JetBrains Mono"`}, 'RAW');
+  const rawTag = h(el, 'a', {left: w * .06, top: w * .06, padding: `${w * .02}px ${w * .05}px`, borderRadius: 8, background: 'rgba(0,0,0,.45)', color: '#fff', font: `700 ${Math.round(w * .08)}px/1 "JetBrains Mono"`}, 'CRUDO');
   return {el, seek(t, e) {
     e = clamp(e);
     set(graded, {opacity: e}); set(raw, {opacity: 1 - e});

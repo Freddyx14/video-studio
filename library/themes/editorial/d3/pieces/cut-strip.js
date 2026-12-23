@@ -14,7 +14,7 @@ export const defaults = {title: 'Raw take in, *reel* out', unit: 'Illustrative �
 
 export function mount(el, props = defaults) {
   const edl = props.use === 'project' ? props.project?.edl : null, real = Boolean(edl?.segments?.length);
-  const pg = card(el, sourced(props, defaults, real, {unit: 'This take · to scale', note: 'From this video’s edit list'})), {ink, body: g} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
+  const pg = card(el, sourced(props, defaults, real, {unit: 'Esta toma · a escala', note: 'De la lista de cortes de este video'})), {ink, body: g} = pg, p = {decimals: props.decimals ?? 1, suffix: props.suffix ?? ''};
   let at = 0; const segs = (real ? edl.segments : props.segments).map(s => { const o = {in: s.in, out: s.out, len: s.out - s.in, at: s.at ?? at}; at = o.at + o.len; return o; });
   const before = (real ? edl.before : props.before) || Math.max(...segs.map(s => s.out)), after = (real ? edl.after : null) ?? at, cuts = real ? edl.cuts ?? segs.length - 1 : segs.length - 1, k = pg.w / before, H = 76;
   const mid = (pg.y0 + pg.y1) / 2, ya = mid - 56 - H, yb = mid + 24, x = v => pg.x0 + v * k;
@@ -22,7 +22,7 @@ export function mount(el, props = defaults) {
   const lb = tag(g, pg.x1, yb + H + 146, props.b, 360, {anchor: 'end', color: ink.accent}), fb = num(g, pg.x0 - 3, yb + H + 152, '', {size: 150, color: ink.accent});
   const raw = box(g, pg.x0, ya, 0, H, ink.faint), kept = segs.map(s => box(g, x(s.in), ya, Math.max(2, s.len * k), H, ink.rest));
   const slot = box(g, pg.x0, yb, 0, H, ink.faint, .5), movers = segs.map(s => box(g, x(s.in), ya, Math.max(2, s.len * k - 2), H, ink.accent));
-  const removed = before - after, side = after / before < .66 ? tag(g, pg.x1, yb + H / 2 + 11, `${cuts} cuts · −${fmt(removed, p)}`, pg.w - after * k - 30, {anchor: 'end', color: ink.fg}) : null;
+  const removed = before - after, side = after / before < .66 ? tag(g, pg.x1, yb + H / 2 + 11, `${cuts} cortes · −${fmt(removed, p)}`, pg.w - after * k - 30, {anchor: 'end', color: ink.fg}) : null;
   return {seek(t) {
     pg.seek(t); const q = grow(t, pg.T, .4), c = props.cutAt ?? .42;
     raw.attr('width', pg.w * q); kept.forEach(r => r.attr('opacity', q * mix(1, .32, fade(t, c, .4))));

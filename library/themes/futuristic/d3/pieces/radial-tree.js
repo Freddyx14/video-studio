@@ -38,6 +38,6 @@ export function mount(el, props = defaults) {
     let hot = null;
     for (const n of nodes) { n.g.attr('opacity', flicker(t, n.at)); n.label.text(scramble(n.name, span(t, n.at + .05, .4), t));
       if (n.leaf) { const since = sweeping ? ((angle - n.d.x + W) % W) / W : 1, lit = since < .12; if (lit) hot = n; n.label.attr('fill', lit ? n.color : C.white); n.halo.attr('r', 12 + (since < .3 ? since / .3 * 26 : 0)).attr('opacity', since < .3 ? 1 - since / .3 : .8); } }
-    foot.text(typed(`${leaves.length} ENDPOINTS · ${depth} LEVELS`, span(t, built - .4, .5))); spot.text(hot ? `> ${hot.d.parent.data.label} / ${hot.d.data.label}`.toUpperCase() : '');
+    foot.text(typed(`${leaves.length} PUNTOS · ${depth} NIVELES`, span(t, built - .4, .5))); spot.text(hot ? `> ${hot.d.parent.data.label} / ${hot.d.data.label}`.toUpperCase() : '');
   }};
 }

@@ -1,7 +1,7 @@
 import {C, F, text, span, clamp, glide, ease, POP, RISE} from '../../kit.js';
 import {shell, promptBar, skel, lerp} from './_scene.js';
 
-// Step 5, "visual cheat sheet": the keyword and a subject are typed, a one-pager rises in and fills itself: a title block, four small
+// Step 5, "hoja resumen visual": the keyword and a subject are typed, a one-pager rises in and fills itself: a title block, four small
 // visual cards (bars, a ring, a checklist, a mini timeline) and a key-information strip that a gold highlighter sweeps ("the key
 // information you need to know"), ending on a gold KEY stamp. Times are seconds from the overlay start.
 export const meta = {duration: 7.2, live: true};
@@ -11,13 +11,13 @@ export const defaults = {num: '05', title: 'Visual cheat sheet', expandAt: .9, c
 export function mount(el, props = defaults) {
   const T = {...defaults, ...props};
   return shell(el, T, (st, cg) => {
-    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'visual cheat sheet', at: T.typeAt, dur: .9, color: C.accent}, {text: ' + any subject', at: T.subjAt, dur: .7}]});
+    const bar = promptBar(st, cg, {y: 478, barAt: T.barAt, sendAt: T.sendAt, parts: [{text: 'hoja resumen visual', at: T.typeAt, dur: .9, color: C.accent}, {text: ' + cualquier tema', at: T.subjAt, dur: .7}]});
     const PX = 130, PY = 630, PW = 820, PH = 810;
     const page = cg.append('g');
     page.append('rect').attr('width', PW).attr('height', PH).attr('rx', 34).attr('fill', C.cream).attr('filter', st.url('lift'));
     const title = page.append('g'); title.append('rect').attr('x', 30).attr('y', 30).attr('width', PW - 60).attr('height', 120).attr('rx', 24).attr('fill', C.ink);
     skel(title, 60, 62, 330, 22, C.cream, .85); skel(title, 60, 100, 220, 14, C.cream, .35);
-    title.append('rect').attr('x', PW - 190).attr('y', 58).attr('width', 130).attr('height', 64).attr('rx', 32).attr('fill', C.accent); text(title, PW - 125, 102, 'ONE PAGE', {font: F.grot, weight: 900, size: 22, color: C.deep, anchor: 'middle'});
+    title.append('rect').attr('x', PW - 190).attr('y', 58).attr('width', 130).attr('height', 64).attr('rx', 32).attr('fill', C.accent); text(title, PW - 125, 102, '1 PÁGINA', {font: F.grot, weight: 900, size: 22, color: C.deep, anchor: 'middle'});
     const cw = 360, ch = 190, cards = [[30, 170], [PW - 30 - cw, 170], [30, 380], [PW - 30 - cw, 380]].map(([x, y], i) => {
       const g = page.append('g'), b = g.append('g').attr('transform', `translate(${x} ${y})`);
       b.append('rect').attr('width', cw).attr('height', ch).attr('rx', 26).attr('fill', C.stone); b.append('rect').attr('x', .75).attr('y', .75).attr('width', cw - 1.5).attr('height', ch - 1.5).attr('rx', 25).attr('fill', 'none').attr('stroke', C.ink).attr('stroke-opacity', .16).attr('stroke-width', 1.5);
@@ -33,7 +33,7 @@ export function mount(el, props = defaults) {
     key.append('rect').attr('x', kx).attr('y', ky).attr('width', kw).attr('height', kh).attr('rx', 28).attr('fill', C.rose).attr('fill-opacity', .22);
     const hi = key.append('rect').attr('x', kx).attr('y', ky).attr('height', kh).attr('rx', 28).attr('fill', C.accent).attr('fill-opacity', .85);
     [[0, 340], [1, 520], [2, 260]].forEach(([k, w]) => skel(key, kx + 34, ky + 42 + k * 50, w, 16, C.deep, .75));
-    const stamp = page.append('g'); stamp.append('rect').attr('x', -92).attr('y', -46).attr('width', 184).attr('height', 92).attr('rx', 26).attr('fill', C.deep).attr('stroke', C.glow).attr('stroke-width', 4).attr('filter', st.url('lift')); text(stamp, 0, 24, 'KEY', {font: F.grot, weight: 900, size: 68, color: C.glow, anchor: 'middle'});
+    const stamp = page.append('g'); stamp.append('rect').attr('x', -92).attr('y', -46).attr('width', 184).attr('height', 92).attr('rx', 26).attr('fill', C.deep).attr('stroke', C.glow).attr('stroke-width', 4).attr('filter', st.url('lift')); text(stamp, 0, 24, 'CLAVE', {font: F.grot, weight: 900, size: 68, color: C.glow, anchor: 'middle'});
     return {seek(t) {
       bar.seek(t);
       const rise = glide(span(t, T.pageAt, .8));

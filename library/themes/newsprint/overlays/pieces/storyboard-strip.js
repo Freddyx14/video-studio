@@ -22,7 +22,7 @@ export async function mount(el, props = defaults) {
   const info = shots.map((s, i) => { const g = st.root.append('g'), nm = strip(s.title ?? ''); box(st, g, ix, by0 + 20, iw, 290, {fill: C.night, r: 40});
     grot(g, ix + 34, by0 + 186, pad(i + 1), {size: 170, weight: 900, color: C.crimson}); grot(g, ix + 36, by0 + 270, nm, {size: grotFit(nm, iw - 70, 68, 900), weight: 900, color: C.paper}); return {g, cx: ix + iw / 2, cy: by0 + 165}; });
   const note = props.note, ny = by0 + 346, nh = 220; let ng = null, nl = [], stamp = null, rowsTxt = [];
-  if (note) { ng = st.root.append('g'); box(st, ng, ix + 6, ny, iw - 12, nh, {fill: C.blush, r: 8}); tape(ng, ix + iw / 2, ny, {w: 130, h: 36, rot: -4, color: C.fog, opacity: .9}); mono(ng, ix + 36, ny + 58, '// note', {size: 26, weight: 700, color: C.wine});
+  if (note) { ng = st.root.append('g'); box(st, ng, ix + 6, ny, iw - 12, nh, {fill: C.blush, r: 8}); tape(ng, ix + iw / 2, ny, {w: 130, h: 36, rot: -4, color: C.fog, opacity: .9}); mono(ng, ix + 36, ny + 58, '// nota', {size: 26, weight: 700, color: C.wine});
     const ns = 52; rowsTxt = wrap(strip(note.text), ns, iw - 80, {font: F.grot, weight: 800}).slice(0, 2); nl = rowsTxt.map((r, k) => grot(ng, ix + 36, ny + 118 + k * ns * 1.1, '', {size: Math.min(ns, grotFit(r, iw - 72, ns))})); stamp = rubber(st.root, ix + iw / 2, ny + nh + 14, note.done ?? 'applied', {size: 48}); }
   const steps = (props.steps ?? []).slice().sort((a, b) => a.at - b.at), life = props.life ?? meta.duration;
   return {seek(t) {

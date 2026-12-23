@@ -47,7 +47,7 @@ export function mount(el, props = defaults) {
     if (i === 2) {
       P('M-110 0 A110 70 0 1 1 110 0 A110 70 0 1 1 -110 0Z', C.dim, 4);
       const a1 = P('M-110 0 A110 70 0 0 1 0 -70', C.accent, 8).attr('stroke-dasharray', '18 12'); P('M0 -70 l-24 -10 M0 -70 l-24 10', C.accent, 7); const a2 = P('M110 0 A110 70 0 0 1 0 70', C.accent, 8).attr('stroke-dasharray', '18 12'); P('M0 70 l24 -10 M0 70 l24 10', C.accent, 7);
-      const ch = [[-70, 0, 'IN'], [70, 0, 'OUT']].map(([x, y, tx]) => { const g2 = art.append('g'); g2.append('circle').attr('cx', x).attr('cy', y).attr('r', 42).attr('fill', C.ink).attr('stroke', C.white).attr('stroke-width', 5); mono(g2, x, y + 9, tx, {size: 26, anchor: 'middle', color: C.white}); return {g: g2, x, y}; });
+      const ch = [[-70, 0, 'ENTRA'], [70, 0, 'SALE']].map(([x, y, tx]) => { const g2 = art.append('g'); g2.append('circle').attr('cx', x).attr('cy', y).attr('r', 42).attr('fill', C.ink).attr('stroke', C.white).attr('stroke-width', 5); mono(g2, x, y + 9, tx, {size: 26, anchor: 'middle', color: C.white}); return {g: g2, x, y}; });
       const q = P('M-14 -128 C-14 -156 14 -156 14 -128 C14 -112 0 -108 0 -96', C.white, 5); tone(120, 110, -1, -1);
       live.push(t => { a1.attr('stroke-dashoffset', -t * 50); a2.attr('stroke-dashoffset', -t * 50); ch.forEach((c, n) => c.g.attr('transform', `translate(${c.x} ${c.y}) scale(${(1 + .07 * Math.sin(t * 5 + n * 3)).toFixed(3)}) translate(${-c.x} ${-c.y})`)); q.attr('transform', `translate(0 ${(Math.sin(t * 4) * 5).toFixed(1)})`); });
     }
@@ -63,7 +63,7 @@ export function mount(el, props = defaults) {
     if (i === 4) {
       const pts = []; for (let n = 0; n < 24; n++) { const t = n / 24 * Math.PI * 2, r = n % 2 ? 128 : 96; pts.push(`${(Math.cos(t) * r * 1.6).toFixed(0)},${(Math.sin(t) * r * .62).toFixed(0)}`); }
       const sg = art.append('g'); sg.append('polygon').attr('points', pts.join(' ')).attr('fill', C.accent).attr('fill-opacity', .16).attr('stroke', C.white).attr('stroke-width', 6).attr('stroke-linejoin', 'round');
-      label(sg, 0, 22, 'GOT IT!', {size: 84, anchor: 'middle', weight: 800, font: F.head, track: .04, color: C.accent});
+      label(sg, 0, 22, '¡LISTO!', {size: 84, anchor: 'middle', weight: 800, font: F.head, track: .04, color: C.accent});
       const s1 = P('M-190 -70 l8 -22 l8 22 l22 8 l-22 8 l-8 22 l-8 -22 l-22 -8Z', C.white, 3), s2 = P('M170 52 l6 -16 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6Z', C.accent, 3);
       live.push(t => { sg.attr('transform', `rotate(${(Math.sin(t * 17) * 1.4).toFixed(2)}) scale(${(1 + .035 * Math.sin(t * 11)).toFixed(3)})`); s1.attr('transform', `rotate(${(t * 120) % 360} -190 -62)`); s2.attr('transform', `rotate(${(-t * 140) % 360} 176 52)`); });
     }

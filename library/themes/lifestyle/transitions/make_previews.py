@@ -29,8 +29,8 @@ def graphic():
     block(22, 70, 138, 178, SKY, SAGE, CREAM); block(166, 70, 82, 86, (178, 198, 239), CLAY, SUN); block(166, 162, 82, 86, (200, 226, 215), LEAF, CREAM)
     def text(label, x, y, scale, color, thick, font=cv2.FONT_HERSHEY_DUPLEX):
         cv2.putText(image, label, (int(x * s), int(y * s)), font, scale * s, color, thick * s, cv2.LINE_AA)
-    text('VOL. 01', 22, 44, .36, INK, 1); cv2.rectangle(image, (190 * s, 30 * s), (248 * s, 50 * s), INK, -1); text('NOTES', 198, 44, .36, PAPER, 1)
-    text('SLOW', 20, 318, 1.5, INK, 5); text('DAYS', 20, 364, 1.5, INK, 5)
+    text('VOL. 01', 22, 44, .36, INK, 1); cv2.rectangle(image, (190 * s, 30 * s), (248 * s, 50 * s), INK, -1); text('NOTAS', 198, 44, .36, PAPER, 1)
+    text('SIN', 20, 318, 1.5, INK, 5); text('PRISA', 20, 364, 1.5, INK, 5)
     pts = np.array([(int((22 + k * 2) * s), int((386 + 4 * np.sin(k * .55)) * s)) for k in range(46)], np.int32)   # brushed underline
     cv2.polylines(image, [pts], False, LEAF, 4 * s, cv2.LINE_AA)
     for k, width in enumerate((.78, .6, .7)):

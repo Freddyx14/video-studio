@@ -32,7 +32,7 @@ export function mount(el, props = defaults) {
     for (const r of rows) { const at = r.it.at ?? 0, k = r.it.strike, dead = k != null && t >= k, s = k == null ? 0 : glide(span(t, k, .22)), g = k == null ? 0 : span(t, k, .28), jit = g > 0 && g < 1 ? (hash(Math.floor(t * 30), r.i) - .5) * 30 : 0;
       r.g.attr('opacity', flick(t, at)).attr('transform', `translate(${jit.toFixed(1)} 0)`); r.ln.set(span(t, at + .05, .35)); r.ln.g.attr('opacity', t < at ? 0 : 1 - .55 * s);
       r.cut.attr('width', (w - 36) * s); r.bg.attr('stroke', dead ? f.accent : f.line).attr('stroke-dasharray', dead ? '10 8' : null);
-      r.state.text(dead ? '[ KILLED ]' : '■ RUNNING').attr('opacity', dead ? flick(t, k, .3) : blink(t + r.i * .3, 1.4)).attr('fill', dead ? f.accent : f.fg);
+      r.state.text(dead ? '[ CERRADO ]' : '■ ACTIVO').attr('opacity', dead ? flick(t, k, .3) : blink(t + r.i * .3, 1.4)).attr('fill', dead ? f.accent : f.fg);
       r.ic?.attr('opacity', 1 - .6 * s); r.pid.attr('opacity', 1 - .4 * s); }
     foot?.text(`> ${clean(props.foot)}`).attr('opacity', flick(t, last + .25));
   }};

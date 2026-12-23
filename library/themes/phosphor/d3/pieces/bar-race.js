@@ -18,7 +18,7 @@ export function mount(el, props = defaults) {
   const lead = ranks[K - 1].indexOf(0), top = pg.y0 + 58, pitch = Math.min(118, (pg.y1 - top - 66) / n), h = pitch - 14;
   const names = items.map(d => d.label.toLowerCase()), ns = monoFit([...names].sort((a, b) => b.length - a.length)[0], 330, 32), nameW = Math.min(330, Math.max(...names.map(s => monoW(s, ns))));
   const xm = pg.x0 + 96 + nameW + 24, valW = props.showValues ? monoW(fmt(max, props), 32, 700) + 22 : 0, mw = pg.x1 - 16 - xm - valW, cells = Math.max(8, Math.floor(mw / 21));
-  mono(g, pg.x0 + 14, pg.y0 + 34, '#', {size: 26, color: ink.mute}); mono(g, pg.x0 + 96, pg.y0 + 34, 'process', {size: 26, color: ink.mute}); mono(g, xm, pg.y0 + 34, 'load', {size: 26, color: ink.mute});
+  mono(g, pg.x0 + 14, pg.y0 + 34, '#', {size: 26, color: ink.mute}); mono(g, pg.x0 + 96, pg.y0 + 34, 'proceso', {size: 26, color: ink.mute}); mono(g, xm, pg.y0 + 34, 'carga', {size: 26, color: ink.mute});
   stroke(g, `M${pg.x0} ${pg.y0 + 48}H${pg.x1}`, ink.line, 2);
   for (let k = 0; k < n; k++) mono(g, pg.x0 + 14, top + (k + .5) * pitch + 12, String(k + 1).padStart(2, '0'), {size: 32, weight: 700, color: ink.mute});
   const rows = items.map((d, i) => {
@@ -35,7 +35,7 @@ export function mount(el, props = defaults) {
     pg.seek(t); g.attr('opacity', flick(t, pg.T - .1));
     let k = 0; while (k < K - 1 && t >= times[k + 1]) k++;
     const k1 = Math.min(K - 1, k + 1), u = k1 > k ? smooth(span(t, times[k], times[k1] - times[k])) : 0, intro = grow(t, Math.max(pg.T, times[0]), .45), f = flick(t, flagAt, .3);
-    log.text(`> sample ${String(k + 1).padStart(2, '0')}/${String(K).padStart(2, '0')}${k < K - 1 ? ' ...' : ' done'}`);
+    log.text(`> muestra ${String(k + 1).padStart(2, '0')}/${String(K).padStart(2, '0')}${k < K - 1 ? ' ...' : ' listo'}`);
     rows.forEach(r => {
       const v = mix(val(r.d, k), val(r.d, k1), u), pos = mix(ranks[k][r.i], ranks[k1][r.i], u), moving = (u > 0 && u < 1) || intro < .98, isLead = r.i === lead, on = isLead && f > .5;
       r.row.attr('transform', `translate(0 ${(top + (pos + .5) * pitch).toFixed(1)})`).attr('opacity', flick(t, pg.T + r.i * .05));

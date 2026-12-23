@@ -38,7 +38,7 @@ export async function mount(el, props = defaults) {
   // the note: typed beside the enlarged shot (strip) or along the bottom of the sheet (grid)
   const nx = strip ? bx + bigW + 44 : x + pad + 62, ny = strip ? by + 430 : y + h - noteH + 62, nw = strip ? w - pad * 2 - bigW - 44 : w - pad * 2 - 90;
   const noteG = sheet.append('g'), line = note ? typeLine(noteG, nx + (strip ? 0 : 0), ny, note.text, {size: Math.min(strip ? 54 : 46, fit(note.text, nw, strip ? 54 : 46, {role: 'bold'})), color: ink.head, role: 'bold', caret: st.ink.accent}) : null;
-  if (note) { noteG.append('rect').attr('x', strip ? nx : x + pad).attr('y', ny - 78).attr('width', strip ? nw : w - pad * 2).attr('height', 2).attr('fill', ink.line).attr('opacity', ink.faint); if (strip) small(noteG, nx, ny - 96, 'Note', ink); else noteG.append('circle').attr('cx', x + pad + 22).attr('cy', ny - 16).attr('r', 20).attr('fill', st.ink.accent); }
+  if (note) { noteG.append('rect').attr('x', strip ? nx : x + pad).attr('y', ny - 78).attr('width', strip ? nw : w - pad * 2).attr('height', 2).attr('fill', ink.line).attr('opacity', ink.faint); if (strip) small(noteG, nx, ny - 96, 'Nota', ink); else noteG.append('circle').attr('cx', x + pad + 22).attr('cy', ny - 16).attr('r', 20).attr('fill', st.ink.accent); }
   const doneG = sheet.append('g'), dy0 = strip ? ny + 84 : ny, dx0 = strip ? nx : x + w - pad - 250, tick = check(doneG, dx0, dy0 - 40, 46, st.ink.accent, 6), doneT = note?.done ? small(doneG, dx0 + 60, dy0 - 4, note.done, ink, {color: st.ink.accent, size: 26}) : null;
   const hand = note ? pointer(g, st, {accent: st.ink.accent}) : null, target = cards[pick];
   return {

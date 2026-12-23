@@ -18,7 +18,7 @@ export function mount(el, props = defaults) {
   const Cc = mk(60, 1130, 330, 170, 3.1);
   const sw = [0, 1].map(i => {
     const y = Cc.y + 50 + i * 68, tr = Cc.u.g.append('rect').attr('x', Cc.x + Cc.w - 106).attr('y', y - 20).attr('width', 70).attr('height', 40).attr('rx', 20).attr('fill', C.accent), kn = Cc.u.g.append('circle').attr('cy', y).attr('r', 15).attr('fill', C.white);
-    label(Cc.u.g, Cc.x + 36, y + 8, ['CUTS', 'ZOOMS'][i], {size: 22, weight: 700, track: .18}); return {tr, kn};
+    label(Cc.u.g, Cc.x + 36, y + 8, ['CORTES', 'ZOOMS'][i], {size: 22, weight: 700, track: .18}); return {tr, kn};
   });
   const pill = chip(st, st.root, p.pill, {x: W / 2, y: 1350, size: 24, dot: 'accent', align: 'middle'});
   const life = props.life ?? meta.duration, out = life - .6;

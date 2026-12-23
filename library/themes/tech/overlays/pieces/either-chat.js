@@ -12,7 +12,7 @@ export function mount(el, props = defaults) {
     u.g.append('path').attr('d', `M${cx - 9} ${cy + 8} L${cx} ${cy - 9} L${cx + 9} ${cy + 8}M${cx - 5} ${cy + 2} H${cx + 5}`).attr('fill', 'none').attr('stroke', C.accent).attr('stroke-width', 4).attr('stroke-linecap', 'round');
     label(u.g, x + 118, cy + 13, up(str), {size: 36, weight: 800, font: F.head, track: .08}); return u; };
   const A = pill(x0, p.a, 0), B = pill(x1, p.b, 1);
-  const or = label(st.root, W / 2, y + h / 2 + 11, 'OR', {size: 28, anchor: 'middle', font: F.mono, weight: 700, track: .1, color: C.dim});
+  const or = label(st.root, W / 2, y + h / 2 + 11, 'O', {size: 28, anchor: 'middle', font: F.mono, weight: 700, track: .1, color: C.dim});
   const nw = 520, note = unit(st, st.root, {x: W / 2 - nw / 2, y: y + h + 24, w: nw, h: 84, r: 42, from: [0, 18]});
   note.g.append('path').attr('d', `M${W / 2 - nw / 2 + 44} ${y + h + 66} l14 14 l28 -30`).attr('fill', 'none').attr('stroke', C.accent).attr('stroke-width', 6).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
   label(note.g, W / 2 - nw / 2 + 110, y + h + 24 + 53, up(p.note), {size: 28, weight: 800, track: .14});
