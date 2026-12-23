@@ -173,7 +173,7 @@ export function makeLibraryService(deps: {
       if (!category) return null;
       const needle = search?.trim().toLowerCase();
       const items = category.items
-        .filter((item) => !needle || [item.id, item.name, item.group, item.description, item.blurb].some((text) => text?.toLowerCase().includes(needle)))
+        .filter((item) => !needle || [item.id, item.name, item.group, item.description, item.nameEs, item.blurb].some((text) => text?.toLowerCase().includes(needle)))
         .map(({ asset, ...item }) => ({
           ...item,
           previewUrl: asset && assetsUrl ? `${assetsUrl}/${asset.split('/').map(encodeURIComponent).join('/')}` : null,

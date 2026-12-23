@@ -27,18 +27,23 @@ const es = existsSync(esFile) ? readJson(esFile) : { collections: {}, categories
 // The same for single items: "<collection>/<category>" → item id → one line.
 const esItemsFile = join(libraryDir, 'i18n/items.es.json');
 const esItems = existsSync(esItemsFile) ? readJson(esItemsFile) : {};
+// Display names, by the catalog's own name. Font names stay as they are.
+const esNamesFile = join(libraryDir, 'i18n/names.es.json');
+const esNames = existsSync(esNamesFile) ? readJson(esNamesFile) : {};
 
 const KNOWN = new Set(['id', 'name', 'family', 'title', 'group', 'description', 'note', 'prompt', 'piece', 'src', 'file', 'sample']);
 
 /** One catalog entry, whatever its original spelling, in the shared item shape. */
-function normaliseItem(raw, categoryPath, spanish = {}) {
+function normaliseItem(raw, categoryPath, spanish = {}, names = {}) {
   const file = raw.src ?? raw.file ?? raw.sample ?? null;
   const asset = file ? posix.join(categoryPath, file) : null;
   const extra = Object.fromEntries(Object.entries(raw).filter(([key]) => !KNOWN.has(key)));
   const id = String(raw.id ?? raw.file);
+  const name = String(raw.name ?? raw.family ?? raw.title ?? id);
   return {
     id,
-    name: String(raw.name ?? raw.family ?? raw.title ?? id),
+    name,
+    ...(names[name] ? { nameEs: names[name] } : {}),
     group: raw.group ?? null,
     description: raw.description ?? raw.note ?? raw.prompt ?? null,
     ...(spanish[id] ? { blurb: spanish[id] } : {}),
@@ -63,7 +68,7 @@ function readCategory(categoryPath, id, owner = null) {
     summary: (!Array.isArray(raw) && (raw.summary ?? raw.note)) || null,
     usage: (!Array.isArray(raw) && raw.usage) || null,
     groups: (!Array.isArray(raw) && raw.groups) || [],
-    items: list.map((item) => normaliseItem(item, categoryPath, esItems[`${owner ?? 'shared'}/${id}`])),
+    items: list.map((item) => normaliseItem(item, categoryPath, esItems[`${owner ?? 'shared'}/${id}`], id === 'fonts' ? {} : esNames)),
     // Off the menu for new storyboards, still valid in old ones.
     retired: (Array.isArray(raw) ? [] : (raw.retired ?? [])).map((item) => normaliseItem(item, categoryPath)),
   };
@@ -126,7 +131,7 @@ function presenters() {
     summary: 'A character that talks along at the bottom of a video made from a script. Its mouth follows the narration.',
     usage: 'In the storyboard: "presenter": {"name": "<id>"}. Its "room" scales the graphics so they sit above it.',
     groups: [],
-    items: names.map((name) => ({ id: name, name: name.replace(/[-_]+/g, ' ').replace(/^./, (letter) => letter.toUpperCase()), group: null, description: 'Talks along with the narration at the bottom of the frame.', ...(esItems['shared/presenters']?.[name] ? { blurb: esItems['shared/presenters'][name] } : {}), ref: null, asset: null })),
+    items: names.map((name) => ({ id: name, name: name.replace(/[-_]+/g, ' ').replace(/^./, (letter) => letter.toUpperCase()), ...(esNames[name.replace(/[-_]+/g, ' ').replace(/^./, (letter) => letter.toUpperCase())] ? { nameEs: esNames[name.replace(/[-_]+/g, ' ').replace(/^./, (letter) => letter.toUpperCase())] } : {}), group: null, description: 'Talks along with the narration at the bottom of the frame.', ...(esItems['shared/presenters']?.[name] ? { blurb: esItems['shared/presenters'][name] } : {}), ref: null, asset: null })),
   };
 }
 const shared = {

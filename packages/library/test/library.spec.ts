@@ -40,7 +40,10 @@ describe('built-in catalog', () => {
       return Object.entries(items as Record<string, string>).filter(([id, text]) => category?.items.find((item) => item.id === id)?.blurb !== text).map(([id]) => `${key}/${id}`);
     });
     expect(wrong).toEqual([]);
-    expect(catalog.get('glass')?.categories.flatMap((category) => category.items).every((item) => item.blurb)).toBe(true);
+    // Every item a person can browse has its Spanish line, and a Spanish name (fonts keep theirs); voices are names.
+    const shown = catalog.all().flatMap((collection) => collection.categories.filter((category) => category.id !== 'voiceover').flatMap((category) => category.items.map((item) => ({ item, category, at: `${collection.slug}/${category.id}/${item.id}` }))));
+    expect(shown.filter(({ item }) => !item.blurb).map(({ at }) => at)).toEqual([]);
+    expect(shown.filter(({ item, category }) => category.id !== 'fonts' && !item.nameEs).map(({ at }) => at)).toEqual([]);
   });
 
   it('has no two items with the same id in one category', () => {

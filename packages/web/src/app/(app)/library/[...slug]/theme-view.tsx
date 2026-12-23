@@ -69,7 +69,7 @@ function LivePiece({ theme, item }: { theme: string; item: LibraryItem }) {
         <iframe
           ref={frame}
           src={page(`/library/_shared/stage.html?theme=${encodeURIComponent(theme)}&piece=${encodeURIComponent(item.ref)}${over ? '&clear=1' : ''}`)}
-          title={`Vista previa de ${item.name}`}
+          title={`Vista previa de ${displayName(item)}`}
           tabIndex={-1}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, pointerEvents: 'none' }}
         />
@@ -297,21 +297,21 @@ function Items({ theme, previewTheme, category, search }: { theme: ThemeName; pr
         </SimpleGrid>
       )}
 
-      <Modal opened={open !== null} onClose={() => setOpen(null)} title={open ? displayName(open.name) : ''} size="xl">
+      <Modal opened={open !== null} onClose={() => setOpen(null)} title={open ? displayName(open) : ''} size="xl">
         {open && (
           <Group align="flex-start" gap="lg" wrap="nowrap" style={{ flexWrap: 'wrap' }}>
             {category === 'captions' && env.previewUrl ? (
               <div style={{ width: 240, flex: 'none', aspectRatio: '9 / 16', position: 'relative', borderRadius: 12, overflow: 'hidden', background: 'var(--cs-stage)' }}>
                 <iframe
                   src={page(`/embed/caption.html?theme=${encodeURIComponent(previewTheme)}&style=${encodeURIComponent(open.id)}`)}
-                  title={`Estilo de subtítulo ${open.name}`}
+                  title={`Estilo de subtítulo ${displayName(open)}`}
                   allow="autoplay"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
                 />
               </div>
             ) : (
               (open.ref || open.previewUrl) && (
-                <div style={{ width: 240, flex: 'none' }}>{open.previewUrl ? <Preview url={open.previewUrl} name={open.name} /> : <LivePiece theme={previewTheme} item={open} />}</div>
+                <div style={{ width: 240, flex: 'none' }}>{open.previewUrl ? <Preview url={open.previewUrl} name={displayName(open)} /> : <LivePiece theme={previewTheme} item={open} />}</div>
               )
             )}
             <Stack gap="md" style={{ flex: 1, minWidth: 260 }}>

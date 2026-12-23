@@ -54,7 +54,7 @@ function Body({ item, shared }: { item: LibraryItem; shared?: boolean }) {
   return (
     <Stack gap={6}>
       <Text fw={600} style={{ overflowWrap: 'break-word' }}>
-        {displayName(item.name)}
+        {displayName(item)}
       </Text>
       {label && (
         <span className="cs-pill" data-tone="plain" style={{ alignSelf: 'flex-start', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -125,7 +125,7 @@ export function PieceCard({ theme, item, onOpen }: { theme: string; item: Librar
           {inView && (
             <iframe
               src={page(`/library/_shared/stage.html?theme=${encodeURIComponent(theme)}&piece=${encodeURIComponent(item.ref!)}${over ? '&clear=1' : ''}`)}
-              title={`Vista previa de ${displayName(item.name)}`}
+              title={`Vista previa de ${displayName(item)}`}
               tabIndex={-1}
               style={{ ...fill, pointerEvents: 'none' }}
             />
@@ -148,7 +148,7 @@ export function CaptionCard({ theme, item, onOpen }: { theme: string; item: Libr
           {inView && (
             <iframe
               src={page(`/embed/caption.html?theme=${encodeURIComponent(theme)}&style=${encodeURIComponent(item.id)}`)}
-              title={`Estilo de subtítulo ${item.name}`}
+              title={`Estilo de subtítulo ${displayName(item)}`}
               tabIndex={-1}
               allow="autoplay"
               style={{ ...fill, pointerEvents: 'none' }}
@@ -209,7 +209,7 @@ export function SoundCard({ item, request }: { item: LibraryItem; request: strin
     <Card>
       <Stack gap="xs">
         <Body item={item} />
-        {item.previewUrl && <audio src={item.previewUrl} controls preload="none" aria-label={`${item.name}`} style={{ width: '100%' }} />}
+        {item.previewUrl && <audio src={item.previewUrl} controls preload="none" aria-label={displayName(item)} style={{ width: '100%' }} />}
         <CopyRequest value={request} small />
       </Stack>
     </Card>
@@ -222,7 +222,7 @@ export function PictureCard({ item, request }: { item: LibraryItem; request: str
     <Card>
       <Stack gap="xs">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {item.previewUrl && <img src={item.previewUrl} alt={item.name} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block' }} />}
+        {item.previewUrl && <img src={item.previewUrl} alt={displayName(item)} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block' }} />}
         <Body item={item} />
         <CopyRequest value={request} small />
       </Stack>

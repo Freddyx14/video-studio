@@ -72,7 +72,8 @@ export const LibraryItem = Type.Object({
   name: Type.String(),
   group: Nullable(Type.String()),
   description: Nullable(Type.String()),
-  /** Spanish one-line description, for the dashboard. */
+  /** Spanish display name and one-line description, for the dashboard. */
+  nameEs: Type.Optional(Type.String()),
   blurb: Type.Optional(Type.String()),
   /** How a storyboard names it, for example `overlays/big-word`. */
   ref: Nullable(Type.String()),

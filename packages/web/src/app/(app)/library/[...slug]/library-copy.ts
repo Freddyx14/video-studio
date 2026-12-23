@@ -70,9 +70,9 @@ export function categoryRequest(category: string, theme: ThemeName): string {
   return `Revisa ${copyOf(category).plural}${COMMON.has(category) ? ' de la biblioteca compartida' : from(theme)} de Video Studio.\nRecomiéndame cuáles van mejor con mi video, dónde usarías cada opción y por qué.\nEspera mi respuesta antes de aplicar cambios.`;
 }
 
-/** Many names are ids ("glass-pill", "white_dip"): shown as words. */
-export function displayName(name: string): string {
-  const words = name.replace(/[-_]+/g, ' ').replace(/\bai\b/g, 'AI').trim();
+/** The Spanish name, or the catalog's own; many of those are ids ("glass-pill", "white_dip"), shown as words. */
+export function displayName(item: Pick<LibraryItem, 'name' | 'nameEs'>): string {
+  const words = item.nameEs ?? item.name.replace(/[-_]+/g, ' ').replace(/\bai\b/g, 'AI').trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
