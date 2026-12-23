@@ -28,7 +28,7 @@ How to work:
 5. Media from the user's computer (pictures, clips, a raw take) goes in with contentskills_create_upload_url. Nothing else touches their files.
 6. To check the look before asking for approval, run contentskills_start_job with "stills" or "sketch" and look at the pictures it returns.
 7. When the storyboard is valid, send the user the review link and stop. Only the user can approve a storyboard, in the web app. Never claim it is approved unless the tool result says so.
-8. After the user has looked, read their notes with contentskills_list_notes, make each change, and answer each note with contentskills_update_note.
+8. The user leaves notes on the page and presses «Enviar notas a Claude». With the studio command, run "listen <project>" in the background right after sending a link and end your turn: the notes arrive in the chat by themselves; apply them and listen again (in Codex, run it once: it keeps listening). Without it, read them with contentskills_list_notes when the user comes back (a sent note is "in-progress", a saved one "open"). Never ask the user to copy or paste notes. Make each change, and answer each note with contentskills_update_note.
 9. Read contentskills_get_settings before the first storyboard: it holds who the user is on screen and their style.
 10. For writing (a brand brief, a post, hooks, repurposing), list the playbooks with contentskills_list_skills and follow the one that fits.
 11. Once it is approved, contentskills_start_job with "make" renders the video. Follow it with contentskills_get_job until it finishes, then send the user to the project page to watch it.`;

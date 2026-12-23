@@ -3,22 +3,16 @@
 import type { Mark, Project } from '@contentskills/api-schema';
 import { ActionIcon, Anchor, Button, Card, Group, NumberInput, SegmentedControl, Select, Skeleton, Stack, Text, Textarea, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { handToAgent, noteRequest } from './agent-request';
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { LoadError } from '@/components/query-state';
 import { api, unwrap } from '@/lib/api';
 import { clock } from '@/lib/clock';
+import { marksQuery } from '@/lib/queries/marks';
+import { NoteStatus, notesCount, Presence, useNotes, type ProjectNotes } from './send-notes';
+import { useJobs } from './use-jobs';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-
-export const marksQuery = (name: string) =>
-  queryOptions({
-    queryKey: ['projects', 'one', name, 'marks'] as const,
-    queryFn: async () => (await unwrap(api.marks.list({ params: { name } }))).marks,
-    // The agent answers notes from elsewhere.
-    refetchInterval: 5000,
-  });
 
 const KINDS: { value: Mark['kind']; label: string }[] = [
   { value: 'change', label: 'Cambio' },
@@ -26,11 +20,6 @@ const KINDS: { value: Mark['kind']; label: string }[] = [
   { value: 'keep', label: 'Conservar esto' },
   { value: 'question', label: 'Pregunta' },
 ];
-const STATUS: Record<Mark['status'], { label: string; color: string }> = {
-  open: { label: 'Abierta', color: 'pink' },
-  'in-progress': { label: 'En trabajo', color: 'yellow' },
-  done: { label: 'Hecha', color: 'green' },
-};
 
 /** The screenshots attached to a note, read through the project's files. */
 export function Shots({ project, paths, height = 72 }: { project: string; paths: string[]; height?: number }) {
@@ -55,7 +44,7 @@ export function Shots({ project, paths, height = 72 }: { project: string; paths:
 
 const KIND_LABEL: Record<Mark['kind'], string> = { change: 'Cambio', cut: 'Quitar esta parte', keep: 'Conservar esto', question: 'Pregunta' };
 
-export function NoteCard({ project, mark, footage, onJump }: { project: string; mark: Mark; footage?: boolean; onJump?: (seconds: number) => void }) {
+export function NoteCard({ project, mark, notes, locked, onJump }: { project: string; mark: Mark; notes: ProjectNotes; locked: boolean; onJump?: (seconds: number) => void }) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: marksQuery(project).queryKey });
   const fail = (error: Error) => notifications.show({ color: 'red', message: error.message });
@@ -71,15 +60,8 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
   });
   const [editing, setEditing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const saveText = useMutation({
-    mutationFn: (note: string) => unwrap(api.marks.update({ params: { name: project, id: mark.id }, body: { note } })),
-    onSuccess: async () => {
-      setEditing(null);
-      await refresh();
-    },
-    onError: fail,
-  });
-  const status = STATUS[mark.status];
+  const state = notes.stateOf(mark);
+  const sendable = mark.kind !== 'keep' && !locked && (state === 'todo' || notes.resend(mark));
   // A note is two short lines: when and what to do with it, then what it says. Everything else shows only when there is something to show.
   return (
     <Card p="xs" px="sm">
@@ -95,11 +77,7 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
                 {mark.stage === 'storyboard' ? `Escena ${mark.section || '—'}` : `${clock(mark.start)} – ${clock(mark.end)}`}
               </Text>
             )}
-            {mark.status !== 'open' && (
-              <span className="cs-pill" data-tone={mark.status === 'done' ? 'ok' : 'wait'}>
-                {status.label}
-              </span>
-            )}
+            {mark.kind !== 'keep' && <NoteStatus state={state} />}
             {mark.kind !== 'change' && (
               <span className="cs-pill" data-tone="plain">
                 {KIND_LABEL[mark.kind]}
@@ -134,12 +112,10 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
                   </ActionIcon>
                 </Tooltip>
               )}
-              {mark.status !== 'done' && mark.stage === 'video' && mark.kind !== 'keep' && (
-                <Tooltip label="Copia un pedido para que tu agente cambie solo esta parte">
-                  <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Copiar un pedido para la nota ${mark.id}`} onClick={() => void handToAgent(noteRequest(project, mark, footage ?? false), 'Esta nota')}>
-                    ⧉
-                  </ActionIcon>
-                </Tooltip>
+              {sendable && (
+                <Button size="compact-xs" variant="default" mx={4} aria-label={`${state === 'todo' ? 'Enviar' : 'Enviar de nuevo'} a Claude la nota ${mark.id}`} loading={notes.send.isPending && Boolean(notes.send.variables?.some((sent) => sent.id === mark.id))} onClick={() => notes.send.mutate([mark])}>
+                  {state === 'todo' ? 'Enviar' : 'Enviar de nuevo'}
+                </Button>
               )}
               {editing === null && mark.status !== 'done' && (
                 <Tooltip label="Editar la nota">
@@ -163,7 +139,7 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
         ) : (
           <Group align="flex-end" gap="xs">
             <Textarea aria-label={`Nota ${mark.id}`} autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
-            <Button size="compact-sm" variant="default" loading={saveText.isPending} disabled={!editing.trim()} onClick={() => saveText.mutate(editing.trim())}>
+            <Button size="compact-sm" variant="default" loading={notes.changingText(mark)} disabled={!editing.trim()} onClick={() => notes.changeText(mark, editing.trim(), () => setEditing(null))}>
               Guardar
             </Button>
             <Button size="compact-sm" variant="default" onClick={() => setEditing(null)}>
@@ -188,7 +164,10 @@ export function NoteCard({ project, mark, footage, onJump }: { project: string; 
  */
 export function Notes({ project }: { project: Project }) {
   const queryClient = useQueryClient();
-  const marks = useQuery(marksQuery(project.name));
+  const notes = useNotes(project, useJobs(project.name).list);
+  const marks = notes.query;
+  const { locked } = notes;
+  const pending = notes.marks.filter((mark) => mark.kind !== 'keep' && notes.stateOf(mark) === 'todo');
   // Once a video exists the notes are about it; before that, about scenes.
   const made = project.madeAt !== null;
   const [stage, setStage] = useState<Mark['stage']>(made ? 'video' : 'storyboard');
@@ -262,28 +241,32 @@ export function Notes({ project }: { project: Project }) {
                 Agregar nota
               </Button>
               <Text size="xs" c="dimmed">
-                Tu agente las lee, hace los cambios y responde aquí.
+                Se guarda como pendiente. Claude la recibe cuando la envías, y responde aquí.
               </Text>
             </Group>
-            {made && (
-              <Text size="xs" c="dimmed">
-                Los botones con ⧉ copian un pedido: pégalo en el chat de tu agente.
-              </Text>
-            )}
           </Stack>
         </form>
       </Card>
 
+      <Stack gap={8}>
+        {pending.length > 0 && !locked && (
+          <Button w="fit-content" loading={notes.send.isPending} onClick={() => notes.send.mutate(pending)}>
+            Enviar {notesCount(pending.length)} a Claude
+          </Button>
+        )}
+        <Presence name={project.name} notes={notes} />
+      </Stack>
+
       {marks.isPending ? (
         <Skeleton h={100} />
-      ) : marks.isError ? (
+      ) : marks.isError && notes.marks.length === 0 ? (
         <LoadError title="No se pudieron cargar las notas" error={marks.error} onRetry={() => marks.refetch()} />
-      ) : marks.data.length === 0 ? (
+      ) : notes.marks.length === 0 ? (
         <Text size="sm" c="dimmed">
           Aún no hay notas.
         </Text>
       ) : (
-        [...marks.data].reverse().map((mark) => <NoteCard key={mark.id} project={project.name} mark={mark} />)
+        [...notes.marks].reverse().map((mark) => <NoteCard key={mark.id} project={project.name} mark={mark} notes={notes} locked={locked} />)
       )}
     </Stack>
   );

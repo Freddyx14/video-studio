@@ -1,6 +1,6 @@
 'use client';
 
-import type { Mark, Project } from '@contentskills/api-schema';
+import type { Project } from '@contentskills/api-schema';
 import { ActionIcon, Button, Card, Group, Modal, Portal, Select, Skeleton, Slider, Stack, Text, Textarea, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
@@ -8,16 +8,24 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, unwrap } from '@/lib/api';
 import { clock } from '@/lib/clock';
+import { marksQuery, rememberMarks } from '@/lib/queries/marks';
 import { projectKeys } from '@/lib/queries/projects';
 import { setReviewFocus } from '@/lib/review-focus';
 import { saveLink } from '@/lib/save-link';
 import { Edits, shotName } from './edits';
-import { marksQuery } from './notes';
+import { OnScreen } from './on-screen';
+import { useNotes } from './send-notes';
 import { jobWords, useJobs } from './use-jobs';
 
-/** What is being written about one shot and not yet sent: kept per shot, so switching shots loses nothing. */
-type Draft = { note: string; range: { start: number; end: number } | null; pin: { blob: Blob; preview: string; at: number } | null; pinOff: boolean };
-const EMPTY: Draft = { note: '', range: null, pin: null, pinOff: false };
+/** A frame of the video, as a picture to send with a note. */
+type Frame = { blob: Blob; preview: string; at: number };
+/** What is being written about one shot and not yet saved: kept per shot, so switching shots loses nothing. `pin` is the frame taken when the typing began, `shots` the ones the user added. */
+type Draft = { note: string; range: { start: number; end: number } | null; pin: Frame | null; pinOff: boolean; shots: Frame[] };
+const EMPTY: Draft = { note: '', range: null, pin: null, pinOff: false, shots: [] };
+/** A note carries this many pictures at most. */
+const MAX_SHOTS = 8;
+const framesOf = (draft: Draft) => (draft.pin ? [draft.pin, ...draft.shots] : draft.shots);
+const release = (frames: Frame[]) => frames.forEach((frame) => URL.revokeObjectURL(frame.preview));
 
 const ROWS_KEY = 'cs-review-rows';
 const SPEEDS = ['1', '1.5', '2', '0.5'];
@@ -79,8 +87,10 @@ export function ReviewMode({ project }: { project: Project }) {
   const [version, setVersion] = useState('latest');
   const [zoom, setZoom] = useState(1);
   const noteBox = useRef<HTMLTextAreaElement>(null);
+  const saving = useRef(false);
 
-  const marks = useQuery(marksQuery(project.name));
+  const notes = useNotes(project, jobs.list);
+  const { locked } = notes;
   const files = useQuery({
     queryKey: ['projects', 'one', project.name, 'video', jobs.latest('make')?.id, jobs.latest('patch')?.id, jobs.latest('trim')?.id, jobs.latest('undo')?.id],
     queryFn: async () => (await unwrap(api.files.list({ params: { name: project.name }, query: { prefix: 'out/' } }))).files,
@@ -144,13 +154,14 @@ export function ReviewMode({ project }: { project: Project }) {
   const playingId = playingShot?.id ?? null;
   useEffect(() => {
     if (!playingId || playingId === selected) return;
-    if ((drafts[selected ?? '']?.note ?? '').trim() || document.activeElement === noteBox.current) return;
+    const writing = drafts[selected ?? ''];
+    if (writing?.note.trim() || writing?.shots.length || document.activeElement === noteBox.current) return;
     setSelected(playingId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playingId]);
 
   // The frame on screen, as a picture: pinned to a draft when the user starts typing, and sent with the instruction.
-  const grab = async (): Promise<Draft['pin']> => {
+  const grab = async (): Promise<Frame | null> => {
     const element = video.current;
     if (!element || !element.videoWidth) return null;
     const canvas = document.createElement('canvas');
@@ -169,13 +180,32 @@ export function ReviewMode({ project }: { project: Project }) {
     if (!pin) return;
     setDrafts((current) => {
       const old = current[id]?.pin;
-      if (old) URL.revokeObjectURL(old.preview);
+      if (old) release([old]);
       return { ...current, [id]: { ...(current[id] ?? EMPTY), pin, pinOff: false } };
     });
   };
+  /** Whether the frame on screen still has to be taken for the note: the user did not take it out, and has not added that same one. */
+  const wantsPin = (from: Draft) => !from.pin && !from.pinOff && from.shots.length < MAX_SHOTS && !from.shots.some((shot) => Math.abs(shot.at - (video.current?.currentTime ?? 0)) < 0.05);
   const type = (text: string) => {
     patch({ note: text });
-    if (text.trim() && !draft.note.trim() && !draft.pin && !draft.pinOff) void pinFrame(key);
+    if (text.trim() && !draft.note.trim() && wantsPin(draft)) void pinFrame(key);
+  };
+  const addShot = async (id = key) => {
+    const shot = await grab();
+    if (!shot) {
+      notifications.show({ color: 'red', message: 'No se pudo tomar la captura. Espera a que el video cargue e inténtalo de nuevo.' });
+      return;
+    }
+    setDrafts((current) => {
+      const from = current[id] ?? EMPTY;
+      return framesOf(from).length >= MAX_SHOTS ? current : { ...current, [id]: { ...from, shots: [...from.shots, shot] } };
+    });
+  };
+  const dropShot = (frame: Frame) => {
+    release([frame]);
+    patch(frame === draft.pin ? { pin: null, pinOff: true } : { shots: draft.shots.filter((shot) => shot !== frame) });
+    // The button pressed is gone with its picture: leave the keyboard where the note is written.
+    noteBox.current?.focus();
   };
 
   // While the editor is open the page gives it the room, and the page's "more" menu carries what is rarely needed.
@@ -189,7 +219,7 @@ export function ReviewMode({ project }: { project: Project }) {
   draftsNow.current = drafts;
   useEffect(
     () => () => {
-      for (const draft of Object.values(draftsNow.current)) if (draft.pin) URL.revokeObjectURL(draft.pin.preview);
+      for (const draft of Object.values(draftsNow.current)) release(framesOf(draft));
     },
     [],
   );
@@ -250,50 +280,59 @@ export function ReviewMode({ project }: { project: Project }) {
     return () => globalThis.removeEventListener('keydown', onKey);
   }, []);
 
-  // Adding a note only saves it: the notes go to the agent together, with the one button over the list.
-  // The pinned frame goes with the note and the shot's draft is cleared.
+  // Saving a note keeps it as pending. With `fix` that one note is then sent, and the others stay as they are.
   const add = useMutation({
-    mutationFn: async ({ kind }: { kind: Mark['kind'] }) => {
+    mutationFn: async (_: { fix: boolean }) => {
       const id = key;
       const held = draft;
       const where = span;
       const pictures: string[] = [];
-      // Every instruction carries a picture of what was on screen, so the agent sees what the user saw: the frame pinned
+      // Every note carries a picture of what was on screen, so the agent sees what the user saw: the frame pinned
       // while typing, or failing that the frame showing now. Only a frame the user removed on purpose is left out.
-      const frame = held.pin ?? (held.pinOff ? null : await grab());
-      if (frame) {
-        // The picture is a help, not a condition: if it cannot be saved the instruction is still saved.
+      const extra = wantsPin(held) ? await grab() : null;
+      for (const [index, frame] of [...(extra ? [extra] : []), ...framesOf(held)].slice(0, MAX_SHOTS).entries()) {
+        // A picture is a help, not a condition: if it cannot be saved the note is still saved.
         try {
-          const path = `review-shots/${frame.at.toFixed(2)}s-${Date.now()}.jpg`;
+          const path = `review-shots/${frame.at.toFixed(2)}s-${Date.now()}-${index}.jpg`;
           const { file, upload } = await unwrap(api.files.createUpload({ params: { name: project.name }, body: { path, contentType: 'image/jpeg' } }));
           const sent = await fetch(upload.url, { method: upload.method, headers: upload.headers, body: frame.blob });
           if (!sent.ok) throw new Error('upload refused');
           await unwrap(api.files.completeUpload({ params: { name: project.name, id: file.id } }));
           pictures.push(path);
         } catch {
-          notifications.show({ color: 'yellow', message: 'No se pudo adjuntar el fotograma, así que la instrucción se guardó sin su imagen.' });
+          notifications.show({ id: 'shot-lost', color: 'yellow', message: 'No se pudo adjuntar alguna captura, así que la nota se guardó sin ella.' });
         }
-        if (frame !== held.pin) URL.revokeObjectURL(frame.preview);
       }
-      const text = held.note.trim() || (kind === 'cut' ? 'Quitar esta parte' : '');
-      const mark = await unwrap(api.marks.add({ params: { name: project.name }, body: { note: text, kind, stage: 'video', section: section?.id ?? '', start: where.start, end: where.end, shots: pictures } }));
-      return { mark, id, sent: held.note };
+      if (extra) release([extra]);
+      const mark = await unwrap(api.marks.add({ params: { name: project.name }, body: { note: held.note.trim(), kind: 'change', stage: 'video', section: section?.id ?? '', start: where.start, end: where.end, shots: pictures } }));
+      return { mark, id, held };
     },
-    onSuccess: async ({ id, sent }) => {
+    onSuccess: async ({ mark, id, held }, { fix }) => {
       setDrafts((current) => {
         const next = { ...current };
         const draft = next[id];
-        if (draft?.pin) URL.revokeObjectURL(draft.pin.preview);
-        // What was typed while this one was being saved is the start of the next instruction: keep it.
-        const more = draft && draft.note !== sent ? (draft.note.startsWith(sent) ? draft.note.slice(sent.length).trimStart() : draft.note) : '';
-        if (draft && more) next[id] = { ...draft, note: more, pin: null };
+        if (!draft) return current;
+        // What was typed or added while this one was being saved is the start of the next note: keep it.
+        const more = draft.note === held.note ? '' : draft.note.startsWith(held.note) ? draft.note.slice(held.note.length).trimStart() : draft.note;
+        const shots = draft.shots.filter((shot) => !held.shots.includes(shot));
+        if (more || shots.length > 0) next[id] = { ...draft, note: more, pin: null, shots };
         else delete next[id];
         return next;
       });
-      await queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey });
-      notifications.show({ id: 'note-saved', message: 'Nota guardada. Agrega más y luego envíalas todas a tu agente.' });
+      release(framesOf(held));
+      await rememberMarks(queryClient, project.name, [mark]);
+      // The note is safe from here on: if sending fails it stays in the list as pending, and the message says so.
+      if (fix) notes.send.mutate([mark]);
+      else {
+        notifications.show({ id: 'note-saved', message: locked ? 'Nota guardada en Pendientes. Reabre el video para enviarla.' : 'Nota guardada en Pendientes.' });
+        void queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey });
+      }
+      void queryClient.invalidateQueries({ queryKey: ['projects', 'one', project.name, 'review-shots'] });
     },
-    onError: (error) => notifications.show({ color: 'red', message: error.message }),
+    onError: (error) => notifications.show({ color: 'red', title: 'No se pudo guardar la nota', message: error.message }),
+    onSettled: () => {
+      saving.current = false;
+    },
   });
   const setFinal = useMutation({
     mutationFn: (finished: boolean) => unwrap(finished ? api.projects.finish({ params: { name: project.name }, body: earlier ? { file: earlier.path } : {} }) : api.projects.reopen({ params: { name: project.name } })),
@@ -345,7 +384,7 @@ export function ReviewMode({ project }: { project: Project }) {
     return last?.status === 'failed' && last.kind === 'patch' ? 'failed' : null;
   };
 
-  const videoMarks = (marks.data ?? []).filter((mark) => mark.stage === 'video');
+  const videoMarks = notes.marks.filter((mark) => mark.stage === 'video');
   const open = videoMarks.filter((mark) => mark.status !== 'done' && mark.kind !== 'keep');
   // What the selection holds: the words spoken there.
   const lane = (id: string) => project.lanes.find((entry) => entry.id === id)?.items.filter((item) => overlaps(item, span)) ?? [];
@@ -355,9 +394,14 @@ export function ReviewMode({ project }: { project: Project }) {
   const pct = (seconds: number) => `${(seconds / duration) * 100}%`;
   const canTrim = project.kind === 'footage' && !project.finishedAt && !jobs.busy && section !== null && !earlier;
 
-  const submit = (kind: Mark['kind']) => {
-    if (!add.isPending) add.mutate({ kind });
+  const submit = (fix: boolean) => {
+    // A second press can come before the button has been drawn as busy.
+    if (saving.current || !note.trim()) return;
+    saving.current = true;
+    add.mutate({ fix: fix && !locked });
   };
+  const frames = framesOf(draft);
+  const onMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   // Full screen brings the browser's own controls with it, and gives them back on the way out.
   const fullScreen = () => {
     const element = video.current;
@@ -490,11 +534,9 @@ export function ReviewMode({ project }: { project: Project }) {
             <Text fw={700} fz={18} lh={1.25}>
               {section ? `Escena ${shotNumber} · ${shotName(section)}` : 'Todo el video'}
             </Text>
-            {/* When and, if anything is said there, what: the words tell the user which moment this is better than a label would. */}
-            <Text size="xs" c="dimmed" className="cs-count" lineClamp={2} title={said || undefined}>
+            <Text size="xs" c="dimmed" className="cs-count">
               {clock(span.start)} – {clock(span.end)}
               {range ? ' · parte de esta escena' : ''}
-              {said ? ` · “${said.trim().replace(/[,;:]$/, '')}”` : ''}
             </Text>
           </div>
           <Textarea
@@ -508,75 +550,64 @@ export function ReviewMode({ project }: { project: Project }) {
             value={note}
             onChange={(event) => type(event.currentTarget.value)}
             onKeyDown={(event) => {
-              // ⌘↵ = Add note.
+              // ⌘↵ = Fix now.
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && note.trim()) {
                 event.preventDefault();
-                submit('change');
+                submit(true);
               }
             }}
           />
-          {/* The frame that was on screen when the typing began goes with the instruction, so "this" has a picture. */}
-          {draft.pin ? (
-            <div className="cs-pin">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={draft.pin.preview} alt={`El fotograma en ${clock(draft.pin.at)}, fijado a esta edición`} />
-              <div style={{ minWidth: 0 }}>
-                <Text size="xs" c="dimmed">
-                  El fotograma en {clock(draft.pin.at)} va con esta edición
-                </Text>
-                <Group gap={4} mt={2}>
-                  <Button size="compact-xs" className="cs-ghost" variant="default" title="Fijar en su lugar el fotograma que se ve ahora" onClick={() => void pinFrame()}>
-                    Reemplazar
-                  </Button>
-                  <Button
-                    size="compact-xs"
-                    variant="subtle"
-                    color="gray"
-                    onClick={() => {
-                      if (draft.pin) URL.revokeObjectURL(draft.pin.preview);
-                      patch({ pin: null, pinOff: true });
-                    }}
-                  >
-                    Quitar
-                  </Button>
-                </Group>
-              </div>
-            </div>
-          ) : (
-            note.trim() &&
-            source?.url && (
-              <Button size="compact-xs" variant="subtle" color="gray" w="fit-content" onClick={() => void pinFrame()}>
-                + Fijar el fotograma que se ve
-              </Button>
-            )
+          {/* The frame that was on screen when the typing began comes first, so "this" has a picture; then the ones added. */}
+          {frames.length > 0 && (
+            <ul className="cs-shots" aria-label="Capturas de esta nota">
+              {frames.map((frame) => (
+                <li key={frame.preview}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={frame.preview} alt={`Captura en ${clock(frame.at)}`} />
+                  <button type="button" aria-label={`Quitar la captura en ${clock(frame.at)}`} title="Quitar" onClick={() => dropShot(frame)}>
+                    <span aria-hidden>×</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-          <Group gap="xs">
-            {/* The one button here: a note is only saved. Sending them all is the button over the list. */}
+          <Group gap={6} className="cs-note-actions">
             <Button
               variant={note.trim() ? 'filled' : 'default'}
-              className="cs-go cs-b1"
-              // Once there is something to save, the button says how to save it without leaving the keyboard.
-              rightSection={note.trim() ? <kbd className="cs-keys">{typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl ↵'}</kbd> : undefined}
-              loading={add.isPending && add.variables?.kind === 'change'}
-              disabled={!note.trim() || add.isPending}
-              title="Guarda esta nota. Agrega las que quieras y luego envíalas juntas a tu agente."
-              onClick={() => submit('change')}
+              className="cs-go cs-b2"
+              aria-keyshortcuts={onMac ? 'Meta+Enter' : 'Control+Enter'}
+              loading={add.isPending && add.variables.fix}
+              disabled={!note.trim() || add.isPending || locked}
+              title={locked ? 'El video está terminado. Reábrelo para corregirlo.' : 'Guarda esta nota y se la envía a Claude ahora. Puedes seguir revisando.'}
+              onClick={() => submit(true)}
             >
-              Agregar nota
+              Corregir ahora
             </Button>
+            <Button variant="default" className="cs-b2" loading={add.isPending && !add.variables.fix} disabled={!note.trim() || add.isPending} title="Guarda esta nota sin enviarla. Luego envías todas juntas." onClick={() => submit(false)}>
+              Agregar a pendientes
+            </Button>
+            <Button variant="default" className="cs-b2" disabled={!source?.url || frames.length >= MAX_SHOTS} title={frames.length >= MAX_SHOTS ? `Una nota lleva hasta ${MAX_SHOTS} capturas` : 'Adjunta a la nota la imagen que se ve ahora'} onClick={() => void addShot()}>
+              Agregar captura
+            </Button>
+            {!locked && (
+              <Text size="xs" c="dimmed">
+                {onMac ? '⌘↵' : 'Ctrl ↵'} para corregir ahora
+              </Text>
+            )}
           </Group>
+          {said && (
+            <Text size="sm" c="dimmed" fs="italic" lineClamp={4} title={said}>
+              “{said.trim().replace(/[,;:]$/, '')}”
+            </Text>
+          )}
+          <OnScreen theme={project.theme} items={lane} />
         </div>
 
         <Edits
           project={project}
-          marks={videoMarks}
-          loading={marks.isPending}
-          failed={marks.isError}
-          onRetry={() => void marks.refetch()}
+          notes={notes}
           selected={section?.id ?? null}
           shotState={stateOf}
-          jobs={jobs.list}
-          videoBehind={(jobs.list.find((job) => ['make', 'patch', 'trim', 'undo'].includes(job.kind) && job.finishedAt)?.revision ?? project.revision) < project.revision}
           working={jobs.active ? jobWords(jobs.active) : null}
           emphasis={!note.trim()}
           onSelect={selectShot}
@@ -628,7 +659,7 @@ export function ReviewMode({ project }: { project: Project }) {
                     ↑ ↓: escenas (en la tira) · M: escribir · L: repetir · Esc: toda la escena
                     <br />
                     Arrastra sobre la regla para marcar una parte del video.
-                    <br />«Copiar notas para Claude» copia tus notas: pégalas en el chat de Claude.
+                    <br />{onMac ? '⌘↵' : 'Ctrl ↵'}: corregir ahora lo que escribiste
                   </>
                 }
               >
@@ -686,7 +717,7 @@ export function ReviewMode({ project }: { project: Project }) {
                 </div>
               </Row>
               {rows && videoMarks.length > 0 && (
-                <Row label="Ediciones">
+                <Row label="Notas">
                   <div className="cs-marks">
                     {videoMarks.map((mark) => (
                       <button
@@ -732,7 +763,7 @@ export function ReviewMode({ project }: { project: Project }) {
                         <b>
                           {project.sections.indexOf(entry) + 1} · {shotName(entry)}
                         </b>
-                        {waiting > 0 && <u title={`${waiting} ${waiting === 1 ? 'edición espera' : 'ediciones esperan'} en esta escena`}>{waiting}</u>}
+                        {waiting > 0 && <u title={`${waiting} ${waiting === 1 ? 'nota sin resolver' : 'notas sin resolver'} en esta escena`}>{waiting}</u>}
                       </button>
                     );
                   })}
@@ -809,7 +840,7 @@ export function ReviewMode({ project }: { project: Project }) {
         <Stack>
           <Text size="sm">
             {earlier ? `Estás viendo la versión ${earlier.path.match(/\d+/)?.[0]}, no la más reciente: esta es la que se conservará como video terminado. ` : ''}
-            {open.length > 0 ? `${open.length === 1 ? 'Queda 1 edición pendiente y no se aplicará' : `Quedan ${open.length} ediciones pendientes y no se aplicarán`}. ` : ''}
+            {open.length > 0 ? `${open.length === 1 ? 'Queda 1 nota sin resolver y no se aplicará' : `Quedan ${open.length} notas sin resolver y no se aplicarán`}. ` : ''}
             Puedes reabrirlo más tarde.
           </Text>
           <Group justify="flex-end">

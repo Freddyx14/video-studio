@@ -66,17 +66,18 @@ column right of x 945 below y 1160), the one source for the placement code, the 
 ## Changing a video that exists
 
 - The user marks what they want changed on the project page, under "Review the video" (`reviewUrl`).
-  `contentskills_list_notes {name, status: "open"}` lists the open notes with their section and range; look at the
-  storyboard entries inside that range to see what is on screen there. Change only those sections, re-make, look, then
+  `contentskills_list_notes {name}` lists the notes with their section and range; act on the ones they sent
+  (`in-progress`) or asked you to read (`open`). Look at the storyboard entries inside that range to see what is on screen there. Change only those sections, re-make, look, then
   `contentskills_update_note {name, id, status: "done", reply: "<what you changed>"}`.
-  A note can carry screenshots (`shots`; "Add screenshot" on the page saves the frame on screen to the project's
+  A note can carry screenshots (`shots`; "Agregar captura" on the page saves the frame on screen to the project's
   `review-shots/`). Open every one before changing anything (`contentskills_list_files {name, prefix: "review-shots/"}`
   gives the links): it shows exactly what they mean.
-- **Listen while they edit.** Not available in the hosted service: notes arriving by themselves (the local hook that
-  adds every saved mark to your context, and the live watch). Instead: whenever you have sent a review or storyboard
-  link, or they say they are reviewing or editing, call `contentskills_list_notes {name, status: "open"}` when they come
-  back, and before every edit; check `approval` with `contentskills_get_project` the same way. Do not wait for them to
-  say "I left notes".
+- **Listen while they edit.** With the studio command (`studio.mjs`), run `listen <project>` right after you send a
+  storyboard or review link, as a background command, and end your turn: the notes they send from the page arrive in
+  your chat by themselves. Apply them, then listen again (in Codex it keeps listening: run it once). One listener per
+  video. Without that command, call `contentskills_list_notes {name}` when they come back: a note they sent is
+  `in-progress`, one they only saved is `open`. Either way, read the notes before every edit, and check `approval` with
+  `contentskills_get_project`. Do not wait for them to say "I left notes".
   Queue it: say in a line that you have it, keep collecting while they are still marking, then apply the batch in one
   pass (one re-make, not one per note) and close each with `contentskills_update_note`. Act only on the projects you
   are working on in this conversation; ask before taking notes that look like another agent's.
@@ -110,10 +111,10 @@ column right of x 945 below y 1160), the one source for the placement code, the 
   running one with `contentskills_get_job` and do not start the same job twice. Before editing a project's storyboard,
   check no one else is mid-render on it, and remember a job runs the storyboard it was started on, not one saved while
   it runs.
-- **Make a new version** on the review page prepares a request to keep the current video as the next `cut-v<n>.mp4`,
-  apply open notes, re-make and mark them done. **Fix now** and **Apply now** prepare a request for one note.
-  Not available in the hosted service: the page starting an agent by itself. The page copies the request for the user
-  to paste into their current chat; when you receive one, do exactly what it says and nothing more.
+- **Enviar notas a Claude** on the review page sends every pending note on the video to the agent that is listening (the
+  Storyboard tab has its own, for the storyboard's notes); **Corregir ahora** sends
+  one, and **Agregar a pendientes** only saves it. The page never starts an agent: a note sent while nobody listens
+  waits for the next `listen`. When notes arrive, do exactly what they ask and nothing more.
 - When they are happy they press **Finish video ✓**: the version on screen is copied to `out/final.mp4` and My videos
   shows it as Final. Only the user can finish or reopen a video; there is no tool for it. Never write `out/final.mp4`
   yourself.
@@ -152,9 +153,10 @@ effect the page cannot play live.
    scene as a card with 👍 and a note field, and one "Approve and make the video" button (it approves and makes the
    video; "Quick draft" beside it makes a half-size one). **End your turn there.** Do not make the final video.
 3. The user either leaves notes or approves:
-   - **Change requests** (they write a note on a scene, then press "Send my notes to my agent" and paste the request, or
-     say "apply my storyboard notes"): `contentskills_list_notes {name, status: "open"}`
-     lists them with `"stage": "storyboard"` (a 👍 is stored too, as a done note of kind `keep`; ignore those). Change
+   - **Change requests** (they write a note on a scene, then press "Enviar notas a Claude" and it arrives by itself, or
+     say "apply my storyboard notes"): run `listen <project>`, which gives you the sent ones at once and marks them
+     received; `contentskills_list_notes {name}` only reads, and lists
+     them with `"stage": "storyboard"` (a 👍 is stored too, as a done note of kind `keep`; ignore those). Change
      the storyboard, save it and fix any `problems`, then
      `contentskills_update_note {name, id, status: "done", reply: "<what you changed>"}` for each. The page shows the
      new version on reload. Tell the user it is

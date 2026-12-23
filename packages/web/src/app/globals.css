@@ -1210,6 +1210,12 @@ button.mantine-Card-root:hover {
   margin-bottom: 14px;
   border-bottom: 1px solid var(--cs-line);
 }
+/* On a phone one row does not fit the title, the tabs and the buttons, and would make the whole page wider than the screen. */
+@media (max-width: 48em) {
+  .cs-slim-head.cs-slim-head {
+    flex-wrap: wrap;
+  }
+}
 .cs-edit {
   display: grid;
   gap: 20px;
@@ -1268,6 +1274,9 @@ button.mantine-Card-root:hover {
   font-variant-numeric: tabular-nums;
 }
 .cs-edits-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--cs-line);
 }
@@ -1352,6 +1361,15 @@ button.cs-edits-shot {
   border-top: 1px solid var(--cs-line);
   padding-top: 6px;
 }
+/* On a phone the note takes the line, and its state and what can be done with it go under it. */
+@media (max-width: 48em) {
+  .cs-edit-row > .mantine-Group-root.mantine-Group-root {
+    flex-wrap: wrap;
+  }
+  .cs-edit-row > .mantine-Group-root > :first-child {
+    flex-basis: 100% !important;
+  }
+}
 .cs-spin {
   display: inline-block;
   width: 10px;
@@ -1373,16 +1391,86 @@ button.cs-edits-shot {
     animation: none;
   }
 }
-.cs-pin {
+/* The pictures that go with a note being written, each with its own way out. */
+.cs-shots {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.cs-pin img {
+.cs-shots li {
+  position: relative;
+}
+.cs-shots img {
   display: block;
-  height: 56px;
+  height: 72px;
   border: 1px solid var(--cs-line);
   border-radius: 6px;
+}
+.cs-shots button {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--cs-page);
+  border-radius: 50%;
+  background: var(--cs-ink);
+  color: var(--cs-page);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cs-on-screen {
+  font-size: 13px;
+  color: var(--cs-muted);
+}
+.cs-on-screen summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.cs-on-screen ul,
+.cs-on-screen p {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+/* Whether an agent is there to receive the notes: a dot and quiet words. */
+.cs-presence {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cs-muted);
+  overflow-wrap: anywhere;
+}
+.cs-presence > span {
+  min-width: 0;
+}
+.cs-presence > i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--cs-muted);
+  border-radius: 50%;
+}
+.cs-presence[data-on] > i {
+  border-color: var(--cs-ink);
+  background: var(--cs-accent);
+}
+/* Sent, and nobody there: not an error, but the one thing to read on the page. */
+.cs-presence[data-waiting] {
+  padding: 10px 12px;
+  border: 1px solid var(--cs-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cs-accent) 18%, transparent);
+  font-size: 14px;
+  color: var(--cs-ink);
 }
 /* The chosen shot has the strongest outline on the strip, whatever else is happening to it. */
 .cs-timeline button[data-current] {
@@ -1433,6 +1521,10 @@ button.cs-edits-shot {
   font-size: 14px;
   font-weight: 500;
 }
+/* The note's three buttons share one row beside the video. */
+.cs-note-actions .mantine-Button-root.cs-b2.cs-b2 {
+  padding-inline: 11px;
+}
 .mantine-Button-root.cs-b3.cs-b3 {
   height: 30px;
   padding-inline: 10px;
@@ -1472,14 +1564,6 @@ button.cs-edits-shot {
   background: var(--cs-muted);
 }
 
-/* The keys that press a button, shown on it. */
-.cs-keys {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.22);
-  font: 500 12px/16px 'Archivo', system-ui, sans-serif;
-  letter-spacing: 0.02em;
-}
 /* The shot strip takes whatever height is left under the editor, down to near the bottom edge of the window:
    no band of empty page below it, and bigger thumbnails on a tall screen. */
 @media (min-width: 62em) {

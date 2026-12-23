@@ -20,7 +20,7 @@ let pipelineDir: string;
 let projectId: string;
 /** What the fake pipeline was asked to run, and what it saw on disk. */
 let ran: { command: PipelineCommand; env: Record<string, string>; seen: Record<string, string | null> }[] = [];
-let behaviour: (dir: string) => number = () => 0;
+let behaviour: (dir: string) => number | Promise<number> = () => 0;
 
 const runCommand: RunCommand = async (command, { pipelineDir: root, onOutput, env = {} }) => {
   const dir = join(root, 'projects/video');
@@ -285,6 +285,49 @@ describe('a render job', () => {
     ]);
     // review.json is the database's, not a project file.
     expect(storage.keys().some((key) => key.endsWith('review.json'))).toBe(false);
+  });
+
+  it('leaves alone what the user and the agent did to a note while a trim ran, and moves its times', async () => {
+    await db.deleteFrom('review_marks').where('project_id', '=', projectId).execute();
+    const note = (number: number) => ({ project_id: projectId, number, start_seconds: 10, end_seconds: 12, note: `note ${number}` });
+    const sentBefore = new Date('2026-01-01T10:00:00.000Z');
+    await db.insertInto('review_marks').values([
+      note(1),
+      { ...note(2), status: 'in-progress' },
+      { ...note(3), status: 'in-progress', sent_at: sentBefore },
+      { ...note(4), status: 'in-progress', sent_at: sentBefore, received_at: sentBefore },
+      { ...note(5), start_seconds: 1, end_seconds: 2 },
+    ]).execute();
+    const sentMeanwhile = new Date('2026-01-01T10:05:00.000Z');
+    const change = (number: number, set: Record<string, unknown>) => db.updateTable('review_marks').set(set).where('project_id', '=', projectId).where('number', '=', number).execute();
+    behaviour = async (dir) => {
+      await change(1, { status: 'in-progress', sent_at: sentMeanwhile });
+      await change(2, { status: 'done', reply: 'It is bigger now.' });
+      await change(5, { start_seconds: 1.5 });
+      // As pipeline/trim.mjs does: the whole file again, with the notes after the cut moved.
+      const review = JSON.parse(readFileSync(join(dir, 'review.json'), 'utf8'));
+      for (const mark of review.marks) if (mark.start >= 10) Object.assign(mark, { start: mark.start - 1, end: mark.end - 1, round: 1 });
+      writeFileSync(join(dir, 'review.json'), JSON.stringify(review));
+      return 0;
+    };
+    const job = await queueJob('trim', { cuts: [{ start: 3, end: 4 }] });
+    await runJob(deps(), job);
+    expect((await jobRow(job)).status).toBe('succeeded');
+
+    const marks = await db.selectFrom('review_marks').selectAll().where('project_id', '=', projectId).orderBy('number').execute();
+    expect(marks.map(({ status, reply, start_seconds, end_seconds }) => [status, reply, start_seconds, end_seconds])).toEqual([
+      ['in-progress', '', 9, 11],
+      ['done', 'It is bigger now.', 9, 11],
+      ['in-progress', '', 9, 11],
+      ['in-progress', '', 9, 11],
+      ['open', '', 1.5, 2],
+    ]);
+    // Still sent. One not received has new times to give, so it counts as sent anew; one received stays as it was.
+    expect(marks[0]!.sent_at!.getTime()).toBeGreaterThan(sentMeanwhile.getTime());
+    expect(marks[2]!.sent_at!.getTime()).toBeGreaterThan(sentBefore.getTime());
+    expect(marks[2]!.received_at).toBeNull();
+    expect(marks[3]).toMatchObject({ sent_at: sentBefore, received_at: sentBefore });
+    expect(marks[1]!.sent_at).toBeNull();
   });
 
   it('runs the other pipeline commands with the arguments they take', async () => {

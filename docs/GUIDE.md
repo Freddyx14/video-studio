@@ -23,14 +23,14 @@ Every video takes four steps.
 1. **Ask.** Tell your agent what you want (examples below).
 2. **Approve the plan.** Your agent sends a link to the video's page, which opens on the **Storyboard** tab: a
    phone-size live preview, and one card per scene with its picture and its words. Press **👍** on the scenes you like.
-   On the ones you don't, type in the box that says **Type what should change…** and press **Add note**. If you left
-   notes, press **Copiar mis notas para Claude**: this copies a request, and you paste it into your agent's chat. When
+   On the ones you don't, type in the box that says **Escribe qué debería cambiar…** and press **Agregar nota**. If you left
+   notes, press **Enviar notas a Claude**: they reach your agent's chat by themselves. When
    every scene looks right, press **Approve and make the video**. Only you can approve; your agent cannot do it for you.
    **Quick draft** makes a half-size video first, which is quicker, for a first look.
 3. **Fix.** Watch the video on the **Review the video** tab. Pause anywhere, type what's wrong (*"captions smaller"*)
-   and press **Add note**. When you have left your notes, press **Make a new version**: it copies a request for all
-   your open notes, and you paste it into your agent's chat. To change one thing straight away, press **Fix now**
-   instead of **Add note**. To cut a bit out of a talking video, pause there, press **✂ Cut start → here** or
+   and press **Agregar a pendientes**. When you have left your notes, press **Enviar notas a Claude**: they all reach your
+   agent's chat by themselves. To change one thing straight away, press **Corregir ahora** instead of **Agregar a
+   pendientes**. To cut a bit out of a talking video, pause there, press **✂ Cut start → here** or
    **✂ Cut here → end**, then **Make the cut**.
 4. **Finish.** Press **Finish video ✓**, then **Download** under the video.
 
@@ -122,12 +122,12 @@ video then gets that look. Without a reference your agent uses the default theme
 
 **On the Review the video tab** (after the video is made)
 
-- A note is about the section the video is paused in. For an exact stretch, press **Start here** and **End here**, or
-  drag on the timeline's ruler. **Whole section** goes back.
-- Next to **Add note**, choose what kind of note it is: **Change**, **Cut**, **Keep** or **Question**.
-  **Add screenshot** attaches a picture of the moment on screen.
-- **Fix now** saves the note and copies a request for just that part; paste it into your agent's chat and keep
-  reviewing. **Apply now** on a saved note does the same. **Make a new version** covers all your open notes at once.
+- A note is about the section the video is paused in. For an exact stretch, drag on the timeline's ruler; Esc goes back
+  to the whole section.
+- **Agregar captura** attaches a picture of the moment on screen.
+- **Corregir ahora** saves the note and sends just that one to your agent, so you can keep reviewing. **Agregar a
+  pendientes** only saves it, and **Enviar notas a Claude** sends all the ones pending on that tab at once. A note you send while
+  your agent is not listening waits for it: say *"lee mis notas"* in its chat.
 - When your agent is done with a note it replies on the note. Press **Not right yet: reopen** if it is not, or
   **Mark as done** to close one yourself.
 - Keys: Space plays, ← → move one frame (with Shift, one second), ↑ ↓ move between sections, M writes a note, L loops,

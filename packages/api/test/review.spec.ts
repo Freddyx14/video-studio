@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import faceless from '../../engine/test/fixtures/faceless-ai-voice.storyboard.json' with { type: 'json' };
 import talkingHead from '../../engine/test/fixtures/talking-head.storyboard.json' with { type: 'json' };
 import { sign, startHarness, USER_A, USER_B, type Harness } from './harness';
@@ -76,6 +76,273 @@ describe('review notes', () => {
     expect((await api.marks.update({ params: { ...params, id: 'm1' }, body: { reply: 'x' } })).status).toBe(404);
     expect((await api.marks.remove({ params: { ...params, id: 'm1' } })).status).toBe(404);
     h.as(userA);
+  });
+});
+
+describe('sending notes to the agent', () => {
+  const sent = { name: 'sent' };
+  const FIRST = 'listener1';
+  const SECOND = 'listener2';
+  const ids = (result: { ok: true; data: { marks: { id: string }[] } } | { ok: false }) => (result.ok ? result.data.marks.map((mark) => mark.id) : null);
+  const add = async (note: string, body: { kind?: 'keep' } = {}) => {
+    const added = await api.marks.add({ params: sent, body: { start: 1, end: 2, note, ...body } });
+    if (!added.ok) throw new Error(added.error.message);
+    return added.data.id;
+  };
+  const send = (...notes: string[]) => api.marks.send({ params: sent, body: { ids: notes } });
+  const receive = (listener: string, body: { start?: boolean; received?: { id: string; sentAt: string }[]; stop?: boolean } = {}) => api.marks.receive({ params: sent, body: { listener, ...body } });
+  const update = (id: string, body: { note?: string; status?: 'open' | 'in-progress' | 'done'; kind?: 'keep' | 'cut'; start?: number; end?: number; shots?: string[]; reply?: string }) => api.marks.update({ params: { ...sent, id }, body });
+  const read = async (id: string) => {
+    const listed = await api.marks.list({ params: sent });
+    return listed.ok ? listed.data.marks.find((mark) => mark.id === id) : undefined;
+  };
+  /** A note as it is now, the way a listener acknowledges it. */
+  const had = async (id: string) => ({ id, sentAt: (await read(id))!.sentAt! });
+  const listening = async () => {
+    const listed = await api.marks.list({ params: sent });
+    return listed.ok ? listed.data.listening : null;
+  };
+  /** The listener was last seen this many seconds ago. */
+  const seenAgo = (seconds: number) => h.db.updateTable('projects').set({ listener_seen_at: new Date(Date.now() - seconds * 1000) }).where('name', '=', 'sent').execute();
+  /** The row as Postgres stores it: `version` changes on any write, even one that changes nothing. */
+  const row = async () => (await h.pg.query<{ version: string; updated: string }>(`select xmin::text || ctid::text as version, updated_at::text as updated from projects where name = 'sent'`)).rows[0]!;
+
+  beforeAll(async () => {
+    h.as(userA);
+    await api.projects.create({ body: { name: 'sent', storyboard: faceless as Record<string, unknown> } });
+  });
+  // Every test starts with nobody listening and no notes.
+  beforeEach(async () => {
+    h.as(userA);
+    await h.db.deleteFrom('review_marks').where('project_id', 'in', h.db.selectFrom('projects').select('id').where('name', '=', 'sent')).execute();
+    await h.db.updateTable('projects').set({ listener_id: null, listener_seen_at: null, finished_at: null }).where('name', '=', 'sent').execute();
+  });
+
+  it('keeps a note sent while nobody listens for the next listener, and counts it as received only when told', async () => {
+    const [one, two, saved] = [await add('one'), await add('two'), await add('only saved')];
+    expect(await read(one)).toMatchObject({ status: 'open', sentAt: null, receivedAt: null });
+    const result = await send(two, one);
+    expect(result).toMatchObject({ ok: true, data: { listening: false } });
+    expect(ids(result)).toEqual([one, two]);
+    expect(await read(one)).toMatchObject({ status: 'in-progress', sentAt: expect.any(String), receivedAt: null });
+
+    const first = await receive(FIRST, { start: true });
+    expect(first).toMatchObject({ ok: true, data: { replaced: false, kind: 'shots' } });
+    expect(ids(first)).toEqual([one, two]);
+    // Not acknowledged: given again, so a listener that died in between loses nothing.
+    expect(ids(await receive(FIRST))).toEqual([one, two]);
+    expect(ids(await receive(FIRST, { received: [await had(one)] }))).toEqual([two]);
+    expect((await read(one))!.receivedAt).toBeTruthy();
+    // A note that is only saved cannot be received, and one that is gone is no error.
+    expect(ids(await receive(FIRST, { received: [{ id: saved, sentAt: (await had(two)).sentAt }, { id: 'm999', sentAt: (await had(two)).sentAt }] }))).toEqual([two]);
+    expect(await read(saved)).toMatchObject({ status: 'open', sentAt: null, receivedAt: null });
+  });
+
+  it('says what kind of video the notes are for', async () => {
+    await api.projects.create({ body: { name: 'sent-talk', storyboard: talkingHead as Record<string, unknown> } });
+    expect(await api.marks.receive({ params: { name: 'sent-talk' }, body: { listener: FIRST } })).toMatchObject({ ok: true, data: { kind: 'footage', replaced: false } });
+  });
+
+  it('gives the notes to the newest listener, and nothing to the one it replaced', async () => {
+    const id = await add('one');
+    await receive(FIRST, { start: true });
+    await send(id);
+    expect(ids(await receive(SECOND, { start: true }))).toEqual([id]);
+    expect(await receive(FIRST, { received: [await had(id)] })).toMatchObject({ ok: true, data: { replaced: true, marks: [] } });
+    expect((await read(id))!.receivedAt).toBeNull();
+    // The replaced one cannot stop the new one either, and the new one still has its notes.
+    expect(await receive(FIRST, { stop: true })).toMatchObject({ ok: true, data: { replaced: true } });
+    expect(await listening()).toBe(true);
+    expect(ids(await receive(SECOND))).toEqual([id]);
+    // Quiet is not gone: only another start takes its place.
+    await seenAgo(60);
+    expect(await receive(FIRST)).toMatchObject({ ok: true, data: { replaced: true, marks: [] } });
+  });
+
+  it('leaves exactly one current listener when several start at once', async () => {
+    const all = ['racer001', 'racer002', 'racer003', 'racer004'];
+    await Promise.all(all.map((listener) => receive(listener, { start: true })));
+    const after = await Promise.all(all.map((listener) => receive(listener)));
+    expect(after.filter((result) => result.ok && !result.data.replaced)).toHaveLength(1);
+  });
+
+  it('stops: nobody is listening, notes wait, and any listener can take the empty place', async () => {
+    const [given, waits] = [await add('had'), await add('waits')];
+    await receive(FIRST, { start: true });
+    expect(await listening()).toBe(true);
+    await send(given, waits);
+    expect(await receive(FIRST, { received: [await had(given)], stop: true })).toMatchObject({ ok: true, data: { replaced: false, marks: [] } });
+    expect(await listening()).toBe(false);
+    expect((await read(given))!.receivedAt).toBeTruthy();
+    // Stopping twice does not make it listen again.
+    await receive(FIRST, { stop: true });
+    expect(await listening()).toBe(false);
+    const next = await receive(SECOND);
+    expect(next).toMatchObject({ ok: true, data: { replaced: false } });
+    expect(ids(next)).toEqual([waits]);
+    expect(await listening()).toBe(true);
+  });
+
+  it('takes a listener that has not asked for ten seconds as gone, and one that asks again as back', async () => {
+    const id = await add('one');
+    await receive(FIRST, { start: true });
+    await seenAgo(8);
+    expect(await listening()).toBe(true);
+    await seenAgo(11);
+    expect(await listening()).toBe(false);
+    expect(await send(id)).toMatchObject({ ok: true, data: { listening: false } });
+    expect(ids(await receive(FIRST))).toEqual([id]);
+    expect(await listening()).toBe(true);
+  });
+
+  it('writes nothing while presence is fresh, and never makes the video look changed', async () => {
+    const before = await row();
+    await receive(FIRST, { start: true });
+    const started = await row();
+    expect(started.version).not.toBe(before.version);
+    await receive(FIRST);
+    await receive(FIRST);
+    expect(await row()).toEqual(started);
+    await seenAgo(4);
+    const old = await row();
+    await receive(FIRST);
+    expect((await row()).version).not.toBe(old.version);
+    await receive(FIRST, { stop: true });
+    await receive(FIRST, { stop: true });
+    expect((await row()).updated).toBe(before.updated);
+    // A real change still moves it.
+    await api.projects.update({ params: sent, body: { archived: false } });
+    expect((await row()).updated).not.toBe(before.updated);
+  });
+
+  it('hands out again a note that is sent again', async () => {
+    const id = await add('one');
+    await send(id);
+    await receive(FIRST, { start: true });
+    await receive(FIRST, { received: [await had(id)] });
+    expect(ids(await receive(FIRST))).toEqual([]);
+    expect(await send(id)).toMatchObject({ ok: true, data: { listening: true, marks: [{ id, receivedAt: null }] } });
+    expect(ids(await receive(FIRST))).toEqual([id]);
+  });
+
+  it('forgets that a note was sent when it is opened again', async () => {
+    const [waiting, given] = [await add('waiting'), await add('had')];
+    await send(waiting, given);
+    await receive(FIRST, { start: true });
+    await receive(FIRST, { received: [await had(given)] });
+    for (const id of [waiting, given]) expect(await update(id, { status: 'open' })).toMatchObject({ ok: true, data: { status: 'open', sentAt: null, receivedAt: null } });
+    expect(ids(await receive(FIRST))).toEqual([]);
+  });
+
+  it('delivers the text as it is now, not as it was when sent', async () => {
+    const id = await add('bigger');
+    await send(id);
+    await update(id, { note: 'much bigger' });
+    expect(await receive(FIRST, { start: true })).toMatchObject({ ok: true, data: { marks: [{ id, note: 'much bigger' }] } });
+  });
+
+  it('does not take an old version as received: one changed or sent again after it was handed out is given again', async () => {
+    const [id, again] = [await add('bigger'), await add('again')];
+    await send(id, again);
+    await receive(FIRST, { start: true });
+    let given = [await had(id), await had(again)];
+    // Whatever it asks for counts, not only the words.
+    for (const change of [{ note: 'much bigger' }, { end: 3 }, { kind: 'cut' as const }, { shots: ['review-shots/1.jpg'] }]) {
+      expect(await update(id, change)).toMatchObject({ ok: true, data: { ...change, status: 'in-progress', receivedAt: null } });
+      expect(ids(await receive(FIRST, { received: [given[0]!] })), JSON.stringify(change)).toEqual([id, again]);
+      given = [await had(id), given[1]!];
+    }
+    await send(again);
+    expect(ids(await receive(FIRST, { received: given }))).toEqual([again]);
+    expect(await read(id)).toMatchObject({ receivedAt: expect.any(String) });
+    // A reply, a status or the same words again are no change to what it asks.
+    const last = await had(again);
+    await update(again, { reply: 'On it', status: 'in-progress', note: ' again ' });
+    expect(ids(await receive(FIRST, { received: [last] }))).toEqual([]);
+  });
+
+  it('acknowledges a note whose time was stored finer than a millisecond', async () => {
+    const id = await add('one');
+    await send(id);
+    await h.pg.query(`update review_marks set sent_at = '2026-01-01T10:00:00.123456Z' where note = 'one' and sent_at is not null`);
+    const first = await receive(FIRST, { start: true });
+    if (!first.ok) throw new Error(first.error.message);
+    expect(first.data.marks[0]!.sentAt).toBe('2026-01-01T10:00:00.123Z');
+    expect(ids(await receive(FIRST, { received: [{ id, sentAt: first.data.marks[0]!.sentAt! }] }))).toEqual([]);
+  });
+
+  it('refuses to change what a note asks for while the agent has it, and leaves it as it was', async () => {
+    const id = await add('bigger');
+    await send(id);
+    await receive(FIRST, { start: true });
+    await receive(FIRST, { received: [await had(id)] });
+    const before = await read(id);
+    for (const change of [{ note: 'smaller' }, { note: 'smaller', status: 'open' as const }, { start: 0 }, { kind: 'cut' as const }, { shots: ['review-shots/1.jpg'] }]) {
+      expect(await update(id, change), JSON.stringify(change)).toMatchObject({ status: 409, error: { code: 'mark_received' } });
+    }
+    expect(await read(id)).toEqual(before);
+    // The agent still answers it; once it is finished, its text can change again.
+    expect(await update(id, { status: 'done', reply: 'Done.' })).toMatchObject({ ok: true, data: { status: 'done', receivedAt: before!.receivedAt } });
+    expect(await update(id, { note: 'smaller', status: 'open' })).toMatchObject({ ok: true, data: { note: 'smaller', sentAt: null, receivedAt: null } });
+  });
+
+  it('holds the notes of a finished video until it is reopened', async () => {
+    const id = await add('one');
+    await send(id);
+    const finished = (at: Date | null) => h.db.updateTable('projects').set({ finished_at: at }).where('name', '=', 'sent').execute();
+    await finished(new Date());
+    expect(ids(await receive(FIRST, { start: true }))).toEqual([]);
+    expect(ids(await receive(FIRST))).toEqual([]);
+    await finished(null);
+    expect(ids(await receive(FIRST))).toEqual([id]);
+  });
+
+  it('never hands out a note that is done or became a 👍', async () => {
+    const [done, liked] = [await add('done'), await add('liked')];
+    await send(done, liked);
+    await update(done, { status: 'done' });
+    await update(liked, { kind: 'keep' });
+    expect(ids(await receive(FIRST, { start: true }))).toEqual([]);
+  });
+
+  it('sends all or nothing: not with a done note, a 👍, an unknown one, or on a finished video', async () => {
+    const [id, done, keep] = [await add('one'), await add('done'), await add('love it', { kind: 'keep' })];
+    await update(done, { status: 'done' });
+    const refusedDone = await send(id, done);
+    expect(refusedDone).toMatchObject({ status: 422, error: { code: 'mark_invalid' } });
+    expect(!refusedDone.ok && refusedDone.error.message).toContain(`${done} is already done`);
+    expect(await send(id, keep)).toMatchObject({ status: 422, error: { message: expect.stringContaining(keep) } });
+    expect((await send(id, 'm999')).status).toBe(404);
+    expect((await api.marks.send({ params: { name: 'nowhere' }, body: { ids: [id] } })).status).toBe(404);
+    expect((await send()).status).toBe(400);
+    await h.db.updateTable('projects').set({ finished_at: new Date() }).where('name', '=', 'sent').execute();
+    expect(await send(id)).toMatchObject({ status: 409, error: { code: 'project_finished' } });
+    expect(await read(id)).toMatchObject({ status: 'open', sentAt: null });
+  });
+
+  it('is the owner’s alone, and only the person can send', async () => {
+    const id = await add('one');
+    const key = await api.apiKeys.create({ body: { name: 'agent' } });
+    if (!key.ok) throw new Error(key.error.message);
+    for (const agent of [key.data.key, await sign(USER_A, { clientId: 'claude-desktop' })]) {
+      h.as(agent);
+      expect(await send(id)).toMatchObject({ status: 403, error: { code: 'session_required' } });
+      expect((await receive(FIRST, { start: true })).ok).toBe(true);
+    }
+    h.as(await sign(USER_B));
+    expect((await send(id)).status).toBe(404);
+    expect((await receive(SECOND, { start: true })).status).toBe(404);
+    h.as(userA);
+    expect(await read(id)).toMatchObject({ status: 'open', sentAt: null });
+    expect((await receive(FIRST)).ok && (await listening())).toBe(true);
+  });
+
+  it('does not use up the requests the web app has left', async () => {
+    const left = async () => Number((await fetch(`${h.baseUrl}/v1/projects/sent/marks`, { headers: { authorization: `Bearer ${userA}` } })).headers.get('x-ratelimit-remaining'));
+    const before = await left();
+    expect(before).toBeGreaterThan(0);
+    for (let poll = 0; poll < 5; poll++) await receive(FIRST);
+    expect(await left()).toBe(before - 1);
   });
 });
 

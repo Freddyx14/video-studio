@@ -71,6 +71,14 @@ if (process.env.PIPELINE_DIR === undefined) {
   if (changed > 0) say(`Motor de video actualizado desde esta carpeta (${synced.copied} archivos copiados, ${synced.removed + quick.removed} eliminados).`);
 }
 
+// The skill in the user's Claude Code is a copy: one that this folder installed follows this folder's updates.
+try {
+  const { refreshSkill } = (await import(pathToFileURL(join(root, 'scripts/install-skill.mjs')).href)) as { refreshSkill: () => boolean };
+  refreshSkill();
+} catch (error) {
+  log.warn({ err: error }, 'the editar-video skill could not be brought up to date');
+}
+
 // --- What makes this install this install: made once, kept in .data/local.json
 interface Identity {
   userId: string;

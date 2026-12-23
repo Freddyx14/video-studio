@@ -24,6 +24,7 @@ node ~/.claude/skills/editar-video/studio.mjs <orden>
 | `add <proyecto> <archivo>` | Copiar un video, audio o imagen al proyecto. Queda en esta misma computadora, no sale a internet. Hace lo que los manuales llaman subir un archivo |
 | `wait <jobId>` | Esperar a que termine un trabajo |
 | `more <id> <parte>` | Seguir leyendo una respuesta larga |
+| `listen <proyecto>` | Esperar las notas que la persona envía desde la página. Siempre en segundo plano (`run_in_background`) |
 
 Donde un manual nombre una herramienta `contentskills_…`, ejecútala con este comando. Ejecuta una orden por llamada, sin
 encadenar ni redirigir. Si el archivo `studio.mjs` no existe, Video Studio no está instalado: sigue la Parte 1 de
@@ -43,12 +44,16 @@ pasos:
     - lee get_settings; si el video muestra su nombre o usuario y faltan, pregúntalos una sola vez y guárdalos
   3_plan:
     - crea el storyboard, corrige todo lo que marque la revisión y genera las imágenes de las escenas
-    - envía el enlace del video y detente: "Revísalo y pulsa «Aprobar y hacer el video»"
+    - envía el enlace del video: "Revísalo y pulsa «Aprobar y hacer el video». Si quieres cambios, deja notas y pulsa «Enviar notas a Claude»: me llegan solas"
+    - inicia `listen <proyecto>` en segundo plano y termina tu turno
   4_video:
     - solo la persona aprueba, en la página; el botón también inicia el video
-    - cuando termine, envía el enlace para verlo y di: "Si quieres cambios, deja notas en la página y dime «lee mis notas»"
+    - cuando termine, envía el enlace para verlo y di: "Si quieres cambios, deja notas en la página y pulsa «Enviar notas a Claude»: me llegan solas"
+    - inicia `listen <proyecto>` en segundo plano, si no hay uno activo, y termina tu turno
   5_cambios:
-    - si_dice_que_dejo_notas: léelas tú con list_notes, no hace falta que las pegue
+    - cuando_listen_termina_con_notas: haz lo que dice su texto, vuelve a iniciar `listen <proyecto>` en segundo plano y termina tu turno
+    - un_solo_listen_por_video: si dice que hay uno más nuevo, no hagas nada
+    - si_dice_«lee mis notas»: ejecuta `listen <proyecto>` en segundo plano, que entrega al instante las que ya envió; si no llega ninguna, lee las abiertas con list_notes
     - lee sus notas, cambia solo lo que pidió, responde cada nota y avisa
 ```
 

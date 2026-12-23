@@ -24,6 +24,10 @@ export const Mark = Type.Object({
   stage: MarkStage,
   /** Screenshots attached to the note: paths in the project, under `review-shots/`. */
   shots: Type.Array(Type.String()),
+  /** When the user last sent it to their agent, or null: it is only saved. */
+  sentAt: Type.Union([Timestamp, Type.Null()]),
+  /** When the agent received it, or null: it is not sent, or it waits for an agent to listen. */
+  receivedAt: Type.Union([Timestamp, Type.Null()]),
   createdAt: Timestamp,
   updatedAt: Timestamp,
 });
@@ -32,7 +36,8 @@ export type Mark = Static<typeof Mark>;
 const Seconds = Type.Number({ minimum: 0, maximum: 36000 });
 const Shots = Type.Array(Type.String({ pattern: '^review-shots/[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}\\.(jpg|png)$' }), { maxItems: 8 });
 const Params = Type.Object({ name: ProjectName });
-const MarkParams = Type.Object({ name: ProjectName, id: Type.String({ pattern: '^m[1-9][0-9]{0,8}$' }) });
+const MarkId = Type.String({ pattern: '^m[1-9][0-9]{0,8}$' });
+const MarkParams = Type.Object({ name: ProjectName, id: MarkId });
 
 export const marks = {
   list: defineRoute({
@@ -42,7 +47,43 @@ export const marks = {
     summary: 'The review notes on a project, oldest first',
     tags: ['marks'],
     params: Params,
-    response: Type.Object({ marks: Type.Array(Mark) }),
+    /** `listening`: an agent's chat is waiting for this project's notes right now, so a sent note reaches it in seconds. */
+    response: Type.Object({ marks: Type.Array(Mark), listening: Type.Boolean() }),
+  }),
+  send: defineRoute({
+    method: 'POST',
+    path: '/v1/projects/:name/marks/send',
+    // The person's own button: an agent never sends work to itself.
+    auth: 'session',
+    summary: 'Send notes to the agent that is working on the project',
+    tags: ['marks'],
+    params: Params,
+    /** Which notes. A note already sent can be sent again. Finished notes and 👍 are refused. */
+    body: Type.Object({ ids: Type.Array(MarkId, { minItems: 1, maxItems: 300, uniqueItems: true }) }, { additionalProperties: false }),
+    response: Type.Object({ marks: Type.Array(Mark), listening: Type.Boolean() }),
+  }),
+  receive: defineRoute({
+    method: 'POST',
+    path: '/v1/projects/:name/marks/receive',
+    auth: 'user',
+    summary: 'Wait for sent notes: called every couple of seconds by an agent that is listening',
+    tags: ['marks'],
+    params: Params,
+    body: Type.Object(
+      {
+        /** One listening chat, for as long as it listens. The newest one gets the notes. */
+        listener: Type.String({ pattern: '^[a-z0-9]{8,40}$' }),
+        /** True on a listener's first call: it takes over from an older one. */
+        start: Type.Optional(Type.Boolean()),
+        /** Notes this listener has handed to its chat, each as it was sent (`sentAt`): they count as received. One sent again or edited meanwhile is still to be given. */
+        received: Type.Optional(Type.Array(Type.Object({ id: MarkId, sentAt: Timestamp }, { additionalProperties: false }), { maxItems: 300 })),
+        /** True on its last call: nobody is listening from now on. */
+        stop: Type.Optional(Type.Boolean()),
+      },
+      { additionalProperties: false },
+    ),
+    /** `replaced`: a newer listener took over, stop. `marks`: sent and not received yet, oldest first. */
+    response: Type.Object({ replaced: Type.Boolean(), kind: Type.Union([Type.Literal('footage'), Type.Literal('shots')]), marks: Type.Array(Mark) }),
   }),
   add: defineRoute({
     method: 'POST',

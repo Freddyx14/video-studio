@@ -48,6 +48,9 @@ export interface ProjectsTable {
   made_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
   finished_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
   archived_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  /** The chat listening for this project's notes, and when it last asked. Writing these leaves `updated_at` alone. */
+  listener_id: string | null;
+  listener_seen_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
   created_at: Timestamp;
   updated_at: Timestamp;
 }
@@ -127,6 +130,9 @@ export interface ReviewMarksTable {
   stage: Generated<'video' | 'storyboard'>;
   /** Paths of screenshots attached to the note, inside the project. */
   shots: ColumnType<string[], string | undefined, string>;
+  /** When the user last sent the note to their agent, and when a listening chat received it. */
+  sent_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  received_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
   created_at: Timestamp;
   updated_at: Timestamp;
 }

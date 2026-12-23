@@ -1,29 +1,18 @@
 'use client';
 
-import type { Job, Mark, Project } from '@contentskills/api-schema';
-import { ActionIcon, Button, Group, Menu, Text, Textarea, Tooltip } from '@mantine/core';
+import type { Mark, Project } from '@contentskills/api-schema';
+import { ActionIcon, Button, Group, Menu, SegmentedControl, Skeleton, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, unwrap } from '@/lib/api';
 import { clock } from '@/lib/clock';
-import { allNotesRequest, handToAgent, noteRequest } from './agent-request';
-import { marksQuery, Shots } from './notes';
+import { marksQuery } from '@/lib/queries/marks';
+import { countStates, type NoteState } from './note-state';
+import { Shots } from './notes';
+import { NoteStatus, notesCount, Presence, type ProjectNotes } from './send-notes';
 
 type Section = Project['sections'][number];
-
-/** What one instruction is doing: saved for later, handed over but not picked up, with the agent, back from the agent, or stuck. */
-export type EditState = 'todo' | 'sent' | 'editing' | 'saved' | 'ready' | 'failed';
-
-// Each state has its own colour and mark, so the list reads at a glance: grey, blue and turning, green tick, red warning.
-const STATE: Record<EditState, { label: string; tone: string; mark: string | null }> = {
-  todo: { label: 'Por hacer', tone: 'plain', mark: null },
-  sent: { label: 'Aún sin recoger', tone: 'wait', mark: null },
-  editing: { label: 'Editando', tone: 'run', mark: null },
-  saved: { label: 'Aún no está en el video', tone: 'wait', mark: null },
-  ready: { label: 'Listo para revisar', tone: 'ok', mark: '✓' },
-  failed: { label: 'Falló', tone: 'fail', mark: '⚠' },
-};
 
 /** A shot's short name: the part it plays ("Hook", "Demo") when the storyboard says, else its first words. */
 export function shotName(section: Section): string {
@@ -31,61 +20,18 @@ export function shotName(section: Section): string {
   return raw ? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() : 'Escena';
 }
 
-/**
- * Whether the agent has started on a note it was sent: a re-make of the note's shot (or of the whole video) was
- * started after the note was handed over. Agents write their reply only once the note is done, so without this a
- * shot already re-made would still read "Not picked up yet" while the agent checks it.
- */
-export function workedOn(mark: Mark, jobs: readonly Job[]): boolean {
-  if (mark.status !== 'in-progress') return false;
-  const sent = Date.parse(mark.updatedAt);
-  return jobs.some((job) => (job.kind === 'make' || ((job.kind === 'patch' || job.kind === 'preview') && job.section === mark.section)) && Date.parse(job.createdAt) >= sent);
-}
-
-/**
- * An instruction's state, from the note and the jobs on its shot. A note handed to the agent is "in-progress"
- * until the agent marks it done; a re-make of its shot that failed meanwhile shows as failed. Sending only copies
- * the request, so until a job runs on the shot, one has run on it since the note was sent (`worked`), or the agent
- * writes back, nothing is being edited: it is waiting.
- * A done note while the storyboard is newer than the video is in the storyboard only: there is nothing new to review yet.
- */
-export function editState(mark: Mark, shot: 'working' | 'failed' | null, videoBehind = false, worked = false): EditState {
-  if (mark.status === 'done') return shot === 'working' ? 'editing' : videoBehind ? 'saved' : 'ready';
-  if (mark.status === 'in-progress') return shot === 'failed' ? 'failed' : shot === 'working' || mark.reply || worked ? 'editing' : 'sent';
-  return shot === 'working' ? 'editing' : 'todo';
-}
-
-/** An instruction's state, drawn: "To do" is a dot and quiet words, the rest a coloured label with its mark. */
-function Status({ state }: { state: EditState }) {
-  const shown = STATE[state];
-  if (state === 'todo') return <span className="cs-status">{shown.label}</span>;
-  return (
-    <span className="cs-pill" data-tone={shown.tone}>
-      {state === 'editing' && <i className="cs-spin" aria-hidden />}
-      {shown.mark && <span aria-hidden>{shown.mark} </span>}
-      {shown.label}
-    </span>
-  );
-}
-
-function EditRow({ project, mark, shot, state, showStatus, progress, footage, locked, onReview }: { project: string; mark: Mark; shot: Section | null; state: EditState; showStatus: boolean; progress: string; footage: boolean; locked: boolean; onReview: (mark: Mark) => void }) {
+function EditRow({ project, mark, shot, state, showStatus, progress, notes, locked, onReview }: { project: string; mark: Mark; shot: Section | null; state: NoteState; showStatus: boolean; progress: string; notes: ProjectNotes; locked: boolean; onReview: (mark: Mark) => void }) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: marksQuery(project).queryKey });
   const fail = (error: Error) => notifications.show({ color: 'red', message: error.message });
   const update = useMutation({
-    mutationFn: (body: { status?: Mark['status']; note?: string }) => unwrap(api.marks.update({ params: { name: project, id: mark.id }, body })),
+    mutationFn: (body: { status: Mark['status'] }) => unwrap(api.marks.update({ params: { name: project, id: mark.id }, body })),
     onSuccess: refresh,
     onError: fail,
   });
-  // Running one instruction marks it as with the agent and copies the request for that note alone: the other to-dos stay as they are.
-  const run = useMutation({
-    mutationFn: () => unwrap(api.marks.update({ params: { name: project, id: mark.id }, body: { status: 'in-progress' } })),
-    onSuccess: async (next) => {
-      await refresh();
-      await handToAgent(noteRequest(project, next, footage), state === 'failed' ? 'Reintentar' : 'Esta nota');
-    },
-    onError: fail,
-  });
+  // Sending one note sends that one alone: the others stay as they are.
+  const run = () => notes.send.mutate([mark]);
+  const running = notes.send.isPending && Boolean(notes.send.variables?.some((sent) => sent.id === mark.id));
   const duplicate = useMutation({
     mutationFn: () => unwrap(api.marks.add({ params: { name: project }, body: { note: mark.note, kind: mark.kind, stage: mark.stage, section: mark.section, start: mark.start, end: mark.end, shots: mark.shots } })),
     onSuccess: refresh,
@@ -111,13 +57,13 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
             </Text>
           ) : (
             <Group align="flex-end" gap="xs">
-              <Textarea aria-label="La instrucción" autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
+              <Textarea aria-label="El texto de la nota" autosize minRows={1} maxLength={2000} value={editing} onChange={(event) => setEditing(event.currentTarget.value)} style={{ flex: 1 }} />
               <Button
                 size="compact-sm"
                 variant="default"
-                loading={update.isPending}
+                loading={notes.changingText(mark)}
                 disabled={!editing.trim()}
-                onClick={() => update.mutate({ note: editing.trim() }, { onSuccess: () => setEditing(null) })}
+                onClick={() => notes.changeText(mark, editing.trim(), () => setEditing(null))}
               >
                 Guardar
               </Button>
@@ -151,20 +97,19 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
             </Group>
           )}
         </div>
+        {showStatus && (
+          <div style={{ paddingTop: 3 }}>
+            <NoteStatus state={state} />
+          </div>
+        )}
         <Group gap={6} wrap="nowrap" className="cs-edit-actions" data-keep={state !== 'todo' || undefined}>
-          {showStatus && state !== 'todo' && <Status state={state} />}
-          {state === 'failed' && !locked && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="Vuelve a copiar el pedido para tu agente" onClick={() => run.mutate()}>
-              Reintentar
-            </Button>
-          )}
-          {state === 'sent' && !locked && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={run.isPending} title="No pasa nada hasta que tu agente reciba el pedido: lo copia de nuevo para pegarlo en el chat de tu agente" onClick={() => run.mutate()}>
-              Copiar de nuevo
+          {notes.resend(mark) && !locked && (
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" loading={running} title={state === 'failed' ? 'El cambio no se pudo hacer. Envíale la nota otra vez a Claude.' : 'Hace rato que no hay novedades. Envíale la nota otra vez a Claude.'} onClick={run}>
+              Enviar de nuevo
             </Button>
           )}
           {state === 'editing' && (
-            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" title="Qué está pasando ahora con esta instrucción" onClick={() => notifications.show({ id: `progress-${mark.id}`, message: progress })}>
+            <Button size="compact-xs" className="cs-b3 cs-ghost" variant="default" title="Qué está pasando ahora con esta nota" onClick={() => notifications.show({ id: `progress-${mark.id}`, message: progress })}>
               Ver progreso
             </Button>
           )}
@@ -175,19 +120,20 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
           )}
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
-              <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Más opciones para la instrucción «${mark.note.slice(0, 40)}»`}>
+              <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Más opciones para la nota «${mark.note.slice(0, 40)}»`}>
                 ⋯
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              {state === 'todo' && !locked && <Menu.Item onClick={() => run.mutate()}>Enviar solo esta</Menu.Item>}
+              {state === 'todo' && mark.kind !== 'keep' && !locked && <Menu.Item onClick={run}>Enviar solo esta</Menu.Item>}
+              {['received', 'editing', 'failed'].includes(state) && !locked && <Menu.Item onClick={run}>Enviar de nuevo</Menu.Item>}
               {state !== 'ready' && <Menu.Item onClick={() => setEditing(mark.note)}>Editar el texto</Menu.Item>}
               <Menu.Item onClick={() => duplicate.mutate()}>Duplicar</Menu.Item>
               {state === 'ready' ? (
-                <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Aún no está bien: volver a por hacer</Menu.Item>
+                <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Aún no está bien: volver a pendientes</Menu.Item>
               ) : (
                 <>
-                  {state !== 'todo' && <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Volver a por hacer</Menu.Item>}
+                  {state !== 'todo' && <Menu.Item onClick={() => update.mutate({ status: 'open' })}>Volver a pendientes</Menu.Item>}
                   <Menu.Item onClick={() => update.mutate({ status: 'done' })}>Marcar como hecha</Menu.Item>
                 </>
               )}
@@ -204,35 +150,23 @@ function EditRow({ project, mark, shot, state, showStatus, progress, footage, lo
 }
 
 /**
- * Every instruction on the video, live: grouped by shot in the order of the timeline, each with its own state.
+ * Every note on the video, live: grouped by shot in the order of the timeline, each with its own state.
  * Choosing a shot elsewhere highlights its group; the whole list stays in view.
  */
 export function Edits({
   project,
-  marks,
-  loading,
-  failed,
-  onRetry,
+  notes,
   selected,
   shotState,
-  jobs = [],
-  videoBehind = false,
   working,
   emphasis,
   onSelect,
   onReview,
 }: {
   project: Project;
-  marks: Mark[];
-  loading: boolean;
-  failed: boolean;
-  onRetry: () => void;
+  notes: ProjectNotes;
   selected: string | null;
   shotState: (id: string) => 'working' | 'failed' | null;
-  /** The project's jobs, newest first: a re-make started since a note was sent shows the agent has picked it up. */
-  jobs?: readonly Job[];
-  /** The storyboard has changed since the video on screen was made, so done notes are not in it yet. */
-  videoBehind?: boolean;
   /** What the worker is doing right now, in a sentence, or null. */
   working: string | null;
   /** Nothing is being typed: sending the saved notes is the next step, so its button is the solid one. */
@@ -240,60 +174,44 @@ export function Edits({
   onSelect: (section: Section) => void;
   onReview: (mark: Mark) => void;
 }) {
-  const footage = project.kind === 'footage';
-  const locked = Boolean(project.finishedAt);
+  const [filter, setFilter] = useState<'todo' | 'all'>('todo');
+  const { query, stateOf, send, locked } = notes;
+  const marks = notes.marks.filter((mark) => mark.stage === 'video');
+  const asks = marks.filter((mark) => mark.kind !== 'keep');
+  const pending = asks.filter((mark) => stateOf(mark) === 'todo');
+  const answered = asks.filter((mark) => mark.status === 'done').length;
+  const shown = filter === 'all' ? marks : marks.filter((mark) => mark.status !== 'done');
   const home = (mark: Mark) => project.sections.find((section) => section.id === mark.section) ?? project.sections.find((section) => mark.start >= section.start - 0.001 && mark.start < section.end) ?? null;
-  const states = new Map(marks.map((mark) => [mark.id, editState(mark, mark.section ? shotState(mark.section) : null, videoBehind, workedOn(mark, jobs))]));
-  const count = (state: EditState) => marks.filter((mark) => states.get(mark.id) === state && mark.kind !== 'keep').length;
-  const todo = count('todo');
-  const summary = [
-    [count('editing'), 'editando'],
-    [count('sent'), 'sin recoger'],
-    [todo, 'por hacer'],
-    [count('failed'), 'con error'],
-    [count('saved'), 'aún no en el video'],
-    [count('ready'), 'listas para revisar'],
-  ]
-    .filter(([n]) => Number(n) > 0)
-    .map(([n, word]) => `${n} ${word}`)
-    .join(' · ');
-  // One button hands over everything that is waiting: the to-dos, and what was sent before but never picked up, so
-  // one paste always covers all of it. The notes are marked as sent first; the request names them.
-  const queryClient = useQueryClient();
-  const pending = marks.filter((mark) => mark.kind !== 'keep' && ['todo', 'sent'].includes(states.get(mark.id) ?? ''));
-  const send = useMutation({
-    mutationFn: async () => {
-      await Promise.all(pending.filter((mark) => mark.status === 'open').map((mark) => unwrap(api.marks.update({ params: { name: project.name, id: mark.id }, body: { status: 'in-progress' } }))));
-      return pending.map((mark) => mark.id);
-    },
-    onSuccess: (ids) => handToAgent(allNotesRequest(project.name, ids, footage), `${ids.length} ${ids.length === 1 ? 'nota' : 'notas'} para tu agente`),
-    onError: (error) => notifications.show({ color: 'red', message: error.message }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: marksQuery(project.name).queryKey }),
-  });
   const groups = [
-    ...project.sections.map((section, index) => ({ section, index, list: marks.filter((mark) => home(mark)?.id === section.id).sort((a, b) => a.start - b.start) })),
-    { section: null, index: -1, list: marks.filter((mark) => !home(mark)) },
+    ...project.sections.map((section, index) => ({ section, index, list: shown.filter((mark) => home(mark)?.id === section.id).sort((a, b) => a.start - b.start) })),
+    { section: null, index: -1, list: shown.filter((mark) => !home(mark)) },
   ].filter((group) => group.list.length > 0);
 
   return (
     <div className="cs-edits">
       <div className="cs-edits-head">
-        <Group justify="space-between" wrap="nowrap" align="flex-start" gap="xs">
-          <div style={{ minWidth: 0 }}>
-            <Text fw={700}>Ediciones</Text>
-            <Text size="xs" c="dimmed">
-              {summary || 'Aún no hay instrucciones'}
-              {todo > 0 && !locked && ' · Crea una versión nueva.'}
-            </Text>
-          </div>
-          {pending.length > 0 && !locked && (
-            <Tooltip label="Copia todas estas notas. Pégalas en el chat de Claude: no empieza nada hasta que lo hagas. El video actual se conserva." multiline w={260}>
-              <Button size="compact-sm" variant={emphasis && todo > 0 ? 'filled' : 'default'} className="cs-go cs-b2 cs-ghost" loading={send.isPending} onClick={() => send.mutate()}>
-                {todo > 0 ? `Copiar ${pending.length} ${pending.length === 1 ? 'nota' : 'notas'} para Claude` : 'Copiar las notas de nuevo'}
-              </Button>
-            </Tooltip>
-          )}
+        <Group justify="space-between" gap="xs">
+          <Text fw={700}>Notas</Text>
+          <SegmentedControl
+            size="xs"
+            aria-label="Qué notas ver"
+            value={filter}
+            onChange={(value) => setFilter(value as 'todo' | 'all')}
+            data={[
+              { value: 'todo', label: 'Pendientes' },
+              { value: 'all', label: 'Todas' },
+            ]}
+          />
         </Group>
+        <Text size="xs" c="dimmed" role="status">
+          {countStates(asks.map(stateOf))}
+        </Text>
+        {pending.length > 0 && !locked && (
+          <Button variant={emphasis ? 'filled' : 'default'} className="cs-go cs-b2" w="fit-content" loading={send.isPending} title="Claude recibe tus notas en su chat y hace los cambios. El video actual se conserva." onClick={() => send.mutate(pending)}>
+            Enviar {notesCount(pending.length)} a Claude
+          </Button>
+        )}
+        <Presence name={project.name} notes={notes} />
         {working && (
           <div className="cs-edits-working" role="status">
             <i className="cs-spin" aria-hidden />
@@ -301,52 +219,64 @@ export function Edits({
           </div>
         )}
       </div>
-      <div className="cs-edits-list" tabIndex={0} role="region" aria-label="Ediciones">
-        {loading ? null : failed ? (
+      <div className="cs-edits-list" tabIndex={0} role="region" aria-label="Notas">
+        {query.isPending ? (
+          <Skeleton h={80} mt="sm" />
+        ) : query.isError && marks.length === 0 ? (
           <Group gap="sm" p="sm">
             <Text size="sm" c="red">
-              No se pudieron cargar tus ediciones.
+              No se pudieron cargar tus notas.
             </Text>
-            <Button size="compact-sm" variant="default" onClick={onRetry}>
+            <Button size="compact-sm" variant="default" onClick={() => void query.refetch()}>
               Reintentar
             </Button>
           </Group>
         ) : groups.length === 0 ? (
           <Text size="sm" c="dimmed" p="sm">
-            Elige una escena, di qué debe cambiar y pulsa «Agregar nota». Cuando tus notas estén listas, cópialas con un botón aquí y pégalas en el chat de Claude.
+            {marks.length === 0 ? 'Aún no hay notas. Pausa en un momento y escribe qué debería cambiar.' : 'No hay notas pendientes. Pausa en un momento y escribe qué debería cambiar.'}
           </Text>
         ) : (
           groups.map(({ section, index, list }) => {
             const only = section && list.length === 1 ? list[0] : undefined;
             return (
-            <div key={section?.id ?? '_'} className="cs-edits-group" data-current={(section && section.id === selected) || undefined}>
-              {section ? (
-                <button type="button" className="cs-edits-shot" onClick={() => onSelect(section)}>
-                  <b>
-                    Escena {index + 1} · {shotName(section)}
-                  </b>
-                  {/* The header counts the to-dos, so a row only names a state that is not "to do": beside the shot's name when it has one instruction, beside each when several. */}
-                  {only && states.get(only.id) !== 'todo' && <Status state={states.get(only.id) ?? 'todo'} />}
-                  <time>
-                    {clock(section.start)} – {clock(section.end)}
-                  </time>
-                </button>
-              ) : (
-                <div className="cs-edits-shot">Todo el video</div>
-              )}
-              {list.map((mark) => (
-                <EditRow
-                  key={mark.id}
-                  project={project.name}
-                  mark={mark}
-                  shot={section}
-                  showStatus={!only}
-                  progress={working && section && shotState(section.id) === 'working' ? working : 'Tu agente tiene esta nota. Aquí pasará a «Listo para revisar» cuando el cambio esté hecho. Puedes seguir trabajando en otras escenas.'}
-                  state={states.get(mark.id) ?? 'todo'} footage={footage} locked={locked} onReview={onReview} />
-              ))}
-            </div>
+              <div key={section?.id ?? '_'} className="cs-edits-group" data-current={(section && section.id === selected) || undefined}>
+                {section ? (
+                  <button type="button" className="cs-edits-shot" onClick={() => onSelect(section)}>
+                    <b>
+                      Escena {index + 1} · {shotName(section)}
+                    </b>
+                    {/* Beside the shot's name when it has one note, beside each when several. */}
+                    {only && only.kind !== 'keep' && <NoteStatus state={stateOf(only)} />}
+                    <time>
+                      {clock(section.start)} – {clock(section.end)}
+                    </time>
+                  </button>
+                ) : (
+                  <div className="cs-edits-shot">Todo el video</div>
+                )}
+                {list.map((mark) => (
+                  <EditRow
+                    key={mark.id}
+                    project={project.name}
+                    mark={mark}
+                    shot={section}
+                    showStatus={!only && mark.kind !== 'keep'}
+                    progress={working && section && shotState(section.id) === 'working' ? working : 'Claude tiene esta nota. Aquí pasará a «Lista para revisar» cuando el cambio esté hecho. Puedes seguir trabajando en otras escenas.'}
+                    state={stateOf(mark)}
+                    notes={notes}
+                    locked={locked}
+                    onReview={onReview}
+                  />
+                ))}
+              </div>
             );
           })
+        )}
+        {/* A note Claude finished leaves the pending ones: say where it went. */}
+        {filter === 'todo' && answered > 0 && (
+          <Button size="compact-sm" variant="default" m="sm" onClick={() => setFilter('all')}>
+            {answered === 1 ? 'Ver 1 nota hecha' : `Ver ${answered} notas hechas`}
+          </Button>
         )}
       </div>
     </div>

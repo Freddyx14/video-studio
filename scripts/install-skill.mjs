@@ -9,18 +9,27 @@ import { pathToFileURL } from 'node:url';
 const root = resolve(import.meta.dirname, '..');
 const DEFAULT = '~/.claude/skills/editar-video';
 
+// The command stays in this folder; the skill only holds the way to it, at an address that is the same for everyone.
+const LAUNCHER = `// Written by Video Studio's setup: runs the command in the folder it was installed in.\nawait import(${JSON.stringify(pathToFileURL(join(root, 'scripts/studio.mjs')).href)});\n`;
+const targetOf = (custom) => join(custom ?? join(homedir(), '.claude'), 'skills/editar-video');
+
 export function installSkill() {
   const custom = process.env.CLAUDE_CONFIG_DIR;
-  const target = join(custom ?? join(homedir(), '.claude'), 'skills/editar-video');
+  const target = targetOf(custom);
   const file = join(target, 'SKILL.md');
   // Someone else's skill of the same name is theirs: leave it.
   if (existsSync(file) && !readFileSync(file, 'utf8').includes('Video Studio')) return { target, installed: false };
   mkdirSync(target, { recursive: true });
   const skill = readFileSync(join(root, '.claude/skills/editar-video/SKILL.md'), 'utf8');
   writeFileSync(file, custom ? skill.replaceAll(DEFAULT, target.replaceAll('\\', '/')) : skill);
-  // The command stays in this folder; the skill only holds the way to it, at an address that is the same for everyone.
-  writeFileSync(join(target, 'studio.mjs'), `// Written by Video Studio's setup: runs the command in the folder it was installed in.\nawait import(${JSON.stringify(pathToFileURL(join(root, 'scripts/studio.mjs')).href)});\n`);
+  writeFileSync(join(target, 'studio.mjs'), LAUNCHER);
   return { target, installed: true };
+}
+
+/** Brings the installed skill up to date after this folder was updated. Only the one this very folder installed: another copy of the studio, or someone else's skill, is left as it is. */
+export function refreshSkill() {
+  const launcher = join(targetOf(process.env.CLAUDE_CONFIG_DIR), 'studio.mjs');
+  return existsSync(launcher) && readFileSync(launcher, 'utf8') === LAUNCHER && installSkill().installed;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {

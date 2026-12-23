@@ -24,8 +24,10 @@ you with a next step says it in `next`: read it.
 Carry a job on your own up to an approved-ready storyboard, without asking questions between stages. Then **stop**:
 send the user the project page (the `reviewUrl` that `contentskills_create_project`, `contentskills_save_storyboard`
 and `contentskills_get_project` return) with a short beat-by-beat summary, and end your turn. There the user plays it,
-leaves a note per scene, or presses "Approve and make the video" (which approves and makes it for you). Notes:
-`contentskills_list_notes` `{"name", "status": "open"}` lists them with `"stage": "storyboard"`; apply each, close it
+leaves a note per scene and presses "Enviar notas a Claude", or presses "Approve and make the video" (which approves and
+makes it for you). If you work through the studio command, run `listen <project>` in the background before ending your
+turn: the notes they send arrive by themselves (section 7). Otherwise
+`contentskills_list_notes` `{"name"}` lists them with `"stage": "storyboard"`; apply each that is not done, close it
 with `contentskills_update_note` `{"name", "id", "status": "done", "reply"}`, tell the user, stop. If they approve in
 chat instead: there is no tool for it. Only the user approves, on the project page; ask them to press the button there,
 then check `approval` with `contentskills_get_project` and start `contentskills_start_job` `{"name", "kind": "make"}`.
@@ -278,7 +280,11 @@ kind "make"                                     # check + voice + combine -> out
 ## 7. The review loop
 
 The user watches on the project page, under "Review the video" (the same `reviewUrl`), selects a section or a range and
-leaves a note: the text, a kind (change / cut / keep / question) and a status. You read and answer them with tools.
+leaves a note: the text and, in the Details tab, a kind (change / cut / keep / question). "Corregir ahora" sends one note to you,
+"Agregar a pendientes" saves it for later and "Enviar notas a Claude" sends every pending one on that tab. After sending the link, run
+`listen <project>` with the studio command, in the background, and end your turn: sent notes arrive in your chat by
+themselves. Apply them and listen again (in Codex, run it once: it keeps listening). One listener per video. A sent note
+has status `in-progress`, one only saved is `open`. You read and answer them with tools.
 
 ```
 contentskills_list_projects, then contentskills_list_notes per project   # which projects have open notes (there is no one call for all projects)

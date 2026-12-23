@@ -24,10 +24,13 @@ export function route<R extends RouteSpec>(
   app: FastifyInstance,
   spec: R,
   handler: (context: RouteContext<R>) => Promise<RouteOutput<R>>,
+  /** `rateLimit`: a limit of this route's own, counted apart from the server's. */
+  options: { rateLimit?: { max: number; timeWindow: string } } = {},
 ): void {
   app.route({
     method: spec.method,
     url: spec.path,
+    ...(options.rateLimit ? { config: { rateLimit: options.rateLimit } } : {}),
     schema: {
       summary: spec.summary,
       tags: [...spec.tags],

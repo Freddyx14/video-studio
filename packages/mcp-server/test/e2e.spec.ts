@@ -163,6 +163,42 @@ describe('writing skills through MCP', () => {
   });
 });
 
+describe('receiving notes through MCP', () => {
+  const listener = 'e2elistener1';
+  const receive = async (args: Record<string, unknown> = {}) => (await call('contentskills_receive_notes', { name: 'demo', listener, ...args })).json();
+
+  it('hands a listening agent what the user sends, until it says it has it', async () => {
+    const note = (await call('contentskills_add_note', { name: 'demo', note: 'slower here', start: 1, end: 2 })).json();
+    expect(await receive({ start: true })).toEqual({ replaced: false, kind: 'shots', marks: [] });
+
+    // Sending is the person's button: no tool does it.
+    expect(tools.some((tool) => /send/.test(tool.name))).toBe(false);
+    harness.as(await sign(USER_A));
+    expect(await harness.api.marks.send({ params: { name: 'demo' }, body: { ids: [note.id] } })).toMatchObject({ ok: true, data: { listening: true } });
+
+    const given = await receive();
+    expect(given.marks).toMatchObject([{ id: note.id, note: 'slower here', status: 'in-progress', receivedAt: null }]);
+    // Acknowledged by its id and the time it was sent, as given; another time is another version of it.
+    expect((await receive({ received: [{ id: note.id, sentAt: '2026-01-01T00:00:00.000Z' }] })).marks).toHaveLength(1);
+    expect((await receive({ received: [{ id: note.id, sentAt: given.marks[0].sentAt }] })).marks).toEqual([]);
+    expect((await receive({ listener: 'e2elistener2', start: true })).replaced).toBe(false);
+    expect((await receive()).replaced).toBe(true);
+    expect(await receive({ listener: 'e2elistener2', stop: true })).toEqual({ replaced: false, kind: 'shots', marks: [] });
+
+    const listed = await harness.api.marks.list({ params: { name: 'demo' } });
+    expect(listed.ok && listed.data.listening).toBe(false);
+    expect(listed.ok && listed.data.marks.find((mark) => mark.id === note.id)?.receivedAt).toBeTruthy();
+  });
+
+  it('refuses a listener id or a note id that is not one, and says when there is no such project', async () => {
+    expect((await call('contentskills_receive_notes', { name: 'demo', listener: 'NO' })).isError).toBe(true);
+    expect((await call('contentskills_receive_notes', { name: 'demo', listener, received: [{ id: '3; drop', sentAt: '2026-01-01T00:00:00.000Z' }] })).isError).toBe(true);
+    expect((await call('contentskills_receive_notes', { name: 'demo', listener, received: ['m1'] })).isError).toBe(true);
+    expect((await call('contentskills_receive_notes', { name: 'demo', listener, received: [{ id: 'm1', sentAt: 'just now' }] })).isError).toBe(true);
+    expect((await call('contentskills_receive_notes', { name: 'nowhere', listener })).text).toContain('That project was not found');
+  });
+});
+
 describe('signing in to MCP', () => {
   it('accepts one of the user’s API keys, and stops accepting it once revoked', async () => {
     harness.as(await sign(USER_A));

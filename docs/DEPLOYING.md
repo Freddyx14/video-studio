@@ -222,7 +222,7 @@ There is no single "brand" setting. The name and the look live in a few files:
 | Colours, the gradient, corner sizes | The `--cs-…` values in `packages/web/src/app/globals.css` and the Mantine theme in `packages/web/src/app/theme.ts` |
 | Fonts | The files in `packages/web/public/fonts/`, declared at the top of `globals.css` and named in `theme.ts` |
 | What an agent is told this product is | `INSTRUCTIONS` in `packages/mcp-server/src/mcp.ts`, `resource_name` in `packages/mcp-server/src/server.ts` |
-| The requests the web app copies for an agent to paste | `packages/web/src/app/(app)/projects/[name]/agent-request.ts` |
+| What an agent is told when the user sends notes | `notesRequest` in `scripts/studio.mjs` |
 | The themes every user gets | `library/themes/`: add one with `npm run theme:new`, or remove a folder, then `npm run library:build` |
 | The playbooks agents follow | `skills/` |
 

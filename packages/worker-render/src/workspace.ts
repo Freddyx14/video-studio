@@ -1,5 +1,6 @@
-import type { Db } from '@contentskills/db';
+import { nextSentAt, type Db } from '@contentskills/db';
 import { storageKey, type ObjectStorage } from '@contentskills/storage';
+import { sql } from 'kysely';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -269,7 +270,7 @@ async function prepare(
   const cached = join(deps.cacheDir, project.id);
   if (existsSync(cached)) await rename(cached, join(dir, '.cache')).catch(() => undefined);
 
-  // The user's notes, as the pipeline's review.json: a patch marks the notes it answers, a trim moves their times.
+  // The user's notes, as the pipeline's review.json: a trim moves their times.
   const marks = await deps.db.selectFrom('review_marks').selectAll().where('project_id', '=', project.id).orderBy('number').execute();
   const reviewText = `${JSON.stringify(
     {
@@ -396,9 +397,10 @@ export async function changedStoryboard(workspace: Workspace): Promise<Record<st
 }
 
 /**
- * Carries back what the job did to the user's notes: a patch marks the notes it
- * answered, a trim moves every note onto the new timeline. Notes are never
- * created or removed by a job.
+ * Carries back what the job did to the user's notes: a trim moves every note onto
+ * the new timeline. Only what differs from the review.json the job was given is
+ * written: the user may have sent a note, or the agent answered one, while it ran.
+ * Notes are never created or removed by a job.
  */
 export async function syncReview(deps: { db: Db }, projectId: string, workspace: Workspace): Promise<void> {
   let text: string;
@@ -415,17 +417,26 @@ export async function syncReview(deps: { db: Db }, projectId: string, workspace:
     return;
   }
   if (!Array.isArray(marks)) return;
+  const given = new Map((JSON.parse(workspace.reviewText) as { marks: Record<string, unknown>[] }).marks.map((mark) => [mark.id, mark]));
   for (const mark of marks as Record<string, unknown>[]) {
     const number = Number(/^m(\d+)$/.exec(String(mark?.id))?.[1]);
     const { start, end, status, reply } = mark ?? {};
     if (!number || typeof start !== 'number' || typeof end !== 'number' || !(end > start)) continue;
+    const before = given.get(mark.id);
+    if (!before) continue;
+    const moved = start !== before.start || end !== before.end;
+    const answered = status !== before.status && (status === 'open' || status === 'in-progress' || status === 'done');
+    const replied = reply !== before.reply && typeof reply === 'string';
+    if (!moved && !answered && !replied) continue;
     await deps.db
       .updateTable('review_marks')
       .set({
-        start_seconds: start,
-        end_seconds: end,
-        ...(status === 'open' || status === 'in-progress' || status === 'done' ? { status } : {}),
-        ...(typeof reply === 'string' ? { reply: reply.slice(0, 4000) } : {}),
+        // A note on its way to the agent now has other times: an acknowledgement of the old ones does not cover it.
+        ...(moved ? { start_seconds: start, end_seconds: end, sent_at: sql<Date | null>`case when received_at is null and sent_at is not null then ${nextSentAt} else sent_at end` } : {}),
+        ...(answered ? { status } : {}),
+        // Open again is only saved again, as in the API.
+        ...(answered && status === 'open' ? { sent_at: null, received_at: null } : {}),
+        ...(replied ? { reply: reply.slice(0, 4000) } : {}),
       })
       .where('project_id', '=', projectId)
       .where('number', '=', number)

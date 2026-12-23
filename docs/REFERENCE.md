@@ -109,8 +109,10 @@ and records `FAIL` in `out/make-status.json`. The video is kept either way. A qu
 videos, `/`, lists the projects). The step between "make a video" and the
 video itself: the real picture plays live from the storyboard with the narration, next to one card per scene (its
 line, its piece, a still). The user writes a note on any scene; notes are kept with `"stage": "storyboard"`, and they
-press "Send my notes" or tell their agent "apply my storyboard notes".
-The agent reads them with `contentskills_list_notes {name, status: "open"}`, changes the storyboard
+press "Enviar notas a Claude", which brings them to the agent that is listening (`studio.mjs listen <project>`), or tell
+their agent "apply my storyboard notes".
+The agent runs `listen`, which gives it the sent ones at once (`contentskills_list_notes {name, status: "open"}` lists the
+ones only saved), changes the storyboard
 (`contentskills_save_storyboard`), marks each note done with what changed (`contentskills_update_note {name, id,
 status: "done", reply}`), and the page shows the new
 version. When every scene is right, **Approve and make the video** records the approval and makes the video right there
@@ -438,8 +440,11 @@ watched and marked:
   Esc clears the range.
 - On a talking-head video, "✂ Cut start → here" and "✂ Cut here → end" mark a stretch of the section the video is
   paused in, and "Make the cut" starts the `trim` job for the marked stretches.
-- For the selection, write a mark: a note, a kind (change / cut / keep / question) and a status (open / in progress / done).
-  A screenshot can be attached to a note (`review-shots/…`).
+- For the selection, write a mark: a note, with a status (open / in progress / done). Its kind (change / cut / keep /
+  question) is change unless the user picks another in the Details tab.
+  "Agregar captura" attaches a screenshot to a note (`review-shots/…`).
+- "Corregir ahora" sends that note to the agent; "Agregar a pendientes" saves it, and "Enviar notas a Claude" sends every
+  pending note on the finished video (the Storyboard tab's button sends the storyboard's). A sent note is `in-progress` and arrives by itself in the chat that runs `studio.mjs listen <project>`.
 
 Marks are the project's review notes (ids `m1`, `m2`, … are never reused). An agent reads and answers them with the tools:
 

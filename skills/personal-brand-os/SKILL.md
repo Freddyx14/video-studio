@@ -49,7 +49,7 @@ Keep the user's brand workspace ultra-lean and intuitive:
 7. **Hard Safety Gate #2 — Never post without an explicit `yes`.** Before calling `blotato_create_post`, ALWAYS run the pre-publish check, show every post + target connected Blotato account + media in one approval table, and STOP until the user replies `yes` (or names specific days). Default to **scheduling** (`useNextFreeSlot: true` or explicit `scheduledTime`) — never publish immediately unless explicitly asked.
 8. **Never handle raw API keys in chat.** Never ask the user to paste an API key into chat and never echo secrets. Point them to the Blotato MCP setup instructions in the `post-scheduler` skill (or [references/blotato-workflows.md](references/blotato-workflows.md)).
 
-**What the user sees in the Studio, and what its buttons send you.** The Studio only shows and hands requests back; you do the writing. A button copies a sentence for the user to paste into your chat:
+**What the user may ask for, and what it means.** Video Studio has no Brand Studio page, so there are no buttons: the user says these in the chat. In the open-source Studio each one is a button:
 
 | Where | Button | What arrives in chat |
 | :--- | :--- | :--- |

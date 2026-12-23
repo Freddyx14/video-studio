@@ -8,8 +8,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, unwrap } from '@/lib/api';
 import { env } from '@/lib/env';
 import { projectKeys } from '@/lib/queries/projects';
-import { handToAgent, storyboardNotesRequest } from './agent-request';
-import { marksQuery } from './notes';
+import { marksQuery } from '@/lib/queries/marks';
+import { countStates } from './note-state';
+import { NoteStatus, notesCount, Presence, useNotes } from './send-notes';
 import { StoryboardPlayer, type PlayerHandle } from './storyboard-player';
 import { jobWords, useJobs } from './use-jobs';
 
@@ -90,21 +91,21 @@ async function copyForAgent(text: string) {
   }
 }
 
-function SceneNote({ project, scene, start, end }: { project: string; scene: string; start: number; end: number }) {
+function SceneNote({ project, scene, start, end, locked }: { project: string; scene: string; start: number; end: number; locked: boolean }) {
   const queryClient = useQueryClient();
   const [note, setNote] = useState('');
   const add = useMutation({
     mutationFn: () => unwrap(api.marks.add({ params: { name: project }, body: { note, stage: 'storyboard', section: scene, start, end: Math.max(end, start + 0.1) } })),
     onSuccess: async () => {
       setNote('');
-      notifications.show({ message: 'Anotado. Tu agente lo verá.' });
+      notifications.show({ message: locked ? 'Nota guardada. Reabre el video para enviarla.' : 'Nota guardada. Envíala a Claude con el botón de abajo cuando termines.' });
       await queryClient.invalidateQueries({ queryKey: marksQuery(project).queryKey });
     },
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (note.trim()) add.mutate();
+    if (note.trim() && !add.isPending) add.mutate();
   }
   return (
     <form onSubmit={submit}>
@@ -131,7 +132,8 @@ export function StoryboardMode({ project }: { project: Project }) {
   const [current, setCurrent] = useState(0);
   const player = useRef<PlayerHandle>(null);
   const scenes = scenesOf(project);
-  const marks = useQuery(marksQuery(project.name));
+  const sending = useNotes(project, jobs.list);
+  const marks = sending.query;
   const stills = useQuery({
     queryKey: ['projects', 'one', project.name, 'stills'],
     queryFn: async () => (await unwrap(api.files.list({ params: { name: project.name }, query: { prefix: 'out/review/' } }))).files,
@@ -183,8 +185,13 @@ export function StoryboardMode({ project }: { project: Project }) {
     onError: (error) => notifications.show({ color: 'red', message: error.message }),
   });
 
-  const notesOn = (sceneId: string) => marks.data?.filter((mark) => mark.stage === 'storyboard' && mark.section === sceneId) ?? [];
-  const waiting = marks.data?.filter((mark) => mark.stage === 'storyboard' && mark.status !== 'done' && mark.kind !== 'keep').length ?? 0;
+  const notesOn = (sceneId: string) => sending.marks.filter((mark) => mark.stage === 'storyboard' && mark.section === sceneId);
+  const unresolved = sending.marks.filter((mark) => mark.stage === 'storyboard' && mark.status !== 'done' && mark.kind !== 'keep');
+  const waiting = unresolved.length;
+  const { locked } = sending;
+  // What the bar's button sends: the notes only saved, or failing that the ones that failed or stopped moving.
+  const unsent = unresolved.filter((mark) => sending.stateOf(mark) === 'todo');
+  const toSend = unsent.length > 0 ? unsent : unresolved.filter(sending.resend);
   // Removing a note asks first, in place: the id of the one being asked about.
   const [confirmingNote, setConfirmingNote] = useState<string | null>(null);
   const removeNote = useMutation({
@@ -448,7 +455,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                   >
                     {clip && hovered === scene.id && <video src={clip} muted loop autoPlay playsInline />}
                     {(asked > 0 || fresh || liked) && (
-                      <em data-tone={asked > 0 ? 'ask' : fresh ? 'new' : 'ok'}>{asked > 0 ? `✎ ${asked} ${asked === 1 ? 'nota por hacer' : 'notas por hacer'}` : fresh ? 'Actualizada' : '✓ Se ve bien'}</em>
+                      <em data-tone={asked > 0 ? 'ask' : fresh ? 'new' : 'ok'}>{asked > 0 ? `✎ ${notesCount(asked)} sin resolver` : fresh ? 'Actualizada' : '✓ Se ve bien'}</em>
                     )}
                     <b>{index + 1}</b>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -474,6 +481,7 @@ export function StoryboardMode({ project }: { project: Project }) {
                           <Text size="sm" style={{ overflowWrap: 'anywhere', flex: 1 }} td={mark.status === 'done' ? 'line-through' : undefined} c={mark.status === 'done' ? 'dimmed' : undefined}>
                             {mark.note}
                           </Text>
+                          {confirmingNote !== mark.id && <NoteStatus state={sending.stateOf(mark)} />}
                           {confirmingNote === mark.id ? (
                             <Group gap={4} wrap="nowrap">
                               <Button size="compact-xs" color="red" data-danger loading={removeNote.isPending && removeNote.variables === mark.id} onClick={() => removeNote.mutate(mark.id)}>
@@ -494,11 +502,16 @@ export function StoryboardMode({ project }: { project: Project }) {
                             ↳ {mark.reply || 'hecho'}
                           </Text>
                         )}
+                        {sending.resend(mark) && !locked && (
+                          <Button size="compact-xs" variant="default" mt={6} loading={sending.send.isPending && Boolean(sending.send.variables?.some((sent) => sent.id === mark.id))} onClick={() => sending.send.mutate([mark])}>
+                            Enviar de nuevo
+                          </Button>
+                        )}
                       </div>
                     ))}
                     <Group gap="xs" wrap="wrap" align="flex-start">
                       <div style={{ flex: 1, minWidth: 180 }}>
-                        <SceneNote project={project.name} scene={scene.id} start={scene.start} end={scene.end} />
+                        <SceneNote project={project.name} scene={scene.id} start={scene.start} end={scene.end} locked={locked} />
                       </div>
                       {liked ? (
                         <Button variant="default" aria-pressed title="Quitar «se ve bien»" loading={removeNote.isPending && removeNote.variables === liked.id} onClick={() => removeNote.mutate(liked.id)}>
@@ -591,9 +604,15 @@ export function StoryboardMode({ project }: { project: Project }) {
                 </Button>
               </Group>
             ) : waiting > 0 ? (
-              <Text fw={600}>
-                {waiting} {waiting === 1 ? 'nota' : 'notas'} para tu agente. Envíalas y aprueba cuando estén resueltas.
-              </Text>
+              <div role="status">
+                <Text fw={600}>
+                  {locked ? `${notesCount(waiting)} sin resolver.` : unsent.length > 0 ? `${notesCount(unsent.length)} por enviar.` : toSend.length > 0 ? 'Hay notas sin terminar. Envíalas de nuevo a Claude.' : made ? 'Tus notas están enviadas.' : ''}
+                  {!made && ' Podrás aprobar cuando tus notas estén resueltas.'}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {countStates(unresolved.map(sending.stateOf))}
+                </Text>
+              </div>
             ) : made ? (
               <Text fw={600}>Tu video está listo.</Text>
             ) : project.approval.approved ? (
@@ -607,11 +626,12 @@ export function StoryboardMode({ project }: { project: Project }) {
               <Text fw={600}>{project.approval.state === 'changed' ? 'Esto cambió después de que lo aprobaste. ¿Estás conforme ahora?' : '¿Estás conforme con todas las escenas?'}</Text>
             )}
           </div>
-          {waiting > 0 && !made ? (
-            <Button size="md" w={{ base: '100%', sm: 'auto' }} rightSection={<span aria-hidden>⧉</span>} onClick={() => void handToAgent(storyboardNotesRequest(project.name), 'Mis notas')}>
-              Copiar mis notas para Claude
+          {toSend.length > 0 && !locked && (
+            <Button size="md" w={{ base: '100%', sm: 'auto' }} loading={sending.send.isPending} onClick={() => sending.send.mutate(toSend)}>
+              {unsent.length > 0 ? 'Enviar' : 'Enviar de nuevo'} {notesCount(toSend.length)} a Claude
             </Button>
-          ) : (
+          )}
+          {(waiting === 0 || made) && (
             <Group gap="xs" wrap="nowrap" w={{ base: '100%', sm: 'auto' }}>
               <Button
                 size="md"
@@ -624,17 +644,13 @@ export function StoryboardMode({ project }: { project: Project }) {
               >
                 {project.approval.approved ? 'Borrador rápido' : 'Aprobar y hacer un borrador rápido'}
               </Button>
-              <Button size="md" w={{ base: '100%', sm: 'auto' }} disabled={!valid || makeBlocked || marks.isError} loading={approveAndMake.isPending && approveAndMake.variables === false} onClick={() => approveAndMake.mutate(false)}>
+              <Button size="md" variant={toSend.length > 0 && !locked ? 'default' : 'filled'} w={{ base: '100%', sm: 'auto' }} disabled={!valid || makeBlocked || marks.isError} loading={approveAndMake.isPending && approveAndMake.variables === false} onClick={() => approveAndMake.mutate(false)}>
                 {made ? 'Hacerlo de nuevo' : project.approval.approved ? 'Hacer el video' : 'Aprobar y hacer el video'}
               </Button>
             </Group>
           )}
         </Group>
-        {waiting > 0 && !made && (
-          <Text size="xs" c="dimmed" mt={4}>
-            Los botones con ⧉ copian un pedido: pégalo en el chat de tu agente.
-          </Text>
-        )}
+        <Presence name={project.name} notes={sending} />
       </div>
 
     </>

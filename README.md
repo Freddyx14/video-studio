@@ -79,7 +79,7 @@ skill for you (`npm run skill` installs it again if you move this folder). It do
 1. Ask your agent for a video: "make a 30-second video about …", or give it a clip of yourself talking.
 2. It writes a storyboard and sends you a link. Watch the live preview, leave notes on anything you want changed.
 3. Press **Approve and make the video**. Only you can; your agent cannot approve for you.
-4. Watch the video on the same page, leave notes, and your agent re-makes just the parts you asked about.
+4. Watch the video on the same page, leave notes and press **Enviar notas a Claude**: they reach your agent by themselves, and it re-makes just the parts you asked about.
 
 Give your agent a file's path, or drag the video into the chat, when a prompt needs one.
 
@@ -105,10 +105,10 @@ Give your agent a file's path, or drag the video into the chat, when a prompt ne
 
 After the video is made, you can still change it. Pause anywhere and type what you want changed.
 
-Press **Add screenshot** and your agent can "see" the moment you paused on. No more copy pasting screenshots into your
+Press **Agregar captura** and your agent can "see" the moment you paused on. No more copy pasting screenshots into your
 terminal or agent :)
 
-Press **Fix now** on a note and keep reviewing while your agent works on it.
+Press **Corregir ahora** on a note and keep reviewing while your agent works on it.
 
 This all runs on your own computer, using any AI agent and only its tokens. There are no expensive "credits".
 
