@@ -13,6 +13,7 @@
   "scripts": {
     "start": "npm run start -w @contentskills/local",
     "setup": "node scripts/setup.mjs",
+    "skill": "node scripts/install-skill.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:api": "npm run dev -w @contentskills/api",
     "dev:web": "npm run dev -w @contentskills/web",

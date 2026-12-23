@@ -73,8 +73,8 @@ npm start
 
 ## How to use it
 
-In the same chat, or any other, ask Claude Code in your own words ("edita este video"), or type `/editar-video`. That one skill
-does everything: it starts the studio, makes the plan and sends you the link.
+In the same chat, or any other, ask Claude Code in your own words ("edita este video"), or type `/editar-video`. Setup installs that one
+skill for you (`npm run skill` installs it again if you move this folder). It does everything: it starts the studio, makes the plan and sends you the link.
 
 1. Ask your agent for a video: "make a 30-second video about …", or give it a clip of yourself talking.
 2. It writes a storyboard and sends you a link. Watch the live preview, leave notes on anything you want changed.

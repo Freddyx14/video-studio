@@ -37,8 +37,9 @@ It runs on their own computer, in one window: no Docker, no account, nothing to 
    `npm run setup -- --lite`, about 1 GB; it makes videos from a topic or script in the built-in voice and leaves out
    editing their own footage and narrating from their own recording (a plain `npm run setup` adds those later). Say that
    in one line.
-4. **Start it**: `node ~/.claude/skills/editar-video/studio.mjs open`. Setup has just put that command there. It starts
-   the studio by itself, now and whenever it is off, and prints the address.
+4. **Check the skill is in the user's Claude Code**, so "edita este video" works from any folder: setup puts it in
+   `~/.claude/skills/editar-video/`. If it is not there, or this folder was moved, run `npm run skill` here.
+   **Then start it**: `node ~/.claude/skills/editar-video/studio.mjs open`. It starts the studio by itself, now and whenever it is off, and prints the address.
 5. **You are already connected.** That same command runs every `contentskills_…` tool, in this very conversation: never
    ask the user to restart, open another session, add an MCP server or approve one. Read
    `.claude/skills/editar-video/SKILL.md` in this folder and follow it from here on. (An agent that prefers MCP finds the

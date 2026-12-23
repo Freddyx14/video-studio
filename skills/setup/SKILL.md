@@ -22,7 +22,8 @@ The user may never have used a terminal: run every command for them, and say in 
    1 GB). It has everything for videos from a topic or script in the built-in voice; it leaves out the tools for
    editing their own clips or narrating with their own recording (a plain `npm run setup` adds them). Tell the user
    that in one line.
-4. Run `node ~/.claude/skills/editar-video/studio.mjs open`. Setup has just put that command there; it starts the studio
+4. Setup puts the `editar-video` skill in `~/.claude/skills/`, so it works from any folder. If it is not there, run
+   `npm run skill` in the folder. Then run `node ~/.claude/skills/editar-video/studio.mjs open`: it starts the studio
    and prints its address.
 5. That same command runs every `contentskills_…` tool, in this conversation: no restart, no MCP server to add or
    approve. Read `.claude/skills/editar-video/SKILL.md` in the folder and follow it.
