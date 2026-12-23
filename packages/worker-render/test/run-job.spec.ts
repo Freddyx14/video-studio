@@ -233,6 +233,23 @@ describe('a render job', () => {
     expect(project).toMatchObject({ revision: 3, storyboard: { title: 'From the user' } });
   });
 
+  it('saves the plan a trim moved together with the storyboard it moved', async () => {
+    const storyboard = { title: 'Cut', plan: 'plan.json' };
+    const saved = { storyboard: JSON.stringify(storyboard), plan: JSON.stringify({ beats: [{ at: 1 }, { at: 6 }, { at: 10 }] }) };
+    await db.updateTable('projects').set(saved).where('id', '=', projectId).execute();
+    await db.updateTable('project_revisions').set(saved).where('project_id', '=', projectId).execute();
+    behaviour = (dir) => {
+      writeFileSync(join(dir, 'storyboard.json'), JSON.stringify({ ...storyboard, title: 'Cut shorter' }));
+      writeFileSync(join(dir, 'plan.json'), JSON.stringify({ beats: [{ at: 1 }, { at: 6 }] }));
+      return 0;
+    };
+    await runJob(deps(), await queueJob('trim', { cuts: [{ start: 6, end: 10 }] }));
+    const moved = { storyboard: { title: 'Cut shorter' }, plan: { beats: [{ at: 1 }, { at: 6 }] } };
+    const project = await db.selectFrom('projects').select(['revision', 'storyboard', 'plan']).where('id', '=', projectId).executeTakeFirstOrThrow();
+    expect(project).toMatchObject(moved);
+    expect(await db.selectFrom('project_revisions').select(['storyboard', 'plan']).where('project_id', '=', projectId).where('revision', '=', project.revision).executeTakeFirstOrThrow()).toMatchObject(moved);
+  });
+
   it('leaves a project with no storyboard without a file, so the pipeline writes its starter one', async () => {
     await db.updateTable('projects').set({ storyboard: '{}', revision: 10 }).where('id', '=', projectId).execute();
     behaviour = (dir) => {

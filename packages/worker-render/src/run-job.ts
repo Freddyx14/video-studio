@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { runCarouselJob } from './carousel';
 import { commandsFor, STYLE_REFERENCE } from './commands';
 import type { RunCommand } from './run-command';
-import { badThemeName, changedStoryboard, collectOutputs, disposeWorkspace, prepareWorkspace, sweep, syncReview, type Workspace } from './workspace';
+import { badThemeName, changedStoryboard, planAfter, collectOutputs, disposeWorkspace, prepareWorkspace, sweep, syncReview, type Workspace } from './workspace';
 
 export interface JobDeps {
   db: Db;
@@ -232,16 +232,17 @@ async function runClaimed(deps: JobDeps, job: Selectable<JobsTable>): Promise<vo
 
     const rewritten = await changedStoryboard(workspace);
     if (rewritten) {
+      const plan = await planAfter(project, workspace);
       // Only when nobody edited it meanwhile; otherwise their edit wins.
       const saved = await db.transaction().execute(async (trx) => {
         const next = await trx
           .updateTable('projects')
-          .set({ storyboard: json(rewritten), revision: job.revision + 1, updated_at: new Date() })
+          .set({ storyboard: json(rewritten), plan: plan ? json(plan) : null, revision: job.revision + 1, updated_at: new Date() })
           .where('id', '=', project.id)
           .where('revision', '=', job.revision)
           .returning('revision')
           .executeTakeFirst();
-        if (next) await trx.insertInto('project_revisions').values({ project_id: project.id, revision: next.revision, storyboard: json(rewritten), plan: project.plan ? json(project.plan) : null, source: 'worker' }).execute();
+        if (next) await trx.insertInto('project_revisions').values({ project_id: project.id, revision: next.revision, storyboard: json(rewritten), plan: plan ? json(plan) : null, source: 'worker' }).execute();
         return next;
       });
       if (!saved) deps.log.info({ jobId }, 'storyboard changed during the job; kept the newer one');

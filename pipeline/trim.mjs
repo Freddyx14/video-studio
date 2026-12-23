@@ -9,7 +9,7 @@
 // 2. edit/words.json and edit/edl.json move onto the new timeline (edl.json gains `trims`).
 // 3. The round is added to edit/trims.json. A project built by build-storyboard.py applies that file itself (it calls
 //    apply_trims from pipeline/trims.py, so re-running the generator keeps the trims); the generator is re-run. A
-//    project without a generator has its storyboard.json moved directly.
+//    project without a generator has its storyboard.json moved directly. The visual plan (plan.json) moves with it.
 // 4. footage.mp4, faces.json and words.json lose the same stretches (no new face pass), so the footage is never stale.
 // 5. out/cut.mp4 has the same stretches cut out directly (the old one is kept as out/cut-v<n>.mp4) and its record
 //    (out/cut.manifest.json) is rebuilt from it, so any other section can still be changed on its own (npm run patch)
@@ -48,6 +48,16 @@ export function mover(ranges) {
   };
 }
 const moveSpans = (spans, move) => spans.map(x => ({...x, start: move(x.start), end: move(x.end)})).filter(x => x.end - x.start > .05);
+/** Sections cover the video end to end: the frame or two a cut left of one goes to the section after it, or before it at the end. */
+const moveSections = (sections, move) => {
+  const out = []; let from = null;
+  for (const x of sections.map(x => ({...x, start: move(x.start), end: move(x.end)}))) {
+    if (x.end - x.start > .05) { out.push(from === null ? x : {...x, start: from}); from = null; }
+    else if (x.end > x.start) from ??= x.start;
+  }
+  if (from !== null && out.length) out[out.length - 1] = {...out.at(-1), end: move(sections.at(-1).end)};
+  return out;
+};
 
 /** Move a storyboard onto the new timeline (the same fields pipeline/trims.py moves). */
 export function moveStoryboard(sb, move) {
@@ -58,12 +68,31 @@ export function moveStoryboard(sb, move) {
     if (x.props && 'seconds' in x.props) x.props.seconds = x.seconds;
   }
   sb.effects = (sb.effects ?? []).filter(x => x.seconds > .05);
-  if (sb.sections) sb.sections = moveSpans(sb.sections, move);
+  if (sb.sections) sb.sections = moveSections(sb.sections, move);
   if (sb.footage?.duration) sb.footage.duration = move(sb.footage.duration);
   const m = sb.music;
   if (m?.parts) m.parts = m.parts.map(q => ({...q, at: move(q.at)}));      // the music's cue points move with the words they were set on
   if (m?.drops) m.drops = m.drops.map(([a, b]) => [move(a), move(b)]).filter(([a, b]) => b - a > .05);
   return sb;
+}
+/** Move the visual plan with the storyboard it describes, or the check would look for the pictures at their old times. A beat
+ *  lasts until the next one: one cut whole goes; one that keeps its words but lost its picture is just talking now. */
+export function movePlan(plan, move, ranges, before, after) {
+  if (!Array.isArray(plan?.beats)) return plan;
+  const end = before.footage?.duration ?? Infinity, timed = t => typeof t === 'number';
+  const gone = t => ranges.some(([a, b]) => t >= a && t < b);
+  // the same window the check looks in (planProblems)
+  const shown = (sb, piece, at) => (sb.overlays ?? []).some(o => o.piece === piece && o.start <= at + 1.5 && o.end >= at - .5);
+  const beats = plan.beats.flatMap((b, i) => {
+    if (!timed(b?.at)) return [b];
+    const until = plan.beats.slice(i + 1).find(x => timed(x?.at))?.at ?? end, at = move(b.at);
+    // Beats start on words, scenes a moment before them: a scene cut whole leaves a sliver of its beat, too short to say anything.
+    const left = move(until) - at;
+    if (left < .5 && left < (until - b.at) / 2) return [];
+    if (b.kind !== 'talk' && b.piece && shown(before, b.piece, b.at) && !shown(after, b.piece, at)) return [{at, kind: 'talk', said: b.said}];
+    return [{...b, at, ...(Array.isArray(b.moments) ? {moments: b.moments.filter(m => !timed(m?.at) || !gone(m.at)).map(m => timed(m?.at) ? {...m, at: move(m.at)} : m)} : {})}];
+  });
+  return {...plan, beats};
 }
 /** Word-numbered caption marks ("emphasis", "captionBreaks") onto the words a trim left. `dropped`: the numbers of the
  *  words it took out. A word's number goes down by the dropped words before it; emphasis on a dropped word goes, and a
@@ -205,12 +234,14 @@ function applyTrim(project, wanted, log) {
   const removedWords = [...(recorded.words ?? [])]; while (removedWords.length < rounds.length) removedWords.push(null);
   rounds.push(ranges); removedWords.push(dropped);
   writeFileSync(tf, JSON.stringify({note: 'Stretches cut from the video in the editor, one list per round, each on the timeline left by the rounds before it (pipeline/trim.mjs). "words": the numbers of the words each round took out, for word-numbered marks (emphasis, captionBreaks).', rounds, words: removedWords}, null, 1) + '\n');
-  const gen = join(P, 'build-storyboard.py'), sbFile = join(P, 'storyboard.json');
+  const gen = join(P, 'build-storyboard.py'), sbFile = join(P, 'storyboard.json'), untrimmed = JSON.parse(readFileSync(sbFile, 'utf8'));
   if (existsSync(gen) && readFileSync(gen, 'utf8').includes('apply_trims')) { log(run(effectsPython(), [gen], 'Re-running build-storyboard.py').stdout.trim()); }
   else {
     if (existsSync(gen)) log(`Note: build-storyboard.py does not call apply_trims (pipeline/trims.py), so re-running it would undo this trim. storyboard.json was moved directly.`);
     writeFileSync(sbFile, JSON.stringify(renumberWords(moveStoryboard(JSON.parse(readFileSync(sbFile, 'utf8')), move), dropped), null, 1) + '\n');
   }
+  const planFile = join(P, /^[a-z0-9-]+\.json$/.test(untrimmed.plan) ? untrimmed.plan : 'plan.json');
+  if (existsSync(planFile)) writeFileSync(planFile, JSON.stringify(movePlan(JSON.parse(readFileSync(planFile, 'utf8')), move, ranges, untrimmed, JSON.parse(readFileSync(sbFile, 'utf8'))), null, 1) + '\n');
   log(`Cut ${D.toFixed(2)} s -> ${after.toFixed(2)} s${gone ? `; ${gone} word(s) removed with the trim` : ''}.`);
 
   // 4. the finished video: the same stretches cut straight out of out/cut.mp4, in seconds. No re-make: the user asked

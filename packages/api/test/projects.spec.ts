@@ -87,6 +87,23 @@ describe('projects', () => {
     expect(edited).toMatchObject({ ok: true, data: { revision: 5, approval: { state: 'editing', approved: true } } });
   });
 
+  it('keeps the scenes of a video that exists when its storyboard has a problem, and not before it exists', async () => {
+    h.as(userA);
+    const broken = { ...storyboard, plan: 'plan.json' };
+    const plan = { beats: [{ kind: 'talk' }] };
+    const scenesOf = async (name: string) => {
+      const saved = await api.projects.saveStoryboard({ params: { name }, body: { storyboard: broken, plan } });
+      if (!saved.ok) throw new Error(saved.error.message);
+      expect(saved.data.check.problems.length).toBeGreaterThan(0);
+      return saved.data.sections.map((section) => section.id);
+    };
+    await api.projects.create({ body: { name: 'cut-by-hand', storyboard } });
+    expect(await scenesOf('cut-by-hand')).toEqual([]);
+    await h.db.updateTable('projects').set({ made_at: new Date() }).where('name', '=', 'cut-by-hand').execute();
+    expect(await scenesOf('cut-by-hand')).toEqual(['hook', 'steps', 'ask']);
+    await h.db.deleteFrom('projects').where('name', '=', 'cut-by-hand').execute();
+  });
+
   it('lays out the video’s sections and length for the review timeline', async () => {
     h.as(userA);
     const project = await api.projects.get({ params });

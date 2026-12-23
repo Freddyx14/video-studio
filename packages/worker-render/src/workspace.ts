@@ -396,6 +396,17 @@ export async function changedStoryboard(workspace: Workspace): Promise<Record<st
   }
 }
 
+/** The visual plan as the job left it: a trim moves it with the storyboard. The one the job was given when it cannot be read. */
+export async function planAfter(project: Pick<ProjectForJob, 'plan' | 'storyboard'>, workspace: Workspace): Promise<Record<string, unknown> | null> {
+  if (!project.plan) return null;
+  try {
+    const value: unknown = JSON.parse(await readFile(join(workspace.dir, planPath(project.storyboard)), 'utf8'));
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : project.plan;
+  } catch {
+    return project.plan;
+  }
+}
+
 /**
  * Carries back what the job did to the user's notes: a trim moves every note onto
  * the new timeline. Only what differs from the review.json the job was given is

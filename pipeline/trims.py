@@ -17,6 +17,16 @@ def mover(ranges):
         return round(t - shift, 3)
     return move
 
+def move_sections(moved):
+    """The frame or two a cut left of a section goes to the one after it (before it at the end): sections leave no gap."""
+    out, start = [], None
+    for x in moved:
+        if x['end'] - x['start'] > .05:
+            out.append(x if start is None else {**x, 'start': start}); start = None
+        elif x['end'] > x['start'] and start is None: start = x['start']
+    if start is not None and out: out[-1] = {**out[-1], 'end': moved[-1]['end']}
+    return out
+
 def move_storyboard(sb, move):
     span = lambda x: {**x, 'start': move(x['start']), 'end': move(x['end'])}
     for k in ('overlays', 'captionTrack', 'zooms', 'voiceGains'):
@@ -27,7 +37,7 @@ def move_storyboard(sb, move):
         a, b = move(x['at']), move(x['at'] + x['seconds']); x['at'], x['seconds'] = a, round(b - a, 3)
         if 'seconds' in x.get('props', {}): x['props']['seconds'] = x['seconds']
     sb['effects'] = [x for x in sb.get('effects', []) if x['seconds'] > .05]
-    if 'sections' in sb: sb['sections'] = [y for y in map(span, sb['sections']) if y['end'] - y['start'] > .05]
+    if 'sections' in sb: sb['sections'] = move_sections([span(x) for x in sb['sections']])
     if sb.get('footage', {}).get('duration'): sb['footage']['duration'] = move(sb['footage']['duration'])
     m = sb.get('music')
     if m:      # the music's cue points move with the words they were set on

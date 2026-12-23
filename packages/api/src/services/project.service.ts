@@ -119,11 +119,13 @@ export function makeProjectService(deps: {
   const detail = async (userId: string, record: ProjectRecord): Promise<ProjectResult> => {
     const checked = await check(userId, record);
     // The outline is drawn from a storyboard that lays out; with the real voice timing and words when a job has left them.
+    // A video that exists keeps its scenes whatever the check says now: they are what the user is looking at and leaves notes on.
+    const outlined = checked.problems.length === 0 || record.madeAt !== null;
     const read = deps.readJson;
-    const [voice, words] = checked.problems.length === 0 && read
+    const [voice, words] = outlined && read
       ? await Promise.all([record.storyboard.footage ? null : read(record.id, 'voice/voice.json'), record.storyboard.footage ? read(record.id, 'words.json') : null])
       : [null, null];
-    const outline = checked.problems.length === 0
+    const outline = outlined
       ? outlineOf(record.storyboard, { voice, words: Array.isArray(words?.words) ? (words.words as unknown[]) : [] })
       : { duration: null, sections: [], lanes: [] };
     return {
