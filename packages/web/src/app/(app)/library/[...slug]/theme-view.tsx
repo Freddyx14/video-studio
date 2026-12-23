@@ -1,7 +1,7 @@
 'use client';
 
 import type { LibraryItem } from '@contentskills/api-schema';
-import { Anchor, Button, Card, Code, CopyButton, Group, Modal, SimpleGrid, Skeleton, Spoiler, Stack, Tabs, Text, TextInput, Title, Slider } from '@mantine/core';
+import { Anchor, Button, Card, Code, Group, Modal, SimpleGrid, Skeleton, Spoiler, Stack, Tabs, Text, TextInput, Title, Slider } from '@mantine/core';
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +15,8 @@ import { env } from '@/lib/env';
 import { itemsQuery, libraryKeys, previewLinkQuery, themeHref, themeQuery } from '@/lib/queries/library';
 import { ThemeFormModal } from '../theme-form';
 import { CaptionCard, ClipCard, kindOf, PictureCard, PieceCard, PreviewStart, SoundCard, useLivePage, VoiceCard } from './cards';
+import { CopyRequest, EditableRequest } from './copy-request';
+import { categoryRequest, copyOf, displayName, groupName, itemRequest, splitDescription, themeRequest, type ThemeName } from './library-copy';
 import { ThemeFiles } from './theme-files';
 
 function Preview({ url, name }: { url: string; name: string }) {
@@ -139,7 +141,7 @@ function useFont(family: string | null, url: string | null) {
 }
 
 /** A font card, as on the open-source dashboard: the sample text set in the font itself. */
-function FontCard({ item, sample }: { item: LibraryItem; sample: string }) {
+function FontCard({ item, sample, request }: { item: LibraryItem; sample: string; request: string }) {
   const family = typeof item.extra?.family === 'string' ? item.extra.family : item.name;
   const weights = Array.isArray(item.extra?.weights) ? (item.extra.weights as number[]) : [400];
   const ready = useFont(family, item.previewUrl);
@@ -149,14 +151,12 @@ function FontCard({ item, sample }: { item: LibraryItem; sample: string }) {
         <div className="cs-specimen" style={{ fontFamily: ready ? `"cs-specimen-${family}"` : 'inherit', fontWeight: weights.at(-1), opacity: ready || !item.previewUrl ? 1 : 0.35 }}>
           {sample || family}
         </div>
-        <Group justify="space-between" wrap="nowrap">
-          <Text fw={600}>{family}</Text>
-          {item.group && (
-            <span className="cs-pill" data-tone="plain">
-              {item.group}
-            </span>
-          )}
-        </Group>
+        <Text fw={600}>{family}</Text>
+        {item.group && (
+          <span className="cs-pill" data-tone="plain" style={{ alignSelf: 'flex-start' }}>
+            {groupName(item.group)}
+          </span>
+        )}
         <div style={{ fontFamily: ready ? `"cs-specimen-${family}"` : 'inherit', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {weights.length > 1 &&
             [weights[0]!, Math.round((weights[0]! + weights.at(-1)!) / 200) * 100, weights.at(-1)!].map((weight) => (
@@ -175,6 +175,7 @@ function FontCard({ item, sample }: { item: LibraryItem; sample: string }) {
             {item.description}
           </Text>
         )}
+        <CopyRequest value={request} small />
       </Stack>
     </Card>
   );
@@ -212,7 +213,8 @@ const MERGED: Record<string, Record<string, string[]>> = { shared: { signature: 
 const hostOf = (slug: string, category: string) =>
   Object.entries(MERGED[slug] ?? {}).find(([, guests]) => guests.includes(category))?.[0];
 
-function Items({ slug, previewTheme, category, search }: { slug: string; previewTheme: string; category: string; search: string }) {
+function Items({ theme, previewTheme, category, search }: { theme: ThemeName; previewTheme: string; category: string; search: string }) {
+  const { slug } = theme;
   const page = useLivePage();
   const [group, setGroup] = useState<string | null>(null);
   const [open, setOpen] = useState<LibraryItem | null>(null);
@@ -223,6 +225,7 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
   const all = [...(items.data?.items ?? []), ...guests.flatMap((guest) => guest.data?.items ?? [])];
   const groups = [...new Set(all.map((item) => item.group).filter((name): name is string => Boolean(name)))];
   const shown = all.filter((item) => !group || item.group === group);
+  const detail = splitDescription(open?.description ?? null);
 
   return (
     <Stack>
@@ -231,12 +234,13 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
           {items.data.category.blurb ?? items.data.category.summary}
         </Text>
       )}
-      {items.data?.category.usage && (
-        <Spoiler maxHeight={0} showLabel="▸ Cómo usarlos" hideLabel="Ocultar">
-          <Code block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            {items.data.category.usage}
-          </Code>
-        </Spoiler>
+      {all.length > 0 && (
+        <div className="cs-how">
+          <Text size="sm" style={{ flex: '1 1 320px' }}>
+            {['font', 'sound', 'picture'].includes(kindOf(category, all[0]!)) ? 'Elige una opción, copia su pedido y pégalo en el chat de tu agente.' : 'Toca una opción para verla en grande y copiar el pedido para tu agente.'} ¿No sabes cuál elegir? Pídele una recomendación.
+          </Text>
+          <CopyRequest value={categoryRequest(category, theme)} label="Copiar pedido de recomendación" />
+        </div>
       )}
       {category === 'fonts' && <TextInput label="Texto de muestra" maw={480} maxLength={80} value={sample} onChange={(event) => setSample(event.currentTarget.value)} />}
       <Group gap="xs">
@@ -245,7 +249,7 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
             const on = name === 'Todos' ? group === null : group === name;
             return (
               <Button key={name} size="compact-sm" variant="default" onClick={() => setGroup(name === 'Todos' ? null : name)} aria-pressed={on}>
-                {name}
+                {groupName(name)}
               </Button>
             );
           })}
@@ -275,15 +279,15 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
             const open = () => setOpen(item);
             switch (kindOf(category, item)) {
               case 'font':
-                return <FontCard key={item.id} item={item} sample={sample} />;
+                return <FontCard key={item.id} item={item} sample={sample} request={itemRequest(category, item, theme)} />;
               case 'caption':
                 return <CaptionCard key={item.id} theme={previewTheme} item={item} onOpen={open} />;
               case 'voice':
                 return <VoiceCard key={item.id} item={item} />;
               case 'sound':
-                return <SoundCard key={item.id} item={item} />;
+                return <SoundCard key={item.id} item={item} request={itemRequest(category, item, theme)} />;
               case 'picture':
-                return <PictureCard key={item.id} item={item} />;
+                return <PictureCard key={item.id} item={item} request={itemRequest(category, item, theme)} />;
               case 'clip':
                 return <ClipCard key={item.id} item={item} onOpen={open} />;
               case 'piece':
@@ -293,7 +297,7 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
         </SimpleGrid>
       )}
 
-      <Modal opened={open !== null} onClose={() => setOpen(null)} title={open?.name} size="lg">
+      <Modal opened={open !== null} onClose={() => setOpen(null)} title={open ? displayName(open.name) : ''} size="xl">
         {open && (
           <Group align="flex-start" gap="lg" wrap="nowrap" style={{ flexWrap: 'wrap' }}>
             {category === 'captions' && env.previewUrl ? (
@@ -310,29 +314,37 @@ function Items({ slug, previewTheme, category, search }: { slug: string; preview
                 <div style={{ width: 240, flex: 'none' }}>{open.previewUrl ? <Preview url={open.previewUrl} name={open.name} /> : <LivePiece theme={previewTheme} item={open} />}</div>
               )
             )}
-            <Stack gap="sm" style={{ flex: 1, minWidth: 220 }}>
-              {open.group && (
-                <span className="cs-pill" data-tone="plain" style={{ alignSelf: 'flex-start' }}>
-                  {open.group}
-                </span>
-              )}
-              {open.description && <Text size="sm">{open.description}</Text>}
-              <Text size="sm">Tu agente elige las piezas por ti. Para que use esta, menciónala en una nota o dale a tu agente la línea de abajo.</Text>
-              <div>
-                <Text size="xs" c="dimmed" mb={4}>
-                  Para tu agente
-                </Text>
-                <Group gap="xs">
-                  <Code style={{ overflowWrap: 'anywhere' }}>{snippetOf(category, open)}</Code>
-                  <CopyButton value={snippetOf(category, open)}>
-                    {({ copied, copy }) => (
-                      <Button size="compact-sm" variant="default" onClick={copy}>
-                        {copied ? 'Copiado' : 'Copiar'}
-                      </Button>
-                    )}
-                  </CopyButton>
-                </Group>
-              </div>
+            <Stack gap="md" style={{ flex: 1, minWidth: 260 }}>
+              <Stack gap="xs">
+                {open.group && (
+                  <span className="cs-pill" data-tone="plain" style={{ alignSelf: 'flex-start' }}>
+                    {groupName(open.group)}
+                  </span>
+                )}
+                <Text>{copyOf(category).purpose}</Text>
+                {detail.text && (
+                  <Text size="sm" c="dimmed">
+                    {detail.text}
+                  </Text>
+                )}
+              </Stack>
+              <EditableRequest key={`${category}/${open.id}`} request={itemRequest(category, open, theme)} />
+              <details className="cs-tech">
+                <summary>Detalles técnicos</summary>
+                <Stack gap="xs" mt="xs">
+                  <Text size="xs" c="dimmed">
+                    No los necesitas: tu agente ya los conoce. Sirven si escribes el storyboard a mano.
+                  </Text>
+                  <Code block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                    {snippetOf(category, open)}
+                  </Code>
+                  {detail.settings && (
+                    <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
+                      {detail.settings}
+                    </Text>
+                  )}
+                </Stack>
+              </details>
             </Stack>
           </Group>
         )}
@@ -394,6 +406,7 @@ export function ThemeView({ slug }: { slug: string }) {
   const wanted = asked ? (hostOf(slug, asked) ?? asked) : null;
   const category = tabs.find((candidate) => candidate.id === wanted)?.id ?? tabs[0]?.id;
   const custom = data.source === 'custom';
+  const name: ThemeName = { slug: data.slug, name: data.titleEs ?? data.title };
 
   return (
     <Stack gap="lg">
@@ -425,16 +438,7 @@ export function ThemeView({ slug }: { slug: string }) {
               <Text c="dimmed">{data.blurb ?? data.summary}</Text>
             </Spoiler>
           )}
-          <Group gap="xs">
-            <Text size="sm">Para usarlo, dile a tu agente: «usa el tema {data.title}»</Text>
-            <CopyButton value={`usa el tema ${data.title}`}>
-              {({ copied, copy }) => (
-                <Button size="compact-xs" variant="default" onClick={copy}>
-                  {copied ? 'Copiado' : 'Copiar'}
-                </Button>
-              )}
-            </CopyButton>
-          </Group>
+          {slug !== 'shared' && <CopyRequest value={themeRequest(name)} label={data.kind === 'kit' ? 'Copiar pedido para usar este kit' : 'Copiar pedido para usar este tema'} />}
         </Stack>
         {custom && (
           <Group gap="xs">
@@ -474,7 +478,7 @@ export function ThemeView({ slug }: { slug: string }) {
                 // A theme of your own is drawn as itself (its colours, fonts and pieces) once the preview service knows
                 // who is looking; if that link cannot be had, as its parent, which at least shows the shared pieces.
                 <PreviewStart.Provider value={custom ? (link.data?.url ?? null) : null}>
-                  <Items slug={slug} previewTheme={custom ? (link.data ? slug : (data.extends ?? slug)) : slug === 'shared' ? SHARED_PREVIEW_THEME : slug} category={entry.id} search={debounced} />
+                  <Items theme={name} previewTheme={custom ? (link.data ? slug : (data.extends ?? slug)) : slug === 'shared' ? SHARED_PREVIEW_THEME : slug} category={entry.id} search={debounced} />
                 </PreviewStart.Provider>
               )}
             </Tabs.Panel>

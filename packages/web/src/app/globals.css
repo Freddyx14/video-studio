@@ -1664,3 +1664,21 @@ button.cs-edits-shot {
     display: none;
   }
 }
+
+/* Library: how to use a category, and an item's settings for those who write storyboards by hand. */
+.cs-how {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  max-width: 900px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--cs-line);
+}
+.cs-tech summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 13px;
+  color: var(--cs-muted);
+}

@@ -4,6 +4,8 @@ import type { LibraryItem } from '@contentskills/api-schema';
 import { Card, Group, Stack, Text } from '@mantine/core';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { env } from '@/lib/env';
+import { CopyRequest } from './copy-request';
+import { displayName, groupName, splitDescription } from './library-copy';
 
 /**
  * True while the element is on screen (or about to be). The open-source dashboard
@@ -45,23 +47,23 @@ function LoopVideo({ src, play }: { src: string; play: boolean }) {
   return <video ref={video} src={src} muted loop playsInline preload="metadata" style={fill} />;
 }
 
-function Body({ item, tag }: { item: LibraryItem; tag?: string | null }) {
-  const label = tag ?? item.group;
+/** The name on its own line, then its group: side by side, a long name was squeezed until it broke letter by letter. */
+function Body({ item, shared }: { item: LibraryItem; shared?: boolean }) {
+  const { text } = splitDescription(item.description);
+  const label = [item.group && groupName(item.group), shared && 'Compartido'].filter(Boolean).join(' · ');
   return (
     <Stack gap={6}>
-      <Group justify="space-between" wrap="nowrap" align="flex-start">
-        <Text fw={600} style={{ overflowWrap: 'anywhere' }}>
-          {item.name}
-        </Text>
-        {label && (
-          <span className="cs-pill" data-tone="plain" style={{ flexShrink: 0 }}>
-            {label}
-          </span>
-        )}
-      </Group>
-      {item.description && (
-        <Text size="sm" c="dimmed" lineClamp={3} style={{ overflowWrap: 'anywhere' }}>
-          {item.description}
+      <Text fw={600} style={{ overflowWrap: 'break-word' }}>
+        {displayName(item.name)}
+      </Text>
+      {label && (
+        <span className="cs-pill" data-tone="plain" style={{ alignSelf: 'flex-start', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {label}
+        </span>
+      )}
+      {text && (
+        <Text size="sm" c="dimmed" lineClamp={3} style={{ overflowWrap: 'break-word' }}>
+          {text}
         </Text>
       )}
     </Stack>
@@ -123,14 +125,14 @@ export function PieceCard({ theme, item, onOpen }: { theme: string; item: Librar
           {inView && (
             <iframe
               src={page(`/library/_shared/stage.html?theme=${encodeURIComponent(theme)}&piece=${encodeURIComponent(item.ref!)}${over ? '&clear=1' : ''}`)}
-              title={`${item.name} preview`}
+              title={`Vista previa de ${displayName(item.name)}`}
               tabIndex={-1}
               style={{ ...fill, pointerEvents: 'none' }}
             />
           )}
         </Frame>
       )}
-      <Body item={item} tag={item.extra?.shared ? `${item.group ?? 'Compartido'} · compartido` : null} />
+      <Body item={item} shared={item.extra?.shared === true} />
     </Clickable>
   );
 }
@@ -154,21 +156,7 @@ export function CaptionCard({ theme, item, onOpen }: { theme: string; item: Libr
           )}
         </Frame>
       )}
-      <Stack gap={6}>
-        <Group justify="space-between" wrap="nowrap">
-          <Text fw={600}>{item.name}</Text>
-          {item.group && (
-            <span className="cs-pill" data-tone="plain">
-              {item.group}
-            </span>
-          )}
-        </Group>
-        {item.description && (
-          <Text size="sm" c="dimmed" lineClamp={3} style={{ overflowWrap: 'anywhere' }}>
-            {item.description}
-          </Text>
-        )}
-      </Stack>
+      <Body item={item} />
     </Clickable>
   );
 }
@@ -216,25 +204,27 @@ export function VoiceCard({ item }: { item: LibraryItem }) {
 }
 
 /** A sound effect or a music bed: something to listen to. */
-export function SoundCard({ item }: { item: LibraryItem }) {
+export function SoundCard({ item, request }: { item: LibraryItem; request: string }) {
   return (
     <Card>
       <Stack gap="xs">
         <Body item={item} />
         {item.previewUrl && <audio src={item.previewUrl} controls preload="none" aria-label={`${item.name}`} style={{ width: '100%' }} />}
+        <CopyRequest value={request} small />
       </Stack>
     </Card>
   );
 }
 
 /** A painted picture a theme uses. */
-export function PictureCard({ item }: { item: LibraryItem }) {
+export function PictureCard({ item, request }: { item: LibraryItem; request: string }) {
   return (
     <Card>
       <Stack gap="xs">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {item.previewUrl && <img src={item.previewUrl} alt={item.name} loading="lazy" style={{ width: '100%', borderRadius: 12, display: 'block' }} />}
         <Body item={item} />
+        <CopyRequest value={request} small />
       </Stack>
     </Card>
   );
