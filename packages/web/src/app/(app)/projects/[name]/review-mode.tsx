@@ -455,7 +455,7 @@ export function ReviewMode({ project }: { project: Project }) {
             )}
           </div>
           {/* A thin line under the picture to see and move where the video is. */}
-          <Slider className="cs-scrub" aria-label="Posición en el video" size={3} thumbSize={11} color="var(--cs-coral)" label={null} min={0} max={Math.max(0.1, duration)} step={0.01} value={Math.min(time, duration)} onChange={seek} disabled={!source?.url} />
+          <Slider className="cs-scrub" aria-label="Posición en el video" size={3} thumbSize={11} color="var(--cs-accent)" label={null} min={0} max={Math.max(0.1, duration)} step={0.01} value={Math.min(time, duration)} onChange={seek} disabled={!source?.url} />
           {/* One row of playback controls, and no second set drawn over the picture. */}
           <Group gap={2} className="cs-edit-controls">
             <ActionIcon size="md" variant="subtle" color="dark" aria-label={playing ? 'Pausa' : 'Reproducir'} title={playing ? 'Pausa (Espacio)' : 'Reproducir (Espacio)'} disabled={!source?.url} onClick={toggle}>

@@ -42,7 +42,7 @@ export function Gallery() {
   return (
     <Stack gap="xl">
       <div>
-        <Title order={1}>Galería</Title>
+        <Title order={1}><span className="cs-hl">Galería</span></Title>
         <Text c="dimmed">Lo que puede hacer la biblioteca. Pídele a tu agente un video con cualquiera de estos estilos.</Text>
       </div>
       {!base ? (

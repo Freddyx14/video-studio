@@ -90,7 +90,7 @@ export function Library() {
   return (
     <Stack gap="xl">
       <Group justify="space-between">
-        <Title order={1}>Biblioteca</Title>
+        <Title order={1}><span className="cs-hl">Biblioteca</span></Title>
         <Button onClick={open}>Nuevo tema</Button>
       </Group>
 

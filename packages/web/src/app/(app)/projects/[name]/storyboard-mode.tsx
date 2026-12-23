@@ -524,7 +524,7 @@ export function StoryboardMode({ project }: { project: Project }) {
             <Group justify="space-between" align="flex-start">
               <div>
                 <Text fw={700}>Tu video de un vistazo</Text>
-                <Text size="sm" c={glanceOld ? 'var(--cs-yellow)' : 'dimmed'}>
+                <Text size="sm" c={glanceOld ? 'var(--cs-danger)' : 'dimmed'}>
                   {!glance.data
                     ? 'Una imagen cada pocos segundos, tal como se verá el video.'
                     : glanceOld
